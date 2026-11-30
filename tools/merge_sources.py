@@ -221,3 +221,8 @@ json.dump(classes, open(f'{REPO}/classes.json', 'w'), ensure_ascii=False, separa
 cnt = collections.Counter((r['s'], ch) for r in catalog for ch in r.get('p', '') if ch in FLAGS)
 print('listes wowtbc.gg relues', sorted(wt))
 print('nouvelles lignes', dict(added)); print('choix par liste', sorted(cnt.items()))
+
+# Recettes des pièces fabriquées (composants, patrons) : relues après chaque fusion.
+if os.environ.get('SKIP_CRAFTS') != '1':
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'crafts.py')], capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr.strip()[-300:])

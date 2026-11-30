@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-8); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-9); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -549,6 +549,23 @@ details.fold { border-top: 1px solid var(--edge); padding: 18px 0 4px; margin-to
 details.fold[open] > summary { margin-bottom: 10px; }
 details.fold > summary h2::after { display: none !important; }
 details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+.craftgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 14px; }
+.card.craft header { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 8px; }
+.card.craft header > div { display: grid; gap: 1px; }
+.card.craft .nm { font-weight: 600; font-size: 14.5px; }
+.card.craft.done { opacity: .55; }
+.ic.sm { --icon: 40px; cursor: default; box-shadow: none; }
+.mats { display: grid; gap: 3px; margin: 4px 0 6px; }
+.mats.cols { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 18px; }
+.mats li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; border-bottom: 1px solid #1e222b; padding: 2px 0; }
+.mats a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; color: var(--ink); }
+.mats a:hover span { text-decoration: underline; }
+.mats b { color: var(--gold); font-weight: 600; }
+.mat-ic { border-radius: 3px; border: 1px solid #333; }
+.card.craft .pat { font-size: 12.5px; }
+.card.craft .pat a { color: var(--ink); }
+.crafttot { margin-top: 16px; }
+.craftmore { margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -581,6 +598,7 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
     <button type="button" class="view" data-act="view" data-view="gear" id="view-gear">Équipement</button>
     <button type="button" class="view" data-act="view" data-view="tal" id="view-tal">Talents <span id="tal-count"></span></button>
     <button type="button" class="view" data-act="view" data-view="ep" id="view-ep">Poids des stats</button>
+    <button type="button" class="view" data-act="view" data-view="craft" id="view-craft">Artisanat <span id="craft-count"></span></button>
   </nav>
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
@@ -590,6 +608,7 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
   </div>
   <div id="tal-view" hidden></div>
   <div id="ep-view" hidden></div>
+  <div id="craft-view" hidden></div>
   <details class="block fold" id="todo-block" hidden open>
     <summary><h2>Reste à obtenir</h2></summary>
     <p class="hint">Les pièces choisies que vous n'avez pas encore cochées, regroupées par endroit.</p>
@@ -1566,6 +1585,7 @@ function tipHtml(spec, id, key, given) {
   for (const f of (it.fx || [])) lines.push(`<span class="fx">${esc(fxText(f))}</span>`);
   if (it.r) lines.push(`<span class="w">Suffixe aléatoire</span>`);
   lines.push(`<span class="where"><b>${esc(w.place)}.</b> ${esc(w.text)}</span>`);
+  { const rc = recipeOf(o.id); if (rc) lines.push(`<span class="note" style="font-style:normal">Composants : ${esc(rc.r.map(([id, en, n]) => n + ' ' + (matName(id) || en)).join(', '))}.</span>`); }
   if (o.rec.note) lines.push(`<span class="note">${esc(o.rec.note)}</span>`);
   const dif = difficulty(o); if (dif) lines.push(`<span class="note" style="color:${dif.lvl > 1 ? '#ff8a6a' : 'var(--warn)'};font-style:normal">⚠ ${esc(dif.text)}.</span>`);
   const sh = sharedMap(SPEC_CLS[spec])[o.id]; if (sh) { const others = classSpecs(spec).filter(x => x !== spec && (sh.goal.has(x) || sh.claude.has(x))); if (others.length) lines.push(`<span class="note" style="font-style:normal;color:#9cc3ef">⇄ Sert aussi en ${esc(others.map(x => SPECS[x] + (sh.goal.has(x) ? '' : ' (ma liste)')).join(', '))}.</span>`); }
@@ -2190,10 +2210,13 @@ function render() {
   if (ui.view === 'tal') drawLinksLater = true;
   syncImp();
   optCache = {};
-  for (const v of ['gear', 'tal', 'ep']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  for (const v of ['gear', 'tal', 'ep', 'craft']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   document.getElementById('gear-view').hidden = ui.view !== 'gear';
   document.getElementById('tal-view').hidden = ui.view !== 'tal';
   document.getElementById('ep-view').hidden = ui.view !== 'ep';
+  document.getElementById('craft-view').hidden = ui.view !== 'craft';
+  document.getElementById('craft-view').innerHTML = ui.view === 'craft' ? craftViewHtml(spec) : '';
+  { const n = craftPicks(spec).length; document.getElementById('craft-count').textContent = n ? `(${n})` : ''; }
   document.getElementById('ep-view').innerHTML = ui.view === 'ep' ? epViewHtml(spec) : '';
   document.getElementById('t0').innerHTML = t0Html(spec);
   { const c = SPEC_CLS[spec], nm = c === 'shaman' ? 'Les Éléments' : ((CSETS.find(x => T0C[c] && x.n === T0C[c].name) || {}).nf || (T0C[c] || {}).nf || ''); document.getElementById('t0-title').textContent = `Le set T0${nm ? ', ' + nm : ''} : où trouver chaque pièce`;
@@ -2369,6 +2392,59 @@ const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(state))
 
 
 
+/* ---------- artisanat : composants des pièces fabriquées ---------- */
+let CRAFTS = { items: {}, mats: {} };
+const PROF_NAME = { Leatherworking: 'Travail du cuir', Blacksmithing: 'Forge', Tailoring: 'Couture', Engineering: 'Ingénierie', Enchanting: 'Enchantement', Alchemy: 'Alchimie', Jewelcrafting: 'Joaillerie' };
+const ZONE_NAME = { 'Blackrock Spire': 'Pic Rochenoire', 'Blackrock Depths': 'Profondeurs de Rochenoire', 'Dire Maul': 'Hache-Tripes', 'Stratholme': 'Stratholme', 'Scholomance': 'Scholomance', 'Molten Core': "Cœur du Magma", 'Alterac Valley': "Vallée d'Alterac" };
+const matName = id => { const m = CRAFTS.mats[id] || {}; return state.lang === 'fr' && m.f ? m.f : (m.n || ''); };
+const matIcon = id => { const m = CRAFTS.mats[id]; return m && m.ic ? `<img class="mat-ic" src="https://wow.zamimg.com/images/wow/icons/small/${esc(m.ic)}.jpg" alt="" width="18" height="18" loading="lazy">` : ''; };
+const recipeOf = id => (CRAFTS.items[id] || [])[0] || null;
+function patternWhere(rc) {
+  if (!rc.pat) return 'Appris chez le maître de la profession.';
+  const ps = rc.ps || {}, z = w => ZONE_NAME[w] || w, bits = [];
+  if (ps.s) bits.push('Vendu par ' + ps.s.slice(0, 2).map(r => r[0] + (r[1] ? ` (${z(r[1])})` : '')).join(', '));
+  if (ps.q) bits.push('Récompense de quête : ' + ps.q.slice(0, 2).map(r => r[0]).join(', '));
+  if (ps.d) bits.push('Butin : ' + ps.d.slice(0, 3).map(r => r[0].replace(/ (Elite|Rare Elite|Rare)$/, '') + (r[1] ? ` (${z(r[1])})` : '')).join(', ') + (ps.d.length > 3 ? '…' : ''));
+  if (ps.c) bits.push('Coffre : ' + ps.c.slice(0, 2).map(r => r[0] + (r[1] ? ` (${z(r[1])})` : '')).join(', '));
+  return bits.length ? bits.join(' · ') + '.' : 'Source du patron inconnue.';
+}
+// Pièces fabriquées de la liste visée, emplacement par emplacement.
+function craftPicks(spec) {
+  if (!state) return [];
+  return asMode('goal', () => slotsOf(spec).map(s => ({ s, o: current(spec, s.id) })).filter(x => x.o && x.o.item && !(x.s.id === 'offhand' && twoHanded(spec)) && recipeOf(x.o.id)));
+}
+function matsHtml(rc, mult) {
+  return `<ul class="mats">${rc.r.map(([id, en, n]) => `<li><a href="${esc(whUrl('item=' + id))}" target="_blank" rel="noopener">${matIcon(id)}<span>${esc(matName(id) || en)}</span></a><b>×${n * (mult || 1)}</b></li>`).join('')}</ul>`;
+}
+function craftCard(spec, x) {
+  const it = x.o.item, rc = recipeOf(x.o.id), got = state.sp[spec].got[x.s.id] === x.o.key;
+  const pat = rc.pat ? `<a href="${esc(whUrl('item=' + rc.pat[0]))}" target="_blank" rel="noopener">${esc(matName(rc.pat[0]) || rc.pat[1])}</a>` : '';
+  return `<article class="card craft${got ? ' done' : ''}">
+    <header><span class="ic sm${qcls(x.o)}"${iconStyle(it)} aria-hidden="true"></span>
+      <div><span class="lbl">${esc(labelOf(spec, x.s.id))}${got ? ' · obtenue' : ''}</span>${nameHtml(x.o).replace('class="name"', 'class="nm"')}
+      <span class="hint">${esc(PROF_NAME[rc.p] || rc.p)}${rc.sk ? ` ${rc.sk}` : ''} · ${it.b === 'e' ? 'liée quand équipée : un artisan peut la fabriquer pour vous' : 'liée quand ramassée : à fabriquer soi-même'}</span></div></header>
+    ${matsHtml(rc)}
+    <p class="hint pat">${pat ? `${pat}. ` : ''}${esc(patternWhere(rc))}</p>
+  </article>`;
+}
+function craftViewHtml(spec) {
+  const picks = craftPicks(spec), st = state.sp[spec];
+  const todo = picks.filter(x => st.got[x.s.id] !== x.o.key), tot = {};
+  for (const x of todo) for (const [id, , n] of recipeOf(x.o.id).r) tot[id] = (tot[id] || 0) + n;
+  const total = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+  const listed = new Set(picks.map(x => x.o.id)), others = [];
+  for (const s of slotsOf(spec)) for (const o of optionsFor(spec, s.id)) if (o.item && !listed.has(o.id) && recipeOf(o.id) && !others.some(y => y.o.id === o.id)) others.push({ s, o });
+  const read = CRAFTS.read ? ` Recettes relevées sur outof.games le ${CRAFTS.read.split('-').reverse().join('/')}.` : '';
+  return `<section class="block craftv">
+    <h2 class="eph">Pièces à fabriquer : ${esc(SPECS[spec])}</h2>
+    <p class="hint">Les pièces fabriquées de votre liste visée, avec leurs composants et où trouver le patron.${read} Cochez « Obtenu » sur la feuille : la pièce sort du total.</p>
+    ${picks.length ? `<div class="craftgrid">${picks.map(x => craftCard(spec, x)).join('')}</div>` : '<p class="hint" style="margin-top:12px">Aucune pièce fabriquée dans votre liste visée.</p>'}
+    ${total.length ? `<section class="card crafttot"><h2>Total des composants (${todo.length} pièce${todo.length > 1 ? 's' : ''} à fabriquer)</h2>
+      <ul class="mats cols">${total.map(([id, n]) => `<li><a href="${esc(whUrl('item=' + id))}" target="_blank" rel="noopener">${matIcon(id)}<span>${esc(matName(id) || id)}</span></a><b>×${n}</b></li>`).join('')}</ul></section>` : ''}
+    ${others.length ? `<details class="fold craftmore"><summary><h2>Autres pièces fabriquées proposées (${others.length})</h2></summary><div class="craftgrid">${others.map(x => craftCard(spec, x)).join('')}</div></details>` : ''}
+  </section>`;
+}
+
 /* ---------- noms ---------- */
 function dispName(it) { return state.lang === 'fr' && it.f ? it.f : it.n; }
 function altName(it) { return state.lang === 'fr' ? it.n : (it.f || ''); }
@@ -2520,10 +2596,10 @@ function charHtml(spec) {
     </details>
   </section>`;
 }
-const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids' };
+const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat' };
 function parseHash(h) {
-  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : 'gear';
-  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids)$/, ''));
+  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : h.endsWith('-artisanat') ? 'craft' : 'gear';
+  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids|artisanat)$/, ''));
   return { sp, view };
 }
 function setHash() { const h = HASH[ui.spec] + VIEW_SUF[ui.view]; if (location.hash !== '#' + h) location.hash = h; }
@@ -2869,9 +2945,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-8';
+const BUILD = '2026-11-30-9';
 async function start() {
   try {
+    fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     for (const it of items) ITEMS[it.i] = it;
     TAL = talents; TALS = Object.assign({ shaman: Object.assign(talents, { trees: ['Élémentaire', 'Amélioration', 'Restauration'], sheet: 'talents.webp' }) }, tal2);
