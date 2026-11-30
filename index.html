@@ -5,7 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BiS WoW Forever</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Une seule ambiance : l'interface du jeu. Feuille de personnage au centre de l'écran,
@@ -177,7 +178,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-3); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-4); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -457,6 +458,70 @@ h2.eph { font: 400 25px/1.15 var(--font-display); color: var(--gold); margin-top
   .scrim.on { display: block; position: fixed; inset: 0; background: rgb(0 0 0 / .5); z-index: 19; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Habillage épuré, dans l'esprit des sites Blizzard ----------
+   Une seule police sans empattement, fonds presque noirs et plats, filets fins,
+   titres en capitales espacées, or réservé aux titres et à l'action principale. */
+:root {
+  --bg: #0b0c10; --frame: #14161c; --frame-2: #1b1e26; --edge: #2a2e38;
+  --ink: #eceef2; --muted: #8b909b; --gold: #f2b544;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+body { font: 400 15px/1.45 var(--font-body); letter-spacing: -.005em; -webkit-font-smoothing: antialiased; }
+.top { background: var(--bg); border-bottom: 1px solid var(--edge); padding-top: 28px; }
+.top h1 { font: 700 clamp(26px, 3.4vw, 34px)/1.1 var(--font-display); letter-spacing: .01em; color: var(--ink); text-transform: uppercase; }
+.top h1::after { content: ''; display: block; width: 44px; height: 3px; background: var(--gold); margin-top: 10px; }
+.lede { font-size: 14.5px; margin: 12px 0 20px; }
+/* Classes et spés : onglets plats soulignés */
+.classes { gap: 0; margin: 0 0 6px; border-bottom: 1px solid var(--edge); }
+.cls { font: 600 12.5px/1 var(--font-display); text-transform: uppercase; letter-spacing: .09em; background: none; border: 0; border-radius: 0; padding: 12px 16px 13px; color: var(--muted); box-shadow: none; }
+.cls:hover { color: var(--ink); }
+.cls[aria-current="page"] { color: var(--ink); background: none; box-shadow: inset 0 -2px 0 var(--cc); }
+.specs { gap: 2px; }
+.spec { background: none; border: 0; border-radius: 0; padding: 10px 14px 11px 10px; }
+.spec b { font: 600 14px/1.1 var(--font-display); letter-spacing: .01em; }
+.spec svg { width: 18px; height: 18px; }
+.spec[aria-current="page"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--tab); }
+.faction { padding-bottom: 7px; }
+.seg { border-radius: 3px; }
+.seg button { background: transparent; font-size: 13px; font-weight: 500; padding: 5px 12px; }
+/* Vues */
+.views { gap: 0; padding-top: 18px; }
+.view { font: 600 12.5px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .09em; border: 0; border-radius: 0; padding: 12px 16px; }
+.view[aria-current="page"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--gold); margin-bottom: 0; }
+.view span { font: 500 12px var(--font-body); letter-spacing: 0; text-transform: none; }
+/* Boutons et listes */
+.btn { border-radius: 3px; background: transparent; border-color: #343946; font-size: 13.5px; font-weight: 500; padding: 5px 12px; }
+.btn:hover { border-color: #5a606e; background: var(--frame-2); }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: #15110a; font-weight: 600; letter-spacing: .02em; }
+.btn.primary:hover { background: #ffc85e; }
+.btn.quiet { border-color: transparent; }
+.list-btn { border-radius: 3px; background: transparent; border-color: #343946; font-size: 13.5px; font-weight: 500; padding: 6px 12px; }
+.list-btn small { font-size: 12px; }
+.list-btn[aria-pressed="true"] { background: var(--frame-2); color: var(--ink); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+.listbar > span, .modebar > span:first-child { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; }
+/* Feuille et cartes : aplats sombres, filets fins */
+.doll { background: var(--frame); box-shadow: none; border: 1px solid var(--edge); border-radius: 4px; }
+.card { background: var(--bg); border: 1px solid var(--edge); border-radius: 3px; }
+.card h2, .pk-head h3, .notes h3, footer h2, .tree-head b { font: 600 12.5px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .09em; color: var(--gold); }
+.block > h2, h2.eph { font: 700 20px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.block > h2::after, h2.eph::after { content: ''; display: block; width: 32px; height: 2px; background: var(--gold); margin-top: 8px; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.picker { background: #101217; border-color: #3a3f4b; border-radius: 4px; }
+.tree { background: var(--frame); border-radius: 4px; }
+.talbar .sum { font: 700 18px var(--font-display); }
+.steps > li::before { font: 700 18px/1.1 var(--font-display); }
+.tag, .cite, .chip { border-radius: 2px; }
+.ic { border-radius: 4px; }
+footer { background: #08090c; }
+.slot .nm { font-size: 14.5px; font-weight: 600; letter-spacing: 0; }
+.slot .src, .slot .got { font-size: 12.5px; }
+.card { font-size: 14px; }
+.grp li, .sharedlist .nm { font-size: 14px; }
+.tip { font-size: 13.5px; border-radius: 3px; }
+.account { font-size: 13.5px; }
+footer li, footer p { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -2700,7 +2765,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-3';
+const BUILD = '2026-11-30-4';
 async function start() {
   try {
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
