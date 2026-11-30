@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 W=${WTBC_DIR:-/tmp/wtbc}; mkdir -p "$W"
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
-for s in enhancement-shaman restoration-shaman elemental-shaman arms-warrior fury-warrior protection-warrior assassination-rogue combat-rogue subtlety-rogue balance-druid feral-dps-druid feral-tank-druid restoration-druid beast-mastery-hunter marksmanship-hunter survival-hunter; do
+for s in enhancement-shaman restoration-shaman elemental-shaman arms-warrior fury-warrior protection-warrior assassination-rogue combat-rogue subtlety-rogue balance-druid feral-dps-druid feral-tank-druid restoration-druid beast-mastery-hunter marksmanship-hunter survival-hunter holy-paladin protection-paladin retribution-paladin shockadin-paladin discipline-priest holy-priest shadow-priest; do
   curl -sfL -A "$UA" -o "$W/$s.json" "https://wowtbc.gg/page-data/warcraftforever/bis-list/$s/page-data.json" || echo "wowtbc.gg : échec pour $s"
 done
 curl -sfL -A "$UA" -o /tmp/frostyboost.html "https://frostyboost.com/blog/guides/wow-forever-bis-list"

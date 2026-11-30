@@ -872,6 +872,1172 @@
     "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Revered"
    }
   ],
+  "hpal": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 252561,
+      "n": "Living Crown",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 21517,
+      "n": "Gnomish Turban of Psychic Might",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 1443,
+      "n": "Jeweled Amulet of Cainwyn",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 14558,
+      "n": "Lady Maye's Pendant",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 227859,
+      "n": "Shimmering Dawnbringer Shoulders",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272957,
+      "n": "Theramore Shoulderguards",
+      "fac": ""
+     }
+    ],
+    "src": "Vendor"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 18510,
+      "n": "Hide of the Wild",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18389,
+      "n": "Cloak of the Cosmos",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 250601,
+      "n": "Breastplate of Salvation",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 22272,
+      "n": "Forest's Embrace",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 13969,
+      "n": "Loomguard Armbraces",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18741,
+      "n": "Morlune's Bracer",
+      "fac": ""
+     }
+    ],
+    "src": "Scholomance, Kirtonos the Herald"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 271945,
+      "n": "Theramore Handwraps",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 12554,
+      "n": "Hands of the Exalted Herald",
+      "fac": ""
+     }
+    ],
+    "src": "Theramore Expeditionary Force (A) / Darkspear Raiders (H), Exalted"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 228190,
+      "n": "Knowledge of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18391,
+      "n": "Eyestalk Cord",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 250600,
+      "n": "Martyr's Legplates",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18386,
+      "n": "Padre's Trousers",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 227862,
+      "n": "Incandescent Mooncloth Boots",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13282,
+      "n": "Ogreseer Tower Boots",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 16058,
+      "n": "Fordring's Seal",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Quest: In Dreams"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 20632,
+      "n": "Mindtear Band",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 275983,
+      "n": "Warden's Signet of Resolve",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 11832,
+      "n": "Burst of Knowledge",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Blackrock Depths, Ambassador Flamelash"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 11819,
+      "n": "Second Wind",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13503,
+      "n": "Alchemist's Stone",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Golem Lord Argelmach"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 18717,
+      "n": "Hammer of the Grand Crusader",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 274430,
+      "n": "Rock Sentinel Slicer",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Balnazzar"
+   },
+   {
+    "slot": "Main-hand",
+    "bis": [
+     {
+      "i": 11923,
+      "n": "The Hammer of Grace",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 2243,
+      "n": "Hand of Edward the Odd",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, trash"
+   },
+   {
+    "slot": "Off-hand",
+    "bis": [
+     {
+      "i": 19312,
+      "n": "Lei of the Lifegiver",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 15805,
+      "n": "Penelope's Rose",
+      "fac": ""
+     }
+    ],
+    "src": "Stormpike Guard (A) / Frostwolf Clan (H), Exalted"
+   },
+   {
+    "slot": "Libram",
+    "bis": [
+     {
+      "i": 272436,
+      "n": "Libram of Economy",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279248,
+      "n": "Libram of Infusion",
+      "fac": ""
+     }
+    ],
+    "src": "Pix Xizzix (Undermine Trader), Stranglethorn Vale"
+   }
+  ],
+  "ppal": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 250597,
+      "n": "Enriched Thorium Helm",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 250599,
+      "n": "Stalwart Helm",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 19426,
+      "n": "Orb of the Darkmoon",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 14558,
+      "n": "Lady Maye's Pendant",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: 1200 Tickets - Orb of the Darkmoon"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 14552,
+      "n": "Stockade Pauldrons",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 271957,
+      "n": "Theramore Mantle",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 19085,
+      "n": "Frostwolf Advisor's Cloak",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18510,
+      "n": "Hide of the Wild",
+      "fac": ""
+     }
+    ],
+    "src": "Stormpike Guard (A) / Frostwolf Clan (H), Honored"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 250595,
+      "n": "Enriched Thorium Breastplate",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 12895,
+      "n": "Breastplate of the Chromatic Flight",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 250583,
+      "n": "Warder's Wristguards",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13951,
+      "n": "Vigorsteel Vambraces",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 250553,
+      "n": "Warder's Gloves",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279264,
+      "n": "Heavy Thorium Gauntlets",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 250573,
+      "n": "Warder's Waistguard",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272405,
+      "n": "Redeemer's Waistcord",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 237814,
+      "n": "Sentinel's Lamellar Legguards",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 250596,
+      "n": "Enriched Thorium Leggings",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 279263,
+      "n": "Depleted Thorium Sabatons",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 250563,
+      "n": "Warder's Sabatons",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 20632,
+      "n": "Mindtear Band",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 275982,
+      "n": "Warden's Signet of Brilliance",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 275984,
+      "n": "Warden's Signet of Vigilance",
+      "fac": ""
+     }
+    ],
+    "src": "The Watchers, Exalted"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 14557,
+      "n": "The Lion Horn of Stormwind",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 272438,
+      "n": "Weakness Analyzer",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 270276,
+      "n": "Cleansed Vilebranch Icon",
+      "fac": "A"
+     }
+    ],
+    "src": "Pix Xizzix (Undermine Trader), Stranglethorn Vale"
+   },
+   {
+    "slot": "Main-hand",
+    "bis": [
+     {
+      "i": 22383,
+      "n": "Sageblade",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 2243,
+      "n": "Hand of Edward the Odd",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Off-hand",
+    "bis": [
+     {
+      "i": 279262,
+      "n": "Evergreen Shield",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18168,
+      "n": "Force Reactive Disk",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Libram",
+    "bis": [
+     {
+      "i": 23203,
+      "n": "Libram of Fervor",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279247,
+      "n": "Steadfast Libram",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   }
+  ],
+  "ret": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 12640,
+      "n": "Lionheart Helm",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 20134,
+      "n": "Skyfury Helm",
+      "fac": "H"
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 22403,
+      "n": "Nacreous Shell Necklace",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 15411,
+      "n": "Mark of Fordring",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Cannon Master Willey"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 271956,
+      "n": "Theramore Epaulets",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 20058,
+      "n": "Highlander's Lamellar Spaulders",
+      "fac": ""
+     }
+    ],
+    "src": "Theramore Expeditionary Force (A) / Darkspear Raiders (H), Exalted"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 272414,
+      "n": "Howler's Furs",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18496,
+      "n": "Heliotrope Cloak",
+      "fac": ""
+     }
+    ],
+    "src": "Pix Xizzix (Undermine Trader), Stranglethorn Vale"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 252484,
+      "n": "Timbermaw Tunic",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 15141,
+      "n": "Onyxia Scale Breastplate",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 12936,
+      "n": "Battleborn Armbraces",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19587,
+      "n": "Forest Stalker's Bracers",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Spire, Warchief Rend Blackhand"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 13255,
+      "n": "Trueaim Gauntlets",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 271940,
+      "n": "Theramore Gauntlets",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Spire, Shadow Hunter Vosh'gajin"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 227814,
+      "n": "Radiant Girdle of the Dawn",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 20042,
+      "n": "Highlander's Lamellar Girdle",
+      "fac": ""
+     }
+    ],
+    "src": "Vendor"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 237819,
+      "n": "Sentinel's Chain Leggings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 22385,
+      "n": "Titanic Leggings",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 14616,
+      "n": "Bloodmail Boots",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13967,
+      "n": "Windreaver Greaves",
+      "fac": ""
+     }
+    ],
+    "src": "Scholomance, trash"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 20632,
+      "n": "Mindtear Band",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 19325,
+      "n": "Don Julio's Band",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272406,
+      "n": "Channeler's Ring",
+      "fac": ""
+     }
+    ],
+    "src": "Stormpike Guard (A) / Frostwolf Clan (H), Exalted"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 10455,
+      "n": "Chained Essence of Eranikus",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Quest: The Essence of Eranikus"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 270275,
+      "n": "Cleansed Vilebranch Medallion",
+      "fac": "A"
+     }
+    ],
+    "alt": [
+     {
+      "i": 13213,
+      "n": "Smolderweb's Eye",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: Saving Sharpbeak"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 19169,
+      "n": "Nightfall",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279260,
+      "n": "Forest Defender's Axe",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Libram",
+    "bis": [
+     {
+      "i": 23203,
+      "n": "Libram of Fervor",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272435,
+      "n": "Libram of Law",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   }
+  ],
+  "shock": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 250599,
+      "n": "Stalwart Helm",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 22267,
+      "n": "Spellweaver's Turban",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 22403,
+      "n": "Nacreous Shell Necklace",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19426,
+      "n": "Orb of the Darkmoon",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Cannon Master Willey"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 227808,
+      "n": "Rugged Mantle of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19050,
+      "n": "Mantle of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 272411,
+      "n": "Arcanoweave Cloak",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18510,
+      "n": "Hide of the Wild",
+      "fac": ""
+     }
+    ],
+    "src": "Pix Xizzix (Undermine Trader), Stranglethorn Vale"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 252483,
+      "n": "Dawn Armor",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 280057,
+      "n": "Robes of Dark Summons",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 19595,
+      "n": "Dryad's Wrist Bindings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 12936,
+      "n": "Battleborn Armbraces",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 13255,
+      "n": "Trueaim Gauntlets",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18367,
+      "n": "Gordok's Gauntlets",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Spire, Shadow Hunter Vosh'gajin"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 228190,
+      "n": "Knowledge of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18405,
+      "n": "Belt of the Archmage",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 237817,
+      "n": "Sentinel's Lizardhide Pants",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 250598,
+      "n": "Champion's Legplates",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 279263,
+      "n": "Depleted Thorium Sabatons",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18322,
+      "n": "Waterspout Boots",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 20632,
+      "n": "Mindtear Band",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 275982,
+      "n": "Warden's Signet of Brilliance",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 275977,
+      "n": "Watcher's Signet of Brilliance",
+      "fac": ""
+     }
+    ],
+    "src": "The Watchers, Exalted"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 10455,
+      "n": "Chained Essence of Eranikus",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Quest: The Essence of Eranikus"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 270276,
+      "n": "Cleansed Vilebranch Icon",
+      "fac": "A"
+     }
+    ],
+    "alt": [
+     {
+      "i": 13965,
+      "n": "Blackhand's Breadth",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: Saving Sharpbeak"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 279260,
+      "n": "Forest Defender's Axe",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19169,
+      "n": "Nightfall",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Blacksmithing"
+   },
+   {
+    "slot": "Libram",
+    "bis": [
+     {
+      "i": 23203,
+      "n": "Libram of Fervor",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279248,
+      "n": "Libram of Infusion",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   }
+  ],
   "bm": [
    {
     "slot": "Head",
@@ -2700,6 +3866,948 @@
      }
     ],
     "src": "Dire Maul, Zevrim Thornhoof"
+   }
+  ],
+  "disc": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 14140,
+      "n": "Mooncloth Circlet",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16693,
+      "n": "Devout Crown",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 1443,
+      "n": "Jeweled Amulet of Cainwyn",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18723,
+      "n": "Animated Chain Necklace",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 227888,
+      "n": "Argent Elite Shoulders",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 14139,
+      "n": "Mooncloth Shoulders",
+      "fac": ""
+     }
+    ],
+    "src": "Vendor"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 18510,
+      "n": "Hide of the Wild",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272413,
+      "n": "Drape of Recovery",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 14154,
+      "n": "Truefaith Vestments",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 12462,
+      "n": "Embrace of the Wind Serpent",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 19595,
+      "n": "Dryad's Wrist Bindings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13958,
+      "n": "Wyrmthalak's Shackles",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 12554,
+      "n": "Hands of the Exalted Herald",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 271945,
+      "n": "Theramore Handwraps",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Princess Moira Bronzebeard"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 19047,
+      "n": "Wisdom of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272394,
+      "n": "Penitent's Cinch",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 18386,
+      "n": "Padre's Trousers",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16694,
+      "n": "Devout Skirt",
+      "fac": ""
+     }
+    ],
+    "src": "Dire Maul, Illyanna Ravenoak"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 227862,
+      "n": "Incandescent Mooncloth Boots",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13282,
+      "n": "Ogreseer Tower Boots",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 275983,
+      "n": "Warden's Signet of Resolve",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "The Watchers, Exalted"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 275979,
+      "n": "Watcher's Signet of Resolve",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16058,
+      "n": "Fordring's Seal",
+      "fac": ""
+     }
+    ],
+    "src": "The Watchers, Revered"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 11819,
+      "n": "Second Wind",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Blackrock Depths, Golem Lord Argelmach"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 11832,
+      "n": "Burst of Knowledge",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13503,
+      "n": "Alchemist's Stone",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Ambassador Flamelash"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 812,
+      "n": "Glowing Brightwood Staff",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13249,
+      "n": "Argent Crusader",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Main-hand",
+    "bis": [
+     {
+      "i": 13360,
+      "n": "Gift of the Elven Magi",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18491,
+      "n": "Lorespinner",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Balnazzar"
+   },
+   {
+    "slot": "Off-hand",
+    "bis": [
+     {
+      "i": 15805,
+      "n": "Penelope's Rose",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19312,
+      "n": "Lei of the Lifegiver",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: Kirtonos the Herald"
+   },
+   {
+    "slot": "Wand",
+    "bis": [
+     {
+      "i": 279246,
+      "n": "Torch of Light",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 22254,
+      "n": "Wand of Eternal Light",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Enchanting"
+   }
+  ],
+  "hpri": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 14140,
+      "n": "Mooncloth Circlet",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16693,
+      "n": "Devout Crown",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 1443,
+      "n": "Jeweled Amulet of Cainwyn",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18723,
+      "n": "Animated Chain Necklace",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 227888,
+      "n": "Argent Elite Shoulders",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 14139,
+      "n": "Mooncloth Shoulders",
+      "fac": ""
+     }
+    ],
+    "src": "Vendor"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 18510,
+      "n": "Hide of the Wild",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272413,
+      "n": "Drape of Recovery",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Leatherworking"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 14154,
+      "n": "Truefaith Vestments",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 12462,
+      "n": "Embrace of the Wind Serpent",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 19595,
+      "n": "Dryad's Wrist Bindings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13958,
+      "n": "Wyrmthalak's Shackles",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 12554,
+      "n": "Hands of the Exalted Herald",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 271945,
+      "n": "Theramore Handwraps",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Princess Moira Bronzebeard"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 19047,
+      "n": "Wisdom of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272394,
+      "n": "Penitent's Cinch",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 18386,
+      "n": "Padre's Trousers",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16694,
+      "n": "Devout Skirt",
+      "fac": ""
+     }
+    ],
+    "src": "Dire Maul, Illyanna Ravenoak"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 227862,
+      "n": "Incandescent Mooncloth Boots",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13282,
+      "n": "Ogreseer Tower Boots",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 275983,
+      "n": "Warden's Signet of Resolve",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "The Watchers, Exalted"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 275979,
+      "n": "Watcher's Signet of Resolve",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 16058,
+      "n": "Fordring's Seal",
+      "fac": ""
+     }
+    ],
+    "src": "The Watchers, Revered"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 11819,
+      "n": "Second Wind",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "Blackrock Depths, Golem Lord Argelmach"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 11832,
+      "n": "Burst of Knowledge",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13503,
+      "n": "Alchemist's Stone",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Ambassador Flamelash"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 812,
+      "n": "Glowing Brightwood Staff",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13249,
+      "n": "Argent Crusader",
+      "fac": ""
+     }
+    ],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Main-hand",
+    "bis": [
+     {
+      "i": 13360,
+      "n": "Gift of the Elven Magi",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18491,
+      "n": "Lorespinner",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Balnazzar"
+   },
+   {
+    "slot": "Off-hand",
+    "bis": [
+     {
+      "i": 15805,
+      "n": "Penelope's Rose",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19312,
+      "n": "Lei of the Lifegiver",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: Kirtonos the Herald"
+   },
+   {
+    "slot": "Wand",
+    "bis": [
+     {
+      "i": 279246,
+      "n": "Torch of Light",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 22254,
+      "n": "Wand of Eternal Light",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Enchanting"
+   }
+  ],
+  "spri": [
+   {
+    "slot": "Head",
+    "bis": [
+     {
+      "i": 22267,
+      "n": "Spellweaver's Turban",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18727,
+      "n": "Crimson Felt Hat",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Spire, General Drakkisath"
+   },
+   {
+    "slot": "Neck",
+    "bis": [
+     {
+      "i": 22403,
+      "n": "Nacreous Shell Necklace",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19426,
+      "n": "Orb of the Darkmoon",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Cannon Master Willey"
+   },
+   {
+    "slot": "Shoulder",
+    "bis": [
+     {
+      "i": 227808,
+      "n": "Rugged Mantle of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19050,
+      "n": "Mantle of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Back",
+    "bis": [
+     {
+      "i": 272411,
+      "n": "Arcanoweave Cloak",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 279269,
+      "n": "Fel Cape",
+      "fac": ""
+     }
+    ],
+    "src": "Pix Xizzix (Undermine Trader), Stranglethorn Vale"
+   },
+   {
+    "slot": "Chest",
+    "bis": [
+     {
+      "i": 280057,
+      "n": "Robes of Dark Summons",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 14136,
+      "n": "Robe of Winter Night",
+      "fac": ""
+     }
+    ],
+    "src": "Blackmaw Hold, Impaan the Imprisoner"
+   },
+   {
+    "slot": "Wrist",
+    "bis": [
+     {
+      "i": 19595,
+      "n": "Dryad's Wrist Bindings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 254067,
+      "n": "Netherpearl Cuffs",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Hands",
+    "bis": [
+     {
+      "i": 14146,
+      "n": "Gloves of Spell Mastery",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13253,
+      "n": "Hands of Power",
+      "fac": ""
+     }
+    ],
+    "src": "Crafted: Tailoring"
+   },
+   {
+    "slot": "Waist",
+    "bis": [
+     {
+      "i": 228190,
+      "n": "Knowledge of the Timbermaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 18405,
+      "n": "Belt of the Archmage",
+      "fac": ""
+     }
+    ],
+    "src": "Meilosh, Felwood"
+   },
+   {
+    "slot": "Legs",
+    "bis": [
+     {
+      "i": 237815,
+      "n": "Sentinel's Silk Leggings",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13170,
+      "n": "Skyshroud Leggings",
+      "fac": ""
+     }
+    ],
+    "src": "Silverwing Sentinels (A) / Warsong Outriders (H), Exalted"
+   },
+   {
+    "slot": "Feet",
+    "bis": [
+     {
+      "i": 11822,
+      "n": "Omnicast Boots",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 275606,
+      "n": "Venomspew Footpads",
+      "fac": ""
+     }
+    ],
+    "src": "Blackrock Depths, Golem Lord Argelmach"
+   },
+   {
+    "slot": "Ring 1",
+    "bis": [
+     {
+      "i": 20632,
+      "n": "Mindtear Band",
+      "fac": ""
+     }
+    ],
+    "alt": [],
+    "src": "World drop (BoE)"
+   },
+   {
+    "slot": "Ring 2",
+    "bis": [
+     {
+      "i": 275982,
+      "n": "Warden's Signet of Brilliance",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 275977,
+      "n": "Watcher's Signet of Brilliance",
+      "fac": ""
+     }
+    ],
+    "src": "The Watchers, Exalted"
+   },
+   {
+    "slot": "Trinket 1",
+    "bis": [
+     {
+      "i": 270276,
+      "n": "Cleansed Vilebranch Icon",
+      "fac": "A"
+     }
+    ],
+    "alt": [],
+    "src": "Quest: Saving Sharpbeak"
+   },
+   {
+    "slot": "Trinket 2",
+    "bis": [
+     {
+      "i": 13968,
+      "n": "Eye of the Beast",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 272438,
+      "n": "Weakness Analyzer",
+      "fac": ""
+     }
+    ],
+    "src": "Quest: For The Horde! (H) / General Drakkisath's Demise (A)"
+   },
+   {
+    "slot": "Two-hand",
+    "bis": [
+     {
+      "i": 20069,
+      "n": "Ironbark Staff",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 19102,
+      "n": "Crackling Staff",
+      "fac": ""
+     }
+    ],
+    "src": "The League of Arathor (A) / The Defilers (H), Exalted"
+   },
+   {
+    "slot": "Main-hand",
+    "bis": [
+     {
+      "i": 20070,
+      "n": "Sageclaw",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 2243,
+      "n": "Hand of Edward the Odd",
+      "fac": ""
+     }
+    ],
+    "src": "The League of Arathor (A) / The Defilers (H), Exalted"
+   },
+   {
+    "slot": "Off-hand",
+    "bis": [
+     {
+      "i": 19309,
+      "n": "Tome of Shadow Force",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 11904,
+      "n": "Spirit of Aquementas",
+      "fac": ""
+     }
+    ],
+    "src": "Stormpike Guard (A) / Frostwolf Clan (H), Exalted"
+   },
+   {
+    "slot": "Wand",
+    "bis": [
+     {
+      "i": 13396,
+      "n": "Skul's Ghastly Touch",
+      "fac": ""
+     }
+    ],
+    "alt": [
+     {
+      "i": 13938,
+      "n": "Bonecreeper Stylus",
+      "fac": ""
+     }
+    ],
+    "src": "Stratholme, Skul"
    }
   ],
   "elem": [

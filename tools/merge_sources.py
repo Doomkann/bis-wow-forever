@@ -13,7 +13,9 @@ classes = json.load(open(f'{REPO}/classes.json'))
 cc = json.load(open(f'{REPO}/sources/conquestcapped.json'))['specs']
 WTBC = {'enh': 'enhancement-shaman', 'resto': 'restoration-shaman', 'elem': 'elemental-shaman', 'arms': 'arms-warrior', 'fury': 'fury-warrior', 'prot': 'protection-warrior',
         'assa': 'assassination-rogue', 'combat': 'combat-rogue', 'sub': 'subtlety-rogue', 'bal': 'balance-druid', 'cat': 'feral-dps-druid', 'bear': 'feral-tank-druid',
-        'rdru': 'restoration-druid', 'bm': 'beast-mastery-hunter', 'mm': 'marksmanship-hunter', 'sv': 'survival-hunter'}
+        'rdru': 'restoration-druid', 'bm': 'beast-mastery-hunter', 'mm': 'marksmanship-hunter', 'sv': 'survival-hunter',
+        'hpal': 'holy-paladin', 'ppal': 'protection-paladin', 'ret': 'retribution-paladin', 'shock': 'shockadin-paladin',
+        'disc': 'discipline-priest', 'hpri': 'holy-priest', 'spri': 'shadow-priest'}
 WDIR = os.environ.get('WTBC_DIR', '/tmp/wtbc')
 wt = {}
 for sp, slug in WTBC.items():
@@ -34,6 +36,7 @@ for rows in fb.values():
 for bl in wt.values():
     for L in ('pre-raid', 'pre-raid-realistic'):
         for arr in bl[L]['gear'].values(): need |= {e['id'] for e in arr}
+need |= {int(x) for x in os.environ.get('EXTRA_IDS', '').split() if x.isdigit()}
 missing = sorted(i for i in need if i not in by)
 print('objets à ajouter :', len(missing))
 
@@ -136,7 +139,7 @@ def src_from_text(i, txt):
 
 SLOTK = {'head': 'head', 'neck': 'neck', 'shoulder': 'shoulder', 'shoulders': 'shoulder', 'back': 'back', 'chest': 'chest', 'wrist': 'wrist', 'wrists': 'wrist', 'hands': 'hands',
          'waist': 'waist', 'legs': 'legs', 'feet': 'feet', 'ring 1': 'ring', 'ring 2': 'ring', 'rings': 'ring', 'trinket 1': 'trinket', 'trinket 2': 'trinket', 'trinkets': 'trinket',
-         'two-hand': '2h', 'main hand': 'mh', 'main-hand': 'mh', 'off hand': 'oh', 'off-hand': 'oh', 'shield': 'oh', 'ranged': 'ranged', 'relic': 'relic', 'idol': 'relic', 'totem': 'relic'}
+         'two-hand': '2h', 'main hand': 'mh', 'main-hand': 'mh', 'off hand': 'oh', 'off-hand': 'oh', 'shield': 'oh', 'ranged': 'ranged', 'wand': 'ranged', 'relic': 'relic', 'idol': 'relic', 'totem': 'relic', 'libram': 'relic', 'weapons': 'mh', 'weapon': 'mh'}
 SPEC_IS_SHAMAN = lambda sp: sp in ('enh', 'resto', 'elem')
 def key_for(slot, i):
     k = SLOTK.get(slot.lower()); it = by.get(i)

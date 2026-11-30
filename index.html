@@ -178,7 +178,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-6); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-7); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -551,7 +551,7 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 <header class="top">
   <div class="wrap">
     <h1>BiS, WoW Forever</h1>
-    <p class="lede">Chaman, guerrier, voleur, druide et chasseur. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
+    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
       <nav class="specs" aria-label="Spécialisation" id="specs">
@@ -671,29 +671,37 @@ const CLASSES = {
   warrior: { n: 'Guerrier', specs: ['arms', 'fury', 'prot'], color: '#c79c6e' },
   rogue: { n: 'Voleur', specs: ['assa', 'combat', 'sub'], color: '#fff569' },
   druid: { n: 'Druide', specs: ['bal', 'cat', 'bear', 'rdru'], color: '#ff7d0a' },
-  hunter: { n: 'Chasseur', specs: ['bm', 'mm', 'sv'], color: '#abd473' }
+  hunter: { n: 'Chasseur', specs: ['bm', 'mm', 'sv'], color: '#abd473' },
+  paladin: { n: 'Paladin', specs: ['hpal', 'ppal', 'ret', 'shock'], color: '#f58cba' },
+  priest: { n: 'Prêtre', specs: ['disc', 'hpri', 'spri'], color: '#e8e8e8' }
 };
 const SPECS = { enh: 'Amélioration', resto: 'Restauration', elem: 'Élémentaire', arms: 'Armes', fury: 'Fureur', prot: 'Protection',
-  assa: 'Assassinat', combat: 'Combat', sub: 'Finesse', bal: 'Équilibre', cat: 'Farouche (félin)', bear: 'Farouche (ours)', rdru: 'Restauration', bm: 'Maîtrise des bêtes', mm: 'Précision', sv: 'Survie' };
+  assa: 'Assassinat', combat: 'Combat', sub: 'Finesse', bal: 'Équilibre', cat: 'Farouche (félin)', bear: 'Farouche (ours)', rdru: 'Restauration', bm: 'Maîtrise des bêtes', mm: 'Précision', sv: 'Survie',
+  hpal: 'Sacré', ppal: 'Protection', ret: 'Vindicte', shock: 'Choc sacré', disc: 'Discipline', hpri: 'Sacré', spri: 'Ombre' };
 const HASH = { enh: 'amelioration', resto: 'restauration', elem: 'elementaire', arms: 'armes', fury: 'fureur', prot: 'protection',
-  assa: 'assassinat', combat: 'combat', sub: 'finesse', bal: 'equilibre', cat: 'farouche-felin', bear: 'farouche-ours', rdru: 'restauration-druide', bm: 'maitrise-des-betes', mm: 'precision', sv: 'survie' };
+  assa: 'assassinat', combat: 'combat', sub: 'finesse', bal: 'equilibre', cat: 'farouche-felin', bear: 'farouche-ours', rdru: 'restauration-druide', bm: 'maitrise-des-betes', mm: 'precision', sv: 'survie',
+  hpal: 'paladin-sacre', ppal: 'paladin-protection', ret: 'vindicte', shock: 'choc-sacre', disc: 'discipline', hpri: 'pretre-sacre', spri: 'ombre' };
 const SPEC_CLS = Object.fromEntries(Object.entries(CLASSES).flatMap(([c, x]) => x.specs.map(s => [s, c])));
 const classSpecs = spec => CLASSES[SPEC_CLS[spec]].specs;
-const ROLE = { enh: 'melee', elem: 'caster', resto: 'healer', arms: 'melee', fury: 'melee', prot: 'tank', assa: 'melee', combat: 'melee', sub: 'melee', bal: 'caster', cat: 'melee', bear: 'tank', rdru: 'healer', bm: 'ranged', mm: 'ranged', sv: 'ranged' };
+const ROLE = { enh: 'melee', elem: 'caster', resto: 'healer', arms: 'melee', fury: 'melee', prot: 'tank', assa: 'melee', combat: 'melee', sub: 'melee', bal: 'caster', cat: 'melee', bear: 'tank', rdru: 'healer', bm: 'ranged', mm: 'ranged', sv: 'ranged', hpal: 'healer', ppal: 'tank', ret: 'melee', shock: 'caster', disc: 'healer', hpri: 'healer', spri: 'caster' };
 // Armes et dernier emplacement de chaque spé : clés de catalogue de l'arme, main gauche, relique ou arme à distance.
 const CFG = {
   enh: { w: ['2h'], oh: false, last: 'relic' }, elem: { w: ['2h', 'mh'], oh: true, last: 'relic' }, resto: { w: ['2h', 'mh'], oh: true, last: 'relic' },
   arms: { w: ['2h'], oh: false, last: 'ranged' }, fury: { w: ['mh', '2h'], oh: true, dw: true, last: 'ranged' }, prot: { w: ['mh'], oh: true, last: 'ranged' },
   assa: { w: ['mh'], oh: true, dw: true, last: 'ranged' }, combat: { w: ['mh'], oh: true, dw: true, last: 'ranged' }, sub: { w: ['mh'], oh: true, dw: true, last: 'ranged' },
   bal: { w: ['2h', 'mh'], oh: true, last: 'relic' }, cat: { w: ['2h'], oh: false, last: 'relic' }, bear: { w: ['2h'], oh: false, last: 'relic' }, rdru: { w: ['2h', 'mh'], oh: true, last: 'relic' },
-  bm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, mm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, sv: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }
+  bm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, mm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, sv: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' },
+  hpal: { w: ['mh', '2h'], oh: true, last: 'relic' }, ppal: { w: ['mh'], oh: true, last: 'relic' }, ret: { w: ['2h'], oh: false, last: 'relic' }, shock: { w: ['2h', 'mh'], oh: true, last: 'relic' },
+  disc: { w: ['mh', '2h'], oh: true, last: 'ranged' }, hpri: { w: ['mh', '2h'], oh: true, last: 'ranged' }, spri: { w: ['mh', '2h'], oh: true, last: 'ranged' }
 };
 const SPEC_ICON = {
   enh: 'M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7', resto: 'M12 3c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.2 12 3z', elem: 'M13.5 2.5 5 13.5h5.5l-1 8 8.5-11h-5.5l1-8z',
   arms: 'M5 19 19 5M14 5h5v5M5 14l5 5M3 21l3-3', fury: 'M4 20 14 10M10 4l10 10M7 17l-3 3M17 7l3-3M14 4l6 6', prot: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
   assa: 'M12 3v12M9 15h6M12 15v6M8 7c2-1 6-1 8 0', combat: 'M4 20l9-9M11 4l9 9M15 9l5-5M4 4l5 5M9 15l-5 5', sub: 'M4 13c4-6 12-6 16 0-4 6-12 6-16 0zM12 13h.01',
   bal: 'M18 14.5A7 7 0 1 1 9.5 6a5.5 5.5 0 0 0 8.5 8.5z', cat: 'M6 4l2 5M18 4l-2 5M5 10c0 6 3 10 7 10s7-4 7-10M9 14h.01M15 14h.01', bear: 'M7 5a2 2 0 1 0 0 4M17 5a2 2 0 1 1 0 4M5 12c0-3 3-5 7-5s7 2 7 5c0 5-3 8-7 8s-7-3-7-8z', rdru: 'M12 21V10M12 10c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5z',
-  bm: 'M5 9l3-5 2 4h4l2-4 3 5c0 6-3 10-7 10S5 15 5 9zM9.5 12h.01M14.5 12h.01', mm: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01M6.5 6.5a8 8 0 0 1 11 0 8 8 0 0 1 0 11 8 8 0 0 1-11 0 8 8 0 0 1 0-11z', sv: 'M4 20 15 9M15 9l1-5 4 4-5 1M8 16l-3-1M8 16l1 3'
+  bm: 'M5 9l3-5 2 4h4l2-4 3 5c0 6-3 10-7 10S5 15 5 9zM9.5 12h.01M14.5 12h.01', mm: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01M6.5 6.5a8 8 0 0 1 11 0 8 8 0 0 1 0 11 8 8 0 0 1-11 0 8 8 0 0 1 0-11z', sv: 'M4 20 15 9M15 9l1-5 4 4-5 1M8 16l-3-1M8 16l1 3',
+  hpal: 'M12 3v18M7 8h10M8 21h8', ppal: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM12 8v8M9 11h6', ret: 'M12 2v14M8 6h8M10 16h4l-1 5h-2z', shock: 'M13 2 6 13h5l-1 9 8-12h-5l1-8z',
+  disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18', hpri: 'M12 4v16M6 10h12M9 20h6', spri: 'M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4zM9 12h.01'
 };
 const SLOTS = [
   { id: 'head', label: 'Tête', key: 'head', col: 1, row: 1 },
@@ -747,7 +755,7 @@ const T05 = {
 };
 const T05_PARTS = { 2: 'Gants et ceinture', 3: 'Épaules, jambes et bottes', 4: 'Tête et torse' };
 const RANK = { B: 'BiS', G: 'très bon', O: 'bon', P: 'option', R: 'à remplacer' };
-const TYPE = { Mail: 'Mailles', Leather: 'Cuir', Cloth: 'Tissu', Plate: 'Plaques', Mace: 'Masse', Axe: 'Hache', Sword: 'Épée', Dagger: 'Dague', Staff: 'Bâton', Shield: 'Bouclier', Totem: 'Totem', 'Fist Weapon': 'Arme de pugilat', Bow: 'Arc', Gun: 'Arme à feu', Crossbow: 'Arbalète', Polearm: "Arme d'hast", Thrown: 'Arme de jet', Idol: 'Idole' };
+const TYPE = { Mail: 'Mailles', Leather: 'Cuir', Cloth: 'Tissu', Plate: 'Plaques', Mace: 'Masse', Axe: 'Hache', Sword: 'Épée', Dagger: 'Dague', Staff: 'Bâton', Shield: 'Bouclier', Totem: 'Totem', 'Fist Weapon': 'Arme de pugilat', Bow: 'Arc', Gun: 'Arme à feu', Crossbow: 'Arbalète', Polearm: "Arme d'hast", Thrown: 'Arme de jet', Idol: 'Idole', Libram: 'Libram', Wand: 'Baguette' };
 const HAND = { 'Two-Hand': 'à deux mains', 'Main Hand': 'main droite', 'One-Hand': 'à une main', 'Held In Off-hand': 'tenu en main gauche', 'Off Hand': 'main gauche', Ranged: 'à distance', Thrown: 'arme de jet' };
 const STAT = {
   str: 'Force', agi: 'Agilité', sta: 'Endurance', int: 'Intelligence', spi: 'Esprit',
@@ -762,7 +770,7 @@ const ENCH = {
   resto: { head: 'Lesser Arcanum of Rumination', neck: 'Enchant Necklace - Healing Power', chest: 'Enchant Chest - Major Intellect', wrist: 'Enchant Bracer - Healing Power', hands: 'Mystic Rugged Armor Kit', legs: 'Lesser Arcanum of Rumination', feet: 'Mystic Rugged Armor Kit', weapon: 'Enchant Weapon - Insight à une main (wowtbc.gg), Mighty Healing Power à deux mains (ConquestCapped)', offhand: 'Enchant Off-Hand - Wisdom' },
   elem: { head: 'Arcanum of Focus', neck: 'Enchant Necklace - Spell Power', chest: 'Mystic Rugged Armor Kit', wrist: 'Enchant Bracer - Greater Spellpower', hands: 'Mystic Rugged Armor Kit', legs: 'Arcanum of Focus', feet: 'Mystic Rugged Armor Kit', weapon: 'Enchant Weapon - Revelation', offhand: 'Enchant Off-Hand - Wisdom' }
 };
-const WTBC = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue', bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter' };
+const WTBC = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue', bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter', hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest' };
 const SOURCES = {
   enh: [['Wowhead, BiS Amélioration', 'https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear'], ['wowtbc.gg, liste Amélioration', 'https://wowtbc.gg/warcraftforever/bis-list/enhancement-shaman/'], ['ConquestCapped, pré-raid Amélioration', 'https://conquestcapped.com/guides/wow-forever/wow-forever-enhancement-shaman-bis/']],
   resto: [['Wowhead, BiS Restauration', 'https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear'], ['wowtbc.gg, liste Restauration', 'https://wowtbc.gg/warcraftforever/bis-list/restoration-shaman/'], ['ConquestCapped, pré-raid Restauration', 'https://conquestcapped.com/guides/wow-forever/wow-forever-restoration-shaman-bis/']],
@@ -1003,14 +1011,22 @@ const W_DEF = {
   rdru: { heal: 1, crit: 5, int: 0.7, spi: 0.8, mp5: 2, sta: 0.1 },
   bm: { dps: 15, mdps: 1, agi: 2.3, int: 0.5, ap: 1, crit: 20, hit: 20, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 9, thit: 0 },
   mm: { dps: 16, mdps: 1, agi: 2.4, int: 1.1, ap: 1, crit: 24, hit: 22, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 9, thit: 0 },
-  sv: { dps: 13, mdps: 4, agi: 2.8, str: 0.3, int: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, haste: 16, mp5: 1, sta: 0.15, cap: 9, thit: 3 }
+  sv: { dps: 13, mdps: 4, agi: 2.8, str: 0.3, int: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, haste: 16, mp5: 1, sta: 0.15, cap: 9, thit: 3 },
+  hpal: { heal: 1, int: 0.8, crit: 9, mp5: 2, spi: 0.1, sta: 0.1 },
+  ppal: { sta: 1, arm: 0.03, def: 1.2, dodge: 12, parry: 11, blkp: 7, blk: 0.5, agi: 0.5, str: 0.4, int: 0.2, hit: 5, crit: 2, ap: 0.1, exp: 4, dps: 0.5, hp5: 1, cap: 8, thit: 0 },
+  ret: { dps: 14, str: 2, agi: 1, int: 0.3, sd: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, exp: 16, haste: 16, sta: 0.1, cap: 8, thit: 0 },
+  shock: { sd: 1, int: 0.9, str: 0.3, crit: 9, hit: 11, mp5: 1, spi: 0.1, spen: 0.8, sta: 0.1, cap: 17, thit: 8 },
+  disc: { heal: 1, int: 0.6, spi: 0.6, mp5: 2, crit: 6, sta: 0.1 },
+  hpri: { heal: 1, spi: 0.9, int: 0.6, mp5: 2, crit: 6, sta: 0.1 },
+  spri: { sd: 1, crit: 9, hit: 13, int: 0.3, spi: 0.25, mp5: 1, spen: 1.2, sta: 0.1, cap: 17, thit: 0 }
 };
 // ShadowPanther (shadowpanther.net), valeurs AEP PvE du 19/11/2026 : Agi 1, For 0,55, PA 0,55, crit 13, toucher 10 (en Agilité), ramenées à 1 PA.
 const SP_AEP = { agi: 1.82, str: 1, ap: 1, crit: 23.6, hit: 18.2 };
 const W_UNIT = { enh: "points de puissance d'attaque", elem: 'points de dégâts des sorts', resto: 'points de soins', arms: "points de puissance d'attaque", fury: "points de puissance d'attaque",
   prot: "points d'Endurance", assa: "points de puissance d'attaque", combat: "points de puissance d'attaque", sub: "points de puissance d'attaque", bal: 'points de dégâts des sorts',
   cat: "points de puissance d'attaque", bear: "points d'Endurance", rdru: 'points de soins',
-  bm: "points de puissance d'attaque à distance", mm: "points de puissance d'attaque à distance", sv: "points de puissance d'attaque à distance" };
+  bm: "points de puissance d'attaque à distance", mm: "points de puissance d'attaque à distance", sv: "points de puissance d'attaque à distance",
+  hpal: 'points de soins', ppal: "points d'Endurance", ret: "points de puissance d'attaque", shock: 'points de dégâts des sorts', disc: 'points de soins', hpri: 'points de soins', spri: 'points de dégâts des sorts' };
 const W_LBL = {
   dps: "1 DPS d'arme", str: 'Force', agi: 'Agilité', int: 'Intelligence', ap: "Puissance d'attaque", crit: '1 % de critique',
   hit: '1 % de toucher', hitover: '1 % de toucher en trop', exp: "1 % d'expertise", sd: 'Dégâts des sorts', dnat: 'Dégâts de Nature',
@@ -1066,7 +1082,28 @@ const W_WHY = {
     "Toucher visé : 9 % contre un boss de raid. Valeurs estimées à partir des règles connues ; montez l'Intelligence si vous prenez Visée minutieuse au maximum."],
   sv: ["Réflexes éclair donne 15 % d'Agilité : chaque point d'Agilité vaut plus qu'ailleurs (environ 2,8 PA à distance avec le critique). Pied sûr apporte 3 % de toucher.",
     "Dans Forever, la Survie se bat aussi au corps à corps (Tranchant du prédateur, Frappes lacérantes) : le DPS de l'arme de mêlée compte un peu plus qu'en Maîtrise des bêtes ou en Précision.",
-    "Valeurs estimées à partir des règles connues ; réglez le DPS d'arme de mêlée selon la part de combat rapproché que vous jouez."]
+    "Valeurs estimées à partir des règles connues ; réglez le DPS d'arme de mêlée selon la part de combat rapproché que vous jouez."],
+  hpal: ["Les soins d'abord, puis l'Intelligence : le paladin vit sur sa réserve de mana et Illumination rend 50 % du coût d'un soin critique. J'estime 1 % de critique à 9 points de soins.",
+    "Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double. L'Esprit compte peu, Révérence ne garde que 30 % de la régénération en incantation.",
+    "Valeurs estimées à partir des règles connues ; aucun guide de Forever ne les chiffre encore."],
+  ppal: ["Unité : un point d'Endurance. La défense, l'esquive, la parade et le blocage évitent des coups ; le bouclier sacré et la Spécialisation Bouclier font du blocage une vraie source de mana.",
+    "Le toucher et l'Intelligence servent la menace et la réserve de mana ; montez-les si votre tank en manque. L'armure compte peu par point mais beaucoup au total.",
+    "Valeurs estimées à partir des règles connues."],
+  ret: ["L'arme à deux mains passe d'abord : Frappe sacrée, Sceau d'autorité et les coups blancs partent de ses dégâts, donc chaque point de DPS vaut au moins 14 PA. La Force donne 2 PA.",
+    "Champion de la Lumière donne des dégâts des sorts selon l'Intelligence, et les Sceaux en profitent : je compte un peu d'Intelligence et de dégâts des sorts. Le toucher compte jusqu'à 8 % contre un boss de raid.",
+    "Valeurs estimées à partir des règles connues."],
+  shock: ["Le Choc sacré joue le Horion sacré et les sorts du Sacré : les dégâts des sorts passent en premier. Champion de la Lumière ajoute des dégâts des sorts selon l'Intelligence, qui compte donc presque autant.",
+    "Toucher des sorts visé : 17 % contre un boss, dont 8 % par Précision divine (réglable dans « Toucher des talents »). Le critique nourrit Vengeance et Illumination.",
+    "Valeurs estimées ; la spé mélange mêlée et sorts, ajustez la Force si vous frappez beaucoup au corps à corps."],
+  disc: ["Les soins d'abord. Égide divine et Espoir renouvelé valorisent le critique ; Méditation garde 50 % de la régénération en incantation, d'où l'Esprit.",
+    "Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double. L'Intelligence donne mana et critique des sorts.",
+    "Valeurs estimées à partir des règles connues."],
+  hpri: ["Les soins d'abord. Direction spirituelle transforme 25 % de l'Esprit en soins : l'Esprit compte presque autant qu'un point de soins.",
+    "Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double. Le critique compte moins que pour un prêtre Discipline.",
+    "Valeurs estimées à partir des règles connues."],
+  spri: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss ; Focalisation de l'ombre en donne jusqu'à 5 %. Puis les dégâts des sorts.",
+    "Forme d'Ombre double le bonus des critiques d'Ombre : 1 % de critique vaut environ 9 points de dégâts des sorts. Direction spirituelle ajoute un peu de dégâts selon l'Esprit.",
+    "Valeurs estimées ; les dégâts d'Ombre seuls d'un objet sont comptés comme des dégâts des sorts."]
 };
 // Effets « Équipé » et « Utiliser » que les stats ne disent pas : mon estimation moyenne, par spé (Amélioration, Élémentaire, Restauration).
 const FXV = {
@@ -1099,7 +1136,7 @@ function mapStats(spec, raw) {
   if (role === 'melee' || role === 'tank' || role === 'ranged') {
     add('ap', n('ap') + (spec === 'cat' || spec === 'bear' ? n('fap') : 0) + (role === 'ranged' ? n('rap') : 0));
     add('crit', n('crit') + n('mcrit')); add('hit', n('hit'));
-    if (spec === 'enh') add('sd', n('sp') + n('sd') + n('dmag'));
+    if (spec === 'enh' || spec === 'ret') add('sd', n('sp') + n('sd') + n('dmag'));
   } else {
     add('crit', n('crit') + n('scrit')); add('hit', n('hit') + n('shit'));
     if (role === 'healer') add('heal', n('sp') + n('heal'));
@@ -1263,7 +1300,7 @@ const T0 = [
 const T0_BON = [[2, '+8 à toutes les résistances'], [3, '+18 dégâts et soins des sorts'], [4, "5 % de chances de désarmer l'attaquant en mêlée pendant 4 s"], [5, 'parfois +65 dégâts et soins des sorts pendant 10 s'], [6, '+8 mana toutes les 5 s']];
 const pctTxt = v => typeof v === 'number' ? num(v) + ' %' : v + ' %';
 function t0Src(t) {
-  return (t.mobs && t.boss === 'Monstres' ? `Butin de monstres : ${t.mobs}` : `Butin de ${t.boss} (${t.where}), ${pctTxt(t.wh)} selon Wowhead` + (t.mobs ? ` ; ${t.mobs}` : '')) + '.';
+  return (t.mobs && t.boss === 'Monstres' ? `Butin de monstres : ${t.mobs}` : `Butin de ${t.boss} (${t.where})${t.wh === '?' ? '' : `, ${pctTxt(t.wh)} selon Wowhead`}` + (t.mobs ? ` ; ${t.mobs}` : '')) + '.';
 }
 function t0Rec(t) { return { s: '', k: t.k, i: t.i, g: t.g, src: t0Src(t), x: 't0' }; }
 const ZONE_FR = { 'Blackrock Spire': 'Pic Rochenoire', Stratholme: 'Stratholme', Scholomance: 'Scholomance' };
@@ -1274,7 +1311,7 @@ function t0Of(spec) {
   const c = T0C[cls]; if (!c) return [];
   return c.rows.slice().sort((a, b) => SLOT_ORDER.indexOf(a.k) - SLOT_ORDER.indexOf(b.k)).map(r => r.boss === 'Monstres'
     ? { i: r.i, k: r.k, g: 'world', boss: 'Monstres', mobs: r.mobs, where: r.zones.split(', ').map(z => ZONE_FR[z] || z).join(', '), wh: '?', b: r.b, step: r.step }
-    : { i: r.i, k: r.k, g: r.g, boss: r.boss, where: GROUPS[r.g] || '', wh: r.wh, b: r.b, step: r.step });
+    : { i: r.i, k: r.k, g: r.g, boss: r.boss, where: GROUPS[r.g] || '', wh: r.wh != null ? r.wh : '?', b: r.b, step: r.step });
 }
 const allT0 = () => new Set([...T0.map(t => t.i), ...Object.values(T0C).flatMap(c => c.rows.map(r => r.i))]);
 function t0Bonus(spec) {
@@ -1294,7 +1331,7 @@ const iconStyle = (it, size) => {
   return ` style="--x:${it.ic % SP};--y:${Math.floor(it.ic / SP)}"`;
 };
 const qcls = o => o && o.item ? ' q' + o.item.q : '';
-function labelOf(spec, id) { return id === 'weapon' ? (CFG[spec].w.length === 1 && CFG[spec].w[0] === '2h' ? 'Arme à deux mains' : CFG[spec].dw ? 'Main droite' : 'Arme') : id === 'offhand' && CFG[spec].dw ? 'Main gauche (arme)' : id === 'relic' && SPEC_CLS[spec] === 'druid' ? 'Idole' : id === 'relic' ? 'Totem' : SLOT[id].label; }
+function labelOf(spec, id) { return id === 'weapon' ? (CFG[spec].w.length === 1 && CFG[spec].w[0] === '2h' ? 'Arme à deux mains' : CFG[spec].dw ? 'Main droite' : 'Arme') : id === 'offhand' && CFG[spec].dw ? 'Main gauche (arme)' : id === 'relic' && SPEC_CLS[spec] === 'druid' ? 'Idole' : id === 'relic' && SPEC_CLS[spec] === 'paladin' ? 'Libram' : id === 'relic' ? 'Totem' : id === 'ranged' && SPEC_CLS[spec] === 'priest' ? 'Baguette' : SLOT[id].label; }
 function shortSrc(o) {
   if (o.custom) return o.custom.o || 'Ajouté par vous';
   const r = o.rec, it = o.item;
@@ -1606,7 +1643,7 @@ function sharedMap(cls) {
   }
   return (optCache['shared:' + cls] = m);
 }
-const SHORT = { enh: 'Amélio', elem: 'Élém', resto: 'Resto', arms: 'Armes', fury: 'Fureur', prot: 'Protec', assa: 'Assa', combat: 'Combat', sub: 'Finesse', bal: 'Équi', cat: 'Félin', bear: 'Ours', rdru: 'Resto', bm: 'BM', mm: 'Préci', sv: 'Survie' };
+const SHORT = { enh: 'Amélio', elem: 'Élém', resto: 'Resto', arms: 'Armes', fury: 'Fureur', prot: 'Protec', assa: 'Assa', combat: 'Combat', sub: 'Finesse', bal: 'Équi', cat: 'Félin', bear: 'Ours', rdru: 'Resto', bm: 'BM', mm: 'Préci', sv: 'Survie', hpal: 'Sacré', ppal: 'Prot', ret: 'Vindicte', shock: 'Choc', disc: 'Disci', hpri: 'Sacré', spri: 'Ombre' };
 function sharedTag(spec, o) {
   if (!o.item) return '';
   const e = sharedMap(SPEC_CLS[spec])[o.id]; if (!e) return '';
@@ -1690,7 +1727,7 @@ const SLOT_WORDS = [
   [/^(doigt|finger)$/i, 'Finger'], [/^(bijou|trinket)$/i, 'Trinket'], [/^(deux mains|two-hand)$/i, 'Two-Hand'], [/^(une main|one-hand)$/i, 'One-Hand'],
   [/^(main droite|main hand)$/i, 'Main Hand'], [/^(main gauche|off hand)$/i, 'Off Hand'], [/^(tenu\(e\) en main gauche|tenu en main gauche|held in off-hand)$/i, 'Held In Off-hand'], [/^(relique|relic)$/i, 'Relic'], [/^(distance|ranged)$/i, 'Ranged'], [/^(armes de jet|thrown)$/i, 'Thrown']
 ];
-const TYPE_WORDS = { plaques: 'Plate', plate: 'Plate', arc: 'Bow', bow: 'Bow', fusil: 'Gun', gun: 'Gun', arbalète: 'Crossbow', crossbow: 'Crossbow', 'arme de jet': 'Thrown', thrown: 'Thrown', idole: 'Idol', idol: 'Idol', 'arme d\'hast': 'Polearm', polearm: 'Polearm', mailles: 'Mail', mail: 'Mail', cuir: 'Leather', leather: 'Leather', tissu: 'Cloth', cloth: 'Cloth', plaques: 'Plate', plate: 'Plate', bouclier: 'Shield', shield: 'Shield', masse: 'Mace', mace: 'Mace', hache: 'Axe', axe: 'Axe', 'bâton': 'Staff', staff: 'Staff', dague: 'Dagger', dagger: 'Dagger', 'arme de pugilat': 'Fist Weapon', 'fist weapon': 'Fist Weapon', 'épée': 'Sword', sword: 'Sword', totem: 'Totem' };
+const TYPE_WORDS = { plaques: 'Plate', plate: 'Plate', arc: 'Bow', bow: 'Bow', fusil: 'Gun', gun: 'Gun', arbalète: 'Crossbow', crossbow: 'Crossbow', 'arme de jet': 'Thrown', thrown: 'Thrown', idole: 'Idol', idol: 'Idol', 'arme d\'hast': 'Polearm', polearm: 'Polearm', mailles: 'Mail', mail: 'Mail', cuir: 'Leather', leather: 'Leather', tissu: 'Cloth', cloth: 'Cloth', plaques: 'Plate', plate: 'Plate', bouclier: 'Shield', shield: 'Shield', masse: 'Mace', mace: 'Mace', hache: 'Axe', axe: 'Axe', 'bâton': 'Staff', staff: 'Staff', dague: 'Dagger', dagger: 'Dagger', 'arme de pugilat': 'Fist Weapon', 'fist weapon': 'Fist Weapon', 'épée': 'Sword', sword: 'Sword', totem: 'Totem', libram: 'Libram', baguette: 'Wand', wand: 'Wand' };
 const nb = x => parseFloat(String(x).replace(/\s/g, '').replace(',', '.'));
 // Lit une infobulle (lignes de texte, français ou anglais) et rend un objet au format de items.json.
 function parseTooltip(lines, hint) {
@@ -1934,10 +1971,10 @@ function readImport(text) {
       r = { player: '', items: [{ tag: 'B', place: '', item: p.item, ench: p.ench, unread: p.unread, known: false }] };
     }
   }
-  const GAME_CLS = { SHAMAN: 'shaman', WARRIOR: 'warrior', ROGUE: 'rogue', DRUID: 'druid', HUNTER: 'hunter' };
+  const GAME_CLS = { SHAMAN: 'shaman', WARRIOR: 'warrior', ROGUE: 'rogue', DRUID: 'druid', HUNTER: 'hunter', PALADIN: 'paladin', PRIEST: 'priest' };
   if (r && !r.err && r.cls) {
     const c = GAME_CLS[String(r.cls).toUpperCase()];
-    if (!c) r = { err: `Ce personnage est de la classe ${r.cls} : le site ne couvre que le chaman, le guerrier, le voleur, le druide et le chasseur.` };
+    if (!c) r = { err: `Ce personnage est de la classe ${r.cls} : le site ne couvre que le chaman, le guerrier, le voleur, le druide, le chasseur, le paladin et le prêtre.` };
     else if (SPEC_CLS[ui.spec] !== c) { ui.spec = (ui.lastSpec && ui.lastSpec[c]) || CLASSES[c].specs[0]; setHash(); }
     ui.impSpecs = CLASSES[c || SPEC_CLS[ui.spec]].specs.slice();
   }
@@ -2123,7 +2160,7 @@ function t0Html(spec) {
 function render() {
   const spec = ui.spec, focusId = document.activeElement && document.activeElement.id;
   document.documentElement.dataset.spec = spec;
-  const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a' };
+  const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a', hpal: '#f5d76e', ppal: '#9fb6d6', ret: '#f58cba', shock: '#ffcf4d', disc: '#d8e3f0', hpri: '#fff1b8', spri: '#a982e8' };
   document.documentElement.dataset.cls = cls; document.documentElement.style.setProperty('--accent', CA[spec]);
   document.getElementById('classes').innerHTML = Object.entries(CLASSES).map(([c, x]) => `<button type="button" class="cls" data-act="cls" data-cls="${c}" id="cls-${c}" style="--cc:${x.color}"${c === cls ? ' aria-current="page"' : ''}>${x.n}</button>`).join('');
   document.getElementById('specs').innerHTML = classSpecs(spec).map(sp => `<button class="spec" type="button" data-act="spec" data-spec="${sp}" id="tab-${sp}" style="--tab:${CA[sp]}"${sp === spec ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SPEC_ICON[sp]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${SPECS[sp]}</b></button>`).join('');
@@ -2240,6 +2277,13 @@ function notesHtml(spec) {
     bm: ['<p>Les deux listes de wowtbc.gg misent sur une arme à distance rapide et l\'Agilité. Le familier et les faucons font une grosse part des dégâts : Furie libérée et Férocité comptent plus que l\'équipement.</p>', '<p>Le toucher se vise à 9 % contre un boss de raid ; sans Pied sûr, il vient tout entier de l\'équipement.</p>'],
     mm: ['<p>Visée minutieuse fait de l\'Intelligence de la puissance d\'attaque : les listes de wowtbc.gg gardent des pièces en mailles avec Intelligence et Agilité.</p>', '<p>Loup solitaire (+20 % de dégâts sans familier) change le style de jeu : sans familier, toute la valeur passe par vos tirs.</p>'],
     sv: ['<p>Réflexes éclair (+15 % d\'Agilité) fait de l\'Agilité la stat reine. Les listes de wowtbc.gg prennent une arme d\'hast ou un bâton à Agilité pour le corps à corps.</p>', '<p>Pied sûr donne 3 % de toucher : 6 % sur l\'équipement suffisent pour 9 %.</p>'],
+    hpal: ['<p>Pas de plafond de toucher pour les soins. Les listes misent sur l\'Intelligence et les soins ; la Lumière sacrée et l\'Éclair lumineux profitent du critique grâce à Illumination.</p>', '<p>Arme à une main avec bouclier ou objet tenu en main gauche, et un libram dans l\'emplacement de relique.</p>'],
+    ppal: ['<p>Tank à bouclier : la défense, l\'Endurance et le blocage d\'abord, puis un peu de toucher pour la menace (8 % contre un boss).</p>', '<p>Le T0.5 existe en version Protection (Âmeforge) : ConquestCapped la recommande presque entière.</p>'],
+    ret: ['<p>Arme à deux mains lente, Force et critique. Le toucher se vise à 8 % contre un boss de raid ; il n\'y a pas de talent de toucher en Vindicte.</p>', '<p>Le T0.5 Âmeforge existe en version Vindicte, distincte des versions Sacré et Protection.</p>'],
+    shock: ['<p>Le Choc sacré est une spé hybride propre à Forever : Horion sacré et sorts du Sacré, avec une arme à deux mains ou une arme et un bouclier.</p>', '<p>Toucher des sorts visé à 17 % contre un boss, dont 8 % par Précision divine. Seuls ConquestCapped, Frostyboost et wowtbc.gg proposent des listes pour cette spé.</p>'],
+    disc: ['<p>Un soin ne rate pas : pas de plafond de toucher. Les soins, l\'Intelligence et l\'Esprit d\'abord.</p>', '<p>Le T0.5 Vertueux existe en version soins et en version Ombre : prenez la version soins.</p>'],
+    hpri: ['<p>Un soin ne rate pas. Direction spirituelle fait de l\'Esprit une stat de soins : les pièces à Esprit gagnent en valeur.</p>', '<p>Arme à une main et objet tenu en main gauche, ou bâton, et une baguette.</p>'],
+    spri: ['<p>Toucher des sorts visé à 17 % contre un boss, dont 5 % par Focalisation de l\'ombre. Les listes prennent beaucoup de pièces de couture.</p>', '<p>Le T0.5 Vertueux a une version Ombre, différente de la version soins.</p>'],
     rdru: ['<p>Un soin ne rate pas : pas de plafond de toucher. Les soins passent en premier, puis l\'Esprit et l\'Intelligence pour tenir le mana.</p>', '<p>Les listes de wowtbc.gg combinent arme à une main et objet tenu en main gauche, ou bâton.</p>']
   }[spec];
   const ench = ENCH[spec] || {};
@@ -2807,7 +2851,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-6';
+const BUILD = '2026-11-30-7';
 async function start() {
   try {
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
