@@ -177,7 +177,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-2); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-3); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -234,6 +234,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .pick .nm { font-size: 15.5px; }
 .pick .src { font-size: 13px; }
 .tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.cite { display: inline-block; font-size: 11.5px; line-height: 1.4; padding: 0 5px; margin-right: 5px; border-radius: 3px; background: #2f3a1f; color: #c8e39a; border: 1px solid #55703a; white-space: nowrap; }
 .tag { font-size: 12px; line-height: 1.45; padding: 0 6px; border: 1px solid #4a4436; border-radius: 3px; color: var(--muted); white-space: nowrap; }
 .tag.bis { border-color: var(--accent); color: var(--accent); }
 .wh { font-size: 13px; color: var(--muted); padding: 3px 4px; }
@@ -633,6 +634,7 @@ const LISTS = {
   t: { name: 'wowtbc.gg', sub: 'pré-raid réaliste' },
   b: { name: 'ConquestCapped', sub: 'meilleur pré-raid' },
   r: { name: 'ConquestCapped', sub: 'pré-raid réaliste' },
+  f: { name: 'Frostyboost', sub: 'pré-raid' },
   c: { name: 'Claude', sub: 'selon les poids des stats' }
 };
 const hasList = (spec, p) => p === 'c' || Object.values(CAT[spec]).some(arr => arr.some(r => (r.p || '').includes(p)));
@@ -778,7 +780,7 @@ function activeSlots(spec) {
 }
 function listSelection(spec, p) {
   if (p === 'c') return optimize(spec);
-  const sel = {}, has = r => (r.p || '').includes(p), cat = CAT[spec];
+  const sel = {}, has = r => (r.p || '').includes(p) && (!r.fac || r.fac === state.fac), cat = CAT[spec];
   for (const s of SLOTS) {
     if (s.pair || s.key === 'weapon' || s.key === 'oh') continue;
     const r = (cat[s.key] || []).find(has); if (r) sel[s.id] = 'i' + r.i;
@@ -1128,7 +1130,7 @@ function optimize(spec) {
     if (best) sel[s.id] = best.key;
   }
   // Plusieurs départs (ma liste gloutonne et chaque liste des guides) pour ne pas rester coincé avant un palier de bonus de set.
-  const starts = [sel].concat(['w', 't', 'b', 'r'].map(p => fillSel(spec, listSelection(spec, p))));
+  const starts = [sel].concat(['w', 'x', 't', 'b', 'r', 'f'].map(p => fillSel(spec, listSelection(spec, p))));
   let bestSel = null, bestScore = -Infinity;
   for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
   return (optCache[ck] = bestSel);
@@ -1233,15 +1235,29 @@ function slotHtml(spec, id) {
     <button class="ic${qcls(o)}${o.item ? '' : ' empty'}" type="button" data-act="pick" data-slot="${id}" id="ic-${id}" data-tip="s:${id}"${iconStyle(o.item)}
       aria-haspopup="dialog" aria-expanded="${ui.open === id}" aria-label="Changer ${esc(label)}">${got ? '<span class="got-mark" aria-hidden="true">✓</span>' : ''}</button>
     <div class="txt"><span class="lbl">${label}</span>${nameHtml(o).replace(/<span class="fr">.*?<\/span>/, '').replace('class="name"', 'class="nm"')}
-      <span class="src">${dif ? diffBadge(dif) : ''}${esc(shortSrc(o))}</span>
+      <span class="src">${dif ? diffBadge(dif) : ''}${citeBadge(o)}${esc(shortSrc(o))}</span>
       ${worn ? wornGainHtml(spec, id, o) : `<label class="got"><input type="checkbox" id="got-${id}" data-got="${id}"${got ? ' checked' : ''}>${got ? 'Obtenu' : 'Obtenu ?'}</label>`}</div>
   </div>`;
 }
+// Sites qui choisissent la pièce dans une de leurs listes (Wowhead, wowtbc.gg, ConquestCapped, Frostyboost).
+function citeSites(r) {
+  if (!r) return [];
+  const p = r.p || '', out = [];
+  if (r.w || p.includes('w')) out.push('Wowhead');
+  if (/[xt]/.test(p)) out.push('wowtbc.gg');
+  if (/[br]/.test(p) || r.co) out.push('ConquestCapped');
+  if (p.includes('f')) out.push('Frostyboost');
+  return out;
+}
+const citeBadge = o => { const n = o && !o.custom ? citeSites(o.rec).length : 0; return n >= 2 ? `<span class="cite" title="Choisie par ${n} sources : ${esc(citeSites(o.rec).join(', '))}">${n} sources</span>` : ''; };
 function tagsHtml(o) {
   if (o.custom) return '<span class="tag">ajouté par vous</span>';
-  const r = o.rec, p = r.p || '', c = [];
+  const r = o.rec, p = r.p || '', c = [], cs = citeSites(r);
+  if (cs.length >= 2) c.push(`<span class="tag bis">cité par ${cs.length} sources</span>`);
   if (r.w) c.push(`<span class="tag${r.w === 'B' ? ' bis' : ''}">Wowhead ${RANK[r.w]}</span>`);
-  if (p.includes('t')) c.push('<span class="tag">wowtbc.gg</span>');
+  if (p.includes('x')) c.push('<span class="tag">wowtbc.gg meilleur</span>');
+  if (p.includes('t')) c.push('<span class="tag">wowtbc.gg réaliste</span>');
+  if (p.includes('f')) c.push('<span class="tag">Frostyboost</span>');
   if (p.includes('b')) c.push('<span class="tag">CC meilleur</span>');
   if (p.includes('r')) c.push('<span class="tag">CC réaliste</span>');
   if (r.co && !p.includes('b') && !p.includes('r')) c.push('<span class="tag">CC option</span>');
@@ -2040,7 +2056,7 @@ function render() {
   document.getElementById('todo').innerHTML = asMode('goal', () => todoHtml(spec));
   document.getElementById('notes').innerHTML = notesHtml(spec);
   document.getElementById('notes-title').textContent = 'Repères : ' + CLASSES[SPEC_CLS[spec]].n.toLowerCase() + ' ' + SPECS[spec];
-  document.getElementById('sources').innerHTML = (SOURCES[spec] || [['wowtbc.gg, liste ' + SPECS[spec], 'https://wowtbc.gg/warcraftforever/bis-list/' + WTBC[spec] + '/']]).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a></li>`).join('') +
+  document.getElementById('sources').innerHTML = (SOURCES[spec] || [['wowtbc.gg, liste ' + SPECS[spec], 'https://wowtbc.gg/warcraftforever/bis-list/' + WTBC[spec] + '/'], ['ConquestCapped, pré-raid ' + SPECS[spec], 'https://conquestcapped.com/guides/wow-forever/wow-forever-' + WTBC[spec] + '-bis/']]).concat([['Frostyboost, pré-raid de toutes les spés', 'https://frostyboost.com/fr/blog/guides/wow-forever-bis-list']]).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a></li>`).join('') +
     '<li>ConquestCapped (CC) est le site d\'un service de boost : seules ses listes d\'équipement sont reprises.</li>';
   document.getElementById('todo-block').hidden = false;
   document.getElementById('notes-block').hidden = false;
@@ -2684,7 +2700,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-2';
+const BUILD = '2026-11-30-3';
 async function start() {
   try {
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
