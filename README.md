@@ -1,6 +1,6 @@
 # BiS WoW Forever
 
-Planificateur de BiS pour WoW Forever : chaman, guerrier, voleur et druide (toutes les spés), talents, poids des stats, import depuis le jeu avec l'addon BisChamanExport.
+Planificateur de BiS pour WoW Forever : chaman, guerrier, voleur, druide et chasseur (toutes les spés), talents, poids des stats, import depuis le jeu avec l'addon BisChamanExport.
 
 Site : https://doomkann.github.io/bis-wow-forever/
 
