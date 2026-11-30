@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-12); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-13); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -627,6 +627,22 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .cmp-sum b { color: var(--ink); }
 .cmp-sum b.up { color: var(--good); } .cmp-sum b.down { color: #8ccaff; }
 @media (max-width: 720px) { .cmp-side { padding: 9px 10px; gap: 8px; } .cmp-side small { display: none; } .cmp-vs { padding: 0 8px; } }
+/* Choix de la classe : tuiles avec l'icône et la couleur de chaque classe */
+.classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin: 4px 0 14px; border-bottom: 0; }
+.cls { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left;
+  padding: 8px 10px; background: var(--navbg); border: 1px solid var(--navedge); border-radius: 4px; color: #c3cfdf; box-shadow: none; position: relative; overflow: hidden; transition: border-color .15s, background .15s; }
+.cls img { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .6); filter: saturate(.75) brightness(.85); transition: filter .15s; }
+.cls span { font: 700 13px/1.15 var(--font-body); letter-spacing: .07em; text-transform: uppercase; }
+.cls small { font-size: 11.5px; color: #7d8aa0; letter-spacing: 0; text-transform: none; }
+.cls::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--cc); opacity: .35; transition: opacity .15s; }
+.cls:hover { border-color: color-mix(in srgb, var(--cc) 60%, var(--navedge)); background: #13223a; color: #fff; }
+.cls:hover img { filter: none; }
+.cls:hover::after { opacity: .8; }
+.cls[aria-current="page"] { background: linear-gradient(color-mix(in srgb, var(--cc) 22%, #0f1b2e), #0f1b2e); border-color: var(--cc); color: var(--cc); box-shadow: 0 0 0 1px var(--cc), 0 0 16px color-mix(in srgb, var(--cc) 35%, transparent); }
+.cls[aria-current="page"] img { filter: none; }
+.cls[aria-current="page"] small { color: #c9d3e0; }
+.cls[aria-current="page"]::after { opacity: 1; height: 4px; }
+@media (max-width: 720px) { .classes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .cls span { font-size: 12px; letter-spacing: .05em; } .cls { padding: 6px 8px; column-gap: 7px; } .cls small { display: none; } }
 </style>
 </head>
 <body>
@@ -2273,7 +2289,7 @@ function render() {
   document.documentElement.dataset.spec = spec;
   const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a', hpal: '#f5d76e', ppal: '#9fb6d6', ret: '#f58cba', shock: '#ffcf4d', disc: '#d8e3f0', hpri: '#fff1b8', spri: '#a982e8' };
   document.documentElement.dataset.cls = cls; document.documentElement.style.setProperty('--accent', CA[spec]);
-  document.getElementById('classes').innerHTML = Object.entries(CLASSES).map(([c, x]) => `<button type="button" class="cls" data-act="cls" data-cls="${c}" id="cls-${c}" style="--cc:${x.color}"${c === cls ? ' aria-current="page"' : ''}>${x.n}</button>`).join('');
+  document.getElementById('classes').innerHTML = Object.entries(CLASSES).map(([c, x]) => `<button type="button" class="cls" data-act="cls" data-cls="${c}" id="cls-${c}" style="--cc:${x.color}"${c === cls ? ' aria-current="page"' : ''}><img src="https://wow.zamimg.com/images/wow/icons/medium/classicon_${c}.jpg" alt="" width="30" height="30"><span>${x.n}</span><small>${x.specs.length} spés</small></button>`).join('');
   document.getElementById('specs').innerHTML = classSpecs(spec).map(sp => `<button class="spec" type="button" data-act="spec" data-spec="${sp}" id="tab-${sp}" style="--tab:${CA[sp]}"${sp === spec ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SPEC_ICON[sp]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${SPECS[sp]}</b></button>`).join('');
   TAL = TALS[cls] || TAL; TREE_NAMES = TAL.trees || TREE_NAMES;
   document.getElementById('tal-view').style.setProperty('--tsheet', `url(${TAL.sheet || 'talents.webp'}?v=${BUILD})`);
@@ -3018,7 +3034,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-12';
+const BUILD = '2026-11-30-13';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
