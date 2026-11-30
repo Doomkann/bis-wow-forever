@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-11); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-12); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -504,7 +504,7 @@ body { font: 400 15px/1.45 var(--font-body); letter-spacing: -.005em; -webkit-fo
 .list-btn { border-radius: 3px; background: transparent; border-color: #343946; font-size: 13.5px; font-weight: 500; padding: 6px 12px; }
 .list-btn small { font-size: 12px; }
 .list-btn[aria-pressed="true"] { background: var(--frame-2); color: var(--ink); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
-.listbar > span, .modebar > span:first-child { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; }
+.listbar > span:first-child, .modebar > span:first-child { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; }
 /* Feuille et cartes : aplats sombres, filets fins */
 .doll { background: var(--frame); box-shadow: none; border: 1px solid var(--edge); border-radius: 4px; }
 .card { background: var(--bg); border: 1px solid var(--edge); border-radius: 3px; }
@@ -604,6 +604,29 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .account .acc-form [data-mode="closed"] { position: absolute; top: 6px; right: 8px; padding: 2px 6px; }
 .account .acc-form .acc-msg { font-size: 12.5px; }
 @media (max-width: 720px) { .account { position: relative; top: 0; right: 0; justify-content: flex-start; margin: -8px 0 14px; max-width: none; } .account .acc-form { right: auto; left: 0; width: min(300px, 92vw); } .views { overflow-x: auto; flex-wrap: nowrap; } .view { white-space: nowrap; padding: 9px 12px; } }
+/* Liste visée contre porté : deux côtés bien distincts */
+.modebar { display: grid; grid-template-columns: 1fr; gap: 8px; padding-top: 16px; }
+.compare { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 0; border: 1px solid var(--navedge); border-radius: 4px; overflow: hidden; background: #0d1119; }
+.cmp-side { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: transparent; border: 0; cursor: pointer; color: #9aa6b6; text-align: left; transition: background .15s; }
+.cmp-side b { display: block; font: 700 13.5px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .08em; }
+.cmp-side small { display: block; font-size: 12.5px; color: #7d8796; margin-top: 2px; }
+.cmp-side em { font-style: normal; font-size: 11.5px; padding: 1px 6px; border-radius: 9px; background: rgb(255 255 255 / .12); margin-left: 4px; vertical-align: 1px; }
+.cmp-side:hover { background: rgb(255 255 255 / .04); color: #dfe6ef; }
+.cmp-ic { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid currentColor; position: relative; }
+.cmp-side.goal .cmp-ic::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: currentColor; }
+.cmp-side.worn .cmp-ic { border-radius: 4px; }
+.cmp-side.worn .cmp-ic::after { content: ''; position: absolute; left: 5px; right: 5px; top: 3px; bottom: 3px; border: 2px solid currentColor; border-top-width: 5px; border-radius: 2px; }
+.cmp-side.goal[aria-pressed="true"] { background: linear-gradient(90deg, rgb(242 181 68 / .22), rgb(242 181 68 / .06)); color: #ffd27a; box-shadow: inset 3px 0 0 var(--gold); }
+.cmp-side.goal[aria-pressed="true"] small { color: #d9c08a; }
+.cmp-side.worn { justify-content: flex-end; text-align: right; flex-direction: row-reverse; }
+.cmp-side.worn[aria-pressed="true"] { background: linear-gradient(270deg, rgb(20 142 255 / .25), rgb(20 142 255 / .06)); color: #8ccaff; box-shadow: inset -3px 0 0 var(--bnet); }
+.cmp-side.worn[aria-pressed="true"] small { color: #9dbbe0; }
+.cmp-vs { display: grid; place-items: center; padding: 0 14px; font: 800 13px/1 var(--font-body); letter-spacing: .1em; color: #c9d3e0; background: #141b28; border-left: 1px solid var(--navedge); border-right: 1px solid var(--navedge); }
+.cmp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cmp-sum { font-size: 13.5px; color: var(--muted); margin-right: auto; }
+.cmp-sum b { color: var(--ink); }
+.cmp-sum b.up { color: var(--good); } .cmp-sum b.down { color: #8ccaff; }
+@media (max-width: 720px) { .cmp-side { padding: 9px 10px; gap: 8px; } .cmp-side small { display: none; } .cmp-vs { padding: 0 8px; } }
 </style>
 </head>
 <body>
@@ -1737,13 +1760,25 @@ function sharedHtml() {
 
 /* ---------- équipement porté ---------- */
 function modebarHtml(spec) {
-  const n = Object.keys(state.sp[spec].worn || {}).length;
-  return `<span>Feuille</span><div class="seg" role="group" aria-label="Feuille affichée">
-    <button type="button" data-act="mode" data-mode="goal" id="mode-goal" aria-pressed="${ui.mode === 'goal'}">Liste visée</button>
-    <button type="button" data-act="mode" data-mode="worn" id="mode-worn" aria-pressed="${ui.mode === 'worn'}">Porté aujourd'hui${n ? ` <small>(${n})</small>` : ''}</button></div>
-    <button class="btn" type="button" data-act="import-open" id="import-open" aria-expanded="${!!ui.importOpen}">⇩ Importer depuis le jeu</button>
-    <button class="btn quiet" type="button" data-act="addon-dl" id="addon-dl-top" title="L'addon BiS Chaman Export pour WoW Forever">Récupérer l'addon</button>
-    <span class="hint">${ui.mode === 'worn' ? 'Notez ce que votre chaman porte : les stats et le classement des pièces partent de là.' : 'Les pièces que vous visez, cochées une fois obtenues.'}</span>`;
+  const n = Object.keys(state.sp[spec].worn || {}).length, goal = ui.mode === 'goal';
+  let cmp = '';
+  if (n) {
+    const w = W(spec), gs = asMode('goal', () => curSel(spec)), ws = asMode('worn', () => curSel(spec));
+    const two = asMode('goal', () => twoHanded(spec)), slots = slotsOf(spec).filter(s => !(s.id === 'offhand' && two) && gs[s.id]);
+    const same = slots.filter(s => ws[s.id] === gs[s.id]).length;
+    const diff = scoreSel(spec, fillSel(spec, gs), w).score - scoreSel(spec, ws, w).score;
+    cmp = `<span class="cmp-sum"><b>${same}</b> pièce${same > 1 ? 's' : ''} sur ${slots.length} de la liste visée déjà portée${same > 1 ? 's' : ''}${Math.abs(diff) >= 1 ? ` · écart de valeur : <b class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : '−'}${Math.round(Math.abs(diff))}</b> ${esc(W_UNIT[spec])} ${diff > 0 ? 'à gagner' : 'en faveur du porté'}` : ''}</span>`;
+  } else cmp = `<span class="cmp-sum">Importez ou notez votre équipement porté pour le comparer à la liste visée.</span>`;
+  return `<div class="compare" role="group" aria-label="Feuille affichée : liste visée ou équipement porté">
+      <button type="button" class="cmp-side goal" data-act="mode" data-mode="goal" id="mode-goal" aria-pressed="${goal}">
+        <span class="cmp-ic" aria-hidden="true"></span><span><b>Liste visée</b><small>ce que vous voulez obtenir</small></span></button>
+      <span class="cmp-vs" aria-hidden="true">VS</span>
+      <button type="button" class="cmp-side worn" data-act="mode" data-mode="worn" id="mode-worn" aria-pressed="${!goal}">
+        <span class="cmp-ic" aria-hidden="true"></span><span><b>Porté aujourd'hui${n ? ` <em>${n}</em>` : ''}</b><small>ce que vous portez en jeu</small></span></button>
+    </div>
+    <div class="cmp-tools">${cmp}
+      <button class="btn" type="button" data-act="import-open" id="import-open" aria-expanded="${!!ui.importOpen}">⇩ Importer depuis le jeu</button>
+      <button class="btn quiet" type="button" data-act="addon-dl" id="addon-dl-top" title="L'addon BiS Chaman Export pour WoW Forever">Récupérer l'addon</button></div>`;
 }
 function wornbarHtml(spec) {
   const st = state.sp[spec], nGot = Object.keys(st.got).length;
@@ -2983,7 +3018,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-11';
+const BUILD = '2026-11-30-12';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
