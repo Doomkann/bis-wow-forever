@@ -2505,7 +2505,7 @@ document.addEventListener('contextmenu', e => { const el = e.target.closest('[da
 document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('[data-act="tal"]'); if (el && (e.key === 'Backspace' || e.key === 'Delete' || e.key === '-')) { e.preventDefault(); talClick(+el.dataset.id, -1); } });
 addEventListener('resize', () => { if (ui.view === 'tal') drawLinks(); });
 /* ---------- comptes et sauvegarde en ligne (Supabase) ---------- */
-const SUPA_URL = '__SUPA_URL__', SUPA_KEY = '__SUPA_KEY__';
+const SUPA_URL = 'https://acfmvvnrwnzfhyduycij.supabase.co', SUPA_KEY = 'sb_publishable_ZnPVR7xO_lm-TdUsHe_veA_d_VIfwqo';
 let supa = null, me, myPseudo = '', acc = { mode: 'closed', msg: '', busy: false, recovery: false }, friends = null;
 const accEl = () => document.getElementById('account');
 function queueWrite() {
