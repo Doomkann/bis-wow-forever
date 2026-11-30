@@ -178,7 +178,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-5); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-6); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1005,6 +1005,8 @@ const W_DEF = {
   mm: { dps: 16, mdps: 1, agi: 2.4, int: 1.1, ap: 1, crit: 24, hit: 22, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 9, thit: 0 },
   sv: { dps: 13, mdps: 4, agi: 2.8, str: 0.3, int: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, haste: 16, mp5: 1, sta: 0.15, cap: 9, thit: 3 }
 };
+// ShadowPanther (shadowpanther.net), valeurs AEP PvE du 19/11/2026 : Agi 1, For 0,55, PA 0,55, crit 13, toucher 10 (en Agilité), ramenées à 1 PA.
+const SP_AEP = { agi: 1.82, str: 1, ap: 1, crit: 23.6, hit: 18.2 };
 const W_UNIT = { enh: "points de puissance d'attaque", elem: 'points de dégâts des sorts', resto: 'points de soins', arms: "points de puissance d'attaque", fury: "points de puissance d'attaque",
   prot: "points d'Endurance", assa: "points de puissance d'attaque", combat: "points de puissance d'attaque", sub: "points de puissance d'attaque", bal: 'points de dégâts des sorts',
   cat: "points de puissance d'attaque", bear: "points d'Endurance", rdru: 'points de soins',
@@ -2065,7 +2067,8 @@ function epViewHtml0(spec, base) {
     <section class="card epw"><h2>Poids des stats : ${esc(SPECS[spec])}</h2>
       <p class="hint">Valeur d'un point de chaque stat, en ${W_UNIT[spec]}. Changez un chiffre : le classement, les scores et ma liste se recalculent.</p>
       <div class="wgrid">${inputs}</div>
-      <p style="margin-top:8px"><button class="btn" type="button" data-act="ep-reset"${changed ? '' : ' disabled'}>Revenir à mes valeurs</button></p>
+      <p style="margin-top:8px"><button class="btn" type="button" data-act="ep-reset"${changed ? '' : ' disabled'}>Revenir à mes valeurs</button>${SPEC_CLS[spec] === 'rogue' ? ` <button class="btn" type="button" data-act="ep-sp" title="Valeurs AEP de ShadowPanther (19 novembre 2026), converties en puissance d'attaque">Poids de ShadowPanther</button>` : ''}</p>
+      ${SPEC_CLS[spec] === 'rogue' ? `<p class="hint" style="margin-top:6px">ShadowPanther, le site de référence des voleurs, note les pièces en points d'Agilité (AEP). Ses valeurs PvE du 19 novembre : Force et PA 0,55 Agilité, 1 % de critique 13 Agilité, 1 % de toucher 10 Agilité. Converties en PA : Agilité 1,82, critique 23,6, toucher 18,2. Ses tableaux ne vont pour l'instant que jusqu'au niveau 40.</p>` : ''}
       ${buffsHtml(spec, false)}
       <details class="why"><summary>Pourquoi ces valeurs</summary>${W_WHY[spec].map(p => `<p>${esc(p)}</p>`).join('')}
         <p>Les effets « Équipé » et « Utiliser » (procs, bijoux, totems) ont une valeur moyenne estimée à la main, affichée « effet estimé ». Les bonus des sets T0 et T0.5 sont comptés dans le score d'un ensemble, pas dans la valeur d'une pièce seule. Ni enchantements, ni buffs.</p></details>
@@ -2546,6 +2549,7 @@ document.addEventListener('click', e => {
   else if (a === 'my-del-ok') { const i = ui.delPending; ui.delPending = null; if (i != null) { const m = mine(ui.spec).splice(i, 1)[0]; ui.listMsg = m ? `Liste « ${m.n} » supprimée.` : ''; touch(); } }
   else if (a === 'my-del-no') { ui.delPending = null; render(); }
   else if (a === 'ep-reset') { S().ep = {}; touch(); }
+  else if (a === 'ep-sp') { S().ep = Object.assign({}, S().ep, SP_AEP); touch(); }
   else if (a === 'del') {
     const st = S(), id = el.dataset.slot;
     st.custom[id] = (st.custom[id] || []).filter(c => c.k !== el.dataset.key);
@@ -2803,7 +2807,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-5';
+const BUILD = '2026-11-30-6';
 async function start() {
   try {
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
