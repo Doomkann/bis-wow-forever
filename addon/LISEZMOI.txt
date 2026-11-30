@@ -1,0 +1,17 @@
+BiS Chaman Export, pour WoW Forever
+
+Installation
+1. Fermez le jeu.
+2. Copiez le dossier « BisChamanExport » dans :
+   World of Warcraft\_forever_\Interface\AddOns\
+3. Lancez le jeu. Si l'addon apparaît « périmé » dans la liste des addons,
+   cochez « Charger les addons périmés ».
+
+Utilisation
+1. Hors combat, tapez /bisexport dans le chat.
+2. Une fenêtre s'ouvre avec un texte déjà sélectionné : Ctrl+C (Cmd+C sur Mac).
+3. Sur le site, cliquez « Importer depuis le jeu » et collez.
+
+L'addon lit les pièces que vous portez et les pièces équipables de vos sacs
+(identifiant, nom, qualité, niveau d'objet et texte de l'infobulle).
+Il n'envoie rien sur Internet : il affiche seulement un texte à copier.

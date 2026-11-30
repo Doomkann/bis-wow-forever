@@ -1,0 +1,144 @@
+-- BiS Chaman Export : copie vos pièces équipées et celles de vos sacs
+-- sous forme de texte à coller dans le site « BiS Chaman WoW Forever ».
+-- Rien n'est envoyé nulle part : l'addon affiche un texte, vous le copiez.
+
+local VERSION = 1
+local SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
+local SKIP_LOC = { INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_TABARD = true, INVTYPE_BODY = true, INVTYPE_AMMO = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, [""] = true }
+
+local GetItemInfoX = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetNumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+local GetBagLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+
+local scan = CreateFrame("GameTooltip", "BisChamanScanTip", nil, "GameTooltipTemplate")
+scan:SetOwner(WorldFrame, "ANCHOR_NONE")
+
+local function clean(s)
+  if type(s) ~= "string" then return nil end
+  s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", "")
+  s = s:gsub("[\r\n]+", " "):gsub("%^", " "):gsub("|", "/")
+  s = s:gsub("^%s+", ""):gsub("%s+$", "")
+  return s
+end
+
+local function isGreen(r, g, b)
+  return r and g and b and r < 0.3 and g > 0.8 and b < 0.3
+end
+
+-- Lignes de l'infobulle : { drapeau, texte }. Drapeau "g" pour une ligne verte, "w" sinon.
+local function tooltipLines(kind, a, b)
+  local out = {}
+  if C_TooltipInfo then
+    local ok, data = pcall(function()
+      if kind == "inv" then return C_TooltipInfo.GetInventoryItem("player", a) end
+      return C_TooltipInfo.GetBagItem(a, b)
+    end)
+    if ok and data and data.lines then
+      for _, l in ipairs(data.lines) do
+        local okL, L = pcall(clean, l.leftText)
+        local okR, R = pcall(clean, l.rightText)
+        L = okL and L or nil; R = okR and R or nil
+        if L and L ~= "" then
+          local c = l.leftColor
+          local flag = (c and isGreen(c.r, c.g, c.b)) and "g" or "w"
+          out[#out + 1] = { flag, (R and R ~= "") and (L .. "\t" .. R) or L }
+        end
+      end
+      if #out > 0 then return out end
+    end
+  end
+  scan:ClearLines()
+  if kind == "inv" then scan:SetInventoryItem("player", a) else scan:SetBagItem(a, b) end
+  for i = 1, scan:NumLines() do
+    local left, right = _G["BisChamanScanTipTextLeft" .. i], _G["BisChamanScanTipTextRight" .. i]
+    local L = left and clean(left:GetText())
+    local R = right and right:IsShown() and clean(right:GetText())
+    if L and L ~= "" then
+      local r, g, bb = left:GetTextColor()
+      out[#out + 1] = { isGreen(r, g, bb) and "g" or "w", (R and R ~= "") and (L .. "\t" .. R) or L }
+    end
+  end
+  return out
+end
+
+local function itemBlock(buf, tag, place, link, kind, a, b)
+  local id = link and link:match("item:(%d+)")
+  if not id then return end
+  local name, _, quality, ilvl, _, _, _, _, equipLoc = GetItemInfoX(link)
+  if tag == "B" and (not equipLoc or SKIP_LOC[equipLoc]) then return end
+  buf[#buf + 1] = table.concat({ tag, place, id, quality or "", ilvl or "", equipLoc or "", clean(name) or "" }, "^")
+  for _, l in ipairs(tooltipLines(kind, a, b)) do
+    buf[#buf + 1] = "T^" .. l[1] .. "^" .. l[2]
+  end
+end
+
+local function buildExport()
+  local _, class = UnitClass("player")
+  local buf = { table.concat({ "BISCHAMAN", VERSION, GetLocale(), class or "", UnitLevel("player") or "", clean(UnitName("player")) or "" }, "^") }
+  for _, slot in ipairs(SLOTS) do
+    itemBlock(buf, "E", slot, GetInventoryItemLink("player", slot), "inv", slot)
+  end
+  for bag = 0, 4 do
+    local n = GetNumSlots and GetNumSlots(bag) or 0
+    for slot = 1, (n or 0) do
+      itemBlock(buf, "B", bag .. "." .. slot, GetBagLink(bag, slot), "bag", bag, slot)
+    end
+  end
+  return table.concat(buf, "\n")
+end
+
+local frame
+local function showFrame(text)
+  if not frame then
+    local ok, f = pcall(CreateFrame, "Frame", "BisChamanExportFrame", UIParent, "BasicFrameTemplateWithInset")
+    if not ok or not f then f = CreateFrame("Frame", "BisChamanExportFrame", UIParent, "BackdropTemplate") end
+    f:SetSize(560, 420); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    if f.SetBackdrop and not f.TitleBg then
+      f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 32, edgeSize = 32, insets = { left = 8, right = 8, top = 8, bottom = 8 } })
+    end
+    local title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    title:SetPoint("TOP", 0, -6); title:SetText("BiS Chaman : Ctrl+C puis collez dans le site")
+    local hint = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    hint:SetPoint("TOPLEFT", 16, -30); hint:SetPoint("RIGHT", -16, 0); hint:SetJustifyH("LEFT")
+    hint:SetText("Le texte est déjà sélectionné. Ctrl+C (Cmd+C sur Mac), puis « Importer depuis le jeu » sur le site.")
+    local sf = CreateFrame("ScrollFrame", "BisChamanExportScroll", f, "UIPanelScrollFrameTemplate")
+    sf:SetPoint("TOPLEFT", 16, -50); sf:SetPoint("BOTTOMRIGHT", -34, 44)
+    local eb = CreateFrame("EditBox", nil, sf)
+    eb:SetMultiLine(true); eb:SetMaxLetters(0); eb:SetAutoFocus(false)
+    eb:SetFontObject(ChatFontNormal); eb:SetWidth(500)
+    eb:SetScript("OnEscapePressed", function() f:Hide() end)
+    eb:SetScript("OnTextChanged", function(self, user) if user then self:SetText(f.text or ""); self:HighlightText() end end)
+    sf:SetScrollChild(eb)
+    f.eb = eb
+    local close = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    close:SetSize(110, 24); close:SetPoint("BOTTOMRIGHT", -16, 12); close:SetText(CLOSE or "Fermer")
+    close:SetScript("OnClick", function() f:Hide() end)
+    local again = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    again:SetSize(150, 24); again:SetPoint("RIGHT", close, "LEFT", -8, 0); again:SetText("Relire l'équipement")
+    again:SetScript("OnClick", function() SlashCmdList.BISCHAMAN("") end)
+    tinsert(UISpecialFrames, "BisChamanExportFrame")
+    frame = f
+  end
+  frame.text = text
+  frame.eb:SetText(text)
+  frame:Show()
+  frame.eb:SetFocus()
+  frame.eb:HighlightText()
+end
+
+SLASH_BISCHAMAN1 = "/bisexport"
+SLASH_BISCHAMAN2 = "/bischaman"
+SlashCmdList.BISCHAMAN = function()
+  if InCombatLockdown and InCombatLockdown() then
+    print("|cffd9b45aBiS Chaman|r : sortez du combat pour exporter votre équipement.")
+    return
+  end
+  local ok, text = pcall(buildExport)
+  if not ok then
+    print("|cffd9b45aBiS Chaman|r : l'export a échoué (" .. tostring(text) .. ").")
+    return
+  end
+  showFrame(text)
+end

@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: BiS Chaman Export
+## Notes: Exporte vos pièces équipées et celles de vos sacs vers le site BiS Chaman. Tapez /bisexport.
+## Notes-frFR: Exporte vos pièces équipées et celles de vos sacs vers le site BiS Chaman. Tapez /bisexport.
+## Author: Claude
+## Version: 1.0
+
+BisChamanExport.lua
