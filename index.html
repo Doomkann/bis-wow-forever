@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-10); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-11); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -586,11 +586,30 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .buffs[open] > .buffgrid { background: #0c1422; border: 1px solid var(--navedge); border-top: 0; margin: 0; padding: 10px 12px; }
 .buffs[open] > .r, .buffs[open] > .hint { background: #0c1422; border: 1px solid var(--navedge); border-top: 0; margin: 0; padding: 4px 12px 8px; }
 .buffs[open] > .hint { border-radius: 0 0 4px 4px; }
+/* Compte en haut à droite, comme sur les sites Blizzard */
+.top .wrap { position: relative; }
+.account { position: absolute; top: 26px; right: 18px; z-index: 30; padding: 0; display: flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; max-width: 60%; }
+.acc-btn { display: inline-flex; align-items: center; gap: 9px; background: linear-gradient(#1a8cff, var(--bnet-d)); color: #fff; border: 0; border-radius: 3px; padding: 8px 16px 8px 10px; font: 700 12.5px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2); }
+.acc-btn:hover { background: linear-gradient(#3aa0ff, #0f6fd6); }
+.acc-av { width: 18px; height: 18px; border-radius: 50%; background: rgb(255 255 255 / .9); -webkit-mask: radial-gradient(circle at 50% 36%, #000 26%, transparent 27%), radial-gradient(ellipse 60% 42% at 50% 100%, #000 98%, transparent 100%); mask: radial-gradient(circle at 50% 36%, #000 26%, transparent 27%), radial-gradient(ellipse 60% 42% at 50% 100%, #000 98%, transparent 100%); }
+.acc-av.on { background: var(--bnet); }
+.acc-who { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; background: var(--navbg); border: 1px solid var(--navedge); border-radius: 3px; font-size: 13.5px; }
+.account .btn.quiet { font-size: 12.5px; padding: 4px 8px; }
+.account > .acc-msg { position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+.account .acc-form { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; background: #0f1520; border: 1px solid var(--navedge); border-radius: 4px; box-shadow: 0 14px 40px rgb(0 0 0 / .6); }
+.account .acc-form label { display: grid; gap: 4px; }
+.account .acc-form input { min-width: 0; width: 100%; padding: 7px 9px; }
+.account .acc-form .btn.primary { background: linear-gradient(#1a8cff, var(--bnet-d)); border-color: var(--bnet-d); color: #fff; padding: 8px 12px; }
+.account .acc-form .btn.quiet { text-align: left; padding: 2px 0; color: #8fb4dd; }
+.account .acc-form [data-mode="closed"] { position: absolute; top: 6px; right: 8px; padding: 2px 6px; }
+.account .acc-form .acc-msg { font-size: 12.5px; }
+@media (max-width: 720px) { .account { position: relative; top: 0; right: 0; justify-content: flex-start; margin: -8px 0 14px; max-width: none; } .account .acc-form { right: auto; left: 0; width: min(300px, 92vw); } .views { overflow-x: auto; flex-wrap: nowrap; } .view { white-space: nowrap; padding: 9px 12px; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
+    <div class="account" id="account"></div>
     <h1>BiS, WoW Forever</h1>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
@@ -609,7 +628,6 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
         </div>
       </div>
     </div>
-    <div class="account" id="account"></div>
   </div>
 </header>
 
@@ -2866,12 +2884,12 @@ function renderAccount() {
     el.innerHTML = acc.mode === 'pseudo'
       ? `<form class="acc-form" data-form="acc-pseudo"><label>Pseudo visible par les amis <input name="n" maxlength="24" required value="${esc(myPseudo)}" autocomplete="nickname"></label>
          <button class="btn primary" type="submit">OK</button><button class="btn" type="button" data-act="acc-mode" data-mode="in">Annuler</button>${msg}</form>`
-      : `<span class="acc-who">Connecté : <b>${esc(myPseudo)}</b></span>
+      : `<span class="acc-who"><span class="acc-av on" aria-hidden="true"></span><b>${esc(myPseudo)}</b></span>
          <button class="btn quiet" type="button" data-act="acc-mode" data-mode="pseudo">Changer de pseudo</button>
          <button class="btn quiet" type="button" data-act="acc-out">Se déconnecter</button>${msg}`;
     return;
   }
-  if (acc.mode === 'closed') { el.innerHTML = `<button class="btn primary" type="button" data-act="acc-mode" data-mode="in">Se connecter</button><span class="acc-msg">pour garder vos listes sur tous vos appareils et voir celles des amis.</span>${msg}`; return; }
+  if (acc.mode === 'closed') { el.innerHTML = `<button class="acc-btn" type="button" data-act="acc-mode" data-mode="in" title="Gardez vos listes sur tous vos appareils et voyez celles des amis"><span class="acc-av" aria-hidden="true"></span>Se connecter</button>${msg}`; return; }
   const up = acc.mode === 'up', reset = acc.mode === 'reset';
   el.innerHTML = `<form class="acc-form" data-form="acc-${reset ? 'reset' : up ? 'up' : 'in'}">
     ${up ? `<label>Pseudo <input name="n" maxlength="24" required autocomplete="nickname"></label>` : ''}
@@ -2965,7 +2983,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-10';
+const BUILD = '2026-11-30-11';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
