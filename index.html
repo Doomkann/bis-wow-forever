@@ -178,7 +178,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-4); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-5); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -522,6 +522,29 @@ footer { background: #08090c; }
 .tip { font-size: 13.5px; border-radius: 3px; }
 .account { font-size: 13.5px; }
 footer li, footer p { font-size: 14px; }
+.lists-toggle { display: inline-flex; align-items: center; gap: 10px; background: var(--frame); border: 1px solid #343946; border-radius: 3px; padding: 7px 12px; cursor: pointer; color: var(--ink); font-size: 14px; }
+.lists-toggle:hover { border-color: #5a606e; }
+.lists-toggle .k { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.lists-toggle b { font-weight: 600; }
+.lists-toggle .chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.lists-toggle[aria-expanded="true"] { border-color: var(--gold); }
+.lists-toggle[aria-expanded="true"] .chev { transform: rotate(-135deg) translate(-2px, 0); }
+.lists-panel { flex-basis: 100%; background: var(--frame); border: 1px solid var(--edge); border-radius: 3px; padding: 14px 16px; display: grid; gap: 14px; }
+.lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 18px; }
+.lgrp h4 { font: 600 11.5px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: .09em; color: var(--gold); margin: 0 0 7px; }
+.lgrp .lbtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lgrp.wide { border-top: 1px solid var(--edge); padding-top: 12px; }
+.lgrp .friends-box { margin-top: 6px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: 0 0 6px 4px; transition: transform .15s; }
+details.fold[open] > summary::after { transform: rotate(-135deg); margin: 6px 0 0 4px; }
+details.fold > summary:hover h2 { color: var(--gold); }
+details.fold > summary h2 { margin-bottom: 0; }
+details.fold { border-top: 1px solid var(--edge); padding: 18px 0 4px; margin-top: 10px; }
+details.fold[open] > summary { margin-bottom: 10px; }
+details.fold > summary h2::after { display: none !important; }
+details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -563,23 +586,23 @@ footer li, footer p { font-size: 14px; }
   </div>
   <div id="tal-view" hidden></div>
   <div id="ep-view" hidden></div>
-  <section class="block" id="todo-block" hidden>
-    <h2>Reste à obtenir</h2>
+  <details class="block fold" id="todo-block" hidden open>
+    <summary><h2>Reste à obtenir</h2></summary>
     <p class="hint">Les pièces choisies que vous n'avez pas encore cochées, regroupées par endroit.</p>
     <div class="todo" id="todo"></div>
-  </section>
-  <section class="block" id="shared-block">
-    <h2>Pièces partagées entre vos spés</h2>
+  </details>
+  <details class="block fold" id="shared-block">
+    <summary><h2>Pièces partagées entre vos spés</h2></summary>
     <p class="hint">Les pièces qui servent à plusieurs de vos spécialisations : un seul loot pour deux ou trois feuilles. À garder en priorité, ou en banque quand vous changez de spé.</p>
     <div id="shared"></div>
-  </section>
-  <section class="block" id="bag-block">
-    <h2>Dans mes sacs : garder ou vendre ?</h2>
+  </details>
+  <details class="block fold" id="bag-block">
+    <summary><h2>Dans mes sacs : garder ou vendre ?</h2></summary>
     <p class="hint">Les pièces équipables de vos sacs, importées depuis le jeu, notées pour chaque spé.</p>
     <div id="bag"></div>
-  </section>
-  <section class="block" id="addon">
-    <h2>L'addon BiS Chaman Export</h2>
+  </details>
+  <details class="block fold" id="addon">
+    <summary><h2>L'addon BiS Chaman Export</h2></summary>
     <p class="hint">Un petit addon pour WoW Forever : il lit vos pièces portées et celles de vos sacs, et affiche un texte à coller ici. Il n'envoie rien sur Internet.</p>
     <ol class="steps addonsteps">
       <li><p><b>Téléchargez l'addon</b> et décompressez-le.</p><ul><li><button class="btn primary" type="button" data-act="addon-dl" id="addon-dl">Télécharger BisChamanExport.zip</button> <span id="addon-msg" class="hint"></span></li></ul></li>
@@ -601,17 +624,17 @@ footer li, footer p { font-size: 14px; }
       <p class="hint" id="copy-msg" aria-live="polite"></p>
       <textarea id="copy-box" class="copybox" readonly hidden rows="8"></textarea>
     </div>
-  </section>
-  <section class="block" id="t0-block">
-    <h2 id="t0-title">Le set T0 : où trouver chaque pièce</h2>
+  </details>
+  <details class="block fold" id="t0-block">
+    <summary><h2 id="t0-title">Le set T0 : où trouver chaque pièce</h2></summary>
     <p class="hint" id="t0-hint"></p>
     <div id="t0"></div>
-  </section>
-  <section class="block" id="notes-block" hidden>
-    <h2 id="notes-title">Repères</h2>
+  </details>
+  <details class="block fold" id="notes-block" hidden>
+    <summary><h2 id="notes-title">Repères</h2></summary>
     <p class="hint">Ce que les guides disent autour des listes : caps, enchantements, suite T0.5 et monnaie de donjon.</p>
     <div class="notes" id="notes"></div>
-  </section>
+  </details>
 </main>
 <div class="scrim" id="scrim" data-act="close"></div>
 <div class="tip" id="tip" hidden role="tooltip"></div>
@@ -1444,11 +1467,27 @@ function saveMine(spec, name) {
   if (i >= 0) list[i] = entry; else { if (list.length >= 12) list.shift(); list.push(entry); }
   return i >= 0 ? 'remplacée' : 'sauvegardée';
 }
+// Barre des listes repliable : une ligne avec la liste en cours, le détail s'ouvre au clic.
+const LIST_SITES = [['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']], ['Calcul', ['c']]];
 function listbarHtml(spec) {
-  const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0;
-  const guide = `<span>Liste de départ</span>` + Object.entries(LISTS).filter(([p]) => hasList(spec, p)).map(([p, l]) =>
-    `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${l.name}<small>${l.sub}</small></button>`).join('');
-  const mineBtns = my.map((m, i) => `<span class="mybtn"><button class="list-btn mine" type="button" data-act="list" data-list="m${i}" id="list-m${i}" aria-pressed="${mi === i}">${esc(m.n)}<small>ma liste</small></button><button class="x" type="button" data-act="my-del" data-ix="${i}" aria-label="Supprimer la liste ${esc(m.n)}" title="Supprimer">×</button></span>`).join('');
+  const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0, open = !!ui.listsOpen;
+  const cur = match ? `${LISTS[match].name} · ${LISTS[match].sub}` : mi >= 0 ? `${my[mi].n} · ma liste` : 'Liste modifiée';
+  const head = `<button class="lists-toggle" type="button" data-act="lists-toggle" id="lists-toggle" aria-expanded="${open}" aria-controls="lists-panel">
+      <span class="k">Liste</span><b>${esc(cur)}</b><span class="chev" aria-hidden="true"></span></button>
+    <button class="list-btn save" type="button" data-act="my-save-toggle" id="my-save" aria-expanded="${!!ui.saveOpen}">${mi >= 0 ? 'Mettre à jour' : '+ Sauvegarder'}</button>
+    <span class="state">${[dirty ? 'Non sauvegardée' : '', ui.listMsg ? esc(ui.listMsg) : ''].filter(Boolean).join(' · ')}</span>`;
+  let panel = '';
+  if (open) {
+    const btn = p => `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${LISTS[p].sub.replace(/^./, c => c.toUpperCase())}</button>`;
+    const groups = LIST_SITES.map(([site, ps]) => [site, ps.filter(p => hasList(spec, p))]).filter(([, ps]) => ps.length)
+      .map(([site, ps]) => `<div class="lgrp"><h4>${site}</h4><div class="lbtns">${ps.map(btn).join('')}</div></div>`).join('');
+    const mineBtns = my.map((m, i) => `<span class="mybtn"><button class="list-btn mine" type="button" data-act="list" data-list="m${i}" id="list-m${i}" aria-pressed="${mi === i}">${esc(m.n)}</button><button class="x" type="button" data-act="my-del" data-ix="${i}" aria-label="Supprimer la liste ${esc(m.n)}" title="Supprimer">×</button></span>`).join('');
+    panel = `<div class="lists-panel" id="lists-panel">
+      <div class="lgrid">${groups}</div>
+      <div class="lgrp wide"><h4>Mes listes</h4><div class="lbtns">${mineBtns || '<span class="hint">Aucune liste sauvegardée pour cette spé.</span>'}</div></div>
+      <div class="lgrp wide"><h4>Amis</h4><div class="lbtns">${friendsHtml(spec)}</div></div>
+    </div>`;
+  }
   const defName = mi >= 0 ? my[mi].n : 'Ma liste ' + (my.length + 1);
   const saveForm = ui.saveOpen ? `<form class="confirm save" data-form="mylist"><label for="my-name">Nom de la liste</label>
       <input id="my-name" name="n" maxlength="40" required autocomplete="off" value="${esc(defName)}">
@@ -1459,9 +1498,7 @@ function listbarHtml(spec) {
   const pend = ui.pending ? `<div class="confirm"><span>Votre liste actuelle n'est pas sauvegardée. La remplacer par ${esc(listName(ui.pending))} ? Les pièces cochées le restent.</span>
       <button class="btn primary" type="button" data-act="my-save-first" id="my-save-first">Sauvegarder d'abord</button>
       <button class="btn" type="button" data-act="list-ok" id="list-ok">Remplacer sans sauvegarder</button><button class="btn" type="button" data-act="list-no">Annuler</button></div>` : '';
-  return guide + `<span class="sep"></span><span>Mes listes</span>` + mineBtns +
-    `<button class="list-btn save" type="button" data-act="my-save-toggle" id="my-save" aria-expanded="${!!ui.saveOpen}">${mi >= 0 ? 'Mettre à jour' : '+ Sauvegarder la liste actuelle'}</button>` +
-    friendsHtml(spec) + `<span class="state">${[dirty ? 'Liste actuelle non sauvegardée' : '', ui.listMsg ? esc(ui.listMsg) : ''].filter(Boolean).join(' · ')}</span>` + saveForm + del + pend;
+  return head + panel + saveForm + del + pend;
 }
 function tipHtml(spec, id, key, given) {
   const o = given || (key ? optionsFor(spec, id).find(x => x.key === key) : current(spec, id));
@@ -1959,14 +1996,14 @@ async function downloadAddon() {
   try {
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
     if (!dl) { const a = document.createElement('a'); a.href = 'BisChamanExport.zip'; a.download = 'BisChamanExport.zip'; document.body.append(a); a.click(); a.remove(); say('Téléchargement lancé : décompressez le dossier dans Interface/AddOns.'); return; }
-    if (!dl) { say("Le téléchargement n'est pas disponible ici : utilisez « Créez l'addon à la main » en bas de la page."); document.getElementById('addon-manual').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!dl) { say("Le téléchargement n'est pas disponible ici : utilisez « Créez l'addon à la main » en bas de la page."); (document.getElementById('addon').open = true, document.getElementById('addon-manual')).scrollIntoView({ behavior: 'smooth' }); return; }
     const files = [['BisChamanExport.lua', 'addon/BisChamanExport.lua.txt'], ['BisChamanExport.toc', 'addon/BisChamanExport.toc.txt'], ['BisChamanExport_Forever.toc', 'addon/BisChamanExport.toc.txt'], ['LISEZMOI.txt', 'addon/LISEZMOI.txt']];
     const got = await Promise.all(files.map(async ([name, url]) => { const r = await fetch(url); if (!r.ok) throw new Error('fetch'); return ['BisChamanExport/' + name, new Uint8Array(await r.arrayBuffer())]; }));
     await dl.save({ filename: 'BisChamanExport.zip', data: makeZip(got) });
     say('Fichier enregistré.');
   } catch (err) {
     say(err && err.code === 'declined' ? 'Téléchargement annulé.' : "Le téléchargement n'a pas marché : utilisez « Créez l'addon à la main » en bas de la page.");
-    if (!(err && err.code === 'declined')) document.getElementById('addon-manual').scrollIntoView({ behavior: 'smooth' });
+    if (!(err && err.code === 'declined')) (document.getElementById('addon').open = true, document.getElementById('addon-manual')).scrollIntoView({ behavior: 'smooth' });
   }
 }
 
@@ -2491,7 +2528,7 @@ document.addEventListener('click', e => {
   else if (a === 'import-apply') applyImport();
   else if (a === 'choose-in') { const old = ui.spec; ui.spec = el.dataset.spec; setPick(el.dataset.slot, el.dataset.key, el.dataset.mode); ui.spec = old; touch(); }
   else if (a === 'bag-clear') { state.bag = []; touch(); }
-  else if (a === 'addon-help') { e.preventDefault(); document.getElementById('addon').scrollIntoView({ behavior: 'smooth' }); }
+  else if (a === 'addon-help') { e.preventDefault(); document.getElementById('addon').open = true; document.getElementById('addon').scrollIntoView({ behavior: 'smooth' }); }
   else if (a === 'addon-dl') downloadAddon();
   else if (a === 'addon-copy') copyAddon(el.dataset.file);
   else if (a === 'mode') { if (ui.mode !== el.dataset.mode) { ui.mode = el.dataset.mode; ui.open = null; ui.pending = null; ui.saveOpen = false; ui.listMsg = ''; ui.wornClear = false; render(); const b = document.getElementById('mode-' + ui.mode); if (b) b.focus(); } }
@@ -2518,10 +2555,11 @@ document.addEventListener('click', e => {
   else if (a === 'list') {
     const p = el.dataset.list; ui.listMsg = '';
     if (p[0] === 'm' ? matchingMine(ui.spec) === +p.slice(1) : matchingList(ui.spec) === p) return;
-    if (!unsaved(ui.spec) || !state.t) { ui.pending = null; applyAny(ui.spec, p); ui.open = null; touch(); }
+    if (!unsaved(ui.spec) || !state.t) { ui.pending = null; ui.listsOpen = false; applyAny(ui.spec, p); ui.open = null; touch(); }
     else { ui.pending = p; render(); const ok = document.getElementById('list-ok'); if (ok) ok.focus(); }
   }
-  else if (a === 'list-ok') { const p = ui.pending; ui.pending = null; if (p) { applyAny(ui.spec, p); ui.open = null; touch(); const b = document.getElementById('list-' + p); if (b) b.focus(); } }
+  else if (a === 'lists-toggle') { ui.listsOpen = !ui.listsOpen; render(); const t = document.getElementById('lists-toggle'); if (t) t.focus(); }
+  else if (a === 'list-ok') { const p = ui.pending; ui.pending = null; if (p) { ui.listsOpen = false; applyAny(ui.spec, p); ui.open = null; touch(); const b = document.getElementById('list-' + p); if (b) b.focus(); } }
   else if (a === 'list-no') { const p = ui.pending; ui.pending = null; render(); const b = document.getElementById('list-' + p); if (b) b.focus(); }
   else if (a === 'export') {
     ui.io = 'export'; ui.msg = 'Code prêt. Sélectionnez-le et copiez-le :';
@@ -2765,7 +2803,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-4';
+const BUILD = '2026-11-30-5';
 async function start() {
   try {
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));

@@ -17,8 +17,10 @@ try:
             pg.click(f'#cls-{c}'); pg.wait_for_timeout(150)
             for sp in sps:
                 pg.click(f'#tab-{sp}'); pg.wait_for_timeout(150)
+                if pg.locator('#lists-toggle[aria-expanded="false"]').count(): pg.click('#lists-toggle'); pg.wait_for_timeout(100)
                 ids = pg.evaluate("[...document.querySelectorAll('#listbar .list-btn')].map(b=>b.id).filter(x=>/^list-[a-z]$/.test(x) && x !== 'list-c')")
                 for lid in ids:
+                    if pg.locator('#lists-toggle[aria-expanded="false"]').count(): pg.click('#lists-toggle'); pg.wait_for_timeout(100)
                     pg.click('#' + lid); pg.wait_for_timeout(120)
                     if pg.locator('#list-ok').count(): pg.click('#list-ok'); pg.wait_for_timeout(100)
                     empty = pg.evaluate("[...document.querySelectorAll('#sheet .slot')].filter(e=>/Aucune option/.test(e.innerText)).length")
