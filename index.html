@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-9); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-11-30-10); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -566,6 +566,26 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .card.craft .pat a { color: var(--ink); }
 .crafttot { margin-top: 16px; }
 .craftmore { margin-top: 18px; }
+/* Barre des vues et ligne des buffs : bleu Battle.net, bien distinctes du reste */
+:root { --bnet: #148eff; --bnet-d: #0b63c4; --navbg: #0f1b2e; --navedge: #1f3a5f; }
+.views { gap: 4px; padding: 6px; margin-top: 18px; background: var(--navbg); border: 1px solid var(--navedge); border-radius: 4px; border-bottom: 1px solid var(--navedge); }
+.view { color: #b9c7da; border-radius: 3px; padding: 10px 18px; font-weight: 700; letter-spacing: .1em; }
+.view:hover { color: #fff; background: rgb(20 142 255 / .12); }
+.view[aria-current="page"] { color: #fff; background: linear-gradient(#1a8cff, var(--bnet-d)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 0 0 1px #2a8cf0; }
+.view span { color: #8fb4dd; }
+.view[aria-current="page"] span { color: #ffd76a; }
+.buffs { margin: 8px 0 10px; }
+.buffs > summary { display: flex; align-items: center; gap: 9px; list-style: none; cursor: pointer; padding: 8px 12px; background: var(--navbg); border: 1px solid var(--navedge); border-radius: 4px; color: #b9c7da; font-size: 13.5px; font-weight: 600; }
+.buffs > summary::-webkit-details-marker { display: none; }
+.buffs > summary::before { content: ''; width: 18px; height: 18px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9fd0ff, var(--bnet) 55%, var(--bnet-d)); box-shadow: 0 0 8px rgb(20 142 255 / .6); }
+.buffs > summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid #8fb4dd; border-bottom: 2px solid #8fb4dd; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.buffs[open] > summary::after { transform: rotate(-135deg); }
+.buffs > summary:hover { color: #fff; border-color: var(--bnet); }
+.buffs > summary b { color: #ffd76a; }
+.buffs[open] > summary { border-color: var(--bnet); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.buffs[open] > .buffgrid { background: #0c1422; border: 1px solid var(--navedge); border-top: 0; margin: 0; padding: 10px 12px; }
+.buffs[open] > .r, .buffs[open] > .hint { background: #0c1422; border: 1px solid var(--navedge); border-top: 0; margin: 0; padding: 4px 12px 8px; }
+.buffs[open] > .hint { border-radius: 0 0 4px 4px; }
 </style>
 </head>
 <body>
@@ -2945,7 +2965,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-9';
+const BUILD = '2026-11-30-10';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
