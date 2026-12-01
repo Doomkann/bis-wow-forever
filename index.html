@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-11-30-13); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -643,6 +643,13 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .cls[aria-current="page"] small { color: #c9d3e0; }
 .cls[aria-current="page"]::after { opacity: 1; height: 4px; }
 @media (max-width: 720px) { .classes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .cls span { font-size: 12px; letter-spacing: .05em; } .cls { padding: 6px 8px; column-gap: 7px; } .cls small { display: none; } }
+/* Langue des objets et faction, juste au-dessus de la feuille */
+.sheetbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 16px; }
+.sheetbar > .faction { padding: 10px 0 0; gap: 8px; }
+.sheetbar > .faction > span { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.sheetbar > .faction > span + .seg, .sheetbar > .faction > .seg + span { margin-left: 2px; }
+.sheetbar > .faction > .seg + span { margin-left: 10px; }
+@media (max-width: 720px) { .sheetbar { grid-template-columns: 1fr; } .sheetbar > .faction { order: -1; flex-wrap: wrap; padding-top: 6px; } }
 </style>
 </head>
 <body>
@@ -655,17 +662,6 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
     <div class="bar">
       <nav class="specs" aria-label="Spécialisation" id="specs">
       </nav>
-      <div class="faction">
-        <div class="seg" role="group" aria-label="Langue des noms d'objets et des fiches Wowhead">
-          <button type="button" data-act="lang" data-lang="fr" id="lang-fr">FR</button>
-          <button type="button" data-act="lang" data-lang="en" id="lang-en">EN</button>
-        </div>
-        <span id="fac-label">Faction</span>
-        <div class="seg" role="group" aria-labelledby="fac-label">
-          <button type="button" data-act="fac" data-fac="H" id="fac-H">Horde</button>
-          <button type="button" data-act="fac" data-fac="A" id="fac-A">Alliance</button>
-        </div>
-      </div>
     </div>
   </div>
 </header>
@@ -680,7 +676,21 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
     <div id="importbox"></div>
-    <div class="listbar" id="listbar"></div>
+    <div class="sheetbar">
+      <div class="listbar" id="listbar"></div>
+    <div class="faction">
+      <span id="lang-label">Noms des objets</span>
+      <div class="seg" role="group" aria-labelledby="lang-label">
+        <button type="button" data-act="lang" data-lang="fr" id="lang-fr">FR</button>
+        <button type="button" data-act="lang" data-lang="en" id="lang-en">EN</button>
+      </div>
+      <span id="fac-label">Faction</span>
+      <div class="seg" role="group" aria-labelledby="fac-label">
+        <button type="button" data-act="fac" data-fac="H" id="fac-H">Horde</button>
+        <button type="button" data-act="fac" data-fac="A" id="fac-A">Alliance</button>
+      </div>
+    </div>
+    </div>
     <div class="doll" id="sheet"><p class="loading">Chargement des listes…</p></div>
   </div>
   <div id="tal-view" hidden></div>
@@ -995,7 +1005,8 @@ function matchingList(spec) { return asMode('goal', () => matchingList0(spec)); 
 function matchingList0(spec) {
   for (const p of Object.keys(LISTS).filter(p => hasList(spec, p))) {
     const sel = listSelection(spec, p);
-    if (activeSlots(spec).every(s => { const c = current(spec, s.id); return c && c.key === sel[s.id]; })) return p;
+    // Un emplacement sans choix de la liste pour cette faction ne compte pas comme une différence.
+    if (activeSlots(spec).every(s => { if (!sel[s.id]) return true; const c = current(spec, s.id); return c && c.key === sel[s.id]; })) return p;
   }
   return null;
 }
@@ -2744,7 +2755,15 @@ document.addEventListener('click', e => {
   else if (a === 'tal-reset') { const st = S(), t = el.dataset.tree; if (t === 'all') st.tal = {}; else for (const x of TAL.talents) if (x.t === +t) delete st.tal[x.id]; touch(); }
   else if (a === 'tal-minus') { ui.minus = !ui.minus; render(); }
   else if (a === 'race') {}
-  else if (a === 'fac') { if (state.fac !== el.dataset.fac) { state.fac = el.dataset.fac; touch(); } }
+  else if (a === 'fac') {
+    if (state.fac !== el.dataset.fac) {
+      // Une liste de départ suivie telle quelle bascule sur les versions de l'autre faction (réputations Theramore / Darkspear...).
+      const keep = ui.spec ? [[ui.spec, matchingList(ui.spec)]].filter(x => x[1] && x[1] !== 'c') : [];
+      state.fac = el.dataset.fac; optCache = {};
+      for (const [sp, p] of keep) applyList(sp, p);
+      touch();
+    }
+  }
   else if (a === 'lang') { if (state.lang !== el.dataset.lang) { state.lang = el.dataset.lang; touch(); } }
   else if (a === 'pick') {
     const id = el.dataset.slot; if (ui.open === id) { closePicker(); return; }
@@ -3034,7 +3053,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-11-30-13';
+const BUILD = '2026-12-01-1';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
