@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-10); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-11); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -677,6 +677,10 @@ details.fold > summary::after { display: none; }
 
 /* ---------- guide du chasseur ---------- */
 .guidev .gd-lead { margin-bottom: 6px; max-width: 80ch; }
+.guidev .gd-toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.guidev .gd-toc button { text-align: left; padding: 11px 14px; border: 1px solid rgba(20,142,255,.45); border-radius: 6px; background: rgba(20,142,255,.08); color: var(--ink); font: 600 14px/1.25 var(--font); cursor: pointer; }
+.guidev .gd-toc button:hover { background: rgba(20,142,255,.2); border-color: #148eff; }
+.guidev details.gd-sec { scroll-margin-top: 12px; }
 .guidev .gd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 .guidev .card { margin: 0; }
 .guidev .card h3, .guidev .macro h3, .guidev .gd-h3 { font: 600 15px/1.3 var(--font); color: var(--gold); margin: 0 0 8px; text-transform: none; letter-spacing: 0; }
@@ -3382,6 +3386,9 @@ function guideRender(spec) {
   box.innerHTML = `<section class="block guidev"><h2 class="eph">Guide du chasseur pour bien débuter</h2>${GUIDE_HTML}</section>`;
   box.classList.toggle('en', state.lang === 'en');
   box.querySelectorAll('details.gd-sec').forEach((d, i) => { if (opened.length) d.open = opened[i]; });
+  { const secs = [...box.querySelectorAll('details.gd-sec')], nav = document.createElement('nav'); nav.className = 'gd-toc'; nav.setAttribute('aria-label', 'Sommaire du guide');
+    nav.innerHTML = secs.map((d, i) => `<button type="button" data-act="gd-go" data-i="${i}">${esc(d.querySelector('summary h2').textContent)}</button>`).join('');
+    box.querySelector('.gd-lead').after(nav); }
   box.querySelectorAll('[data-gd-spec]').forEach(c => c.classList.toggle('cur', c.dataset.gdSpec === spec));
   box.querySelectorAll('.gd-langbar button').forEach(b => b.setAttribute('aria-pressed', String(state.lang === b.dataset.lang)));
   box.querySelectorAll('.macro pre').forEach(pre => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet sm copy'; b.dataset.act = 'copy-macro'; b.textContent = 'Copier'; pre.before(b); });
@@ -3493,6 +3500,7 @@ document.addEventListener('click', e => {
   else if (a === 'my-del-no') { ui.delPending = null; render(); }
   else if (a === 'ep-reset') { S().ep = {}; touch(); }
   else if (a === 'ep-sp') { S().ep = Object.assign({}, S().ep, SP_AEP); touch(); }
+  else if (a === 'gd-go') { const d = document.querySelectorAll('#guide-view details.gd-sec')[+el.dataset.i]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   else if (a === 'copy-macro') {
     const pre = [...el.parentElement.querySelectorAll('pre')].find(p => getComputedStyle(p).display !== 'none');
     if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(() => { el.textContent = 'Copiée'; setTimeout(() => { el.textContent = 'Copier'; }, 1500); }, () => {});
@@ -3755,7 +3763,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-10';
+const BUILD = '2026-12-01-11';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
