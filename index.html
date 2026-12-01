@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-7); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-8); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -674,6 +674,42 @@ details.fold > summary::after { display: none; }
 @media (max-width: 900px) { .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .hubtile { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 8px; } .hubtile img, .hubtile .hubic { width: 28px; height: 28px; --icon: 28px; } .hubtile b { font-size: 14px; } }
 .hubtile.on::after { display: none; }
+
+/* ---------- guide du chasseur ---------- */
+.guidev .gd-lead { margin-bottom: 6px; max-width: 80ch; }
+.guidev .gd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.guidev .card { margin: 0; }
+.guidev .card h3, .guidev .macro h3, .guidev .gd-h3 { font: 600 15px/1.3 var(--font); color: var(--gold); margin: 0 0 8px; text-transform: none; letter-spacing: 0; }
+.guidev .gd-h3 { margin: 18px 0 6px; }
+.guidev p, .guidev li { line-height: 1.55; }
+.guidev .card p + p { margin-top: 8px; }
+.guidev ul, .guidev ol { margin: 6px 0 0; padding-left: 20px; }
+.guidev ul { list-style: disc; } .guidev ol { list-style: decimal; }
+.guidev li::marker { color: var(--muted); }
+.guidev .card ol + p, .guidev .card ul + p { margin-top: 10px; }
+.guidev li + li { margin-top: 4px; }
+.guidev .gd-list, .guidev .gd-check { max-width: 90ch; }
+.guidev .gd-check { list-style: none; padding-left: 0; }
+.guidev .gd-check li { padding-left: 26px; position: relative; }
+.guidev .gd-check li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 10px; height: 5px; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg); }
+.guidev .gd-note { color: var(--muted); font-size: 14px; }
+.guidev .card.cur { border-color: #148eff; box-shadow: inset 0 0 0 1px #148eff; }
+.guidev .card.cur h3::after { content: 'votre spé'; margin-left: 8px; font: 600 11px/1 var(--font); color: #148eff; text-transform: uppercase; letter-spacing: .06em; vertical-align: 2px; }
+.guidev .gd-scroll { overflow-x: auto; }
+.guidev table.gtab { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 10px; }
+.guidev .gtab th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--edge); padding: 8px 10px; white-space: nowrap; }
+.guidev .gtab td { border-bottom: 1px solid var(--edge); padding: 8px 10px; vertical-align: top; }
+.guidev .gtab .r { text-align: right; font-variant-numeric: tabular-nums; }
+.guidev .gd-macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; }
+.guidev .macro { position: relative; border: 1px solid var(--edge); border-radius: 6px; padding: 14px; background: var(--panel, rgba(255,255,255,.02)); }
+.guidev .macro p { color: var(--muted); font-size: 14px; margin: 0 0 8px; padding-right: 64px; }
+.guidev .macro pre { margin: 0; padding: 10px 12px; background: rgba(0,0,0,.35); border-radius: 4px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: #e8e3d3; }
+.guidev .macro .copy { position: absolute; top: 12px; right: 12px; }
+#guide-view:not(.en) .macro pre[data-l="en"], #guide-view.en .macro pre[data-l="fr"] { display: none; }
+.guidev .gd-langbar { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.guidev code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 3px; }
+.guidev .gd-src li { color: var(--muted); }
+#view-guide { color: #d8c38a; }
 </style>
 </head>
 <body>
@@ -696,6 +732,7 @@ details.fold > summary::after { display: none; }
     <button type="button" class="view" data-act="view" data-view="tal" id="view-tal">Talents <span id="tal-count"></span></button>
     <button type="button" class="view" data-act="view" data-view="ep" id="view-ep">Poids des stats</button>
     <button type="button" class="view" data-act="view" data-view="craft" id="view-craft">Artisanat <span id="craft-count"></span></button>
+    <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide du chasseur</button>
   </nav>
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
@@ -720,6 +757,7 @@ details.fold > summary::after { display: none; }
   <div id="tal-view" hidden></div>
   <div id="ep-view" hidden></div>
   <div id="craft-view" hidden></div>
+  <div id="guide-view" hidden></div>
   <section class="hubwrap" aria-label="Pour aller plus loin">
     <h2 class="hub-title">Pour aller plus loin</h2>
     <nav class="hub" id="hub"></nav>
@@ -2373,7 +2411,12 @@ function render() {
   if (ui.view === 'tal') drawLinksLater = true;
   syncImp();
   optCache = {};
-  for (const v of ['gear', 'tal', 'ep', 'craft']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  const hunter = SPEC_CLS[spec] === 'hunter';
+  if (ui.view === 'guide' && !hunter) { ui.view = 'gear'; setHash(); }
+  document.getElementById('view-guide').hidden = !hunter;
+  document.getElementById('guide-view').hidden = ui.view !== 'guide';
+  if (ui.view === 'guide') guideRender(spec); else document.getElementById('guide-view').innerHTML = '';
+  for (const v of ['gear', 'tal', 'ep', 'craft', 'guide']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   document.getElementById('gear-view').hidden = ui.view !== 'gear';
   document.getElementById('tal-view').hidden = ui.view !== 'tal';
   document.getElementById('ep-view').hidden = ui.view !== 'ep';
@@ -2897,10 +2940,31 @@ function charHtmlAll(spec) {
     </details>
   </section>`;
 }
-const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat' };
+const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat', guide: '-guide' };
+/* ---------- guide du chasseur (fragment guide-chasseur.html, chargé à la première ouverture) ---------- */
+let GUIDE_HTML = null, guideLoading = false;
+function guideRender(spec) {
+  const box = document.getElementById('guide-view');
+  if (GUIDE_HTML == null) {
+    box.innerHTML = '<section class="block"><p class="loading">Chargement du guide…</p></section>';
+    if (!guideLoading) { guideLoading = true; fetch('guide-chasseur.html?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(t => { GUIDE_HTML = t; if (ui.view === 'guide') render(); })
+      .catch(() => { box.innerHTML = '<section class="block"><p class="hint">Le guide n\'a pas pu être chargé. Rechargez la page.</p></section>'; })
+      .finally(() => { guideLoading = false; }); }
+    return;
+  }
+  const opened = [...box.querySelectorAll('details.gd-sec')].map(d => d.open), y = box.firstElementChild ? scrollY : null;
+  box.innerHTML = `<section class="block guidev"><h2 class="eph">Guide du chasseur pour bien débuter</h2>${GUIDE_HTML}</section>`;
+  box.classList.toggle('en', state.lang === 'en');
+  box.querySelectorAll('details.gd-sec').forEach((d, i) => { if (opened.length) d.open = opened[i]; });
+  box.querySelectorAll('[data-gd-spec]').forEach(c => c.classList.toggle('cur', c.dataset.gdSpec === spec));
+  box.querySelectorAll('.gd-langbar button').forEach(b => b.setAttribute('aria-pressed', String(state.lang === b.dataset.lang)));
+  box.querySelectorAll('.macro pre').forEach(pre => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet sm copy'; b.dataset.act = 'copy-macro'; b.textContent = 'Copier'; pre.before(b); });
+  if (y != null) scrollTo(0, y);
+}
 function parseHash(h) {
-  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : h.endsWith('-artisanat') ? 'craft' : 'gear';
-  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids|artisanat)$/, ''));
+  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : h.endsWith('-artisanat') ? 'craft' : h.endsWith('-guide') ? 'guide' : 'gear';
+  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids|artisanat|guide)$/, ''));
   return { sp, view };
 }
 function setHash() { const h = HASH[ui.spec] + VIEW_SUF[ui.view]; if (location.hash !== '#' + h) location.hash = h; }
@@ -3004,6 +3068,10 @@ document.addEventListener('click', e => {
   else if (a === 'my-del-no') { ui.delPending = null; render(); }
   else if (a === 'ep-reset') { S().ep = {}; touch(); }
   else if (a === 'ep-sp') { S().ep = Object.assign({}, S().ep, SP_AEP); touch(); }
+  else if (a === 'copy-macro') {
+    const pre = [...el.parentElement.querySelectorAll('pre')].find(p => getComputedStyle(p).display !== 'none');
+    if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(() => { el.textContent = 'Copiée'; setTimeout(() => { el.textContent = 'Copier'; }, 1500); }, () => {});
+  }
   else if (a === 'ep-sim') { S().ep = Object.assign({}, S().ep, SIM_W[ui.spec]); touch(); }
   else if (a === 'del') {
     const st = S(), id = el.dataset.slot;
@@ -3262,7 +3330,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-7';
+const BUILD = '2026-12-01-8';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
