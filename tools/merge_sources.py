@@ -200,6 +200,14 @@ for sp, rows in fb.items():
         bis = r['bis']
         if bis: ensure(sp, r['slot'], [x['i'] for x in bis], r['src'], 'f', facs=[x['fac'] for x in bis])
         for x in r['alt']: ensure(sp, r['slot'], [x['i']], '')
+# Les récompenses de la vallée d'Alterac (et autres pièces ouvertes aux deux camps) ne sont pas réservées à une faction.
+def both_sides(i):
+    it = by.get(i, {}); rq = ' '.join(it.get('rq') or []).lower(); src = ''
+    return ('foudrepique' in rq and 'loup-de-givre' in rq) or ('stormpike' in rq and 'frostwolf' in rq)
+neutral = 0
+for r in catalog:
+    if r.get('fac') and both_sides(r['i']): r.pop('fac'); neutral += 1
+print('pièces rendues aux deux factions', neutral)
 # Pièces miroirs Alliance / Horde (mêmes stats, réputations opposées) : une liste qui choisit l'une choisit aussi l'autre.
 grp = collections.defaultdict(list)
 for r in catalog:
