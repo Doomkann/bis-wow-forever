@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-4); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-6); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -869,10 +869,11 @@ const LISTS = {
   b: { name: 'ConquestCapped', sub: 'meilleur pré-raid' },
   r: { name: 'ConquestCapped', sub: 'pré-raid réaliste' },
   f: { name: 'Frostyboost', sub: 'pré-raid' },
+  k: { name: 'Consensus', sub: 'la pièce la plus citée' },
   c: { name: 'Claude', sub: 'selon les poids des stats' }
 };
-const hasList = (spec, p) => p === 'c' || Object.values(CAT[spec]).some(arr => arr.some(r => (r.p || '').includes(p)));
-const defaultList = spec => SPEC_CLS[spec] === 'shaman' ? 'w' : 'x';
+const hasList = (spec, p) => p === 'c' || (p === 'k' ? [...SRC_LISTS].filter(f => f !== 'k' && hasList(spec, f)).length >= 2 : false) || Object.values(CAT[spec]).some(arr => arr.some(r => (r.p || '').includes(p)));
+const defaultList = spec => 'k';
 const GROUPS = {
   t05: 'Suite de quêtes T0.5', scholo: 'Scholomance', strat: 'Stratholme', lbrs: 'Pic Rochenoire inférieur',
   ubrs: 'Pic Rochenoire supérieur', brd: 'Profondeurs de Rochenoire', dme: 'Hache-Tripes Est', dmw: 'Hache-Tripes Ouest',
@@ -1012,8 +1013,28 @@ function activeSlots(spec) {
   const two = twoHanded(spec);
   return slotsOf(spec).filter(s => !(s.id === 'offhand' && two));
 }
+// Consensus : par emplacement, la pièce choisie par le plus de listes de départ (Wowhead, wowtbc.gg, ConquestCapped, Frostyboost).
+const SRC_LISTS = 'wxtbrf', consCache = {};
+const votes = r => [...SRC_LISTS].filter(f => (r.p || '').includes(f)).length;
+function consensusSel(spec) {
+  const ck = spec + state.fac; if (consCache[ck]) return consCache[ck];
+  const cat = CAT[spec], ok = r => !r.fac || r.fac === state.fac;
+  const top = (k, n) => (cat[k] || []).filter(r => ok(r) && votes(r) > 0 && keyOK(spec, k)).map((r, i) => ({ r, v: votes(r), i })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n);
+  const sel = {};
+  for (const s of SLOTS) {
+    if (s.pair || s.key === 'weapon' || s.key === 'oh') continue;
+    const t = top(s.key, 1)[0]; if (t) sel[s.id] = 'i' + t.r.i;
+  }
+  for (const k of ['ring', 'trinket']) { const t = top(k, 2); if (t[0]) sel[k + '1'] = 'i' + t[0].r.i; if (t[1]) sel[k + '2'] = 'i' + t[1].r.i; }
+  const two = top('2h', 1)[0], mh = top('mh', 1)[0], oh = CFG[spec].oh ? top('oh', 1)[0] : null;
+  const dw = mh ? (mh.v + (oh ? oh.v : 0)) / (oh ? 2 : 1) : 0;
+  if (two && (two.v >= dw || !mh)) sel.weapon = 'i' + two.r.i;
+  else if (mh) { sel.weapon = 'i' + mh.r.i; if (oh) sel.offhand = 'i' + oh.r.i; }
+  return (consCache[ck] = sel);
+}
 function listSelection(spec, p) {
   if (p === 'c') return optimize(spec);
+  if (p === 'k') return consensusSel(spec);
   const sel = {}, has = r => (r.p || '').includes(p) && (!r.fac || r.fac === state.fac), cat = CAT[spec];
   for (const s of SLOTS) {
     if (s.pair || s.key === 'weapon' || s.key === 'oh') continue;
@@ -1098,6 +1119,16 @@ const TOTALS = {
 };
 const t05Version = id => id >= 227001 && id <= 227008 ? 'Élémentaire' : id <= 227016 ? 'Restauration' : 'Amélioration';
 const isT05 = id => id >= 227001 && id <= 227024;
+// Version d'une pièce de T0.5 (hors chaman) : chaque version occupe 8 numéros d'objet consécutifs du set ; on la nomme d'après les spés
+// de la classe dont les listes la choisissent.
+const t05Cache = {};
+function t05Block(spec, id) {
+  const st = CSETS.find(x => x.idset.has(id)); if (!st || st.ids.length <= 8) return '';
+  const ids = [...st.ids].sort((a, b) => a - b), blk = Math.floor(ids.indexOf(id) / 8), key = st.id + ':' + blk + ':' + SPEC_CLS[spec];
+  if (key in t05Cache) return t05Cache[key];
+  const mine = new Set(ids.slice(blk * 8, blk * 8 + 8)), who = classSpecs(spec).filter(sp => Object.values(CAT[sp]).some(arr => arr.some(r => r.p && mine.has(r.i))));
+  return (t05Cache[key] = 'la version ' + (who.length ? who.map(sp => SPECS[sp]).join(' / ') : (blk + 1)));
+}
 
 /* ---------- textes d'obtention ---------- */
 const whUrl = path => WH + (state.lang === 'fr' ? 'fr/' : '') + path;
@@ -1145,12 +1176,12 @@ const W_DEF = {
   combat: { dps: 14, ohf: 0.6, agi: 1.9, str: 1, ap: 1, crit: 20, hit: 22, hitover: 9, exp: 18, haste: 20, sta: 0.1, cap: 8, thit: 3 },
   sub: { dps: 12, ohf: 0.6, agi: 1.9, str: 1, ap: 1, crit: 20, hit: 20, hitover: 8, exp: 18, haste: 18, sta: 0.1, cap: 8, thit: 3 },
   bal: { sd: 1, darc: 0.6, dnat: 0.4, crit: 10, hit: 13, int: 0.4, mp5: 1.2, spi: 0.25, spen: 1.2, sta: 0.1, cap: 17, thit: 4 },
-  cat: { str: 2.4, agi: 2.2, ap: 1, crit: 20, hit: 20, hitover: 2, exp: 15, haste: 15, sta: 0.1, cap: 8, thit: 0 },
-  bear: { sta: 1, arm: 0.08, agi: 1, dodge: 12, def: 0.9, str: 0.4, ap: 0.15, hit: 4, crit: 2, exp: 3, hp5: 1, cap: 8, thit: 0 },
+  cat: { str: 2.4, agi: 2.2, ap: 1, crit: 20, hit: 20, hitover: 2, exp: 15, haste: 15, sta: 0.1, cap: 8, thit: 4 },
+  bear: { sta: 1, arm: 0.08, agi: 1, dodge: 12, def: 0.9, str: 0.4, ap: 0.15, hit: 4, crit: 2, exp: 3, hp5: 1, cap: 8, thit: 4 },
   rdru: { heal: 1, crit: 5, int: 0.7, spi: 0.8, mp5: 2, sta: 0.1 },
-  bm: { dps: 15, mdps: 1, agi: 2.3, int: 0.5, ap: 1, crit: 20, hit: 20, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 9, thit: 0 },
-  mm: { dps: 16, mdps: 1, agi: 2.4, int: 1.1, ap: 1, crit: 24, hit: 22, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 9, thit: 0 },
-  sv: { dps: 13, mdps: 4, agi: 2.8, str: 0.3, int: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, haste: 16, mp5: 1, sta: 0.15, cap: 9, thit: 3 },
+  bm: { dps: 15, mdps: 1, agi: 2.3, int: 0.5, ap: 1, crit: 20, hit: 20, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 8, thit: 0 },
+  mm: { dps: 16, mdps: 1, agi: 2.4, int: 1.1, ap: 1, crit: 24, hit: 22, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 8, thit: 0 },
+  sv: { dps: 13, mdps: 4, agi: 2.8, str: 0.3, int: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, haste: 16, mp5: 1, sta: 0.15, cap: 8, thit: 3 },
   hpal: { heal: 1, int: 0.8, crit: 9, mp5: 2, spi: 0.1, sta: 0.1 },
   ppal: { sta: 1, arm: 0.03, def: 1.2, dodge: 12, parry: 11, blkp: 7, blk: 0.5, agi: 0.5, str: 0.4, int: 0.2, hit: 5, crit: 2, ap: 0.1, exp: 4, dps: 0.5, hp5: 1, cap: 8, thit: 0 },
   ret: { dps: 14, str: 2, agi: 1, int: 0.3, sd: 0.4, ap: 1, crit: 22, hit: 20, hitover: 2, exp: 16, haste: 16, sta: 0.1, cap: 8, thit: 0 },
@@ -1214,11 +1245,11 @@ const W_WHY = {
     "1 % de critique vaut environ 5 points de soins (Toucher guérisseur et Rétablissement). Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double.",
     "Valeurs estimées ; sur un long combat, montez l'Esprit, l'Intelligence et le mana."],
   bm: ["L'arme à distance passe avant tout : Tir automatique, Tir des Arcanes et Flèches multiples partent de ses dégâts, donc chaque point de DPS vaut au moins 14 PA à distance. L'arme de mêlée ne compte presque pas.",
-    "L'Agilité donne 2 PA à distance et du critique ; la Force ne donne rien à distance. La PA générale des objets compte aussi à distance. Je vise 9 % de toucher contre un boss de raid : Pied sûr (Survie) en donne jusqu'à 3 %.",
+    "L'Agilité donne 2 PA à distance et du critique ; la Force ne donne rien à distance. La PA générale des objets compte aussi à distance. Je vise 8 % de toucher contre un boss de raid, comme en mêlée (guide toucher de ConquestCapped, 26 novembre) : Pied sûr (Survie) en donne jusqu'à 3 %.",
     "Votre familier fait une bonne part des dégâts mais ne profite pas de votre équipement : ces poids ne valent que pour vos propres dégâts. Valeurs estimées à partir des règles connues ; aucun guide de Forever ne les chiffre encore."],
   mm: ["L'arme à distance d'abord : Visée et Tir de précision s'appuient sur ses dégâts. Avec Tirs mortels, un critique à distance fait 30 % de dégâts en plus : je l'estime à 24 PA pour 1 %.",
     "Visée minutieuse 5/5 transforme 100 % de l'Intelligence en puissance d'attaque : chaque point d'Intelligence vaut donc 1 PA, plus du mana. L'Agilité donne 2 PA à distance et du critique.",
-    "Toucher visé : 9 % contre un boss de raid. Valeurs estimées à partir des règles connues ; montez l'Intelligence si vous prenez Visée minutieuse au maximum."],
+    "Toucher visé : 8 % contre un boss de raid, comme en mêlée. Valeurs estimées à partir des règles connues ; montez l'Intelligence si vous prenez Visée minutieuse au maximum."],
   sv: ["Réflexes éclair donne 15 % d'Agilité : chaque point d'Agilité vaut plus qu'ailleurs (environ 2,8 PA à distance avec le critique). Pied sûr apporte 3 % de toucher.",
     "Dans Forever, la Survie se bat aussi au corps à corps (Tranchant du prédateur, Frappes lacérantes) : le DPS de l'arme de mêlée compte un peu plus qu'en Maîtrise des bêtes ou en Précision.",
     "Valeurs estimées à partir des règles connues ; réglez le DPS d'arme de mêlée selon la part de combat rapproché que vous jouez."],
@@ -1396,7 +1427,7 @@ function optimize(spec) {
     if (best) sel[s.id] = best.key;
   }
   // Plusieurs départs (ma liste gloutonne et chaque liste des guides) pour ne pas rester coincé avant un palier de bonus de set.
-  const starts = [sel].concat(['w', 'x', 't', 'b', 'r', 'f'].map(p => fillSel(spec, listSelection(spec, p))));
+  const starts = [sel].concat(['k', 'w', 'x', 't', 'b', 'r', 'f'].map(p => fillSel(spec, listSelection(spec, p))));
   let bestSel = null, bestScore = -Infinity;
   for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
   return (optCache[ck] = bestSel);
@@ -1575,10 +1606,12 @@ function pickerHtml(spec, id) {
 function midHtml(spec) {
   const act = activeSlots(spec), done = act.filter(s => obtained(spec, s.id)).length, t = totals(spec);
   const picked = act.map(s => ({ s, o: current(spec, s.id) })).filter(x => x.o && x.o.item);
-  const shaman = SPEC_CLS[spec] === 'shaman', set = shaman ? picked.filter(x => isT05(x.o.id)) : [];
+  // Le T0.5 existe en plusieurs versions selon la spé (chaman, paladin, prêtre, druide, guerrier...) : un coffret d'étape n'en donne qu'une.
+  const shaman = SPEC_CLS[spec] === 'shaman', set = shaman ? picked.filter(x => isT05(x.o.id)) : picked.filter(x => x.o.rec.g === 't05' && x.o.rec.step);
+  const verOf = id => shaman ? t05Version(id) : t05Block(spec, id);
   const alerts = [];
   for (const step of [2, 3, 4]) {
-    const vs = [...new Set(set.filter(x => x.o.rec.step === step).map(x => t05Version(x.o.id)))];
+    const vs = [...new Set(set.filter(x => x.o.rec.step === step).map(x => verOf(x.o.id)).filter(Boolean))];
     if (vs.length > 1) alerts.push(`${T05_PARTS[step]} sortent du même coffret T0.5 (étape ${step}), qui ne contient qu'une version. Vous mélangez ${vs.join(' et ')}.`);
   }
   const reals = picked.filter(x => x.o.rec.tur && !obtained(spec, x.s.id)).reduce((a, x) => a + x.o.rec.tur, 0);
@@ -1646,7 +1679,7 @@ function saveMine(spec, name) {
   return i >= 0 ? 'remplacée' : 'sauvegardée';
 }
 // Barre des listes repliable : une ligne avec la liste en cours, le détail s'ouvre au clic.
-const LIST_SITES = [['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']], ['Calcul', ['c']]];
+const LIST_SITES = [['Synthèse', ['k', 'c']], ['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']]];
 function listbarHtml(spec) {
   const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0, open = !!ui.listsOpen;
   const cur = match ? `${LISTS[match].name} · ${LISTS[match].sub}` : mi >= 0 ? `${my[mi].n} · ma liste` : 'Liste modifiée';
@@ -1656,7 +1689,7 @@ function listbarHtml(spec) {
     <span class="state">${[dirty ? 'Non sauvegardée' : '', ui.listMsg ? esc(ui.listMsg) : ''].filter(Boolean).join(' · ')}</span>`;
   let panel = '';
   if (open) {
-    const btn = p => `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${LISTS[p].sub.replace(/^./, c => c.toUpperCase())}</button>`;
+    const btn = p => `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${p === 'k' ? 'Consensus des sources' : p === 'c' ? 'Calcul selon les poids' : LISTS[p].sub.replace(/^./, c => c.toUpperCase())}</button>`;
     const groups = LIST_SITES.map(([site, ps]) => [site, ps.filter(p => hasList(spec, p))]).filter(([, ps]) => ps.length)
       .map(([site, ps]) => `<div class="lgrp"><h4>${site}</h4><div class="lbtns">${ps.map(btn).join('')}</div></div>`).join('');
     const mineBtns = my.map((m, i) => `<span class="mybtn"><button class="list-btn mine" type="button" data-act="list" data-list="m${i}" id="list-m${i}" aria-pressed="${mi === i}">${esc(m.n)}</button><button class="x" type="button" data-act="my-del" data-ix="${i}" aria-label="Supprimer la liste ${esc(m.n)}" title="Supprimer">×</button></span>`).join('');
@@ -1701,6 +1734,7 @@ function tipHtml(spec, id, key, given) {
   for (const f of (it.fx || [])) lines.push(`<span class="fx">${esc(fxText(f))}</span>`);
   if (it.r) lines.push(`<span class="w">Suffixe aléatoire</span>`);
   lines.push(`<span class="where"><b>${esc(w.place)}.</b> ${esc(w.text)}</span>`);
+  if (it.l && it.l < 50 && o.rec && citeSites(o.rec).length) lines.push(`<span class="note">Pièce de niveau ${it.l} choisie par ${esc(citeSites(o.rec).join(', '))} : vérifiez qu'elle vaut mieux qu'une pièce de niveau 60.</span>`);
   { const rc = recipeOf(o.id); if (rc) lines.push(`<span class="note" style="font-style:normal">Composants : ${esc(rc.r.map(([id, en, n]) => n + ' ' + (matName(id) || en)).join(', '))}.</span>`); }
   if (o.rec.note) lines.push(`<span class="note">${esc(o.rec.note)}</span>`);
   const dif = difficulty(o); if (dif) lines.push(`<span class="note" style="color:${dif.lvl > 1 ? '#ff8a6a' : 'var(--warn)'};font-style:normal">⚠ ${esc(dif.text)}.</span>`);
@@ -2444,9 +2478,9 @@ function notesHtml(spec) {
     bal: ['<p>Un boss de raid fait rater 17 % des sorts : le toucher passe avant tout. Les dégâts des Arcanes servent Feu stellaire.</p>', '<p>Le mana est la limite des longs combats : gardez un œil sur l\'Intelligence et l\'Esprit.</p>'],
     cat: ['<p>En forme de félin, le DPS de l\'arme ne compte pas : prenez une arme pour ses stats, ou une arme farouche pour sa puissance d\'attaque en forme animale.</p>', '<p>La Force et l\'Agilité passent devant la puissance d\'attaque brute.</p>'],
     bear: ['<p>En forme d\'ours, l\'armure des objets compte fortement : les pièces en cuir à grosse armure et l\'Agilité sont précieuses.</p>', '<p>Le toucher et le critique servent la menace ; l\'Endurance et l\'esquive la survie.</p>'],
-    bm: ['<p>Les deux listes de wowtbc.gg misent sur une arme à distance rapide et l\'Agilité. Le familier et les faucons font une grosse part des dégâts : Furie libérée et Férocité comptent plus que l\'équipement.</p>', '<p>Le toucher se vise à 9 % contre un boss de raid ; sans Pied sûr, il vient tout entier de l\'équipement.</p>'],
+    bm: ['<p>Les deux listes de wowtbc.gg misent sur une arme à distance rapide et l\'Agilité. Le familier et les faucons font une grosse part des dégâts : Furie libérée et Férocité comptent plus que l\'équipement.</p>', '<p>Le toucher se vise à 8 % contre un boss de raid, comme en mêlée ; sans Pied sûr, il vient tout entier de l\'équipement.</p>'],
     mm: ['<p>Visée minutieuse fait de l\'Intelligence de la puissance d\'attaque : les listes de wowtbc.gg gardent des pièces en mailles avec Intelligence et Agilité.</p>', '<p>Loup solitaire (+20 % de dégâts sans familier) change le style de jeu : sans familier, toute la valeur passe par vos tirs.</p>'],
-    sv: ['<p>Réflexes éclair (+15 % d\'Agilité) fait de l\'Agilité la stat reine. Les listes de wowtbc.gg prennent une arme d\'hast ou un bâton à Agilité pour le corps à corps.</p>', '<p>Pied sûr donne 3 % de toucher : 6 % sur l\'équipement suffisent pour 9 %.</p>'],
+    sv: ['<p>Réflexes éclair (+15 % d\'Agilité) fait de l\'Agilité la stat reine. Les listes de wowtbc.gg prennent une arme d\'hast ou un bâton à Agilité pour le corps à corps.</p>', '<p>Pied sûr donne 3 % de toucher : 5 % sur l\'équipement suffisent pour 8 %.</p>'],
     hpal: ['<p>Pas de plafond de toucher pour les soins. Les listes misent sur l\'Intelligence et les soins ; la Lumière sacrée et l\'Éclair lumineux profitent du critique grâce à Illumination.</p>', '<p>Arme à une main avec bouclier ou objet tenu en main gauche, et un libram dans l\'emplacement de relique.</p>'],
     ppal: ['<p>Tank à bouclier : la défense, l\'Endurance et le blocage d\'abord, puis un peu de toucher pour la menace (8 % contre un boss).</p>', '<p>Le T0.5 existe en version Protection (Âmeforge) : ConquestCapped la recommande presque entière.</p>'],
     ret: ['<p>Arme à deux mains lente, Force et critique. Le toucher se vise à 8 % contre un boss de raid ; il n\'y a pas de talent de toucher en Vindicte.</p>', '<p>Le T0.5 Âmeforge existe en version Vindicte, distincte des versions Sacré et Protection.</p>'],
@@ -3123,7 +3157,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-4';
+const BUILD = '2026-12-01-6';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});

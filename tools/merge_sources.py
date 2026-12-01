@@ -110,6 +110,21 @@ if raw:
         if n in ix: v['ic'] = ix[n]
     items += [new[i] for i in sorted(new)]; by.update(new)
 
+# ---- noms français : Wowhead traduit peu à peu les objets propres à Forever ; on relit ceux qui n'en ont pas encore.
+if os.environ.get('SKIP_FR') != '1':
+    nofr = [x for x in items if not x.get('f')]
+    def fr_name(x):
+        try:
+            d = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://nether.wowhead.com/tooltip/item/{x['i']}?dataEnv=16&locale=2", headers={'User-Agent': 'Mozilla/5.0'}), timeout=25).read())
+            n = d.get('name', '')
+            return n if n and not n.startswith('[') and n != x['n'] else ''
+        except Exception: return ''
+    with cf.ThreadPoolExecutor(6) as ex: names = list(ex.map(fr_name, nofr))
+    got = 0
+    for x, n in zip(nofr, names):
+        if n: x['f'] = n; got += 1
+    print('noms français ajoutés', got, '/', len(nofr))
+
 # ---- sources des objets pour les nouvelles lignes du catalogue
 gear = {}
 for f in os.listdir(os.environ.get('WTBC_DIR', '/tmp/wtbc')) if os.path.isdir(os.environ.get('WTBC_DIR', '/tmp/wtbc')) else []:
@@ -229,6 +244,11 @@ json.dump(classes, open(f'{REPO}/classes.json', 'w'), ensure_ascii=False, separa
 cnt = collections.Counter((r['s'], ch) for r in catalog for ch in r.get('p', '') if ch in FLAGS)
 print('listes wowtbc.gg relues', sorted(wt))
 print('nouvelles lignes', dict(added)); print('choix par liste', sorted(cnt.items()))
+
+# Sources inconnues complétées avec outof.games
+if os.environ.get('SKIP_FILL') != '1':
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'fill_sources.py')], capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr.strip()[-300:])
 
 # Recettes des pièces fabriquées (composants, patrons) : relues après chaque fusion.
 if os.environ.get('SKIP_CRAFTS') != '1':
