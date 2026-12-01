@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-2); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-3); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -651,6 +651,29 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
 .sheetbar > .faction > .seg + span { margin-left: 10px; }
 @media (max-width: 720px) { .sheetbar { grid-template-columns: 1fr; } .sheetbar > .faction { order: -1; flex-wrap: wrap; padding-top: 6px; } }
 .cmp-tools { padding: 4px 0 16px; margin-bottom: 8px; border-bottom: 1px solid var(--edge); }
+/* Tuiles des sections du bas */
+.hubwrap { margin-top: 26px; padding: 16px; background: var(--navbg); border: 1px solid var(--navedge); border-radius: 4px; }
+.hub-title { font: 700 12.5px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .1em; color: var(--gold); margin: 0 0 12px; }
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; }
+.hubtile { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 11px; align-items: center; text-align: left; padding: 10px 12px; background: #0b1424; border: 1px solid var(--navedge); border-radius: 4px; color: var(--ink); cursor: pointer; position: relative; transition: border-color .15s, background .15s; }
+.hubtile img, .hubtile .hubic { width: 34px; height: 34px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .6); --icon: 34px; box-shadow: none; }
+.hubtile .ht { display: grid; gap: 1px; min-width: 0; }
+.hubtile .hn { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: #8fb4dd; }
+.hubtile b { font-size: 16px; font-weight: 700; color: #ffd76a; line-height: 1.2; }
+.hubtile small { font-size: 12px; color: #8b97a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hubtile:hover { border-color: var(--bnet); background: #10203a; }
+.hubtile.on { border-color: var(--bnet); background: linear-gradient(#123a6b, #0d2442); box-shadow: 0 0 0 1px var(--bnet), 0 0 14px rgb(20 142 255 / .3); }
+.hubtile.on::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: #0d2442; border-right: 1px solid var(--bnet); border-bottom: 1px solid var(--bnet); transform: translateX(-50%) rotate(45deg); }
+details.fold:not([open]) { display: none; }
+details.fold[open] { border-top: 0; margin-top: 14px; padding-top: 4px; }
+details.fold > summary { pointer-events: none; }
+details.fold > summary::after { display: none; }
+.hub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hubtile .hn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hubtile small { white-space: normal; }
+@media (max-width: 900px) { .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .hubtile { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 8px; } .hubtile img, .hubtile .hubic { width: 28px; height: 28px; --icon: 28px; } .hubtile b { font-size: 14px; } }
+.hubtile.on::after { display: none; }
 </style>
 </head>
 <body>
@@ -697,6 +720,10 @@ details.fold > summary h2 { font: 700 18px/1.2 var(--font-display); text-transfo
   <div id="tal-view" hidden></div>
   <div id="ep-view" hidden></div>
   <div id="craft-view" hidden></div>
+  <section class="hubwrap" aria-label="Pour aller plus loin">
+    <h2 class="hub-title">Pour aller plus loin</h2>
+    <nav class="hub" id="hub"></nav>
+  </section>
   <details class="block fold" id="todo-block" hidden open>
     <summary><h2>Reste à obtenir</h2></summary>
     <p class="hint">Les pièces choisies que vous n'avez pas encore cochées, regroupées par endroit.</p>
@@ -2344,6 +2371,7 @@ function render() {
     '<li>ConquestCapped (CC) est le site d\'un service de boost : seules ses listes d\'équipement sont reprises.</li>';
   document.getElementById('todo-block').hidden = false;
   document.getElementById('notes-block').hidden = false;
+  document.getElementById('hub').innerHTML = hubHtml(spec);
   hideTip();
   renderStatus();
   if (drawLinksLater) { drawLinksLater = false; drawLinks(); }
@@ -2492,6 +2520,40 @@ function renderIo() {
 const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(state))));
 
 
+
+/* ---------- tuiles des sections du bas : un résumé chiffré par section ---------- */
+const HUB = [
+  ['todo-block', 'Reste à obtenir', 'inv_misc_map_01'], ['shared-block', 'Pièces partagées', 'ability_dualwield'], ['bag-block', 'Dans mes sacs', 'inv_misc_bag_08'],
+  ['t0-block', 'Set T0', null], ['notes-block', 'Repères', 'inv_misc_book_11'], ['addon', "L'addon d'import", 'inv_gizmo_02']];
+function hubStats(spec) {
+  const out = {};
+  asMode('goal', () => {
+    const act = activeSlots(spec), picked = act.map(s => ({ s, o: current(spec, s.id) })).filter(x => x.o && x.o.item);
+    const left = picked.filter(x => !obtained(spec, x.s.id)), reals = left.filter(x => x.o.rec.tur).reduce((a, x) => a + x.o.rec.tur, 0);
+    const zones = new Set(left.map(x => x.o.rec.g).filter(g => g && !['pix', 'unk', 'rep', 'world'].includes(g)));
+    out['todo-block'] = left.length ? [`${left.length} pièce${left.length > 1 ? 's' : ''}`, `${zones.size} endroit${zones.size > 1 ? 's' : ''}${reals ? ` · ${reals} Réals` : ''}`] : ['Tout obtenu', 'liste visée complète'];
+  });
+  const m = sharedMap(); let n = 0; for (const id in m) { const e = m[id]; if (ITEMS[id] && new Set([...e.goal, ...e.claude]).size >= 2) n++; }
+  out['shared-block'] = n ? [`${n} en commun`, `entre vos ${CLASSES[SPEC_CLS[spec]].specs.length} spés`] : ['Aucune', 'pour l\'instant'];
+  const bag = (state.bag || []).filter(b => ITEMS[b]);
+  out['bag-block'] = bag.length ? [`${bag.length} pièce${bag.length > 1 ? 's' : ''}`, 'à garder ou vendre'] : ['Vide', 'importez depuis le jeu'];
+  const list = t0Of(spec), ids = new Set(list.map(t => t.i)), got = (state.t0 || []).filter(i => ids.has(i)).length;
+  out['t0-block'] = list.length ? [`${got} / ${list.length}`, 'pièces du set'] : null;
+  out['notes-block'] = ['Caps et conseils', SPECS[spec]];
+  out['addon'] = ['Installer', '/bisexport en jeu'];
+  return out;
+}
+function hubHtml(spec) {
+  const st = hubStats(spec), t0 = t0Of(spec)[0], t0it = t0 && ITEMS[t0.i];
+  return HUB.filter(([id]) => st[id] && !document.getElementById(id).hidden).map(([id, title, ic]) => {
+    const open = document.getElementById(id).open, [big, small] = st[id];
+    const icon = ic ? `<img src="https://wow.zamimg.com/images/wow/icons/medium/${ic}.jpg" alt="" width="34" height="34">` : `<span class="ic hubic"${t0it ? iconStyle(t0it) : ''} aria-hidden="true"></span>`;
+    return `<button type="button" class="hubtile${open ? ' on' : ''}" data-act="hub" data-sec="${id}" aria-expanded="${open}" aria-controls="${id}">${icon}
+      <span class="ht"><span class="hn">${esc(title)}</span><b>${esc(big)}</b><small>${esc(small)}</small></span></button>`;
+  }).join('');
+}
+function syncHub() { for (const b of document.querySelectorAll('.hubtile')) { const d = document.getElementById(b.dataset.sec), o = !!(d && d.open); b.classList.toggle('on', o); b.setAttribute('aria-expanded', o); } }
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fold')) syncHub(); }, true);
 
 /* ---------- artisanat : composants des pièces fabriquées ---------- */
 let CRAFTS = { items: {}, mats: {} };
@@ -2778,7 +2840,14 @@ document.addEventListener('click', e => {
   else if (a === 'import-apply') applyImport();
   else if (a === 'choose-in') { const old = ui.spec; ui.spec = el.dataset.spec; setPick(el.dataset.slot, el.dataset.key, el.dataset.mode); ui.spec = old; touch(); }
   else if (a === 'bag-clear') { state.bag = []; touch(); }
-  else if (a === 'addon-help') { e.preventDefault(); document.getElementById('addon').open = true; document.getElementById('addon').scrollIntoView({ behavior: 'smooth' }); }
+  else if (a === 'hub') {
+    const d = document.getElementById(el.dataset.sec); if (!d) return;
+    const open = !d.open;
+    for (const [id] of HUB) { const x = document.getElementById(id); if (x) x.open = false; }
+    d.open = open; syncHub();
+    if (open) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  else if (a === 'addon-help') { e.preventDefault(); for (const [id] of HUB) { const x = document.getElementById(id); if (x) x.open = false; } document.getElementById('addon').open = true; document.getElementById('addon').scrollIntoView({ behavior: 'smooth' }); }
   else if (a === 'addon-dl') downloadAddon();
   else if (a === 'addon-copy') copyAddon(el.dataset.file);
   else if (a === 'mode') { if (ui.mode !== el.dataset.mode) { ui.mode = el.dataset.mode; ui.open = null; ui.pending = null; ui.saveOpen = false; ui.listMsg = ''; ui.wornClear = false; render(); const b = document.getElementById('mode-' + ui.mode); if (b) b.focus(); } }
@@ -3054,7 +3123,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-2';
+const BUILD = '2026-12-01-3';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
