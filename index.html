@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-8); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-9); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -710,6 +710,21 @@ details.fold > summary::after { display: none; }
 .guidev code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 3px; }
 .guidev .gd-src li { color: var(--muted); }
 #view-guide { color: #d8c38a; }
+.guidev .macro.must { border-color: rgba(20,142,255,.55); }
+.guidev .macro.must h3::before { content: '★ '; color: #148eff; }
+.guidev .tier { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; font-weight: 700; font-size: 13px; color: #10131a; }
+.guidev .tier.s { background: #ff8000; } .guidev .tier.a { background: #a335ee; color: #fff; } .guidev .tier.b { background: #0070dd; color: #fff; } .guidev .tier.c { background: #1eff00; }
+.guidev .gd-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.guidev .gd-picks > div { border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; }
+.guidev .gd-picks b { display: block; color: var(--ink); margin-bottom: 4px; }
+.guidev .gd-picks span { color: var(--muted); font-size: 14px; }
+.guidev ol.gd-steps { list-style: none; padding: 0; counter-reset: st; display: grid; gap: 12px; }
+.guidev ol.gd-steps > li { counter-increment: st; position: relative; border: 1px solid var(--edge); border-radius: 6px; padding: 12px 14px 12px 52px; margin: 0; }
+.guidev ol.gd-steps > li::before { content: counter(st); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: #148eff; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+.guidev ol.gd-steps > li h3 { margin-top: 3px; }
+.guidev ol.gd-steps > li p + p, .guidev ol.gd-steps > li .gd-scroll + p { margin-top: 8px; }
+.guidev ol.gd-steps .gtab { max-width: 420px; }
+.guidev ol.gd-steps > li ol + p { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -3330,7 +3345,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-8';
+const BUILD = '2026-12-01-9';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});

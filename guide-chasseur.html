@@ -1,5 +1,5 @@
 <!-- Guide du chasseur pour les nouveaux joueurs. Fragment inséré par index.html (vue « Guide »). Mis à jour le 1er décembre 2026. -->
-<p class="hint gd-lead">Un mémo pour prendre le chasseur en main dans Forever. Il rassemble plusieurs guides et les simulations publiées pour WoWSims Forever (sources en bas de page). Commencez par « Les bases », puis ouvrez la rotation de votre spé.</p>
+<p class="hint gd-lead">Un mémo pour prendre le chasseur en main dans Forever. Il rassemble plusieurs guides et les simulations publiées pour WoWSims Forever (sources en bas de page). Commencez par « Les bases », puis ouvrez la rotation de votre spé. Les macros indispensables, le classement des familiers et leur progression sont plus bas.</p>
 
 <details class="fold gd-sec" open>
   <summary><h2>Les bases</h2></summary>
@@ -125,27 +125,32 @@
 </details>
 
 <details class="fold gd-sec">
-  <summary><h2>Macros utiles</h2></summary>
-  <p class="hint">Tapez <code>/macro</code>, cliquez sur « Nouvelle », choisissez une icône (le point d'interrogation suit le sort), collez le texte puis glissez la macro dans vos barres. Les noms des sorts doivent être ceux de votre client : ils changent avec le bouton FR / EN ci-dessous. Si une macro ne marche pas, effacez le nom du sort et Maj-cliquez le sort dans votre grimoire pour l'insérer tel quel.</p>
+  <summary><h2>Macros</h2></summary>
+  <p class="hint">Tapez <code>/macro</code>, cliquez sur « Nouvelle », choisissez l'icône point d'interrogation (elle prend celle du sort), collez le texte et glissez la macro dans vos barres. Les noms des sorts doivent être ceux de votre client : choisissez la langue ci-dessous. Si une macro ne marche pas, effacez le nom du sort et faites Maj-clic sur le sort dans votre grimoire pour l'insérer tel quel. « Survolée » : l'ennemi sous votre souris.</p>
   <div class="gd-langbar">Langue du jeu <span class="seg"><button type="button" data-act="lang" data-lang="fr" class="gd-lang-fr">FR</button><button type="button" data-act="lang" data-lang="en" class="gd-lang-en">EN</button></span></div>
+  <h3 class="gd-h3">Les 8 indispensables</h3><p class="hint">À créer en premier, quelle que soit votre spé.</p>
   <div class="gd-macros">
-    <div class="macro"><h3>Tir automatique sans le couper</h3><p>Lance le tir, cible l'ennemi le plus proche si vous n'avez pas de cible. Un second appui ne l'arrête pas.</p>
+    <div class="macro must"><h3>Tir automatique sans le couper</h3><p>Lance le tir et prend l'ennemi le plus proche si vous n'avez pas de cible. Un second appui ne l'arrête pas.</p>
       <pre data-l="fr">#showtooltip
 /targetenemy [noexists][dead][help]
 /cast !Tir automatique</pre><pre data-l="en">#showtooltip
 /targetenemy [noexists][dead][help]
 /cast !Auto Shot</pre></div>
-    <div class="macro"><h3>Marque et familier à l'attaque</h3><p>Pour ouvrir un combat : la marque, puis le familier sur la même cible.</p>
-      <pre data-l="fr">#showtooltip Marque du chasseur
-/cast Marque du chasseur
-/petattack</pre><pre data-l="en">#showtooltip Hunter's Mark
-/cast Hunter's Mark
-/petattack</pre></div>
-    <div class="macro"><h3>Familier sur la cible survolée</h3><p>Envoie le familier sur l'ennemi sous votre souris, sinon sur votre cible. Pratique sur la molette.</p>
+    <div class="macro must"><h3>Familier à l&#x27;attaque</h3><p>Envoie le familier sur l'ennemi sous la souris, sinon sur votre cible, puis lance Charge, Célérité ou Plongeon s'il les connaît pour arriver plus vite.</p>
       <pre data-l="fr">#showtooltip
-/petattack [@mouseover,harm,nodead][]</pre><pre data-l="en">#showtooltip
-/petattack [@mouseover,harm,nodead][]</pre></div>
-    <div class="macro"><h3>Familier : un seul bouton</h3><p>Soigne le familier s'il est en vie, le ressuscite s'il est mort, l'appelle s'il est renvoyé.</p>
+/petattack [@mouseover,harm,nodead][]
+/cast Charge
+/cast Célérité
+/cast Plongeon</pre><pre data-l="en">#showtooltip
+/petattack [@mouseover,harm,nodead][]
+/cast Charge
+/cast Dash
+/cast Dive</pre></div>
+    <div class="macro must"><h3>Rappel du familier</h3><p>Il arrête tout et revient vers vous, par exemple s'il part sur un autre pack. Remettez-le en défensif ensuite.</p>
+      <pre data-l="fr">/petpassive
+/petfollow</pre><pre data-l="en">/petpassive
+/petfollow</pre></div>
+    <div class="macro must"><h3>Familier : un seul bouton</h3><p>Soigne le familier s'il est en vie, le ressuscite s'il est mort, l'appelle s'il est renvoyé.</p>
       <pre data-l="fr">#showtooltip
 /use [@pet,nodead,exists] Guérison du familier
 /stopmacro [@pet,nodead,exists]
@@ -155,21 +160,60 @@
 /stopmacro [@pet,nodead,exists]
 /use [@pet,dead,exists] Revive Pet
 /castsequence reset=2 Call Pet, Revive Pet</pre></div>
-    <div class="macro"><h3>Rappel d'urgence</h3><p>Le familier arrête tout et revient vers vous, par exemple s'il part sur un autre pack. Remettez-le ensuite en défensif.</p>
-      <pre data-l="fr">/petpassive
-/petfollow</pre><pre data-l="en">/petpassive
-/petfollow</pre></div>
-    <div class="macro"><h3>Feindre la mort propre</h3><p>Rappelle le familier puis feint la mort, pour qu'il ne garde pas le monstre sur vous.</p>
+    <div class="macro must"><h3>Feindre la mort</h3><p>Coupe votre incantation, rappelle le familier et feint la mort tout de suite : pour perdre l'aggro.</p>
       <pre data-l="fr">#showtooltip Feindre la mort
+/stopcasting
 /petfollow
 /cast Feindre la mort</pre><pre data-l="en">#showtooltip Feign Death
+/stopcasting
 /petfollow
 /cast Feign Death</pre></div>
-    <div class="macro"><h3>Marque sur la cible survolée</h3><p>Pose la marque sur l'ennemi sous la souris sans changer de cible.</p>
+    <div class="macro must"><h3>Piège givrant propre</h3><p>Arrête vos attaques et retire le familier du monstre avant de poser le piège, pour que personne ne le casse.</p>
+      <pre data-l="fr">#showtooltip Piège givrant
+/stopattack
+/petpassive [@pettarget,harm]
+/petfollow [@pettarget,harm]
+/cast Piège givrant</pre><pre data-l="en">#showtooltip Freezing Trap
+/stopattack
+/petpassive [@pettarget,harm]
+/petfollow [@pettarget,harm]
+/cast Freezing Trap</pre></div>
+    <div class="macro must"><h3>Mêlée de secours</h3><p>Quand un monstre vous colle : coupe le tir, lance l'attaque au corps à corps, Attaque du raptor puis Morsure de la mangouste si elle est allumée.</p>
+      <pre data-l="fr">#showtooltip
+/stopcasting
+/cast Attaque du raptor
+/startattack
+/cast Morsure de la mangouste</pre><pre data-l="en">#showtooltip
+/stopcasting
+/cast Raptor Strike
+/startattack
+/cast Mongoose Bite</pre></div>
+    <div class="macro must"><h3>Aspect du faucon</h3><p>Retire l'Aspect du guépard (sinon vous serez hébété) et met le faucon. Un second appui ne l'enlève pas.</p>
+      <pre data-l="fr">#showtooltip
+/cancelaura Aspect du guépard
+/cast !Aspect du faucon</pre><pre data-l="en">#showtooltip
+/cancelaura Aspect of the Cheetah
+/cast !Aspect of the Hawk</pre></div>
+  </div>
+  <h3 class="gd-h3">Tir et dégâts</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Marque et familier</h3><p>Pour ouvrir un combat : la marque, puis le familier sur la même cible.</p>
+      <pre data-l="fr">#showtooltip Marque du chasseur
+/cast Marque du chasseur
+/petattack</pre><pre data-l="en">#showtooltip Hunter&#x27;s Mark
+/cast Hunter&#x27;s Mark
+/petattack</pre></div>
+    <div class="macro"><h3>Marque sur la cible survolée</h3><p>Pose la marque sous la souris sans changer de cible.</p>
       <pre data-l="fr">#showtooltip
 /cast [@mouseover,harm,nodead][] Marque du chasseur</pre><pre data-l="en">#showtooltip
-/cast [@mouseover,harm,nodead][] Hunter's Mark</pre></div>
-    <div class="macro"><h3>Gros dégâts d'un coup</h3><p>Tir rapide et vos deux bijoux. Ajoutez votre racial : <code>/cast Fureur sanguinaire</code> (Orc) ou <code>/cast Berserker</code> (Troll).</p>
+/cast [@mouseover,harm,nodead][] Hunter&#x27;s Mark</pre></div>
+    <div class="macro"><h3>Tir avec ciblage automatique</h3><p>Prend une cible si vous n'en avez pas, puis tire. Remplacez Morsure de serpent par n'importe quel tir.</p>
+      <pre data-l="fr">#showtooltip
+/targetenemy [noexists][dead][help]
+/cast Morsure de serpent</pre><pre data-l="en">#showtooltip
+/targetenemy [noexists][dead][help]
+/cast Serpent Sting</pre></div>
+    <div class="macro"><h3>Gros dégâts d&#x27;un coup</h3><p>Tir rapide et vos deux bijoux. Ajoutez votre racial : <code>/cast Fureur sanguinaire</code> (Orc) ou <code>/cast Berserker</code> (Troll).</p>
       <pre data-l="fr">#showtooltip Tir rapide
 /cast Tir rapide
 /use 13
@@ -177,12 +221,42 @@
 /cast Rapid Fire
 /use 13
 /use 14</pre></div>
-    <div class="macro"><h3>Attaque du raptor</h3><p>Lance l'attaque au corps à corps avec la technique, pour la Survie.</p>
-      <pre data-l="fr">#showtooltip Attaque du raptor
-/startattack
-/cast Attaque du raptor</pre><pre data-l="en">#showtooltip Raptor Strike
-/startattack
-/cast Raptor Strike</pre></div>
+    <div class="macro"><h3>Salve au curseur</h3><p>Lance la Salve là où est votre souris, sans second clic.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@cursor] Salve</pre><pre data-l="en">#showtooltip
+/cast [@cursor] Volley</pre></div>
+  </div>
+  <h3 class="gd-h3">Familier</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Grondement : marche / arrêt</h3><p>Coupez le Grondement en groupe (le tank doit garder les monstres), rallumez-le en solo.</p>
+      <pre data-l="fr">/petautocasttoggle Grondement</pre><pre data-l="en">/petautocasttoggle Growl</pre></div>
+    <div class="macro"><h3>Nourrir le familier</h3><p>Hors combat. Remplacez NOURRITURE par le nom exact de la nourriture qu'il mange.</p>
+      <pre data-l="fr">#showtooltip Nourrir le familier
+/cast Nourrir le familier
+/use NOURRITURE</pre><pre data-l="en">#showtooltip Feed Pet
+/cast Feed Pet
+/use FOOD</pre></div>
+  </div>
+  <h3 class="gd-h3">Contrôle</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Flèche de dispersion protégée</h3><p>Arrête le familier s'il frappe la cible, puis la désoriente : il ne cassera pas l'effet.</p>
+      <pre data-l="fr">#showtooltip
+/targetenemy [noexists][dead][help]
+/petstay [@pettarget,harm]
+/petpassive [@pettarget,harm]
+/cast Flèche de dispersion</pre><pre data-l="en">#showtooltip
+/targetenemy [noexists][dead][help]
+/petstay [@pettarget,harm]
+/petpassive [@pettarget,harm]
+/cast Scatter Shot</pre></div>
+    <div class="macro"><h3>Tir tranquillisant sur la focalisation</h3><p>En raid : posez le boss en focalisation (<code>/focus</code>) et dissipez sa frénésie sans quitter votre cible.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@focus,harm,nodead][] Tir tranquillisant</pre><pre data-l="en">#showtooltip
+/cast [@focus,harm,nodead][] Tranquilizing Shot</pre></div>
+    <div class="macro"><h3>Fusée éclairante au curseur</h3><p>Révèle les voleurs et druides camouflés là où est la souris.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@cursor] Fusée éclairante</pre><pre data-l="en">#showtooltip
+/cast [@cursor] Flare</pre></div>
     <div class="macro"><h3>Guépard ou meute</h3><p>Clic gauche : Aspect du guépard. Clic droit : Aspect de la meute pour le groupe.</p>
       <pre data-l="fr">#showtooltip
 /cast [btn:2] Aspect de la meute; Aspect du guépard</pre><pre data-l="en">#showtooltip
@@ -191,50 +265,127 @@
 </details>
 
 <details class="fold gd-sec">
-  <summary><h2>Familiers</h2></summary>
-  <div class="gd-cols">
-    <div class="card"><h3>Avoir son premier familier</h3>
-      <ul>
-        <li>Au niveau 10, votre maître des chasseurs vous donne une suite de quêtes. Elle apprend Apprivoise une bête, puis Dressage des bêtes, Nourrir le familier et Ressusciter le familier.</li>
-        <li>Vous ne pouvez apprivoiser qu'une bête de votre niveau ou moins, et seulement sans familier actif (même renvoyé).</li>
-        <li>Pendant l'apprivoisement, votre armure tombe à zéro : posez un Piège givrant avant, ou mettez l'Aspect du singe.</li>
-        <li>Un familier actif et deux à l'écurie (emplacements à acheter au maître des écuries).</li>
-      </ul>
-    </div>
-    <div class="card"><h3>Le garder heureux</h3>
-      <ul>
-        <li>Content, il fait 100 % de dégâts ; heureux, 125 % ; mécontent, 75 %. Survolez son icône d'humeur pour voir ce qu'il mange.</li>
-        <li>Nourrissez-le hors combat. Le renvoyer ou le laisser mourir lui fait perdre beaucoup d'humeur.</li>
-        <li>Sa loyauté monte avec le temps et donne des points de dressage pour ses techniques.</li>
-        <li>Il gagne 25 % de votre expérience sur les monstres. Apprivoiser une bête proche de votre niveau évite de le faire monter.</li>
-      </ul>
-    </div>
-  </div>
-  <h3 class="gd-h3">Quelle famille ?</h3>
-  <div class="gd-scroll"><table class="gtab">
-    <thead><tr><th>Famille</th><th>Ce qu'elle apporte</th><th>Pour</th></tr></thead>
+  <summary><h2>Familiers : le classement</h2></summary>
+  <p class="hint">Dans Forever, les dégâts au corps à corps des familiers sont lissés selon leur vitesse : un familier rapide frappe plus souvent mais moins fort. C'est donc surtout la <b>famille</b> qui compte. La vitesse joue sur Frénésie, sur l'interruption des sorts adverses (JcJ) et sur les effets à chaque coup.</p>
+  <div class="gd-scroll"><table class="gtab tiers">
+    <thead><tr><th>Rang</th><th>Famille</th><th>Pourquoi</th><th>À prendre pour</th></tr></thead>
     <tbody>
-      <tr><td><b>Raptor</b></td><td>Gros dégâts et un saignement. La meilleure famille au simulateur.</td><td>Raid, donjons</td></tr>
-      <tr><td><b>Félin</b></td><td>Gros dégâts ; certains rares attaquent très vite.</td><td>Monter de niveau, donjons</td></tr>
-      <tr><td><b>Loup</b></td><td>Hurlement furieux : plus de puissance d'attaque pour les joueurs de mêlée du groupe.</td><td>Donjons avec plusieurs joueurs de mêlée</td></tr>
-      <tr><td><b>Sanglier</b></td><td>Charge pour arriver vite, plus solide qu'un félin.</td><td>Monter de niveau</td></tr>
-      <tr><td><b>Ours</b></td><td>Frappe trois ennemis à la fois, très solide.</td><td>Monter de niveau, plusieurs monstres</td></tr>
-      <tr><td><b>Haut-trotteur</b></td><td>Réduit l'armure de sa cible.</td><td>Appoint</td></tr>
-      <tr><td><b>Crocilisque</b></td><td>Réduit de 25 % les soins reçus par la cible.</td><td>JcJ contre les soigneurs</td></tr>
-      <tr><td><b>Chauve-souris</b></td><td>Ralentit les incantations de 30 %.</td><td>JcJ contre les lanceurs de sorts</td></tr>
-      <tr><td><b>Oiseau de proie</b></td><td>Désarme 3 s.</td><td>JcJ contre la mêlée</td></tr>
-      <tr><td><b>Araignée</b></td><td>Immobilise la cible.</td><td>JcJ, fuite</td></tr>
-      <tr><td><b>Renard</b> (nouveau)</td><td>+50 % d'esquive et attaques plus rapides pendant 12 s.</td><td>Survie du familier</td></tr>
-      <tr><td><b>Tortue</b></td><td>Bouclier qui réduit les dégâts subis.</td><td>Survie du familier</td></tr>
-      <tr><td><b>Serpent des vents</b></td><td>Souffle de foudre qui ignore l'armure.</td><td>JcJ contre guerriers et paladins</td></tr>
+      <tr><td><span class="tier s">S</span></td><td><b>Raptor</b></td><td>Gros dégâts et un saignement ; la meilleure famille au simulateur pour un boss.</td><td>Raid, donjons</td></tr>
+      <tr><td><span class="tier s">S</span></td><td><b>Félin</b></td><td>Les plus gros dégâts sur une cible en solo, Morsure et Griffe, Rôder.</td><td>Monter de niveau, donjons, raid</td></tr>
+      <tr><td><span class="tier s">S</span></td><td><b>Loup</b></td><td>Hurlement furieux : plus de puissance d'attaque pour vous et la mêlée proche.</td><td>Groupe avec beaucoup de mêlée, Survie</td></tr>
+      <tr><td><span class="tier s">S</span></td><td><b>Ours</b></td><td>Très solide, frappe trois ennemis à la fois (dès le niveau 12 du familier).</td><td>Monter de niveau, plusieurs monstres</td></tr>
+      <tr><td><span class="tier s">S</span></td><td><b>Araignée</b></td><td>Toile : immobilise la cible.</td><td>JcJ (le meilleur), fuite</td></tr>
+      <tr><td><span class="tier a">A</span></td><td><b>Sanglier</b></td><td>Charge pour prendre l'aggro tout de suite, mange presque tout.</td><td>Débuter (niveau 10)</td></tr>
+      <tr><td><span class="tier a">A</span></td><td><b>Charognard</b></td><td>Cri qui baisse la puissance d'attaque des ennemis proches.</td><td>Monstres de mêlée, survie</td></tr>
+      <tr><td><span class="tier a">A</span></td><td><b>Crocilisque</b></td><td>−25 % de soins reçus par la cible pendant 6 s.</td><td>JcJ contre les soigneurs</td></tr>
+      <tr><td><span class="tier a">A</span></td><td><b>Chauve-souris</b></td><td>Incantations adverses 30 % plus lentes.</td><td>JcJ contre les lanceurs de sorts</td></tr>
+      <tr><td><span class="tier a">A</span></td><td><b>Serpent des vents</b></td><td>Souffle de foudre à distance qui ignore l'armure.</td><td>JcJ contre les porteurs de plaques, tirer un monstre de loin</td></tr>
+      <tr><td><span class="tier b">B</span></td><td><b>Haut-trotteur</b></td><td>Baisse l'armure de la cible.</td><td>Appoint</td></tr>
+      <tr><td><span class="tier b">B</span></td><td><b>Oiseau de proie</b></td><td>Désarme 3 s (recharge 90 s).</td><td>JcJ contre la mêlée</td></tr>
+      <tr><td><span class="tier b">B</span></td><td><b>Hyène</b></td><td>Saignement et ralentissement.</td><td>Kite</td></tr>
+      <tr><td><span class="tier b">B</span></td><td><b>Gorille</b></td><td>Gros coup de zone autour de lui.</td><td>Plusieurs monstres</td></tr>
+      <tr><td><span class="tier b">B</span></td><td><b>Tortue</b></td><td>Bouclier : −50 % de dégâts subis, mais frappe peu.</td><td>Tenir un élite en solo</td></tr>
+      <tr><td><span class="tier c">C</span></td><td><b>Crabe</b></td><td>Ralentit, mais la hyène fait mieux.</td><td>—</td></tr>
+      <tr><td><span class="tier c">C</span></td><td><b>Scorpide</b></td><td>Poison cumulable, rarement utile.</td><td>—</td></tr>
+      <tr><td><span class="tier c">C</span></td><td><b>Renard</b> (nouveau)</td><td>Surtout pour le look ; son esquive (+50 % pendant 12 s) aide un peu.</td><td>Collection</td></tr>
     </tbody>
   </table></div>
+  <p class="hint">Classement établi à partir des tiers de PlayHub et Skycoach, corrigé par le simulateur WoWSims (raptor premier en raid). En Précision et en Survie tissage, on joue <b>sans familier</b> en raid (Loup solitaire).</p>
+
+  <h3 class="gd-h3">Le bon familier selon ce que vous faites</h3>
+  <div class="gd-picks">
+    <div><b>Monter de niveau</b><span>Sanglier au niveau 10, puis Ours ou Félin.</span></div>
+    <div><b>Donjons</b><span>Félin ou Raptor ; Loup si le groupe a beaucoup de mêlée et pas de Cri de guerre.</span></div>
+    <div><b>Raid (Maîtrise des bêtes, Survie mêlée)</b><span>Raptor, ou Félin : l'écart est faible.</span></div>
+    <div><b>JcJ</b><span>Araignée, puis Crocilisque, Chauve-souris ou Oiseau de proie selon l'adversaire.</span></div>
+  </div>
+
+  <h3 class="gd-h3">Familiers rares qui valent le détour</h3>
+  <div class="gd-scroll"><table class="gtab">
+    <thead><tr><th>Nom (anglais)</th><th>Famille</th><th class="r">Niveau</th><th>Lieu</th><th>Atout</th></tr></thead>
+    <tbody>
+      <tr><td>The Rake</td><td>Félin</td><td class="r">10</td><td>Mulgore</td><td>Très rapide (1,2 s), excellent au départ</td></tr>
+      <tr><td>Ghostfang</td><td>Félin</td><td class="r">10</td><td>Dun Morogh, à l'est, près des cols</td><td>Apparence unique</td></tr>
+      <tr><td>Slydris</td><td>Renard</td><td class="r">6</td><td>Île de Zephras, au nord du village de Falaath</td><td>Renard rare (apprivoisable au niveau 10)</td></tr>
+      <tr><td>Coldrasp</td><td>Loup</td><td class="r">12</td><td>Clairières de Tirisfal</td><td>Très rapide, Hurlement furieux</td></tr>
+      <tr><td>Mystmane</td><td>Ours</td><td class="r">13</td><td>Île de Zephras, près du grand arbre tombé</td><td>Rapide (1,6 s), frappe trois ennemis ; son étourdissement peut casser l'apprivoisement</td></tr>
+      <tr><td>Savannah Patriarch</td><td>Félin</td><td class="r">15-16</td><td>Les Tarides</td><td>Rapide (1,3 s), sans camper un rare</td></tr>
+      <tr><td>Slavering Worg</td><td>Loup</td><td class="r">18-25</td><td>Donjon d'Ombrecroc</td><td>Rapide (1,2 s), Hurlement furieux</td></tr>
+      <tr><td>Humar the Pridelord</td><td>Félin</td><td class="r">23</td><td>Les Tarides, sous le grand arbre au nord de Cabestan</td><td>Très rapide, félin noir</td></tr>
+      <tr><td>Starving Mountain Lion</td><td>Félin</td><td class="r">23-24</td><td>Contreforts de Hautebrande</td><td>Rapide (1,2 s)</td></tr>
+      <tr><td>Broken Tooth</td><td>Félin</td><td class="r">37</td><td>Terres ingrates</td><td>Le plus rapide (1,0 s), roi du JcJ ; réapparition lente (7-8 h)</td></tr>
+      <tr><td>Spiteflayer</td><td>Charognard</td><td class="r">52</td><td>Terres foudroyées</td><td>Rapide (1,2 s), Cri</td></tr>
+      <tr><td>Spire Spiderling</td><td>Araignée</td><td class="r">55</td><td>Pic Rochenoire</td><td>Toile, pour le JcJ</td></tr>
+      <tr><td>Bloodaxe Worg</td><td>Loup</td><td class="r">56-60</td><td>Pic Rochenoire</td><td>Hurlement furieux rang 4 et Morsure rang 8</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Noms en anglais : tapez-les dans Wowhead pour le nom français et la position exacte. Les rares ont souvent une vitesse ou des techniques meilleures, mais un félin plus rapide n'est pas forcément plus fort en raid.</p>
+
   <h3 class="gd-h3">Où apprivoiser un raptor</h3>
-  <p class="hint">Durotar (niveaux 6 à 11), Les Tarides (11 à 19), Les Paluns (22 et plus), Hautes-terres d'Arathi (vers 30), Vallée de Strangleronce (30 à 40), cratère d'Un'Goro (50 et plus). Tous les raptors d'un même niveau se valent : choisissez l'apparence qui vous plaît. N'importe quelle faction peut apprivoiser n'importe où.</p>
-  <h3 class="gd-h3">Autres bons départs au niveau 10</h3>
-  <p class="hint">Horde : loups des plaines de Mulgore, raptors et crocilisques de Durotar, sangliers. Alliance : félins de Teldrassil, sangliers et ours de Dun Morogh, loups de la Marche de l'Ouest (Hurlement furieux dès le départ). L'île de Zephras compte 16 bêtes à apprivoiser, dont des renards.</p>
+  <p class="hint">Durotar (niveaux 6 à 11), Les Tarides (11 à 19), Les Paluns (22 et plus), Hautes-terres d'Arathi (vers 30), Vallée de Strangleronce (30 à 40), cratère d'Un'Goro (50 et plus). Tous les raptors d'un même niveau se valent : choisissez l'apparence. N'importe quelle faction peut apprivoiser n'importe où.</p>
+  <h3 class="gd-h3">Ce que mange chaque famille</h3>
+  <div class="gd-scroll"><table class="gtab">
+    <tbody>
+      <tr><td><b>Viande seulement</b></td><td>Raptor, Félin, Loup, Araignée, Oiseau de proie, Renard, Scorpide</td></tr>
+      <tr><td><b>Viande et poisson</b></td><td>Charognard, Crocilisque</td></tr>
+      <tr><td><b>Presque tout</b></td><td>Ours, Sanglier</td></tr>
+      <tr><td><b>Champignons et fruits</b></td><td>Chauve-souris, Gorille</td></tr>
+      <tr><td><b>Autres</b></td><td>Hyène : viande et fruits. Haut-trotteur : fromage, champignons, fruits. Crabe : poisson, pain, champignons, fruits. Tortue : poisson, champignons, fruits. Serpent des vents : poisson, fromage, pain.</td></tr>
+    </tbody>
+  </table></div>
 </details>
 
+<details class="fold gd-sec">
+  <summary><h2>Faire progresser son familier</h2></summary>
+  <p class="hint">Un familier progresse sur quatre plans : son <b>niveau</b>, son <b>humeur</b>, sa <b>loyauté</b> (qui donne des points de dressage) et ses <b>techniques</b>.</p>
+  <ol class="gd-steps">
+    <li><h3>Le premier familier (niveau 10)</h3>
+      <p>Votre maître des chasseurs vous donne une suite de trois quêtes. Elle apprend <b>Apprivoise une bête</b>, puis <b>Dressage des bêtes</b>, <b>Nourrir le familier</b> et <b>Ressusciter le familier</b>. On n'apprivoise qu'une bête de son niveau ou moins, et sans familier actif (même renvoyé). Pendant l'apprivoisement, votre armure tombe à zéro : posez un Piège givrant ou mettez l'Aspect du singe. L'apprivoisement échoue si la bête prend des dégâts ou perd votre trace.</p></li>
+    <li><h3>Le niveau</h3>
+      <p>Le familier gagne de l'expérience sur les monstres qui vous en donnent (pas l'expérience reposée ni celle des quêtes). Il ne dépasse jamais votre niveau. S'il est en retard, gardez-le actif et combattez des monstres de votre niveau. Le plus simple : apprivoiser une bête proche de votre niveau.</p></li>
+    <li><h3>L'humeur</h3>
+      <div class="gd-scroll"><table class="gtab">
+        <thead><tr><th>Humeur</th><th class="r">Dégâts</th></tr></thead>
+        <tbody><tr><td>Heureux (vert)</td><td class="r">125 %</td></tr><tr><td>Content (jaune)</td><td class="r">100 %</td></tr><tr><td>Mécontent (rouge)</td><td class="r">75 %</td></tr></tbody>
+      </table></div>
+      <p>L'humeur baisse avec le temps, bien plus lentement que dans Classic. Nourrissez-le <b>hors combat</b> avec une nourriture de son niveau (une nourriture trop basse rend moins d'humeur). Le renvoyer ou le laisser mourir lui fait perdre beaucoup d'humeur. Survolez son icône d'humeur pour voir ce qu'il mange.</p></li>
+    <li><h3>La loyauté</h3>
+      <p>Elle monte toute seule en jouant : il faut à la fois du temps passé ensemble et de l'expérience gagnée (5 % de ce qu'il vous faut pour votre niveau, à chaque rang). Gardez-le heureux et combattez avec lui ; les donjons vont vite.</p>
+      <div class="gd-scroll"><table class="gtab">
+        <thead><tr><th class="r">Rang</th><th>Nom</th><th>Temps minimum</th></tr></thead>
+        <tbody>
+          <tr><td class="r">1</td><td>Rebelle</td><td>au départ</td></tr>
+          <tr><td class="r">2</td><td>Indiscipliné</td><td>aucun</td></tr>
+          <tr><td class="r">3</td><td>Soumis</td><td>30 min</td></tr>
+          <tr><td class="r">4</td><td>Fiable</td><td>45 min</td></tr>
+          <tr><td class="r">5</td><td>Fidèle</td><td>1 h</td></tr>
+          <tr><td class="r">6</td><td>Meilleur ami</td><td>1 h 30</td></tr>
+        </tbody>
+      </table></div>
+      <p class="gd-note">Noms français donnés à titre indicatif : votre client peut les traduire autrement.</p></li>
+    <li><h3>Les points de dressage</h3>
+      <p>Points disponibles = <b>niveau du familier × (rang de loyauté − 1)</b>. Au niveau 60 et Meilleur ami : <b>300 points</b> (100 au niveau 20, 200 au niveau 40). Un familier apprivoisé haut niveau peut avoir des points négatifs : c'est normal, ils reviennent avec la loyauté. Vous les voyez en ouvrant Dressage des bêtes.</p></li>
+    <li><h3>Apprendre une technique en apprivoisant</h3>
+      <ol>
+        <li>Libérez une place à l'écurie et apprivoisez une bête qui connaît la technique et le rang voulus (regardez son grimoire).</li>
+        <li>Combattez avec elle pour qu'elle utilise la technique, en coupant ses autres techniques automatiques.</li>
+        <li>Attendez le message dans la discussion : « Vous avez appris… ». Avant, ne la relâchez pas.</li>
+        <li>Reprenez votre familier principal et enseignez-lui la technique : Grimoire, onglet Général, <b>Dressage des bêtes</b>.</li>
+      </ol>
+      <p>Un familier garde au plus <b>4 techniques actives</b>. Il faut le bon niveau, la bonne famille et assez de points.</p></li>
+    <li><h3>Le dresseur de familiers</h3>
+      <p>Dans les capitales. Il vend <b>Grondement</b> (rangs 1 à 7, un tous les 10 niveaux), <b>Endurance supérieure</b>, <b>Armure naturelle</b> et les cinq résistances. Il peut aussi tout désapprendre contre de l'or. Attention : dans Forever, la vitesse d'attaque compte comme une technique ; une remise à zéro complète peut la faire perdre.</p></li>
+    <li><h3>Comment dépenser ses 300 points</h3>
+      <ol>
+        <li>Sa technique d'attaque au rang maximum : <b>Morsure</b> ou <b>Griffe</b> (ou les deux pour un félin).</li>
+        <li>La technique de sa famille (Hurlement furieux, Toile…).</li>
+        <li><b>Grondement</b> : utile en solo, à couper en groupe.</li>
+        <li><b>Célérité</b>, <b>Plongeon</b> ou <b>Charge</b> pour arriver vite sur la cible.</li>
+        <li>Le reste en <b>Endurance supérieure</b> et <b>Armure naturelle</b>. Pour Onyxia, de la résistance au feu.</li>
+      </ol>
+      <p>Sur la barre du familier, il utilise ses techniques automatiques <b>de gauche à droite</b> : mettez la plus importante à gauche.</p></li>
+  </ol>
+</details>
 <details class="fold gd-sec">
   <summary><h2>Consommables et buffs</h2></summary>
   <ul class="gd-list">
@@ -255,5 +406,9 @@
     <li><a href="https://mobalytics.gg/wow-forever/guides/hunter-pets" target="_blank" rel="noopener">Mobalytics, familiers et lieux d'apprivoisement</a>.</li>
     <li><a href="https://github.com/classic-hunter/forever-hunter/wiki/WoW-Forever-Changes" target="_blank" rel="noopener">forever-hunter, liste des changements</a>.</li>
     <li><a href="https://kami-labs.fr/macros-wow-forever/?classe=hunter" target="_blank" rel="noopener">Kami Labs, macros Forever en français</a>.</li>
+    <li><a href="https://github-wiki-see.page/m/classic-hunter/forever-hunter/wiki/Hunter-Macros" target="_blank" rel="noopener">forever-hunter, macros</a> et <a href="https://github-wiki-see.page/m/classic-hunter/forever-hunter/wiki/Pet-Fundamentals" target="_blank" rel="noopener">bases des familiers</a> (loyauté, points de dressage, focalisation).</li>
+    <li><a href="https://www.warcrafttavern.com/forever/guides/hunter-pet-abilities/" target="_blank" rel="noopener">Warcraft Tavern, loyauté et dressage</a>.</li>
+    <li><a href="https://playhub.com/blog/wow-forever/hunter-pet-tier-list-654453" target="_blank" rel="noopener">PlayHub, classement des familles</a> et <a href="https://skycoach.gg/blog/wow-forever/articles/forever-hunter-best-pets" target="_blank" rel="noopener">Skycoach, classement des familiers</a>.</li>
+    <li><a href="https://guided.news/en/guides/wow-forever-tame-train-hunter-pets-rare-beasts/" target="_blank" rel="noopener">guided.news, apprivoiser et dresser</a> (régimes, rares de Zephras).</li>
   </ul>
 </details>
