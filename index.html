@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-6); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-01-7); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -930,8 +930,9 @@ const blank = () => ({ sel: {}, got: {}, custom: {}, n: 0, tal: {}, ep: {}, mine
 
 function clean(raw) {
   if (!raw || typeof raw !== 'object' || !raw.sp) return null;
-  const out = { v: 1, t: Number(raw.t) || 0, fac: raw.fac === 'A' ? 'A' : 'H', lang: raw.lang === 'en' ? 'en' : 'fr', race: typeof raw.race === 'string' ? raw.race.slice(0, 12) : '', base: {}, sp: {} };
-  if (raw.base && typeof raw.base === 'object') for (const k of Object.keys(raw.base).slice(0, 6)) { const b = raw.base[k]; if (Array.isArray(b) && b.length === 5 && b.every(v => Number.isFinite(v) && v >= 0 && v < 1000)) out.base[k.slice(0, 12)] = b.map(Number); }
+  const out = { v: 1, t: Number(raw.t) || 0, fac: raw.fac === 'A' ? 'A' : 'H', lang: raw.lang === 'en' ? 'en' : 'fr', race: typeof raw.race === 'string' ? raw.race.slice(0, 12) : '', races: {}, base: {}, sp: {} };
+  if (raw.races && typeof raw.races === 'object') for (const c of Object.keys(CLASSES)) if (typeof raw.races[c] === 'string') out.races[c] = raw.races[c].slice(0, 12);
+  if (raw.base && typeof raw.base === 'object') for (const k of Object.keys(raw.base).slice(0, 40)) { const b = raw.base[k]; if (Array.isArray(b) && b.length === 5 && b.every(v => Number.isFinite(v) && v >= 0 && v < 1000)) out.base[k.slice(0, 24)] = b.map(Number); }
   for (const sp of Object.keys(SPECS)) {
     const src = raw.sp[sp] || {}, st = blank();
     for (const s of SLOTS) {
@@ -1176,8 +1177,8 @@ const W_DEF = {
   combat: { dps: 14, ohf: 0.6, agi: 1.9, str: 1, ap: 1, crit: 20, hit: 22, hitover: 9, exp: 18, haste: 20, sta: 0.1, cap: 8, thit: 3 },
   sub: { dps: 12, ohf: 0.6, agi: 1.9, str: 1, ap: 1, crit: 20, hit: 20, hitover: 8, exp: 18, haste: 18, sta: 0.1, cap: 8, thit: 3 },
   bal: { sd: 1, darc: 0.6, dnat: 0.4, crit: 10, hit: 13, int: 0.4, mp5: 1.2, spi: 0.25, spen: 1.2, sta: 0.1, cap: 17, thit: 4 },
-  cat: { str: 2.4, agi: 2.2, ap: 1, crit: 20, hit: 20, hitover: 2, exp: 15, haste: 15, sta: 0.1, cap: 8, thit: 4 },
-  bear: { sta: 1, arm: 0.08, agi: 1, dodge: 12, def: 0.9, str: 0.4, ap: 0.15, hit: 4, crit: 2, exp: 3, hp5: 1, cap: 8, thit: 4 },
+  cat: { dps: 9, str: 2.4, agi: 2.2, ap: 1, crit: 20, hit: 20, hitover: 2, exp: 15, haste: 15, sta: 0.1, cap: 8, thit: 4 },
+  bear: { dps: 2.5, sta: 1, arm: 0.08, agi: 1, dodge: 12, def: 0.9, str: 0.4, ap: 0.15, hit: 4, crit: 2, exp: 3, hp5: 1, cap: 8, thit: 4 },
   rdru: { heal: 1, crit: 5, int: 0.7, spi: 0.8, mp5: 2, sta: 0.1 },
   bm: { dps: 15, mdps: 1, agi: 2.3, int: 0.5, ap: 1, crit: 20, hit: 20, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 8, thit: 0 },
   mm: { dps: 16, mdps: 1, agi: 2.4, int: 1.1, ap: 1, crit: 24, hit: 22, hitover: 1, haste: 16, mp5: 1, sta: 0.1, cap: 8, thit: 0 },
@@ -1192,6 +1193,30 @@ const W_DEF = {
 };
 // ShadowPanther (shadowpanther.net), valeurs AEP PvE du 19/11/2026 : Agi 1, For 0,55, PA 0,55, crit 13, toucher 10 (en Agilité), ramenées à 1 PA.
 const SP_AEP = { agi: 1.82, str: 1, ap: 1, crit: 23.6, hit: 18.2 };
+// Poids mesurés par le simulateur WoWSims Forever (ui/specs/*/presets.ts, 1er décembre 2026), convertis : 14 points de critique, 10 de toucher,
+// de hâte et d'expertise pour 1 %, 12 d'esquive, 15 de parade ; Bénédiction des rois retirée des caractéristiques (le site la remet si elle est cochée).
+const SIM_W = {enh: {str: 2.0, agi: 1.2, int: 1.81, ap: 1.0, hit: 52.0, crit: 33.88, haste: 28.1, exp: 35.0, sd: 1.27, spen: 2.52, dps: 14.18},
+  arms: {str: 2.0, agi: 1.6, ap: 1.0, hit: 50.3, haste: 12.9, crit: 32.48, exp: 15.7, dps: 16.71},
+  fury: {str: 2.0, agi: 1.55, ap: 1.0, hit: 16.9, haste: 17.6, crit: 31.64, exp: 23.5, dps: 12.59, ohf: 0.21},
+  prot: {sta: 1.0, hp5: 0.067, str: 0.548, agi: 0.504, ap: 0.258, hit: 0.383, crit: 5.76, haste: 2.49, exp: 19.7, def: 0.392, blk: 0.765, dodge: 1.26, parry: 1.87, arm: 0.067, dps: 1.32},
+  assa: {agi: 1.87, str: 1.0, crit: 28.28, haste: 19.3, hit: 28.0, exp: 27.7, ap: 1.0, dps: 8.44, ohf: 0.49},
+  combat: {agi: 1.78, str: 1.0, crit: 23.8, haste: 17.2, hit: 24.2, exp: 25.5, ap: 1.0, dps: 10.57, ohf: 0.28},
+  sub: {agi: 1.75, str: 1.0, crit: 22.82, haste: 14.3, hit: 21.2, exp: 24.2, ap: 1.0, dps: 10.47, ohf: 0.22},
+  ret: {str: 2.18, agi: 1.74, int: 1.35, sd: 1.95, spen: 0.66, ap: 1.0, hit: 77.6, crit: 38.36, haste: 35.3, exp: 54.5, mp5: 0.01, dps: 14.14},
+  cat: {str: 2.22, agi: 2.52, int: 0.19, spi: 0.079, ap: 1.0, hit: 23.49, crit: 30.32, haste: 8.46, exp: 22.46, mp5: 0.293, dps: 8.86},
+  bear: {str: 0.414, agi: 0.336, sta: 1.0, hp5: 0.01, ap: 0.207, hit: 8.26, crit: 4.94, haste: 3.05, exp: 16.09, def: 0.48, arm: 0.218, dps: 2.9},
+  elem: {int: 0.173, spi: 0.018, sd: 1.0, dfir: 0.31, dnat: 0.69, spen: 1.81, hit: 11.8, crit: 8.54, haste: 12.3, mp5: 0.04},
+  bal: {int: 0.209, spi: 0.018, sd: 1.0, darc: 0.62, dnat: 0.38, hit: 11.5, crit: 10.08, haste: 10.0, mp5: 0.08},
+  spri: {int: 0.236, sd: 1.0, spen: 2.49, hit: 12.0, crit: 13.86, mp5: 0.01},
+  disc: {heal: 1.0, crit: 6.72, haste: 1.0, int: 0.182, spi: 0.091, mp5: 0.19},
+  hpri: {heal: 1.0, crit: 3.22, haste: 4.8, int: 0.273, spi: 0.227, mp5: 0.6},
+  bm: {agi: 2.67, int: 1.71, hit: 37.06, crit: 35.82, haste: 22.06, mp5: 1.21, ap: 1.0, dps: 9.68, mdps: 0},
+  mm: {agi: 2.67, int: 1.71, hit: 37.06, crit: 35.82, haste: 22.06, mp5: 1.21, ap: 1.0, dps: 9.68, mdps: 0},
+  sv: {agi: 4.55, str: 1.0, int: 2.0, hit: 71.5, crit: 58.1, haste: 41.0, mp5: 0.6, ap: 1.0, dps: 8.45, mdps: 14.65}};
+// Profil du simulateur utilisé pour chaque spé.
+const SIM_SRC = { enh: 'Pré-BiS', arms: 'Pré-BiS Armes', fury: 'Pré-BiS Fureur (deux armes)', prot: 'Pré-BiS équilibré', assa: 'Assassinat', combat: 'Combat (épées)', sub: 'Finesse',
+  ret: 'Courroux libéré', cat: 'Félin', bear: 'Ours', elem: 'par défaut', bal: 'Pré-BiS', spri: 'Ombre', disc: 'Discipline, soins de raid', hpri: 'Sacré, soins de raid',
+  bm: 'tir à distance (« Turret »)', mm: 'tir à distance (« Turret »)', sv: 'tir et mêlée alternés (« Weave »)' };
 const W_UNIT = { enh: "points de puissance d'attaque", elem: 'points de dégâts des sorts', resto: 'points de soins', arms: "points de puissance d'attaque", fury: "points de puissance d'attaque",
   prot: "points d'Endurance", assa: "points de puissance d'attaque", combat: "points de puissance d'attaque", sub: "points de puissance d'attaque", bal: 'points de dégâts des sorts',
   cat: "points de puissance d'attaque", bear: "points d'Endurance", rdru: 'points de soins',
@@ -1235,11 +1260,11 @@ const W_WHY = {
   bal: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss de raid ; Allonge de la nature en donne 4 %. Puis les dégâts des sorts : Feu stellaire est un sort des Arcanes, Colère et Éclat lunaire de Nature et d'Arcanes.",
     "1 % de critique vaut environ 10 points de dégâts des sorts avec Fureur lunaire. Les dégâts des Arcanes comptent pour environ 60 %, ceux de Nature pour 40 %.",
     "Valeurs estimées ; montez le mana toutes les 5 s et l'Esprit pour les longs combats."],
-  cat: ["En forme de félin, le DPS de l'arme ne compte pas : seules ses stats comptent, et la puissance d'attaque « en forme de félin » des armes farouches compte comme de la PA.",
-    "La Force donne 2 PA et un peu plus avec Cœur sauvage ; l'Agilité 1 PA et du critique. Le critique ajoute des points de combo : je l'estime à 20 PA pour 1 %.",
+  cat: ["Dans Forever, la patte du félin frappe selon le DPS de l'arme (c'est ce que modélise le simulateur WoWSims) : le DPS de l'arme compte donc, environ 9 PA par point. La puissance d'attaque « en forme de félin » des armes farouches compte comme de la PA.",
+    "La Force donne 2 PA et un peu plus avec Cœur sauvage ; le simulateur donne à l'Agilité un peu plus que la Force. Le critique ajoute des points de combo : je l'estime à 20 PA pour 1 %.",
     "Le toucher compte jusqu'à 8 % contre un boss (réglez le toucher des talents si vous en prenez). Valeurs estimées."],
   bear: ["Unité : un point d'Endurance. En forme d'ours, l'armure des objets est multipliée : chaque point compte bien plus que pour un guerrier. L'Agilité donne armure, esquive et un peu de menace.",
-    "La défense et l'esquive évitent des coups ; le toucher et le critique servent à la menace. La PA « en forme d'ours » des armes farouches compte comme de la PA.",
+    "La défense et l'esquive évitent des coups ; le toucher et le critique servent à la menace. La PA « en forme d'ours » des armes farouches compte comme de la PA, et le DPS de l'arme compte aussi dans Forever (environ 2,5 Endurance par point).",
     "Valeurs estimées ; montez le toucher si votre tank manque de menace."],
   rdru: ["Les soins d'abord. L'Esprit compte plus que pour un chaman : la Réflexion garde une part de la régénération pendant l'incantation.",
     "1 % de critique vaut environ 5 points de soins (Toucher guérisseur et Rétablissement). Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double.",
@@ -1361,7 +1386,7 @@ function talentHit(spec) {
     return W(spec).thit || 0;
   }
   const pts = TALS.shaman ? totalPoints(spec) : 0;
-  return (pts ? tr(spec, 16179) : 5) + (race() === 'dwarf' ? 1 : 0);
+  return (pts ? tr(spec, 16179) : 5) + (race(spec) === 'dwarf' ? 1 : 0);
 }
 function optByKey(spec, slotId, key) { return optionsFor(spec, slotId).find(o => o.key === key) || null; }
 function fillSel(spec, sel) {
@@ -1622,7 +1647,7 @@ function midHtml(spec) {
   return `<div class="mid">
     ${progress}
     ${alerts.length ? `<section class="card"><h2>À vérifier</h2>${alerts.map(a => `<p class="alert">${esc(a)}</p>`).join('')}</section>` : ''}
-    ${shaman ? charHtml(spec) : gearCardHtml(spec)}
+    ${charHtml(spec)}
     ${shaman ? `<section class="card"><h2>Les Cinq tonnerres : ${set.length}/8</h2><ul class="bonus">${BON.map(([n, x]) => `<li class="${set.length >= n ? 'on' : ''}"><b>(${n})</b> ${x}</li>`).join('')}</ul></section>` : ''}
     ${setCardsHtml(spec, picked.map(x => x.o.id))}
   </div>`;
@@ -1632,31 +1657,6 @@ function setCardsHtml(spec, ids) {
   const have = new Set(ids);
   return CSETS.map(st => ({ st, n: st.ids.filter(i => have.has(i)).length })).filter(x => x.n > 0).map(({ st, n }) =>
     `<section class="card"><h2>${esc(st.nf || st.n)} : ${n}/${new Set(st.ids.map(i => ITEMS[i] && ITEMS[i].s)).size}</h2><ul class="bonus">${st.b.map(([k, en, fr]) => `<li class="${n >= k ? 'on' : ''}"><b>(${k})</b> ${esc(fr || en)}</li>`).join('')}</ul></section>`).join('');
-}
-// Carte des stats pour les classes sans calcul de personnage : totaux de l'équipement et des buffs cochés.
-function gearCardHtml(spec) {
-  const t = totals(spec), bf = buffTotals(spec), K = hasBuff(spec, 'kings') ? 1.1 : 1, role = ROLE[spec], w = W(spec);
-  const row = (k, v, cls, sub) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}</dd>${sub ? `<dd class="sub">${sub}</dd>` : ''}`;
-  const pv = v => num(Math.round(v * 100) / 100);
-  const th = talentHit(spec), hit = t.hit + (role === 'caster' ? t.shit : 0) + th, cap = w.cap;
-  let rows = '';
-  if (role === 'melee' || role === 'tank' || role === 'ranged') {
-    rows += row('Toucher', pct(hit), cap != null ? (hit >= cap ? 'ok' : 'low') : '', `dont ${num(th)} % de talents ; objectif ${num(cap)} % contre un boss de raid`) +
-      row('Critique', pct(t.crit + t.mcrit + bf.crit) , 'hl', 'équipement et buffs, sans l\'Agilité') +
-      (role === 'ranged' ? row("Puissance d'attaque à distance", pv(t.ap + t.rap + bf.ap + bf.rap), 'hl', 'bonus fixes, sans l\'Agilité') : row("Puissance d'attaque", pv(t.ap + bf.ap + (spec === 'cat' || spec === 'bear' ? t.fap : 0)), 'hl', 'bonus fixes, sans la Force ni l\'Agilité')) +
-      row('Force', pv((t.str + bf.str) * K)) + row('Agilité', pv((t.agi + bf.agi) * K)) + (t.exp ? row('Expertise', pct(t.exp)) : '') + (t.haste ? row('Hâte', pct(t.haste)) : '');
-    if (role === 'tank') rows += row('Défense', '+' + pv(t.def)) + row('Esquive', pct(t.dodge)) + (t.parry ? row('Parade', pct(t.parry)) : '') + (t.blkp || t.blk ? row('Blocage', pct(t.blkp) + ' · ' + pv(t.blk)) : '');
-  } else {
-    rows += (role === 'healer' ? row('Soins', pv(t.sp + t.heal), 'hl') : row('Dégâts des sorts', pv(t.sp + t.sd + t.dmag), 'hl', t.darc ? `+${pv(t.darc)} sur les sorts des Arcanes` : '')) +
-      row('Critique', pct(t.crit + t.scrit + bf.crit), 'hl', 'équipement et buffs, sans l\'Intelligence') +
-      (role === 'caster' ? row('Toucher des sorts', pct(hit), cap != null ? (hit >= cap ? 'ok' : 'low') : '', `objectif ${num(cap)} % contre un boss de raid`) : '') +
-      row('Intelligence', pv((t.int + bf.int) * K)) + row('Esprit', pv((t.spi + bf.spi) * K)) + row('Mana toutes les 5 s', pv(t.mp5 + bf.mp5));
-  }
-  rows += row('Endurance', pv((t.sta + bf.sta) * K)) + row('Armure', pv(t.arm));
-  return `<section class="card char"><h2>Statistiques de l'équipement</h2>
-    ${buffsHtml(spec, true)}
-    <dl class="stats">${rows}</dl>
-    <p class="hint" style="margin-top:6px">Total des pièces et des buffs cochés, sans les stats de base de la race ni les talents : le calcul complet du personnage n'existe que pour le chaman pour l'instant.</p></section>`;
 }
 /* ---------- listes personnelles sauvegardées ---------- */
 function mine(spec) { return state.sp[spec].mine || (state.sp[spec].mine = []); }
@@ -2304,8 +2304,9 @@ function epViewHtml0(spec, base) {
     <section class="card epw"><h2>Poids des stats : ${esc(SPECS[spec])}</h2>
       <p class="hint">Valeur d'un point de chaque stat, en ${W_UNIT[spec]}. Changez un chiffre : le classement, les scores et ma liste se recalculent.</p>
       <div class="wgrid">${inputs}</div>
-      <p style="margin-top:8px"><button class="btn" type="button" data-act="ep-reset"${changed ? '' : ' disabled'}>Revenir à mes valeurs</button>${SPEC_CLS[spec] === 'rogue' ? ` <button class="btn" type="button" data-act="ep-sp" title="Valeurs AEP de ShadowPanther (19 novembre 2026), converties en puissance d'attaque">Poids de ShadowPanther</button>` : ''}</p>
+      <p style="margin-top:8px"><button class="btn" type="button" data-act="ep-reset"${changed ? '' : ' disabled'}>Revenir à mes valeurs</button>${SIM_W[spec] ? ` <button class="btn" type="button" data-act="ep-sim" title="Poids mesurés par le simulateur WoWSims Forever (profil ${esc(SIM_SRC[spec])})">Poids du simulateur</button>` : ''}${SPEC_CLS[spec] === 'rogue' ? ` <button class="btn" type="button" data-act="ep-sp" title="Valeurs AEP de ShadowPanther (19 novembre 2026), converties en puissance d'attaque">Poids de ShadowPanther</button>` : ''}</p>
       ${SPEC_CLS[spec] === 'rogue' ? `<p class="hint" style="margin-top:6px">ShadowPanther, le site de référence des voleurs, note les pièces en points d'Agilité (AEP). Ses valeurs PvE du 19 novembre : Force et PA 0,55 Agilité, 1 % de critique 13 Agilité, 1 % de toucher 10 Agilité. Converties en PA : Agilité 1,82, critique 23,6, toucher 18,2. Ses tableaux ne vont pour l'instant que jusqu'au niveau 40.</p>` : ''}
+      ${SIM_W[spec] ? `<p class="hint" style="margin-top:6px">« Poids du simulateur » : valeurs mesurées par WoWSims Forever sur sa liste pré-BiS (profil ${esc(SIM_SRC[spec])}), converties dans l'unité de cette page. Le toucher y est mesuré sous le plafond ; le toucher en trop et le plafond restent les vôtres.</p>` : `<p class="hint" style="margin-top:6px">Le simulateur WoWSims Forever ne publie pas encore de poids pour cette spé.</p>`}
       ${buffsHtml(spec, false)}
       <details class="why"><summary>Pourquoi ces valeurs</summary>${W_WHY[spec].map(p => `<p>${esc(p)}</p>`).join('')}
         <p>Les effets « Équipé » et « Utiliser » (procs, bijoux, totems) ont une valeur moyenne estimée à la main, affichée « effet estimé ». Les bonus des sets T0 et T0.5 sont comptés dans le score d'un ensemble, pas dans la valeur d'une pièce seule. Ni enchantements, ni buffs.</p></details>
@@ -2695,7 +2696,7 @@ function talViewHtml(spec) {
       <button class="btn${ui.minus ? ' primary' : ''}" type="button" data-act="tal-minus" aria-pressed="${!!ui.minus}">Mode retrait</button>
       <button class="btn" type="button" data-act="tal-reset" data-tree="all"${used ? '' : ' disabled'}>Tout réinitialiser</button></div>
     <div class="trees">${trees}</div>
-    <div class="mid">${SPEC_CLS[spec] === 'shaman' ? charHtml(spec) : gearCardHtml(spec)}</div>
+    <div class="mid">${charHtml(spec)}</div>
   </div>`;
 }
 function drawLinks() {
@@ -2741,33 +2742,56 @@ function rankText(x, r) {
 }
 
 /* ---------- personnage ---------- */
-const RACES = { H: [['orc', 'Orc'], ['tauren', 'Tauren'], ['troll', 'Troll'], ['skyborne', 'Skyborne']], A: [['dwarf', 'Nain']] };
-const BASE = { orc: [108, 57, 113, 97, 109], tauren: [110, 55, 113, 95, 108], troll: [106, 62, 112, 96, 107], dwarf: [107, 56, 114, 99, 105], skyborne: [105, 60, 111, 100, 107] };
+// Stats de base au niveau 60 : celles du simulateur WoWSims Forever (sim/core/base_stats.go, 1er décembre 2026).
+// Ligne de classe + décalage de race (le même pour toutes les classes). Ordre : For, Agi, End, Int, Esp.
+const RACE_LBL = { human: 'Humain', dwarf: 'Nain', nelf: 'Elfe de la nuit', gnome: 'Gnome', hos: 'Skyborne', orc: 'Orc', undead: 'Mort-vivant', tauren: 'Tauren', troll: 'Troll', skyborne: 'Skyborne' };
+const RACE_FAC = { A: ['human', 'dwarf', 'nelf', 'gnome', 'hos'], H: ['orc', 'undead', 'tauren', 'troll', 'skyborne'] };
+const RACE_OFF = { human: [0, 0, 0, 0, 0], orc: [3, -3, 2, -3, 3], dwarf: [2, -4, 3, -1, -1], nelf: [-3, 5, -1, 0, 0], undead: [-1, -2, 1, -2, 5], tauren: [5, -5, 2, -5, 2],
+  gnome: [-5, 3, -1, 3, 0], troll: [1, 2, 1, -4, 1], hos: [-3, 4, -1, 4, -3], skyborne: [-4, 3, 0, -1, 3] };
+// hp : vie de base ; ap/rap : puissance d'attaque fixe ; mana ; pc/sc : critique physique / des sorts de base ; cpa/cpi : % de critique par point d'Agilité / d'Intelligence ;
+// dg : esquive de base ; apS/apA : PA par Force / Agilité.
+const CLS_BASE = {
+  warrior: { b: [120, 80, 110, 30, 45], hp: 1689, ap: 160, mana: 0, pc: 0, sc: 0, cpa: 0.05, cpi: 0, dg: 0, apS: 2, apA: 0, races: ['human', 'dwarf', 'nelf', 'gnome', 'hos', 'orc', 'undead', 'tauren', 'troll', 'skyborne'] },
+  paladin: { b: [105, 65, 100, 70, 75], hp: 1381, ap: 160, mana: 1512, pc: 0.7, sc: 3.5, cpa: 0.0506, cpi: 0.0167, dg: 0.7, apS: 2, apA: 0, races: ['human', 'dwarf', 'undead'] },
+  hunter: { b: [55, 125, 90, 65, 70], hp: 1467, ap: 100, rap: 110, mana: 1720, pc: 0, sc: 3.6, cpa: 0.0189, cpi: 0.0165, dg: 0, apS: 1, apA: 1, races: ['human', 'dwarf', 'nelf', 'hos', 'orc', 'tauren', 'troll', 'skyborne'] },
+  rogue: { b: [80, 130, 75, 35, 50], hp: 1523, ap: 100, mana: 0, pc: 0, sc: 0, cpa: 0.0345, cpi: 0, dg: 0, apS: 1, apA: 1, races: ['human', 'dwarf', 'nelf', 'gnome', 'hos', 'orc', 'undead', 'troll', 'skyborne'] },
+  priest: { b: [35, 40, 50, 120, 125], hp: 1397, ap: -10, mana: 1376, pc: 3, sc: 0.8, cpa: 0.05, cpi: 0.0168, dg: 3, apS: 1, apA: 0, races: ['human', 'dwarf', 'nelf', 'gnome', 'undead', 'troll'] },
+  shaman: { b: [88, 52, 95, 87, 100], hp: 1280, ap: 100, mana: 1520, pc: 1.7, sc: 2.3, cpa: 0.0508, cpi: 0.0169, dg: 1.7, apS: 2, apA: 0, races: ['dwarf', 'orc', 'tauren', 'troll', 'skyborne'] },
+  druid: { b: [65, 60, 70, 100, 110], hp: 1483, ap: -20, mana: 1244, pc: 0.9, sc: 1.8, cpa: 0.05, cpi: 0.0167, dg: 0.9, apS: 2, apA: 0, races: ['nelf', 'hos', 'tauren', 'skyborne'] }
+};
 const BASE_LBL = ['For', 'Agi', 'End', 'Int', 'Esp'];
-function race() { const l = RACES[state.fac]; return l.some(r => r[0] === state.race) ? state.race : l[0][0]; }
+const racesOf = spec => { const c = CLS_BASE[SPEC_CLS[spec]]; return RACE_FAC[state.fac].filter(r => c.races.includes(r)); };
+function race(spec) {
+  spec = spec || ui.spec; const l = racesOf(spec), c = SPEC_CLS[spec], want = c === 'shaman' ? state.race : (state.races || {})[c];
+  return l.includes(want) ? want : l[0];
+}
+const baseKey = (spec, R) => SPEC_CLS[spec] === 'shaman' ? R : SPEC_CLS[spec] + ':' + R;
+const simBase = (spec, R) => CLS_BASE[SPEC_CLS[spec]].b.map((v, i) => v + RACE_OFF[R][i]);
+const baseOf = (spec, R) => state.base[baseKey(spec, R)] || simBase(spec, R);
 function charStats(spec) {
-  const g = totals(spec), R = race(), b = state.base[R] || BASE[R], T = id => TAL ? tr(spec, id) : 0;
+  const g = totals(spec), R = race(spec), b = baseOf(spec, R), T = id => TAL ? tr(spec, id) : 0;
   const bf = buffTotals(spec), K = hasBuff(spec, 'kings') ? 1.1 : 1;
   const str = Math.floor((b[0] + g.str + bf.str) * K), agi = Math.floor((b[1] + g.agi + bf.agi) * K), spi = Math.floor((b[4] + g.spi + bf.spi) * K);
   const sta = Math.floor((b[2] + g.sta + bf.sta) * (1 + 0.02 * T(16252)) * K);
   const int = Math.floor((b[3] + g.int + bf.int) * (1 + 0.02 * T(17485)) * K);
-  const hp = Math.round((1423 + Math.min(sta, 20) + Math.max(sta - 20, 0) * 10) * (1 + 0.02 * T(16184)) * (R === 'tauren' ? 1.05 : 1));
+  const hp = Math.round((1280 + Math.min(sta, 20) + Math.max(sta - 20, 0) * 10) * (1 + 0.02 * T(16184)) * (R === 'tauren' ? 1.05 : 1));
   const mana = 1520 + Math.min(int, 20) + Math.max(int - 20, 0) * 15;
   const mq = Math.floor(int * 0.15 * T(30812));
   const ap = str * 2 + 100 + g.ap + bf.ap + Math.floor(int * [0, 0.33, 0.66, 1][T(415140)]);
-  const crit = 1.7 + agi / 20 + g.crit + g.mcrit + T(16255) + bf.crit;
-  const scrit = 2.2 + int / 59.5 + g.crit + g.scrit + T(16255) + bf.crit;
+  const crit = 1.7 + agi * 0.0508 + g.crit + g.mcrit + T(16255) + bf.crit;
+  const scrit = 2.3 + int * 0.0169 + g.crit + g.scrit + T(16255) + bf.crit;
   const hit = g.hit + T(16179) + (R === 'dwarf' ? 1 : 0), shit = hit + g.shit;
   const sp = g.sp + g.sd + g.dmag + mq, heal = g.sp + g.heal + mq;
   const regen = (15 + spi / 5) * 2.5, relic = current(spec, 'relic');
   const inCast = regen * ([0, 0.17, 0.33, 0.5][T(1223033)] + (relic && relic.id === 249398 ? 0.08 : 0)) + g.mp5 + bf.mp5;
   const w = current(spec, 'weapon'), wdps = w && w.item ? parseFloat(parseStats(w.item).dps || 0) : 0;
   return { str, agi, sta, int, spi, hp, mana, ap, crit, scrit, hcrit: scrit + T(16194), hit, shit, sp, heal, dnat: g.dnat,
-    pur: 2 * T(16178), cot: T(16120) ? 5 : 0, mp5: g.mp5 + bf.mp5, regen, inCast, armor: g.arm + agi * 2, dodge: agi / 20 + 2 * T(16254), spen: g.spen, wdps, exp: g.exp };
+    pur: 2 * T(16178), cot: T(16120) ? 5 : 0, mp5: g.mp5 + bf.mp5, regen, inCast, armor: g.arm + agi * 2, dodge: 1.7 + agi * 0.0508 + 2 * T(16254), spen: g.spen, wdps, exp: g.exp };
 }
 const pct = v => num(Math.round(v * 100) / 100) + ' %';
 function charHtml(spec) {
-  const c = charStats(spec), R = race(), b = state.base[R] || BASE[R];
+  if (SPEC_CLS[spec] !== 'shaman') return charHtmlAll(spec);
+  const c = charStats(spec), R = race(spec), b = baseOf(spec, R);
   const row = (k, v, cls, sub) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}</dd>${sub ? `<dd class="sub">${sub}</dd>` : ''}`;
   const cap = (v, goal) => v >= goal ? 'ok' : 'low';
   let spec2;
@@ -2781,15 +2805,95 @@ function charHtml(spec) {
   else spec2 = row('Soins', num(c.heal), 'hl', c.pur ? `+${c.pur} % d'efficacité (Purification)` : '') + row('Critique des soins', pct(c.hcrit), 'hl') +
     row('Mana toutes les 5 s', num(Math.round(c.inCast)), 'hl', 'pendant l\'incantation') + row('Mana toutes les 5 s', num(Math.round(c.regen + c.mp5)), '', 'hors incantation, Esprit compris');
   return `<section class="card char"><h2>Personnage</h2>
-    <div class="race"><label for="race-sel">Race</label><select id="race-sel">${RACES[state.fac].map(([k, l]) => `<option value="${k}"${k === R ? ' selected' : ''}>${l}</option>`).join('')}</select><span>niveau 60</span></div>
+    <div class="race"><label for="race-sel">Race</label><select id="race-sel">${racesOf(spec).map(k => `<option value="${k}"${k === R ? ' selected' : ''}>${RACE_LBL[k]}</option>`).join('')}</select><span>niveau 60</span></div>
     ${buffsHtml(spec, true)}
     <dl class="stats">${row('Points de vie', num(c.hp), 'hl') + row('Mana', num(c.mana), 'hl')}</dl>
     <h3>${SPECS[spec]}</h3><dl class="stats">${spec2}</dl>
     <h3>Attributs</h3><dl class="stats">${row('Force', num(c.str)) + row('Agilité', num(c.agi)) + row('Endurance', num(c.sta)) + row('Intelligence', num(c.int)) + row('Esprit', num(c.spi)) + row('Armure', num(c.armor))}</dl>
     <details><summary>Calcul et stats de base</summary>
-      <p style="margin-top:6px">Base de la race + équipement + talents. Formules de WoW Classic (2 PA par point de Force, 20 Agilité par 1 % de critique, 59,5 Intelligence par 1 % de critique des sorts, 10 PV par Endurance, 15 mana par Intelligence) : Forever peut différer. Les buffs cochés ci-dessus sont comptés, pas les enchantements.</p>
-      <p style="margin-top:6px">Les stats de base sont approximatives : remplacez-les par celles de votre personnage sans équipement.</p>
+      <p style="margin-top:6px">Base de la race + équipement + talents, avec les valeurs du simulateur WoWSims Forever : 2 PA par point de Force, 0,0508 % de critique par point d'Agilité, 0,0169 % de critique des sorts par point d'Intelligence, 10 PV par Endurance, 15 mana par Intelligence. Les buffs cochés ci-dessus sont comptés, pas les enchantements.</p>
+      <p style="margin-top:6px">Si votre personnage nu affiche d'autres valeurs, remplacez-les ici.</p>
       <div class="basegrid">${BASE_LBL.map((l, i) => `<label>${l}<input type="number" inputmode="numeric" min="0" max="999" id="base-${i}" data-base="${i}" value="${b[i]}"></label>`).join('')}</div>
+    </details>
+  </section>`;
+}
+// Talents qui changent la feuille de personnage (valeur au rang maximum ; f : formes farouches seulement).
+// k : str/agi/int/spi/sta en % ; crit, scrit (sorts), dodge, parry, blkp en % ; def en points ; armp : % d'armure des objets ;
+// apl : PA par rang (Frappes de prédateur) ; apInt, sdInt, healInt, sdSpi, healSpi : part de l'Intelligence ou de l'Esprit.
+const TSTAT = {
+  warrior: [[2, 'parry', 5], [19, 'crit', 5], [37, 'blkp', 5], [39, 'def', 20]],
+  rogue: [[3, 'crit', 5], [20, 'dodge', 5], [22, 'parry', 6]],
+  druid: [[5, 'crit', 4], [5, 'scrit', 4], [19, 'dodge', 4, 'f'], [26, 'crit', 6, 'f'], [27, 'apl', 90, 'f'], [32, 'healInt', 25], [34, 'dodge', 5, 'f'], [38, 'int', 10], [38, 'sta', 20, 'bear'], [38, 'str', 10, 'cat'], [49, 'spi', 15]],
+  hunter: [[19, 'crit', 5], [22, 'apInt', 100], [34, 'parry', 5], [49, 'agi', 15]],
+  priest: [[6, 'int', 10], [33, 'healSpi', 25], [33, 'sdSpi', 8]],
+  paladin: [[2, 'str', 10], [18, 'int', 10], [26, 'armp', 10], [29, 'def', 20], [35, 'parry', 5], [38, 'crit', 6], [38, 'scrit', 6], [50, 'sdInt', 60]]
+};
+function talStats(spec) {
+  const c = SPEC_CLS[spec], T = TALS[c], tal = state.sp[spec].tal || {}, out = {};
+  if (!T) return out;
+  for (const [id, k, v, only] of TSTAT[c] || []) {
+    const r = tal[id] || 0; if (!r) continue;
+    if (only === 'f' && spec !== 'cat' && spec !== 'bear') continue;
+    if (only && only !== 'f' && only !== spec) continue;
+    const x = T.talents.find(t => t.id === id); if (!x) continue;
+    out[k] = (out[k] || 0) + v * r / x.m;
+  }
+  return out;
+}
+function charStatsAll(spec) {
+  const cls = SPEC_CLS[spec], C = CLS_BASE[cls], R = race(spec), b = baseOf(spec, R), g = totals(spec), bf = buffTotals(spec), t = talStats(spec);
+  const K = hasBuff(spec, 'kings') ? 1.1 : 1, tv = k => t[k] || 0;
+  const at = (i, k, extra) => Math.floor((b[i] + g[k] + bf[k]) * (1 + tv(k) / 100) * K * (extra || 1));
+  const str = at(0, 'str'), agi = at(1, 'agi'), sta = at(2, 'sta'), int = at(3, 'int'), spi = at(4, 'spi', R === 'human' ? 1.1 : 1);
+  const hp = Math.round((C.hp + Math.min(sta, 20) + Math.max(sta - 20, 0) * 10) * (R === 'tauren' ? 1.05 : 1));
+  const mana = C.mana ? Math.round((C.mana + Math.min(int, 20) + Math.max(int - 20, 0) * 15) * (R === 'gnome' && cls === 'priest' ? 1.05 : 1)) : 0;
+  const feral = spec === 'cat' || spec === 'bear', hum = R === 'human' ? 1 : 0;
+  const ap = C.ap + str * C.apS + agi * C.apA + g.ap + bf.ap + (feral ? g.fap + tv('apl') : 0) + Math.floor(int * tv('apInt') / 100);
+  const rap = cls === 'hunter' ? C.rap + agi * 2 + g.ap + g.rap + bf.ap + Math.floor(int * tv('apInt') / 100) : 0;
+  const crit = C.pc + agi * C.cpa + g.crit + g.mcrit + bf.crit + tv('crit') + hum;
+  const scrit = C.mana ? C.sc + int * C.cpi + g.crit + g.scrit + bf.crit + tv('scrit') + hum : 0;
+  const th = talentHit(spec) + (R === 'dwarf' ? 1 : 0), hit = g.hit + th, shit = g.hit + g.shit + th;
+  const sp = g.sp + g.sd + g.dmag + Math.floor(int * tv('sdInt') / 100) + Math.floor(spi * tv('sdSpi') / 100);
+  const heal = g.sp + g.heal + Math.floor(int * tv('healInt') / 100) + Math.floor(spi * tv('healSpi') / 100);
+  const dodge = C.dg + agi * C.cpa * (cls === 'rogue' || cls === 'hunter' ? 2 : 1) + g.dodge + tv('dodge') + (R === 'nelf' ? 1 : 0);
+  const parry = (['warrior', 'paladin', 'rogue', 'hunter'].includes(cls) ? 5 : 0) + g.parry + tv('parry');
+  const blkp = (cls === 'warrior' || cls === 'paladin') ? 5 + g.blkp + tv('blkp') : 0;
+  const w = current(spec, 'weapon'), r = current(spec, 'ranged');
+  const wd = o => o && o.item ? parseFloat(parseStats(o.item).dps || 0) : 0;
+  return { R, b, str, agi, sta, int, spi, hp, mana, ap, rap, crit, scrit, hit, shit, th, sp, heal, dnat: g.dnat, darc: g.darc,
+    armor: Math.round(g.arm * (1 + tv('armp') / 100)) + agi * 2, dodge, parry, blkp, blk: g.blk, def: 300 + g.def + tv('def'), exp: g.exp, haste: g.haste,
+    spen: g.spen, mp5: g.mp5 + bf.mp5, regen: (6.25 + spi / 8) * 5, wdps: wd(w), rdps: wd(r), notal: !Object.keys(state.sp[spec].tal || {}).length };
+}
+function charHtmlAll(spec) {
+  const c = charStatsAll(spec), role = ROLE[spec], cap = W(spec).cap;
+  const row = (k, v, cls, sub) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}</dd>${sub ? `<dd class="sub">${sub}</dd>` : ''}`;
+  const capc = v => cap != null ? (v >= cap ? 'ok' : 'low') : '';
+  const hitSub = `objectif ${num(cap)} % contre un boss de raid${c.th ? `, dont ${num(c.th)} % de talents et de race` : ''}`;
+  let s2 = '';
+  if (role === 'ranged') s2 = row("Puissance d'attaque à distance", num(c.rap), 'hl') + row('Critique', pct(c.crit), 'hl') + row('Toucher', pct(c.hit), capc(c.hit), hitSub) +
+    (c.rdps ? row("DPS de l'arme à distance", num(c.rdps)) : '') + row("Puissance d'attaque en mêlée", num(c.ap)) + (c.haste ? row('Hâte', pct(c.haste)) : '');
+  else if (role === 'melee') s2 = row("Puissance d'attaque", num(c.ap), 'hl', spec === 'cat' ? 'en forme de félin' : '') + row('Critique', pct(c.crit), 'hl') + row('Toucher', pct(c.hit), capc(c.hit), hitSub) +
+    (c.exp ? row('Esquives et parades adverses', '−' + pct(c.exp)) : '') + (c.haste ? row('Hâte', pct(c.haste)) : '') + (c.wdps ? row("DPS de l'arme", num(c.wdps), '', spec === 'cat' ? 'compte dans Forever : la patte frappe selon le DPS de l\'arme' : '') : '') +
+    (spec === 'ret' ? row('Dégâts des sorts', num(c.sp)) + row('Critique des sorts', pct(c.scrit)) : '');
+  else if (role === 'tank') s2 = row('Armure', num(c.armor), 'hl', spec === 'bear' ? "objets et Agilité, sans le bonus de la forme d'ours" : '') + row('Défense', num(c.def), 'hl') + row('Esquive', pct(c.dodge)) +
+    (c.parry && spec !== 'bear' ? row('Parade', pct(c.parry)) : '') + (c.blkp ? row('Blocage', pct(c.blkp), '', c.blk ? `valeur de blocage +${num(c.blk)}` : '') : '') +
+    row("Puissance d'attaque", num(c.ap)) + row('Toucher', pct(c.hit), capc(c.hit), hitSub) + row('Critique', pct(c.crit)) + (c.exp ? row('Esquives et parades adverses', '−' + pct(c.exp)) : '');
+  else if (role === 'caster') s2 = row('Dégâts des sorts', num(c.sp), 'hl', c.darc ? `+${num(c.darc)} sur les sorts des Arcanes` : c.dnat ? `+${num(c.dnat)} sur les sorts de Nature` : '') +
+    row('Critique des sorts', pct(c.scrit), 'hl') + row('Toucher des sorts', pct(c.shit), capc(c.shit), hitSub) + (c.spen ? row('Pénétration des sorts', num(c.spen)) : '') +
+    row('Mana toutes les 5 s', num(Math.round(c.regen + c.mp5)), '', 'hors incantation, Esprit compris');
+  else s2 = row('Soins', num(c.heal), 'hl') + row('Critique des soins', pct(c.scrit), 'hl') + row('Mana toutes les 5 s', num(Math.round(c.mp5)), 'hl', "pendant l'incantation : équipement et buffs") +
+    row('Mana toutes les 5 s', num(Math.round(c.regen + c.mp5)), '', 'hors incantation, Esprit compris');
+  return `<section class="card char"><h2>Personnage</h2>
+    <div class="race"><label for="race-sel">Race</label><select id="race-sel">${racesOf(spec).map(k => `<option value="${k}"${k === c.R ? ' selected' : ''}>${RACE_LBL[k]}</option>`).join('')}</select><span>niveau 60</span></div>
+    ${buffsHtml(spec, true)}
+    <dl class="stats">${row('Points de vie', num(c.hp), 'hl') + (c.mana ? row('Mana', num(c.mana), 'hl') : '')}</dl>
+    <h3>${SPECS[spec]}</h3><dl class="stats">${s2}</dl>
+    <h3>Attributs</h3><dl class="stats">${row('Force', num(c.str)) + row('Agilité', num(c.agi)) + row('Endurance', num(c.sta)) + row('Intelligence', num(c.int)) + row('Esprit', num(c.spi)) + (role === 'tank' ? '' : row('Armure', num(c.armor)))}</dl>
+    ${c.notal ? '<p class="hint" style="margin-top:6px">Talents non renseignés : remplissez l\'onglet Talents pour compter leur critique, leur toucher et leurs bonus de caractéristiques.</p>' : ''}
+    <details><summary>Calcul et stats de base</summary>
+      <p style="margin-top:6px">Base de la race + équipement + talents + buffs cochés, sans les enchantements ni les effets temporaires. Stats de base et conversions du simulateur WoWSims Forever : ${CLS_BASE[SPEC_CLS[spec]].apS} PA par point de Force${CLS_BASE[SPEC_CLS[spec]].apA ? ' et 1 par point d\'Agilité' : ''}${SPEC_CLS[spec] === 'hunter' ? ', 2 PA à distance par point d\'Agilité' : ''}, ${num(CLS_BASE[SPEC_CLS[spec]].cpa)} % de critique par point d'Agilité${CLS_BASE[SPEC_CLS[spec]].cpi ? `, ${num(CLS_BASE[SPEC_CLS[spec]].cpi)} % de critique des sorts par point d'Intelligence` : ''}, 10 PV par Endurance${CLS_BASE[SPEC_CLS[spec]].mana ? ', 15 mana par Intelligence' : ''}.</p>
+      <p style="margin-top:6px">Si votre personnage nu affiche d'autres valeurs, remplacez-les ici.</p>
+      <div class="basegrid">${BASE_LBL.map((l, i) => `<label>${l}<input type="number" inputmode="numeric" min="0" max="999" id="base-${i}" data-base="${i}" value="${c.b[i]}"></label>`).join('')}</div>
     </details>
   </section>`;
 }
@@ -2900,6 +3004,7 @@ document.addEventListener('click', e => {
   else if (a === 'my-del-no') { ui.delPending = null; render(); }
   else if (a === 'ep-reset') { S().ep = {}; touch(); }
   else if (a === 'ep-sp') { S().ep = Object.assign({}, S().ep, SP_AEP); touch(); }
+  else if (a === 'ep-sim') { S().ep = Object.assign({}, S().ep, SIM_W[ui.spec]); touch(); }
   else if (a === 'del') {
     const st = S(), id = el.dataset.slot;
     st.custom[id] = (st.custom[id] || []).filter(c => c.k !== el.dataset.key);
@@ -2934,10 +3039,10 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('toggle', e => { if (e.target.closest && e.target.closest('#picker')) ui.addOpen = e.target.open; if (e.target.matches && e.target.matches('[data-buffs]')) ui.buffOpen = e.target.open; }, true);
 document.addEventListener('change', e => {
-  if (e.target.id === 'race-sel') { state.race = e.target.value; touch(); return; }
+  if (e.target.id === 'race-sel') { if (SPEC_CLS[ui.spec] === 'shaman') state.race = e.target.value; else (state.races = state.races || {})[SPEC_CLS[ui.spec]] = e.target.value; touch(); return; }
   if (e.target.dataset && e.target.dataset.base) {
-    const r = race(), b = (state.base[r] || BASE[r]).slice(), v = parseInt(e.target.value, 10);
-    if (Number.isFinite(v) && v >= 0 && v < 1000) { b[+e.target.dataset.base] = v; state.base[r] = b; touch(); }
+    const r = race(ui.spec), b = baseOf(ui.spec, r).slice(), v = parseInt(e.target.value, 10);
+    if (Number.isFinite(v) && v >= 0 && v < 1000) { b[+e.target.dataset.base] = v; state.base[baseKey(ui.spec, r)] = b; touch(); }
     return;
   }
   if (e.target.dataset && e.target.dataset.w && state) {
@@ -3157,7 +3262,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-6';
+const BUILD = '2026-12-01-7';
 async function start() {
   try {
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
@@ -3182,7 +3287,7 @@ async function start() {
   }
   state = loadLocal();
   if (!state) {
-    state = { v: 1, t: 0, fac: 'H', lang: 'fr', race: '', base: {}, t0: [], imp: {}, bag: [], sp: Object.fromEntries(Object.keys(SPECS).map(s => [s, blank()])) };
+    state = { v: 1, t: 0, fac: 'H', lang: 'fr', race: '', races: {}, base: {}, t0: [], imp: {}, bag: [], sp: Object.fromEntries(Object.keys(SPECS).map(s => [s, blank()])) };
   }
   for (const sp of Object.keys(SPECS)) if (!Object.keys(state.sp[sp].sel).length) applyList(sp, defaultList(sp));
   const h0 = parseHash(location.hash.replace('#', ''));
