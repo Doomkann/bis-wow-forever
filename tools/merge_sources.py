@@ -161,6 +161,8 @@ def key_for(slot, i):
     if not k or not it: return None
     if k in ('mh', '2h'): return '2h' if it['s'] == 'Two-Hand' else 'mh'
     if k == 'oh' and it['s'] == 'Two-Hand': return None
+    # une source peut ranger un bijou ou une pièce d'armure dans sa liste « Shield » : la main gauche n'accepte que des armes et objets tenus
+    if k == 'oh' and it['s'] not in ('Held In Off-hand', 'One-Hand', 'Off Hand', 'Main Hand', 'Shield'): return None
     if k == 'ranged' and it['s'] == 'Relic': return 'relic'
     return k
 

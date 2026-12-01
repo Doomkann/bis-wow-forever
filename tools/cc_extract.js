@@ -14,7 +14,7 @@
     const rows = p => [...p.querySelectorAll('tr')].slice(1).map(tr => { const td = [...tr.children]; return [td[0]?.textContent.trim(), [...(td[1]?.querySelectorAll('a') || [])].map(id).filter(Boolean).join('/'), (td[2]?.textContent.trim() || '').slice(0, 90)]; });
     const o = {};
     doc.querySelectorAll('details').forEach(d => { const s = d.querySelector('summary')?.textContent.trim(); const ids = [...new Set([...d.querySelectorAll('table a')].map(id).filter(Boolean))]; if (s && ids.length) o[s] = ids; });
-    out[k] = { m: doc.querySelector('meta[property="article:modified_time"]')?.content || '', b: panels[0] ? rows(panels[0]) : [], r: panels[1] ? rows(panels[1]) : [], o };
+    out[k] = { m: doc.querySelector('meta[property="article:modified_time"], meta[property="og:article:modified_time"]')?.content || '', b: panels[0] ? rows(panels[0]) : [], r: panels[1] ? rows(panels[1]) : [], o };
   }
   return out;
 })()
