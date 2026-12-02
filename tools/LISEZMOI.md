@@ -12,3 +12,14 @@
 2. `EXTRA_IDS="<ids du set T0>" python3 tools/merge_sources.py`, puis compléter `T0`, `TRASH` et `NEW` dans `tools/class_extras.py` et le lancer.
 3. Talents : traduire les talents de la page `wowtbc.gg/page-data/warcraftforever/talent-calculator/<classe>/page-data.json` dans `talents2.json` (champs t, r, c, m, id, n, d1, dm, ds, ic, req, hit) avec une planche d'icônes `talents-<classe>.webp`.
 4. Dans index.html : CLASSES, SPECS, HASH, ROLE, CFG, SPEC_ICON, WTBC, W_DEF, W_UNIT, W_WHY, couleurs (CA), SHORT, repères (N), GAME_CLS.
+
+# Notes de patch
+
+- `patchnotes.json` : `updated` (date de relecture) et `entries`, la plus récente en premier. Chaque entrée : `d` (AAAA-MM-JJ), `t` (titre), `src` (liste de [nom, url]), `site` (facultatif : ce qui a changé sur le site), `b` (liste de [classe, texte] ; classe = shaman, warrior, rogue, druid, hunter, paladin, priest ou all).
+- Sources : l'article de correctifs WoW Forever de Blizzard (news.blizzard.com, mis à jour en continu) et le résumé de ConquestCapped (conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/).
+- Le site affiche le bouton « Notes de patch » sous le titre, avec « nouveau » tant que le visiteur n'a pas ouvert la dernière entrée.
+- Tâche planifiée « Notes de patch WoW Forever pour le site BiS » (mardi et mercredi, 21 h 13, Paris) : ajoute les nouvelles entrées, lance `tools/refresh_stats.py`, publie.
+
+# Stats des objets
+
+`python3 tools/refresh_stats.py` relit l'infobulle Wowhead de chaque objet et affiche les stats qui ont changé ; `--write` les enregistre dans items.json. Quelques lignes connues pour être mal lues (pénétration des sorts, armure d'enchantement aléatoire, chances de proc) gardent l'ancienne valeur.

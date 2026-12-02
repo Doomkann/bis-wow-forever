@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-01-12); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-02-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -729,6 +729,24 @@ details.fold > summary::after { display: none; }
 .guidev ol.gd-steps > li p + p, .guidev ol.gd-steps > li .gd-scroll + p { margin-top: 8px; }
 .guidev ol.gd-steps .gtab { max-width: 420px; }
 .guidev ol.gd-steps > li ol + p { margin-top: 8px; }
+
+/* ---------- notes de patch ---------- */
+.patchbtn { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 6px 12px; border: 1px solid rgba(20,142,255,.5); border-radius: 999px; background: rgba(20,142,255,.1); color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer; }
+.patchbtn:hover { background: rgba(20,142,255,.22); border-color: #148eff; }
+.patchbtn .pd { color: var(--muted); font-weight: 500; }
+.patchbtn .pnew { background: #148eff; color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.patchdlg { width: min(760px, calc(100vw - 24px)); max-height: min(86vh, 900px); padding: 18px 20px 22px; background: #0d121b; color: var(--ink); border: 1px solid var(--navedge, #2a3445); border-radius: 8px; box-shadow: 0 20px 60px rgb(0 0 0 / .7); }
+.patchdlg::backdrop { background: rgb(0 0 0 / .6); }
+.patchdlg header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.patchdlg header h2#patch-h { margin: 0; font: 700 19px/1.2 var(--font); color: var(--gold); text-transform: none; letter-spacing: 0; }
+.patchdlg .pfilter { margin: 12px 0 8px; }
+.patchdlg .pent { border-top: 1px solid var(--edge); padding: 10px 0; }
+.patchdlg .pent summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.patchdlg .pent ul { margin: 8px 0 0; padding-left: 18px; list-style: disc; }
+.patchdlg .pent li { line-height: 1.5; margin-top: 5px; }
+.patchdlg .ptag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-size: 11.5px; font-weight: 700; color: #0d121b; background: var(--cc); vertical-align: 1px; }
+.patchdlg .psite { margin: 8px 0 0; padding: 7px 10px; border-left: 3px solid #148eff; background: rgba(20,142,255,.08); font-size: 14px; }
+.patchdlg .psrc { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -736,6 +754,7 @@ details.fold > summary::after { display: none; }
   <div class="wrap">
     <div class="account" id="account"></div>
     <h1>BiS, WoW Forever</h1>
+    <button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
@@ -1379,10 +1398,11 @@ const STAT = {
 };
 const PCT = { hit: 'toucher', shit: 'toucher des sorts', crit: 'critique', mcrit: 'critique en mêlée', scrit: 'critique des sorts' };
 const ENCH = {
-  enh: { head: 'Arcanum of Rapidity', neck: 'Enchant Necklace - Strength', back: 'Enchant Cloak - Agility', chest: 'Enchant Chest - Greater Stats', wrist: 'Enchant Bracer - Superior Strength', hands: 'Enchant Gloves - Superior Strength (Wowhead) ou Greater Strength (wowtbc.gg)', legs: 'Arcanum of Rapidity', feet: 'Enchant Boots - Greater Agility', weapon: 'Enchant Weapon - Crusader' },
-  resto: { head: 'Lesser Arcanum of Rumination', neck: 'Enchant Necklace - Healing Power', chest: 'Enchant Chest - Major Intellect', wrist: 'Enchant Bracer - Healing Power', hands: 'Mystic Rugged Armor Kit', legs: 'Lesser Arcanum of Rumination', feet: 'Mystic Rugged Armor Kit', weapon: 'Enchant Weapon - Insight à une main (wowtbc.gg), Mighty Healing Power à deux mains (ConquestCapped)', offhand: 'Enchant Off-Hand - Wisdom' },
-  elem: { head: 'Arcanum of Focus', neck: 'Enchant Necklace - Spell Power', chest: 'Mystic Rugged Armor Kit', wrist: 'Enchant Bracer - Greater Spellpower', hands: 'Mystic Rugged Armor Kit', legs: 'Arcanum of Focus', feet: 'Mystic Rugged Armor Kit', weapon: 'Enchant Weapon - Revelation', offhand: 'Enchant Off-Hand - Wisdom' }
+  enh: {"neck": "Enchant Necklace - Strength", "back": "Enchant Cloak - Agility", "chest": "Enchant Chest - Greater Stats", "wrist": "Enchant Bracer - Superior Strength", "hands": "Enchant Gloves - Superior Strength", "feet": "Enchant Boots - Greater Agility", "weapon": "Enchant Weapon - Crusader", "head": "Arcanum of Rapidity", "legs": "Arcanum of Rapidity"},
+  resto: {"neck": "Enchant Necklace - Healing Power", "back": "Enchant Cloak - Greater Resistance", "chest": "Enchant Chest - Major Intellect", "wrist": "Enchant Bracer - Healing Power", "hands": "Enchant Gloves - Minor Haste (Healing Power quand Ahn'Qiraj ouvrira)", "feet": "Enchant Boots - Greater Stamina", "weapon": "Enchant Weapon - Mighty Spirit, ou 2H Weapon - Mighty Healing Power sur un bâton (Healing Power +55 : formule pas encore disponible)", "offhand": "Enchant Shield - Superior Spirit, ou Off-Hand - Wisdom", "head": "Lesser Arcanum of Rumination", "legs": "Lesser Arcanum of Rumination"},
+  elem: {"neck": "Enchant Necklace - Spell Power", "back": "Enchant Cloak - Greater Resistance", "chest": "Enchant Chest - Major Intellect", "wrist": "Enchant Bracer - Greater Spellpower", "feet": "Enchant Boots - Greater Stamina", "weapon": "Enchant Weapon - Mighty Intellect, ou 2H Weapon - Spellblasting sur un bâton (Spell Power +30 : formule pas encore disponible)", "offhand": "Enchant Shield - Greater Stamina, ou Off-Hand - Wisdom", "head": "Arcanum of Focus", "legs": "Arcanum of Focus", "hands": "Enchant Gloves - Natural Power"}
 };
+const ENCH_NOTE = "Revu le 2 décembre 2026 d'après timesaver.gg (poids de Forever du 1er décembre) et le guide des enchantements de ConquestCapped. Quand la meilleure formule n'a pas encore de source dans Forever (raids pas encore ouverts), la meilleure disponible est indiquée. Les têtes et jambes prennent des arcanums (Atal'ai exilés, Lorekeeper Lydros à Hache-Tripes).";
 const WTBC = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue', bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter', hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest' };
 const SOURCES = {
   enh: [['Wowhead, BiS Amélioration', 'https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear'], ['wowtbc.gg, liste Amélioration', 'https://wowtbc.gg/warcraftforever/bis-list/enhancement-shaman/'], ['ConquestCapped, pré-raid Amélioration', 'https://conquestcapped.com/guides/wow-forever/wow-forever-enhancement-shaman-bis/']],
@@ -1732,7 +1752,7 @@ const W_WHY = {
     "Le toucher reste utile après 8 % en double arme. Précision en donne 3 % (calculé depuis l'onglet Talents, sinon réglable).",
     "Valeurs estimées à partir des règles connues."],
   bal: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss de raid ; Allonge de la nature en donne 4 %. Puis les dégâts des sorts : Feu stellaire est un sort des Arcanes, Colère et Éclat lunaire de Nature et d'Arcanes.",
-    "1 % de critique vaut environ 10 points de dégâts des sorts avec Fureur lunaire. Les dégâts des Arcanes comptent pour environ 60 %, ceux de Nature pour 40 %.",
+    "1 % de critique vaut environ 10 points de dégâts des sorts ; Éclipse ajoute du critique à Colère, et depuis le 25 novembre la forme de sélénien augmente de 10 % les dégâts des Arcanes et de Nature. Les dégâts des Arcanes comptent pour environ 60 %, ceux de Nature pour 40 %.",
     "Valeurs estimées ; montez le mana toutes les 5 s et l'Esprit pour les longs combats."],
   cat: ["Dans Forever, la patte du félin frappe selon le DPS de l'arme (c'est ce que modélise le simulateur WoWSims) : le DPS de l'arme compte donc, environ 9 PA par point. La puissance d'attaque « en forme de félin » des armes farouches compte comme de la PA.",
     "La Force donne 2 PA et un peu plus avec Cœur sauvage ; le simulateur donne à l'Agilité un peu plus que la Force. Le critique ajoute des points de combo : je l'estime à 20 PA pour 1 %.",
@@ -1745,7 +1765,7 @@ const W_WHY = {
     "Valeurs estimées ; sur un long combat, montez l'Esprit, l'Intelligence et le mana."],
   bm: ["L'arme à distance passe avant tout : Tir automatique, Tir des Arcanes et Flèches multiples partent de ses dégâts, donc chaque point de DPS vaut au moins 14 PA à distance. L'arme de mêlée ne compte presque pas.",
     "L'Agilité donne 2 PA à distance et du critique ; la Force ne donne rien à distance. La PA générale des objets compte aussi à distance. Je vise 8 % de toucher contre un boss de raid, comme en mêlée (guide toucher de ConquestCapped, 26 novembre) : Pied sûr (Survie) en donne jusqu'à 3 %.",
-    "Votre familier fait une bonne part des dégâts mais ne profite pas de votre équipement : ces poids ne valent que pour vos propres dégâts. Valeurs estimées à partir des règles connues ; aucun guide de Forever ne les chiffre encore."],
+    "Dans Forever, votre familier reprend une part de votre équipement (10 % de votre puissance d'attaque, tout votre critique, 30 % de votre armure et 2 PV par point d'Endurance) : le critique et la PA comptent donc un peu plus que ces poids ne le montrent. Valeurs estimées à partir des règles connues ; aucun guide de Forever ne les chiffre encore."],
   mm: ["L'arme à distance d'abord : Visée et Tir de précision s'appuient sur ses dégâts. Avec Tirs mortels, un critique à distance fait 30 % de dégâts en plus : je l'estime à 24 PA pour 1 %.",
     "Visée minutieuse 5/5 transforme 100 % de l'Intelligence en puissance d'attaque : chaque point d'Intelligence vaut donc 1 PA, plus du mana. L'Agilité donne 2 PA à distance et du critique.",
     "Toucher visé : 8 % contre un boss de raid, comme en mêlée. Valeurs estimées à partir des règles connues ; montez l'Intelligence si vous prenez Visée minutieuse au maximum."],
@@ -2987,15 +3007,15 @@ function notesHtml(spec) {
   if (!shaman) {
     const pick = p => { const sel = listSelection(spec, p), names = ['weapon', 'offhand'].map(id => sel[id] && optByKey(spec, id, sel[id])).filter(o => o && o.item).map(o => dispName(o.item)); return names.join(' + '); };
     return `<section><h3>${SPECS[spec]} : repères</h3>${N.join('')}<p>Armes retenues par wowtbc.gg : ${esc(pick('x') || '—')} (meilleur pré-raid), ${esc(pick('t') || '—')} (réaliste).</p></section>
-      <section><h3>Enchantements conseillés</h3><dl class="kv">${['head', 'neck', 'shoulder', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'weapon', 'offhand'].filter(k => ench[k]).map(k => `<dt>${k === 'weapon' ? 'Arme' : k === 'offhand' ? 'Main gauche' : SLOT[k].label}</dt><dd>${esc(ench[k])}</dd>`).join('')}</dl>
-        <p class="hint" style="margin-top:7px">D'après la liste « meilleur pré-raid » de wowtbc.gg.</p></section>
+      <section><h3>Enchantements conseillés</h3><dl class="kv">${order.filter(k => ench[k]).map(k => `<dt>${k === 'weapon' ? 'Arme' : k === 'offhand' ? 'Main gauche' : k === 'ranged' ? 'Arme à distance' : SLOT[k].label}</dt><dd>${esc(ench[k])}</dd>`).join('')}</dl>
+        <p class="hint" style="margin-top:7px">${ENCH_NOTE}</p></section>
       ${t05Generic}
       <section><h3>Pix Xizzix et les Réals</h3><p>Pix Xizzix se tient sur les quais de Baie-du-Butin (28,4 ; 75,8) et sert les deux factions. Les Réals de Terremine ternis tombent sur les boss des donjons de niveau 55 et plus, une fois par boss et par jour, pour chaque membre du groupe.</p></section>
       <section><h3>Et les raids ?</h3><p>Barrow Deeps, Hyjal Summit et le repaire d'Onyxia ouvrent le 9 décembre 2026. Leur butin ne figure encore dans aucune liste : ajoutez vos pièces de raid avec « Ajouter une autre pièce » dans chaque emplacement.</p></section>`;
   }
   return `<section><h3>${SPECS[spec]} : ce que disent les guides</h3>${N.join('')}</section>
     <section><h3>Enchantements conseillés</h3><dl class="kv">${order.filter(k => ench[k]).map(k => `<dt>${k === 'weapon' ? 'Arme' : k === 'offhand' ? 'Main gauche' : SLOT[k].label}</dt><dd>${esc(ench[k])}</dd>`).join('')}</dl>
-      <p class="hint" style="margin-top:7px">D'après les listes de wowtbc.gg${spec === 'enh' ? ' et la page enchantements de Wowhead' : ''}.</p></section>
+      <p class="hint" style="margin-top:7px">${ENCH_NOTE}</p></section>
     <section class="wide"><h3>La suite de quêtes T0.5, pièce par pièce</h3>
       <p>Elle commence au niveau 58 auprès de Mokvar (fort Grommash, Orgrimmar) ou de Deliana (Haut Siège, Forgefer). Chaque étape consomme des pièces du set T0, Les Éléments. Comptez environ 220 pièces d'or de frais, plus les matériaux, la réputation honorée auprès de l'Aube d'argent avant la dernière étape, et un groupe pour Hache-Tripes, Stratholme et le Pic Rochenoire supérieur.</p>
       <p>Le set existe en trois versions : Amélioration, Élémentaire et Restauration. Les brassards se choisissent à l'unité. Les trois autres étapes donnent un coffret qui ne contient qu'une seule version : impossible, par exemple, de prendre la tête Élémentaire et le torse Amélioration.</p>
@@ -3253,7 +3273,7 @@ function charStats(spec) {
   const str = Math.floor((b[0] + g.str + bf.str) * K), agi = Math.floor((b[1] + g.agi + bf.agi) * K), spi = Math.floor((b[4] + g.spi + bf.spi) * K);
   const sta = Math.floor((b[2] + g.sta + bf.sta) * (1 + 0.02 * T(16252)) * K);
   const int = Math.floor((b[3] + g.int + bf.int) * (1 + 0.02 * T(17485)) * K);
-  const hp = Math.round((1280 + Math.min(sta, 20) + Math.max(sta - 20, 0) * 10) * (1 + 0.02 * T(16184)) * (R === 'tauren' ? 1.05 : 1));
+  const hp = Math.round((1280 + Math.min(sta, 20) + Math.max(sta - 20, 0) * 15) * (1 + 0.02 * T(16184)) * (R === 'tauren' ? 1.05 : 1));
   const mana = 1520 + Math.min(int, 20) + Math.max(int - 20, 0) * 15;
   const mq = Math.floor(int * 0.15 * T(30812));
   const ap = str * 2 + 100 + g.ap + bf.ap + Math.floor(int * [0, 0.33, 0.66, 1][T(415140)]);
@@ -3290,7 +3310,7 @@ function charHtml(spec) {
     <h3>${SPECS[spec]}</h3><dl class="stats">${spec2}</dl>
     <h3>Attributs</h3><dl class="stats">${row('Force', num(c.str)) + row('Agilité', num(c.agi)) + row('Endurance', num(c.sta)) + row('Intelligence', num(c.int)) + row('Esprit', num(c.spi)) + row('Armure', num(c.armor))}</dl>
     <details><summary>Calcul et stats de base</summary>
-      <p style="margin-top:6px">Base de la race + équipement + talents, avec les valeurs du simulateur WoWSims Forever : 2 PA par point de Force, 0,0508 % de critique par point d'Agilité, 0,0169 % de critique des sorts par point d'Intelligence, 10 PV par Endurance, 15 mana par Intelligence. Les buffs cochés ci-dessus sont comptés, pas les enchantements.</p>
+      <p style="margin-top:6px">Base de la race + équipement + talents, avec les valeurs du simulateur WoWSims Forever : 2 PA par point de Force, 0,0508 % de critique par point d'Agilité, 0,0169 % de critique des sorts par point d'Intelligence, 15 PV par Endurance au-delà de 20 (correctif du 1er décembre), 15 mana par Intelligence. Les buffs cochés ci-dessus sont comptés, pas les enchantements.</p>
       <p style="margin-top:6px">Si votre personnage nu affiche d'autres valeurs, remplacez-les ici.</p>
       <div class="basegrid">${BASE_LBL.map((l, i) => `<label>${l}<input type="number" inputmode="numeric" min="0" max="999" id="base-${i}" data-base="${i}" value="${b[i]}"></label>`).join('')}</div>
     </details>
@@ -3324,7 +3344,7 @@ function charStatsAll(spec) {
   const K = hasBuff(spec, 'kings') ? 1.1 : 1, tv = k => t[k] || 0;
   const at = (i, k, extra) => Math.floor((b[i] + g[k] + bf[k]) * (1 + tv(k) / 100) * K * (extra || 1));
   const str = at(0, 'str'), agi = at(1, 'agi'), sta = at(2, 'sta'), int = at(3, 'int'), spi = at(4, 'spi', R === 'human' ? 1.1 : 1);
-  const hp = Math.round((C.hp + Math.min(sta, 20) + Math.max(sta - 20, 0) * 10) * (R === 'tauren' ? 1.05 : 1));
+  const hp = Math.round((C.hp + Math.min(sta, 20) + Math.max(sta - 20, 0) * 15) * (R === 'tauren' ? 1.05 : 1));
   const mana = C.mana ? Math.round((C.mana + Math.min(int, 20) + Math.max(int - 20, 0) * 15) * (R === 'gnome' && cls === 'priest' ? 1.05 : 1)) : 0;
   const feral = spec === 'cat' || spec === 'bear', hum = R === 'human' ? 1 : 0;
   const ap = C.ap + str * C.apS + agi * C.apA + g.ap + bf.ap + (feral ? g.fap + tv('apl') : 0) + Math.floor(int * tv('apInt') / 100);
@@ -3370,7 +3390,7 @@ function charHtmlAll(spec) {
     <h3>Attributs</h3><dl class="stats">${row('Force', num(c.str)) + row('Agilité', num(c.agi)) + row('Endurance', num(c.sta)) + row('Intelligence', num(c.int)) + row('Esprit', num(c.spi)) + (role === 'tank' ? '' : row('Armure', num(c.armor)))}</dl>
     ${c.notal ? '<p class="hint" style="margin-top:6px">Talents non renseignés : remplissez l\'onglet Talents pour compter leur critique, leur toucher et leurs bonus de caractéristiques.</p>' : ''}
     <details><summary>Calcul et stats de base</summary>
-      <p style="margin-top:6px">Base de la race + équipement + talents + buffs cochés, sans les enchantements ni les effets temporaires. Stats de base et conversions du simulateur WoWSims Forever : ${CLS_BASE[SPEC_CLS[spec]].apS} PA par point de Force${CLS_BASE[SPEC_CLS[spec]].apA ? ' et 1 par point d\'Agilité' : ''}${SPEC_CLS[spec] === 'hunter' ? ', 2 PA à distance par point d\'Agilité' : ''}, ${num(CLS_BASE[SPEC_CLS[spec]].cpa)} % de critique par point d'Agilité${CLS_BASE[SPEC_CLS[spec]].cpi ? `, ${num(CLS_BASE[SPEC_CLS[spec]].cpi)} % de critique des sorts par point d'Intelligence` : ''}, 10 PV par Endurance${CLS_BASE[SPEC_CLS[spec]].mana ? ', 15 mana par Intelligence' : ''}.</p>
+      <p style="margin-top:6px">Base de la race + équipement + talents + buffs cochés, sans les enchantements ni les effets temporaires. Stats de base et conversions du simulateur WoWSims Forever : ${CLS_BASE[SPEC_CLS[spec]].apS} PA par point de Force${CLS_BASE[SPEC_CLS[spec]].apA ? ' et 1 par point d\'Agilité' : ''}${SPEC_CLS[spec] === 'hunter' ? ', 2 PA à distance par point d\'Agilité' : ''}, ${num(CLS_BASE[SPEC_CLS[spec]].cpa)} % de critique par point d'Agilité${CLS_BASE[SPEC_CLS[spec]].cpi ? `, ${num(CLS_BASE[SPEC_CLS[spec]].cpi)} % de critique des sorts par point d'Intelligence` : ''}, 15 PV par Endurance au-delà de 20 (correctif du 1er décembre)${CLS_BASE[SPEC_CLS[spec]].mana ? ', 15 mana par Intelligence' : ''}.</p>
       <p style="margin-top:6px">Si votre personnage nu affiche d'autres valeurs, remplacez-les ici.</p>
       <div class="basegrid">${BASE_LBL.map((l, i) => `<label>${l}<input type="number" inputmode="numeric" min="0" max="999" id="base-${i}" data-base="${i}" value="${c.b[i]}"></label>`).join('')}</div>
     </details>
@@ -3762,10 +3782,48 @@ document.addEventListener('submit', e => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sync.dirty) { clearTimeout(sync.timer); flush(); } });
 
 
+/* ---------- notes de patch (patchnotes.json, mis à jour par la tâche du mardi) ---------- */
+let PATCH = null, patchMine = false;
+const frDate = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ');
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function nextMaint() { const d = new Date(); const add = (3 - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); return (add ? '' : "aujourd'hui, ") + d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er '); }
+function patchBtn() {
+  const b = document.getElementById('patch-btn'); if (!b || !PATCH || !PATCH.entries.length) return;
+  const last = PATCH.entries[0].d, isNew = lsGet('bis-patch-seen') !== last;
+  b.hidden = false; b.innerHTML = `Notes de patch <span class="pd">${esc(frDate(last))}</span>${isNew ? '<span class="pnew">nouveau</span>' : ''}`;
+}
+function patchHtml() {
+  const cls = SPEC_CLS[ui.spec], C = CLASSES[cls];
+  const tag = c => c === 'all' ? '' : `<span class="ptag" style="--cc:${CLASSES[c] ? CLASSES[c].color : '#888'}">${esc(CLASSES[c] ? CLASSES[c].n : c)}</span>`;
+  const ents = PATCH.entries.map(e => ({ e, b: e.b.filter(([c]) => !patchMine || c === 'all' || c === cls) })).filter(x => x.b.length);
+  return `<header><h2 id="patch-h">Notes de patch de WoW Forever</h2><button type="button" class="btn quiet" data-pact="close" aria-label="Fermer">Fermer</button></header>
+    <p class="hint">Maintenance des serveurs européens chaque mercredi (prochaine : ${esc(nextMaint())}). Les notes sortent en général la veille ; ce résumé est relu chaque mardi soir. Mis à jour le ${esc(frDate(PATCH.updated))}.</p>
+    <div class="pfilter seg" role="group" aria-label="Filtre"><button type="button" data-pact="all" aria-pressed="${!patchMine}">Tout</button><button type="button" data-pact="mine" aria-pressed="${patchMine}">${esc(C.n)} et général</button></div>
+    ${ents.map((x, i) => `<details class="pent"${i === 0 ? ' open' : ''}><summary><b>${esc(x.e.t)}</b><span class="hint">${esc(frDate(x.e.d))}</span></summary>
+      ${x.e.site ? `<p class="psite"><b>Sur ce site :</b> ${esc(x.e.site)}</p>` : ''}
+      <ul>${x.b.map(([c, t]) => `<li>${tag(c)}${esc(t)}</li>`).join('')}</ul>
+      <p class="hint psrc">Sources : ${x.e.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p></details>`).join('')}`;
+}
+function patchOpen() {
+  const d = document.getElementById('patch-dlg'); if (!d || !PATCH) return;
+  d.innerHTML = patchHtml(); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  lsSet('bis-patch-seen', PATCH.entries[0].d); patchBtn();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-pact]'), d = document.getElementById('patch-dlg');
+  if (!el) { if (d && d.open && e.target === d) d.close(); return; }
+  const a = el.dataset.pact;
+  if (a === 'open') patchOpen();
+  else if (a === 'close') d.close();
+  else if (a === 'all' || a === 'mine') { patchMine = a === 'mine'; const sc = d.scrollTop; d.innerHTML = patchHtml(); d.scrollTop = sc; }
+});
+
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-01-12';
+const BUILD = '2026-12-02-1';
 async function start() {
   try {
+    fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     for (const it of items) ITEMS[it.i] = it;
@@ -3800,5 +3858,6 @@ start();
 
 })();
 </script>
+<dialog id="patch-dlg" class="patchdlg" aria-labelledby="patch-h"></dialog>
 </body>
 </html>

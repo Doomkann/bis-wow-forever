@@ -1,0 +1,474 @@
+{
+ "updated": "2026-12-02",
+ "entries": [
+  {
+   "d": "2026-12-01",
+   "t": "Correctifs du 1er décembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "site": "Carte Personnage : 15 PV par point d'Endurance. Enchantements revus le 2 décembre.",
+   "b": [
+    [
+     "all",
+     "Chaque point d'Endurance au-delà de 20 donne 15 PV au lieu de 10. Un personnage 60 en équipement de donjon gagne environ 35 % de vie."
+    ],
+    [
+     "all",
+     "Bandages, nourriture et potions de soins rendent 25 % de plus ; les boissons rendent 25 % de mana en plus."
+    ],
+    [
+     "all",
+     "Monstres en extérieur : +20 % de dégâts. Donjons de niveau 50 et plus : +10 % de dégâts."
+    ],
+    [
+     "druid",
+     "Rugissement démoralisant attribue bien la cible au druide ; correctif pour Farouche."
+    ],
+    [
+     "druid",
+     "The Plated Armorfish n'a plus son armure multipliée par les formes d'ours."
+    ],
+    [
+     "rogue",
+     "Assommer ne fait plus monter la compétence d'arme."
+    ],
+    [
+     "priest",
+     "The Magician's Cord est maintenant utilisable par les prêtres (et les démonistes)."
+    ],
+    [
+     "all",
+     "Don Rodrigo's Band n'est plus réservé à une classe et ne se cumule pas avec Don Julio's Band."
+    ],
+    [
+     "all",
+     "Mort-vivant : Toucher de la tombe ne se déclenche plus sur une cible sous contrôle qui se brise ou immobilisée."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-25",
+   "t": "Correctifs du 25 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "druid",
+     "Équilibre revu : Colère stellaire réduit aussi l'incantation de Feu stellaire ; Lune et étoiles protège Feu stellaire des interruptions ; Feu stellaire amélioré passe à 2 rangs (points remboursés)."
+    ],
+    [
+     "druid",
+     "Éclipse : +7, 13 ou 20 % de critique pour Colère. État de rêve remplace Fureur lunaire. La forme de sélénien augmente de 10 % les dégâts des Arcanes et de Nature."
+    ],
+    [
+     "druid",
+     "Genèse augmente aussi Ouragan et Tranquillité."
+    ],
+    [
+     "hunter",
+     "Les familiers peuvent faire des coups critiques en mêlée. Invocation de faucon attaque votre cible même en passif, a le bon critique et peut être renvoyé."
+    ],
+    [
+     "paladin",
+     "Les Jugements se rafraîchissent de nouveau avec vos attaques ; Exorcisme peut critiquer ; Serment de lumière (Sacré) dure 60 minutes ; Libram of Law marche avec Jugement d'autorité."
+    ],
+    [
+     "rogue",
+     "Poisons et Poudre aveuglante temporairement liés quand ramassés. Poised s'arrête quand vous utilisez Assommer ou Distraction depuis le camouflage."
+    ],
+    [
+     "shaman",
+     "Chaîne d'éclairs consomme de nouveau Idées claires avec 5 charges d'Arme du Maelström. Totem of the Storm s'appelle maintenant Totem of the Maelstrom."
+    ],
+    [
+     "warrior",
+     "Armes : Maître d'armes revient après une mort en champ de bataille."
+    ],
+    [
+     "all",
+     "Blackblade of Shahram : la hâte ne profite plus qu'à son porteur. Blackhand's Breadth ne peut plus être résisté. Chained Essence of Eranikus ne traverse plus les immunités."
+    ],
+    [
+     "all",
+     "Revelation (enchantement) se déclenche une fois par vague d'un sort de zone. The Quick and the Dead rend gratuites Forme d'ombre, Forme de sélénien, Forme de voyage et Aura de précision."
+    ],
+    [
+     "all",
+     "Paladins et démonistes reçoivent la monte de compagnon avec leur quête de monture."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-23",
+   "t": "Correctifs du 23 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "druid",
+     "Feralheart, 4 pièces : 4 points d'énergie par seconde pendant 5 s, comme prévu."
+    ],
+    [
+     "priest",
+     "Vision télépathique ne déclenche plus d'effets. Dark Inspiration donne le bon bonus d'Esprit avec Fouet mental. Châtier utilisable en forme d'ombre."
+    ],
+    [
+     "warrior",
+     "Frappe mortelle ne s'utilise plus sans le talent."
+    ],
+    [
+     "all",
+     "Les buffs mondiaux restent en changeant de zone (ils tombent toujours en raid). Buffs de Fengus et de la foire de Sombrelune doublés."
+    ],
+    [
+     "all",
+     "Soupe de nageoire de murloc et plats de palourde corrigés (bonus Bien nourri)."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-20",
+   "t": "Correctifs du 20 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "rogue",
+     "Combat : Déluge de lames fait toucher une cible de plus à Shank."
+    ],
+    [
+     "rogue",
+     "Stormshroud Armor, 3 pièces : 3 % de chances (au lieu de 4) de rendre 18 points d'énergie (au lieu de 30)."
+    ],
+    [
+     "all",
+     "Donjons : 5 réinitialisations par heure et par donjon (au lieu de 10)."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-19",
+   "t": "Correctifs du 19 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "paladin",
+     "Vindicte : Spécialisation Arme à deux mains augmente tous vos dégâts du Sacré avec une arme à deux mains."
+    ],
+    [
+     "all",
+     "Tauren : Culture réussit plus souvent et marche sur le Lotus pourpre. Skyborne : réduction de 10 % sur la monte à Honoré."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-17",
+   "t": "Correctifs du 17 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "all",
+     "Pic Rochenoire supérieur : vie et dégâts des ennemis remis au niveau prévu (bien plus durs)."
+    ],
+    [
+     "paladin",
+     "Soulforge Armor (set de donjon des tanks) : puissance des sorts au lieu de Force."
+    ],
+    [
+     "priest",
+     "Ombre : Night Watchman's Torch utilisable. Étreinte vampirique soigne le groupe de 10 % des dégâts d'Ombre (au lieu de 20 %)."
+    ],
+    [
+     "shaman",
+     "Rafale ne perd plus de charges quand les attaques de Totem Furie-des-vents touchent."
+    ],
+    [
+     "all",
+     "Might of Stormwind et Warchief's Blessing disparaissent à la mort. Whiteout Staff et Crackling Staff : 25 Endurance, 25 Intelligence, 74 puissance des sorts."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-16",
+   "t": "Correctifs du 16 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "shaman",
+     "Totem Furie-des-vents : ses attaques tiennent compte de l'armure, ont un temps de recharge interne et génèrent de la rage ; Mutilation et Exécution n'ont plus de chances en plus ; Heurt de bouclier, Coup de bouclier et Frappes sacrées renforcées ne le déclenchent plus."
+    ],
+    [
+     "shaman",
+     "Amélioration : Arme du Maelström ne marche plus sur deux sorts à la fois. Thundering Strikes donne le critique même sans arme."
+    ],
+    [
+     "druid",
+     "Croissance sauvage : les rangs partagent leur recharge. Genèse augmente le saignement de Traquenard."
+    ],
+    [
+     "priest",
+     "Dark Inspiration ne se cumule plus entre plusieurs prêtres Ombre."
+    ],
+    [
+     "rogue",
+     "Les rangs de poison plafonnent au maximum. Shank ne retire plus les points de combo d'une autre cible."
+    ],
+    [
+     "warrior",
+     "Fureur : Enchaînement et Frappe héroïque déclenchent Unbridled Wrath et Reckless Swings sans consommer Rafale."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-13",
+   "t": "Correctifs des 13 et 14 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "druid",
+     "Restauration : Croissance sauvage soigne deux fois plus et ne peut plus être lancée en mouvement."
+    ],
+    [
+     "paladin",
+     "Jugement d'autorité redevient une attaque de mêlée et déclenche les effets à l'impact."
+    ],
+    [
+     "priest",
+     "The Quick and the Dead réduit le coût de Esprit divin."
+    ],
+    [
+     "shaman",
+     "Les frappes de main gauche ne déclenchent plus Furie-des-vents ; celles de main droite oui."
+    ],
+    [
+     "warrior",
+     "Rage berserker libère d'Assommer."
+    ],
+    [
+     "all",
+     "Darkspear Signet et les anneaux Darkspear de la Horde ont la même régénération de mana que ceux de l'Alliance. Blessed Band of Light perd son toucher (échangeable contre un Channeler's Ring chez Pix Xizzix jusqu'à l'ouverture des raids)."
+    ],
+    [
+     "all",
+     "Expérience en donjon : nulle seulement si le joueur le plus haut a plus de 12 niveaux d'écart avec le monstre."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-11",
+   "t": "Correctifs du 11 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "druid",
+     "Farouche : Déchirer et lacérer s'applique au saignement de Traquenard."
+    ],
+    [
+     "hunter",
+     "Salve ne déclenche plus d'effets et s'arrête quand vous bougez."
+    ],
+    [
+     "priest",
+     "Confounding Flash et Twilight Focus marchent en forme d'ombre."
+    ],
+    [
+     "shaman",
+     "Totem Langue de feu rang 2 remarche."
+    ],
+    [
+     "all",
+     "Sacs de couture plus chers en étoffe (Red Mageweave, Green Silk, Black Silk, Woolen)."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-10",
+   "t": "Correctifs du 10 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "shaman",
+     "Amélioration : Frappe-tempête à 100 % des dégâts de l'arme (au lieu de 150 %), recharge 8 s (au lieu de 6)."
+    ],
+    [
+     "shaman",
+     "Dextérité mentale : 33, 66 ou 100 % de l'Intelligence en puissance d'attaque (au lieu de 50, 100 ou 150 %)."
+    ],
+    [
+     "shaman",
+     "Arme du Maelström : chaque charge réduit de 20 % l'incantation et le coût ; 6 à 10 déclenchements par minute selon le rang (au lieu de 20). Imprégnations d'arme et totems marchent ensemble."
+    ],
+    [
+     "hunter",
+     "Vie des familiers ramenée de 150 % à 115 % (correction d'un bug). Tir des Arcanes et Invocation de faucon coûtent 11 % du mana de base par rang. Le faucon fait environ 80 % de dégâts de mêlée en plus."
+    ],
+    [
+     "druid",
+     "Restauration : Rapidité de la nature rend Croissance sauvage instantanée."
+    ],
+    [
+     "warrior",
+     "Armes : Attaques circulaires garde ses charges quand aucune seconde cible n'est touchée."
+    ],
+    [
+     "priest",
+     "Revelation ne se déclenche plus avec Étreinte vampirique. Nova sacrée retirée sans le talent."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-09",
+   "t": "Correctifs du 9 novembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "druid",
+     "Charge farouche (félin) met en combat tout de suite. Instinct naturel s'applique à Lacérer et Traquenard."
+    ],
+    [
+     "hunter",
+     "Vulgara et les Shrieklings de Zephras sont dans la bonne famille de familiers."
+    ],
+    [
+     "priest",
+     "Gardien de peur ne fait plus sortir de la forme d'ombre. Infusion de puissance reste sur les alliés."
+    ],
+    [
+     "shaman",
+     "Surcharge de foudre fait les bons dégâts d'Éclair."
+    ],
+    [
+     "all",
+     "Berdun's Trusty Rifle : stats corrigées, plus lié quand équipé. Nifty Stopwatch ne partage plus sa recharge avec Course, Transfert ou Sprint."
+    ]
+   ]
+  },
+  {
+   "d": "2026-11-04",
+   "t": "Lancement de WoW Forever (4 novembre)",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-1-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "all",
+     "Dégâts des classes relevés ; les créatures de haut niveau ont plus de vie en compensation. Explosion de lave, Bénédiction de salut et Salut supérieur retirés."
+    ],
+    [
+     "all",
+     "Les talents à effet aléatoire ne perdent plus de chances aux rangs bas (sauf quelques talents de mage). Rendements décroissants sur les immobilisations aléatoires."
+    ],
+    [
+     "druid",
+     "Menace de la forme d'ours : 115 % (au lieu de 50 %). Lambeau, Griffe et Ravage plus forts ; Déchirure, Griffure, Morsure féroce et Traquenard environ 25 % plus forts. Feu stellaire environ 40 % plus fort."
+    ],
+    [
+     "warrior",
+     "Guerrier tauren : +5 Force sur l'humain (au lieu de +2). Stats de base des Skyborne corrigées."
+    ]
+   ]
+  }
+ ]
+}
