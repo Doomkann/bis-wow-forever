@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-02-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-02-2); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -731,10 +731,13 @@ details.fold > summary::after { display: none; }
 .guidev ol.gd-steps > li ol + p { margin-top: 8px; }
 
 /* ---------- notes de patch ---------- */
-.patchbtn { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 6px 12px; border: 1px solid rgba(20,142,255,.5); border-radius: 999px; background: rgba(20,142,255,.1); color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer; }
-.patchbtn:hover { background: rgba(20,142,255,.22); border-color: #148eff; }
-.patchbtn .pd { color: var(--muted); font-weight: 500; }
-.patchbtn .pnew { background: #148eff; color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.toptools { position: absolute; top: 26px; right: 18px; z-index: 30; display: flex; align-items: center; gap: 10px; }
+.toptools .account { position: relative; top: auto; right: auto; max-width: none; }
+.patchbtn { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 1px solid var(--navedge, #2a3445); border-radius: 4px; background: #0f1520; color: var(--ink); font: 600 12.5px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.patchbtn:hover, .patchbtn:focus-visible { border-color: #148eff; color: #fff; background: #122033; }
+.patchbtn svg { color: #148eff; flex: none; }
+.patchbtn .pdot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8000; box-shadow: 0 0 0 2px #0b0e13; }
+@media (max-width: 720px) { .toptools { position: static; justify-content: flex-start; flex-wrap: wrap; margin: -8px 0 14px; } .toptools .account { margin: 0; } }
 .patchdlg { width: min(760px, calc(100vw - 24px)); max-height: min(86vh, 900px); padding: 18px 20px 22px; background: #0d121b; color: var(--ink); border: 1px solid var(--navedge, #2a3445); border-radius: 8px; box-shadow: 0 20px 60px rgb(0 0 0 / .7); }
 .patchdlg::backdrop { background: rgb(0 0 0 / .6); }
 .patchdlg header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
@@ -752,9 +755,8 @@ details.fold > summary::after { display: none; }
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="account" id="account"></div>
+    <div class="toptools"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><div class="account" id="account"></div></div>
     <h1>BiS, WoW Forever</h1>
-    <button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
@@ -3791,7 +3793,9 @@ function nextMaint() { const d = new Date(); const add = (3 - d.getDay() + 7) % 
 function patchBtn() {
   const b = document.getElementById('patch-btn'); if (!b || !PATCH || !PATCH.entries.length) return;
   const last = PATCH.entries[0].d, isNew = lsGet('bis-patch-seen') !== last;
-  b.hidden = false; b.innerHTML = `Notes de patch <span class="pd">${esc(frDate(last))}</span>${isNew ? '<span class="pnew">nouveau</span>' : ''}`;
+  b.hidden = false; b.title = 'Dernière note : ' + frDate(last) + (isNew ? ' (pas encore lue)' : '');
+  b.setAttribute('aria-label', 'Notes de patch, dernière le ' + frDate(last) + (isNew ? ', nouvelle' : ''));
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 11h7M9 15h7M9 7h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Notes de patch</span>${isNew ? '<span class="pdot" aria-hidden="true"></span>' : ''}`;
 }
 function patchHtml() {
   const cls = SPEC_CLS[ui.spec], C = CLASSES[cls];
@@ -3820,7 +3824,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-02-1';
+const BUILD = '2026-12-02-2';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
