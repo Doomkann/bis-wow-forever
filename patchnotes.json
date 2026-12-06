@@ -1,6 +1,168 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-07",
  "entries": [
+  {
+   "d": "2026-12-07",
+   "t": "Réglages de classes du 7 décembre (annoncés)",
+   "src": [
+    [
+     "Annonce Blizzard, reprise par Warcraft Tavern (en anglais)",
+     "https://www.warcrafttavern.com/forever/news/hunter-nerfs-rogue-buffs-wow-forever-class-tuning-for-december-4-7/"
+    ],
+    [
+     "Icy Veins (en anglais)",
+     "https://www.icy-veins.com/wow-forever/news/big-pre-raid-class-tuning-pass-in-wow-forever-december-4th-and-7th/"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "site": "Calculateurs de talents mis à jour le 7 décembre avec les valeurs annoncées (druide, paladin, prêtre, voleur, chaman). Blizzard n'a pas encore publié la note du 7 décembre : deux valeurs restent à confirmer (Fouet mental amélioré, condition du bouclier pour Sceau de fureur).",
+   "b": [
+    [
+     "druid",
+     "Farouche (tank) : Réaction naturelle donne 2/4/6/8/10 % d'esquive (au lieu de 1/2/3/4/5 %)."
+    ],
+    [
+     "druid",
+     "Cuir épais : 1/2/3 points d'armure par point de défense au-delà de cinq fois le niveau (au lieu de 0,67/1,33/2)."
+    ],
+    [
+     "druid",
+     "Lacérer : 20 % des dégâts de l'arme par application (au lieu de 10 %)."
+    ],
+    [
+     "druid",
+     "Menace réduite : Mutiler ×1,2 (au lieu de 1,75), Lacérer ×1,5 sur le coup et ×2,3 sur le saignement (au lieu de 3,33), Morsure primordiale ×2,1 (au lieu de 3)."
+    ],
+    [
+     "paladin",
+     "Fureur vertueuse : +80 % de menace (au lieu de 33 %). Fureur vertueuse améliorée : 4/8/12 % de dégâts subis en moins (au lieu de 3/6/9 %)."
+    ],
+    [
+     "paladin",
+     "Sceau de fureur : 100 % des dégâts infligés deviennent une absorption (au lieu de 50 %) ; le texte du jeu précise « avec un bouclier équipé ». Sceau de fureur, Jugement de fureur et Bouclier sacré font environ 18 % de dégâts en moins."
+    ],
+    [
+     "paladin",
+     "Horion sacré : soins de base +20 %. Serment de lumière : bonus environ +50 % (jusqu'à 600 pour Lumière sacrée, 175 pour Éclair lumineux, 345 pour Horion sacré)."
+    ],
+    [
+     "priest",
+     "Ombre : Tissage de l'ombre passe à 3 % par application (au lieu de 2 %). Fouet mental amélioré : chaque tick fait 18/25 % de plus que le précédent (au lieu de 10/20 % ; le client du jeu affiche 18/35 %)."
+    ],
+    [
+     "rogue",
+     "Toutes les spés : Éviscération +11 %, Poison mortel +35 %, Poison instantané +20 %, Garrot et Rupture +18 %."
+    ],
+    [
+     "rogue",
+     "Assassinat : Mutilation fait 100 % des dégâts de l'arme (au lieu de 90 %) et 50 % de plus contre une cible empoisonnée (au lieu de 20 %)."
+    ],
+    [
+     "rogue",
+     "Combat : Agressivité donne 10/20/30 % de dégâts à Attaque pernicieuse et Éviscération (au lieu de 5/10/15 %)."
+    ],
+    [
+     "rogue",
+     "Finesse : Hémorragie fait 145 % des dégâts de l'arme (210 % avec une dague, au lieu de 100 et 145 %) et +40 % aux dégâts de Rupture et Garrot (au lieu de 15 %). Lame de botte réduit aussi de 10 points d'énergie le coût du prochain coup de grâce. Marque de mort stocke 50 % de dégâts en plus."
+    ],
+    [
+     "shaman",
+     "Élémentaire : Appel de la foudre réduit aussi de 50 % le coût en mana d'Éclair et de Chaîne d'éclairs. Maîtrise de la foudre : 2 min de recharge (au lieu de 3)."
+    ],
+    [
+     "shaman",
+     "Amélioration : chaque application d'Arme du Maelström donne aussi 1/3/5/7/9 % de chances de toucher avec les sorts et 3/6/9/12/15 % de dégâts d'Éclair selon le rang."
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-04",
+   "t": "Correctifs du 4 décembre : baisse des dégâts du chasseur",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-4-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "site": "Guide du chasseur, calculateur de talents et buff Aura de précision mis à jour le 7 décembre.",
+   "b": [
+    [
+     "hunter",
+     "Les trois spés font moins de dégâts, en JcE comme en JcJ."
+    ],
+    [
+     "hunter",
+     "Tir des arcanes : environ −30 % de dégâts à tous les rangs (196 au rang 8 au lieu de 280)."
+    ],
+    [
+     "hunter",
+     "Marque du chasseur : 90 puissance d'attaque à distance au rang max (au lieu de 143). Aura de précision : 90 (au lieu de 100). Rangs inférieurs réduits d'autant."
+    ],
+    [
+     "hunter",
+     "Loup solitaire : +15 % de dégâts sans familier (au lieu de 20 %)."
+    ],
+    [
+     "hunter",
+     "Salve : 30 s de recharge. Invocation de faucon : environ −25 % de dégâts (corrige une hausse involontaire)."
+    ],
+    [
+     "hunter",
+     "Coup de trotteur partage sa recharge avec Visée et Flèches multiples ; l'infobulle sera corrigée plus tard."
+    ],
+    [
+     "all",
+     "Blackmaw Hold : la Purge d'Elder Bloodmane ne retire plus les buffs des joueurs."
+    ],
+    [
+     "all",
+     "Quête « La grande mascarade » : Reginald Windsor est insensible à Assommer et aux effets semblables."
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-03",
+   "t": "Correctifs du 3 décembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-4-2026"
+    ],
+    [
+     "Résumé ConquestCapped",
+     "https://conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/"
+    ]
+   ],
+   "b": [
+    [
+     "all",
+     "Les buffs du tribut de Hache-tripes (Fengus, Mol'dar, Slip'kik) disparaissent à la mort."
+    ],
+    [
+     "paladin",
+     "Vindicte : Œil pour œil frappe l'ennemi qui vous a touché et non plus votre cible actuelle, et ne se déclenche plus sur un soin sur la durée critique. Jugements sanctifiés ne rend plus trop de mana avec Bénédiction."
+    ],
+    [
+     "rogue",
+     "Assassinat : Coups impitoyables n'agit plus comme s'il avait toujours 5 points sur 5."
+    ],
+    [
+     "rogue",
+     "Finesse : Préparation réinitialise bien le temps de recharge d'Entaille."
+    ],
+    [
+     "all",
+     "Stratholme : le baron Vaillefendre ouvre la herse extérieure à sa mort ou quand il se réinitialise."
+    ]
+   ]
+  },
   {
    "d": "2026-12-01",
    "t": "Correctifs du 1er décembre",

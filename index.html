@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-05-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-07-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -838,12 +838,13 @@ details.fold > summary::after { display: none; }
     <li><b>Visée</b> s'apprend au niveau 20, quelle que soit la spé.</li>
     <li><b>Familiers liés à votre équipement</b> : votre familier reçoit 2 PV par point d'Endurance, 30 % de votre armure, 10 % de votre puissance d'attaque et 100 % de vos chances de critique. Il ne reçoit plus les buffs des autres joueurs (Rois, parchemins).</li>
     <li>La focalisation du familier se régénère en continu : ses techniques partent avec un petit décalage.</li>
-    <li>Nouveaux talents : <b>Invocation de faucon</b> (Maîtrise des bêtes : jusqu'à 2 faucons pendant 18 s, recharge partagée avec Tir des arcanes), <b>Loup solitaire</b> (Précision : +20 % de dégâts sans familier), <b>Visée minutieuse</b>, <b>Tir de précision</b>, <b>Coup de trotteur</b> et <b>Proie exposée</b> (Survie).</li>
+    <li>Nouveaux talents : <b>Invocation de faucon</b> (Maîtrise des bêtes : jusqu'à 2 faucons pendant 18 s, recharge partagée avec Tir des arcanes), <b>Loup solitaire</b> (Précision : +15 % de dégâts sans familier depuis le 4 décembre, 20 % avant), <b>Visée minutieuse</b>, <b>Tir de précision</b>, <b>Coup de trotteur</b> et <b>Proie exposée</b> (Survie).</li>
     <li><b>Pistage amélioré</b> remplace les talents contre les bêtes et les humanoïdes : il augmente les dégâts contre le type de créature que vous pistez.</li>
     <li>La <b>Survie</b> devient une spé de corps à corps et de pièges.</li>
     <li>Un coup au corps à corps relance le compteur du Tir automatique : c'est tout l'enjeu du « tissage » en Survie.</li>
     <li><b>Feindre la mort</b> dure 6 minutes au plus. Si vous ne l'annulez pas avant la fin, vous mourez vraiment.</li>
     <li>Le 10 novembre, la vie des familiers est passée de 150 % à 115 % de la normale (c'était un bug). Si le vôtre meurt plus souvent, prenez le talent Entraînement d'endurance.</li>
+    <li><b>Baisse des dégâts du 4 décembre</b>, pour les trois spés : Tir des arcanes −30 % (196 au rang 8 au lieu de 280), Marque du chasseur 90 puissance d'attaque à distance au rang max (au lieu de 143), Aura de précision 90 (au lieu de 100), Loup solitaire 15 % (au lieu de 20 %), faucons −25 % environ, Salve avec 30 s de recharge. Coup de trotteur partage maintenant sa recharge avec Visée et Flèches multiples (8 s pour les deux autres après un Coup de trotteur, 6 s pour lui après l'un d'eux).</li>
   </ul>
 </details>
 
@@ -858,7 +859,7 @@ details.fold > summary::after { display: none; }
       <tr><td><b>Survie</b>, corps à corps</td><td>Raptor et faucons</td><td>Moyenne</td><td class="r">985</td><td>Deux armes au contact, avec l'Aspect de la bête.</td></tr>
     </tbody>
   </table></div>
-  <p class="hint">DPS moyen sur un boss de 3 minutes, avec la meilleure liste pré-raid de chaque style, tous les buffs de raid et les consommables (simulations WoWSims Forever du 19 novembre). Un écart d'une centaine de DPS pèse moins que bien jouer sa rotation.</p>
+  <p class="hint">DPS moyen sur un boss de 3 minutes, avec la meilleure liste pré-raid de chaque style, tous les buffs de raid et les consommables (simulations WoWSims Forever du 19 novembre, avant la baisse du 4 décembre : comptez nettement moins aujourd'hui, surtout pour les spés qui s'appuient sur Tir des arcanes et les faucons). Un écart d'une centaine de DPS pèse moins que bien jouer sa rotation.</p>
   <p class="hint">Race : l'écart entre les races tient en 1 à 2 %, jouez celle qui vous plaît. Pour grappiller : Elfe de la nuit en Survie tissage, Skyborne à distance, Orc avec un familier. Le +1 % de toucher du Nain ne sert plus une fois les 8 % atteints.</p>
 </details>
 
@@ -903,7 +904,7 @@ details.fold > summary::after { display: none; }
         <li><b>Marque du chasseur</b> si elle manque.</li>
         <li><b>Piège d'Immolation</b> en recharge (il tombe à vos pieds).</li>
         <li><b>Morsure de la mangouste</b> dès qu'elle s'allume.</li>
-        <li><b>Coup de trotteur</b> et <b>Invocation de faucon</b> en recharge.</li>
+        <li><b>Coup de trotteur</b> et <b>Invocation de faucon</b> en recharge (Coup de trotteur bloque Visée et Flèches multiples pendant 8 s).</li>
         <li><b>Coupure d'ailes</b> si rien d'autre n'est prêt.</li>
       </ol>
       <p>Pour la Morsure de serpent, sortez à 13 m quand elle est tombée et que vous avez plus de 30 % de mana.</p>
@@ -916,7 +917,7 @@ details.fold > summary::after { display: none; }
   <ul class="gd-check">
     <li><b>Marque du chasseur</b> toujours sur le boss : Proie exposée ne se déclenche que sur la cible marquée.</li>
     <li><b>Pistez le type du boss</b> à chaque combat : l'oublier coûte 35 à 60 DPS avec Pistage amélioré.</li>
-    <li><b>Sans familier en Précision et en Survie tissage</b> : un familier oublié vous fait perdre les 20 % de Loup solitaire.</li>
+    <li><b>Sans familier en Précision et en Survie tissage</b> : un familier oublié vous fait perdre les 15 % de Loup solitaire.</li>
     <li>Ne relancez pas <b>Morsure de serpent</b> avant qu'elle tombe.</li>
     <li>Gardez vos gros boutons ensemble : <b>Tir rapide</b>, racial, potion et bijoux.</li>
     <li><b>Feindre la mort</b> si vous prenez l'aggro, puis reprenez le tir.</li>
@@ -1022,7 +1023,7 @@ details.fold > summary::after { display: none; }
 /cast Rapid Fire
 /use 13
 /use 14</pre></div>
-    <div class="macro"><h3>Salve au curseur</h3><p>Lance la Salve là où est votre souris, sans second clic.</p>
+    <div class="macro"><h3>Salve au curseur</h3><p>Lance la Salve là où est votre souris, sans second clic. Depuis le 4 décembre, la Salve a 30 s de recharge.</p>
       <pre data-l="fr">#showtooltip
 /cast [@cursor] Salve</pre><pre data-l="en">#showtooltip
 /cast [@cursor] Volley</pre></div>
@@ -2254,7 +2255,7 @@ const BUFFS = [
   { id: 'dspirit', n: 'Esprit divin', c: 'Prêtre', d: '+40 Esprit', v: { spi: 40 }, roles: ['caster', 'healer'] },
   { id: 'ai', n: 'Intelligence des Arcanes', c: 'Mage', d: '+31 Intelligence', v: { int: 31 }, roles: ['caster', 'healer', 'enh', 'mm'] },
   { id: 'shout', n: 'Cri de guerre', c: 'Guerrier', d: "+139 puissance d'attaque", v: { ap: 139 }, roles: ['melee', 'tank'] },
-  { id: 'trueshot', n: 'Aura de précision', c: 'Chasseur précision', d: "+100 puissance d'attaque (et à distance)", v: { ap: 100 }, roles: ['melee', 'tank', 'ranged'] },
+  { id: 'trueshot', n: 'Aura de précision', c: 'Chasseur précision', d: "+90 puissance d'attaque (et à distance)", v: { ap: 90 }, roles: ['melee', 'tank', 'ranged'] },
   { id: 'soe', n: 'Totem de force de la terre', c: 'Chaman', d: '+53 Force', v: { str: 53 }, roles: ['melee', 'tank'] },
   { id: 'goa', n: "Totem de grâce aérienne", c: 'Chaman', d: '+89 Agilité', v: { agi: 89 }, roles: ['melee', 'tank', 'ranged'] },
   { id: 'spring', n: 'Totem Fontaine de mana', c: 'Chaman', d: '+25 mana toutes les 5 s (groupe)', v: { mp5: 25 }, roles: ['caster', 'healer', 'enh'] },
@@ -2981,7 +2982,7 @@ function notesHtml(spec) {
     cat: ['<p>En forme de félin, le DPS de l\'arme ne compte pas : prenez une arme pour ses stats, ou une arme farouche pour sa puissance d\'attaque en forme animale.</p>', '<p>La Force et l\'Agilité passent devant la puissance d\'attaque brute.</p>'],
     bear: ['<p>En forme d\'ours, l\'armure des objets compte fortement : les pièces en cuir à grosse armure et l\'Agilité sont précieuses.</p>', '<p>Le toucher et le critique servent la menace ; l\'Endurance et l\'esquive la survie.</p>'],
     bm: ['<p>Les deux listes de wowtbc.gg misent sur une arme à distance rapide et l\'Agilité. Le familier et les faucons font une grosse part des dégâts : Furie libérée et Férocité comptent plus que l\'équipement.</p>', '<p>Le toucher se vise à 8 % contre un boss de raid, comme en mêlée ; sans Pied sûr, il vient tout entier de l\'équipement.</p>'],
-    mm: ['<p>Visée minutieuse fait de l\'Intelligence de la puissance d\'attaque : les listes de wowtbc.gg gardent des pièces en mailles avec Intelligence et Agilité.</p>', '<p>Loup solitaire (+20 % de dégâts sans familier) change le style de jeu : sans familier, toute la valeur passe par vos tirs.</p>'],
+    mm: ['<p>Visée minutieuse fait de l\'Intelligence de la puissance d\'attaque : les listes de wowtbc.gg gardent des pièces en mailles avec Intelligence et Agilité.</p>', '<p>Loup solitaire (+15 % de dégâts sans familier) change le style de jeu : sans familier, toute la valeur passe par vos tirs.</p>'],
     sv: ['<p>Réflexes éclair (+15 % d\'Agilité) fait de l\'Agilité la stat reine. Les listes de wowtbc.gg prennent une arme d\'hast ou un bâton à Agilité pour le corps à corps.</p>', '<p>Pied sûr donne 3 % de toucher : 5 % sur l\'équipement suffisent pour 8 %.</p>'],
     hpal: ['<p>Pas de plafond de toucher pour les soins. Les listes misent sur l\'Intelligence et les soins ; la Lumière sacrée et l\'Éclair lumineux profitent du critique grâce à Illumination.</p>', '<p>Arme à une main avec bouclier ou objet tenu en main gauche, et un libram dans l\'emplacement de relique.</p>'],
     ppal: ['<p>Tank à bouclier : la défense, l\'Endurance et le blocage d\'abord, puis un peu de toucher pour la menace (8 % contre un boss).</p>', '<p>Le T0.5 existe en version Protection (Âmeforge) : ConquestCapped la recommande presque entière.</p>'],
@@ -3824,7 +3825,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-05-1';
+const BUILD = '2026-12-07-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
