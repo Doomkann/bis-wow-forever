@@ -1,6 +1,55 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "entries": [
+  {
+   "d": "2026-12-07",
+   "t": "Correctifs du 7 décembre (note officielle)",
+   "src": [
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-7-2026/2403040"
+    ],
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-7-2026"
+    ],
+    [
+     "Résumé Wowhead (en anglais)",
+     "https://www.wowhead.com/forever/news/off-screen-talents-fixed-class-tuning-now-live-wow-forever-hotfixes-for-december-384134"
+    ]
+   ],
+   "site": "Rien à corriger : la note officielle confirme les valeurs annoncées déjà reprises par les calculateurs de talents (dont Fouet mental amélioré 18/25 %). La condition « bouclier équipé » de Sceau de fureur n'est toujours pas mentionnée par Blizzard.",
+   "b": [
+    [
+     "all",
+     "Blizzard confirme les réglages de classes annoncés (druide, paladin, prêtre, voleur, chaman) : mêmes valeurs que l'entrée précédente. D'autres ajustements sont prévus quand l'équipement progressera."
+    ],
+    [
+     "priest",
+     "Quelques talents de prêtre accessibles par erreur (restes du début du développement de Forever) sont retirés ; les points dépensés sont rendus. Fouet mental amélioré confirmé à 18/25 % par tick."
+    ],
+    [
+     "hunter",
+     "Même correction pour quelques talents de chasseur accessibles par erreur : points rendus, pensez à revoir votre arbre."
+    ],
+    [
+     "all",
+     "Potion of Demon Slaying et Potion of Beast Slaying donnent enfin leur puissance d'attaque à distance contre ces cibles."
+    ],
+    [
+     "all",
+     "Certains objets n'affichaient pas l'expertise qu'ils donnent (par exemple le bonus 5 pièces du set Deathbone) : correction d'affichage seulement."
+    ],
+    [
+     "all",
+     "Draconic Infused Emblem ne se déclenche plus sur les transferts de Lien spirituel à 0 dégât. Whitemane's Chapeau réduit bien le temps d'incantation de Revive (druide)."
+    ],
+    [
+     "all",
+     "Donjons : le butin lié quand ramassé d'un boss (y compris le coffre du tribut de Hache-Tripes) est réservé aux joueurs présents à sa mort. Quêtes : petits correctifs dans les Steppes ardentes et les Terres ingrates ; patron du Sac d'herbes cénarien de nouveau en vente."
+    ]
+   ]
+  },
   {
    "d": "2026-12-07",
    "t": "Réglages de classes du 7 décembre (annoncés)",
