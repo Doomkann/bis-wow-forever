@@ -1,9 +1,9 @@
 {
 "source": "https://conquestcapped.com/guides/wow-forever/",
-"read": "2026-12-01",
+"read": "2026-12-08",
 "specs": {
 "arms": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -72,8 +72,8 @@
 ],
 [
 "Trinket 2",
-"18537",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
@@ -149,8 +149,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -248,7 +248,6 @@
 280065,
 11815,
 13965,
-249470,
 19289,
 272437,
 13213,
@@ -262,7 +261,7 @@
 }
 },
 "fury": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -326,13 +325,13 @@
 ],
 [
 "Trinket 1",
-"18537",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
@@ -413,8 +412,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -509,7 +508,6 @@
 280065,
 11815,
 13965,
-249470,
 19289,
 272437,
 13213,
@@ -523,7 +521,7 @@
 }
 },
 "prot": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -587,13 +585,13 @@
 ],
 [
 "Trinket 1",
-"17774",
-"Quest The Pariah's Instructions, Maraudon"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"272437",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"18466",
+"Warrior quest Codex of Defense, Dire Maul"
 ],
 [
 "Main hand",
@@ -674,13 +672,13 @@
 ],
 [
 "Trinket 1",
-"272440",
+"272437",
 "Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"11810",
-"General Angerforge, Blackrock Depths"
+"18466",
+"Warrior quest Codex of Defense, Dire Maul"
 ],
 [
 "Main hand",
@@ -763,6 +761,7 @@
 280015
 ],
 "Trinkets": [
+18466,
 272437,
 17774,
 272440,
@@ -794,7 +793,7 @@
 }
 },
 "assa": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -863,8 +862,8 @@
 ],
 [
 "Trinket 2",
-"18537",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
@@ -945,8 +944,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -974,6 +973,7 @@
 226829,
 13404,
 279253,
+274030,
 12587,
 16707
 ],
@@ -999,6 +999,7 @@
 15056,
 226825,
 252483,
+252892,
 16721
 ],
 "Wrists": [
@@ -1045,7 +1046,6 @@
 280065,
 11815,
 13965,
-249470,
 19289,
 272437,
 13213,
@@ -1061,7 +1061,7 @@
 }
 },
 "combat": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -1130,8 +1130,8 @@
 ],
 [
 "Trinket 2",
-"18537",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
@@ -1212,8 +1212,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -1264,6 +1264,7 @@
 "Chest": [
 226825,
 252483,
+252892,
 16721,
 15056
 ],
@@ -1311,7 +1312,6 @@
 280065,
 11815,
 13965,
-249470,
 19289,
 272437,
 13213,
@@ -1327,7 +1327,7 @@
 }
 },
 "sub": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -1391,13 +1391,13 @@
 ],
 [
 "Trinket 1",
-"18537",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
@@ -1478,8 +1478,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -1533,6 +1533,7 @@
 "Chest": [
 226825,
 252483,
+252892,
 16721,
 15056
 ],
@@ -1582,7 +1583,6 @@
 22321,
 11815,
 272437,
-249470,
 19289,
 13213,
 10455
@@ -1598,7 +1598,7 @@
 }
 },
 "bm": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -1623,7 +1623,7 @@
 [
 "Chest",
 "252483",
-"Leatherworking, binds when equipped. Pattern source in Forever not confirmed yet"
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
@@ -1667,8 +1667,8 @@
 ],
 [
 "Trinket 2",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
@@ -1744,8 +1744,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -1789,6 +1789,7 @@
 ],
 "Chest": [
 252483,
+252892,
 226886,
 280084,
 11726,
@@ -1833,7 +1834,6 @@
 280065,
 13965,
 18537,
-249470,
 18473,
 13213
 ],
@@ -1855,7 +1855,7 @@
 }
 },
 "mm": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -1880,7 +1880,7 @@
 [
 "Chest",
 "252483",
-"Leatherworking, binds when equipped. Source in Forever not confirmed yet"
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
@@ -1919,13 +1919,13 @@
 ],
 [
 "Trinket 1",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
-"280071",
-"Unbound Spirit, Blackmaw Hold"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
@@ -2006,13 +2006,13 @@
 ],
 [
 "Trinket 1",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
@@ -2098,7 +2098,6 @@
 ],
 "Trinkets": [
 13965,
-280071,
 280065,
 18537,
 13213,
@@ -2107,7 +2106,7 @@
 }
 },
 "sv": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -2132,7 +2131,7 @@
 [
 "Chest",
 "252483",
-"Leatherworking, binds when equipped. Source in Forever not confirmed yet"
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
@@ -2258,8 +2257,8 @@
 ],
 [
 "Trinket 1",
-"280065",
-"Blackmaw Behemoth, Blackmaw Hold"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -2309,6 +2308,7 @@
 ],
 "Chest": [
 252483,
+252892,
 226886,
 14637
 ],
@@ -2361,7 +2361,6 @@
 280065,
 11815,
 18537,
-249470,
 19289,
 18473,
 272437,
@@ -2933,7 +2932,7 @@
 }
 },
 "bear": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -2997,13 +2996,13 @@
 ],
 [
 "Trinket 1",
-"17774",
-"Quest The Pariah's Instructions, Maraudon"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"272437",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Two-hand",
@@ -3079,13 +3078,13 @@
 ],
 [
 "Trinket 1",
-"17774",
-"Quest The Pariah's Instructions, Maraudon"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"11810",
-"General Angerforge, Blackrock Depths"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Two-hand",
@@ -3166,6 +3165,7 @@
 18315
 ],
 "Trinkets": [
+22321,
 17774,
 272437,
 14557,
@@ -3186,7 +3186,7 @@
 }
 },
 "rdru": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -3250,13 +3250,13 @@
 ],
 [
 "Trinket 1",
-"1713",
-"World drop, binds when equipped, usually from the Auction House"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"280060",
-"Bonesnout the Unbroken, Blackmaw Hold"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -3337,13 +3337,13 @@
 ],
 [
 "Trinket 1",
-"1713",
-"World drop, binds when equipped, usually from the Auction House"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"280060",
-"Bonesnout the Unbroken, Blackmaw Hold"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -3430,7 +3430,6 @@
 ],
 "Trinkets": [
 1713,
-280060,
 19288,
 18470,
 272439,
@@ -3455,7 +3454,7 @@
 }
 },
 "hpal": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -3519,13 +3518,13 @@
 ],
 [
 "Trinket 1",
-"272439",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"18472",
-"Paladin quest The Light and How To Swing It, Dire Maul"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -3606,13 +3605,13 @@
 ],
 [
 "Trinket 1",
-"18472",
-"Paladin quest The Light and How To Swing It, Dire Maul"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"11832",
-"Ambassador Flamelash, Blackrock Depths"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -3718,7 +3717,7 @@
 }
 },
 "ppal": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -3782,13 +3781,13 @@
 ],
 [
 "Trinket 1",
-"17774",
-"Quest The Pariah's Instructions, Maraudon"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"272437",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Main hand",
@@ -3869,13 +3868,13 @@
 ],
 [
 "Trinket 1",
-"17774",
-"Quest The Pariah's Instructions, Maraudon"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"11810",
-"General Angerforge, Blackrock Depths"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Main hand",
@@ -3960,6 +3959,7 @@
 19325
 ],
 "Trinkets": [
+22321,
 17774,
 272437,
 272440,
@@ -3990,7 +3990,7 @@
 }
 },
 "ret": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -4059,8 +4059,8 @@
 ],
 [
 "Trinket 2",
-"13213",
-"Mother Smolderweb, Lower Blackrock Spire"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Two-hand",
@@ -4141,8 +4141,8 @@
 ],
 [
 "Trinket 2",
-"13213",
-"Mother Smolderweb, Lower Blackrock Spire"
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Two-hand",
@@ -4241,8 +4241,7 @@
 272437,
 13209,
 19120,
-270275,
-11832
+270275
 ],
 "Two-hand": [
 19169,
@@ -4261,7 +4260,7 @@
 }
 },
 "shock": {
-"m": "2026-11-22",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -4325,8 +4324,8 @@
 ],
 [
 "Trinket 1",
-"272438",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -4407,8 +4406,8 @@
 ],
 [
 "Trinket 1",
-"13968",
-"Quest reward, Blackrock Spire"
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
@@ -4510,7 +4509,7 @@
 }
 },
 "disc": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -4574,13 +4573,13 @@
 ],
 [
 "Trinket 1",
-"272439",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"18469",
-"Priest quest Holy Bologna: What the Light Won't Tell You, Dire Maul"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -4661,13 +4660,13 @@
 ],
 [
 "Trinket 1",
-"18469",
-"Priest quest Holy Bologna: What the Light Won't Tell You, Dire Maul"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"11832",
-"Ambassador Flamelash, Blackrock Depths"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -4761,7 +4760,6 @@
 249473,
 272061,
 19990,
-11302,
 1713
 ],
 "Main Hand": [
@@ -4785,7 +4783,7 @@
 }
 },
 "hpri": {
-"m": "2026-12-01",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -4849,13 +4847,13 @@
 ],
 [
 "Trinket 1",
-"272439",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"18469",
-"Priest quest Holy Bologna: What the Light Won't Tell You, Dire Maul"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -4936,13 +4934,13 @@
 ],
 [
 "Trinket 1",
-"18469",
-"Priest quest Holy Bologna: What the Light Won't Tell You, Dire Maul"
+"18371",
+"Magister Kalendris, Dire Maul"
 ],
 [
 "Trinket 2",
-"11832",
-"Ambassador Flamelash, Blackrock Depths"
+"272439",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Main Hand",
@@ -5061,7 +5059,7 @@
 }
 },
 "spri": {
-"m": "2026-11-22",
+"m": "2026-12-08",
 "b": [
 [
 "Head",
@@ -5130,8 +5128,8 @@
 ],
 [
 "Trinket 2",
-"12930",
-"Jed Runewatcher, Upper Blackrock Spire"
+"13968",
+"Quest General Drakkisath's Demise or For The Horde!"
 ],
 [
 "Main Hand",
@@ -5212,13 +5210,13 @@
 ],
 [
 "Trinket 1",
-"13968",
-"Quest General Drakkisath's Demise or For The Horde!, Upper Blackrock Spire"
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
 "Trinket 2",
-"12930",
-"Jed Runewatcher, Upper Blackrock Spire"
+"13968",
+"Quest General Drakkisath's Demise or For The Horde!"
 ],
 [
 "Main Hand",
@@ -5287,6 +5285,7 @@
 "Waist": [
 228190,
 18405,
+272393,
 18740,
 226954,
 10255
