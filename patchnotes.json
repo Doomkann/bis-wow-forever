@@ -1,6 +1,59 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "entries": [
+  {
+   "d": "2026-12-08",
+   "t": "Correctifs du 8 décembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-8-2026"
+    ],
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-8-2026/2403040"
+    ]
+   ],
+   "site": "Rien à corriger : la carte Personnage ne compte pas les enchantements (Lesser Arcanum of Constitution) et les poids ne dépendent pas des familiers ni des objets de soin modifiés.",
+   "b": [
+    [
+     "hunter",
+     "Familiers : leur toucher suit maintenant le toucher à distance du chasseur (ils en avaient trop). Points de vie de base et gain de vie +25 %, dégâts d'attaque automatique −20 %, Guérison du familier soigne 25 % de plus. Correction des dégâts de Summon Hawk."
+    ],
+    [
+     "paladin",
+     "Correction pour les paladins qui n'apprenaient pas la monte d'apprenti avec leur monture de classe niveau 40 : monter la monture de classe après les quêtes répare le personnage."
+    ],
+    [
+     "all",
+     "Démoniste : même correction de la monte d'apprenti ; démons +25 % de vie (base et gain), −20 % de dégâts d'attaque automatique, Captation de vie (Health Funnel) soigne 25 % de plus."
+    ],
+    [
+     "all",
+     "Races : Touch of the Grave (Réprouvés) inflige 4 % de la vie maximale au lieu de 5 %, et soigne 25 % de plus."
+    ],
+    [
+     "all",
+     "Bonus de set d'Iceblade Hacker, Warblade of Caer Darrow, Dreadfrost Saber et Defias Enforcer's Garb : ne se déclenchent plus sur une attaque sans dégâts ni deux fois avec Exécution."
+    ],
+    [
+     "paladin",
+     "Enchantement d'arme Revelation : n'est plus consommé à tort par le premier Horion sacré ou Light's Vigil, qui peuvent donc bien faire un coup critique."
+    ],
+    [
+     "all",
+     "Pour compenser la hausse d'Endurance, environ 25 objets de soin ou d'absorption gagnent 25 % : Pierre de soins (tous rangs), Ankh of Life, Recombobulators, Whipper Root Tuber, biscuits de manne, Orb of Noh'Orahil/Dar'Orahil, Night Dragon's Breath, Talisman of Arathor, Defiler's Talisman, Gnomish Harm Prevention Belt, Blazing Emblem, Mark of the Red Flight, Jang'thraze the Protector, etc. (le mana rendu par Tea with Sugar, Razorlash Root et Tessa's Tonic ne change pas)."
+    ],
+    [
+     "all",
+     "Lesser Arcanum of Constitution (tête/jambes) donne 50 % de vie en plus. Certaines infobulles seront mises à jour plus tard."
+    ],
+    [
+     "all",
+     "Métiers : les Craftsman's Writs deviennent des quêtes uniques, mieux payées (réputation et or), avec deux nouvelles quêtes d'introduction et des taux de butin un peu meilleurs ; patrons Gyrofreeze Ice Reflector et Stormshroud Pants de nouveau en vente ; Mooncloth Boots s'apprend avec « Sacred Cloth ». Quêtes : petits correctifs (A Lesson in Divinity, Old Fire-Eye, More Valuable Than Gold)."
+    ]
+   ]
+  },
   {
    "d": "2026-12-07",
    "t": "Correctifs du 7 décembre (note officielle)",
