@@ -6,8 +6,9 @@ import common as C
 REPO = C.REPO; OOG = os.environ.get('OOG_CACHE', '/tmp/oog'); os.makedirs(OOG, exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36'}
 ZONE = {'Stratholme': 'strat', 'Scholomance': 'scholo', 'Blackrock Depths': 'brd', 'Maraudon': 'mara', 'Sunken Temple': 'st', "Zul'Farrak": 'zf', 'Blackmaw Hold': 'bmh',
-        "The Shaper's Terrace": 'shaper', 'Alcaz Prison': 'alcaz', 'Silithus': 'sil', 'Western Plaguelands': 'wpl'}
-ZFR = {'Blackrock Spire': 'Pic Rochenoire', 'Blackrock Depths': 'Profondeurs de Rochenoire', 'Dire Maul': 'Hache-Tripes', 'Sunken Temple': 'Temple englouti', 'Western Plaguelands': "Maleterres de l'Ouest",
+        "The Shaper's Terrace": 'shaper', 'Alcaz Prison': 'alcaz', 'Silithus': 'sil', 'Western Plaguelands': 'wpl',
+        'Hyjal Summit': 'hyjal', 'Barrow Deeps': 'barrow', "Onyxia's Lair": 'ony'}
+ZFR = {'Hyjal Summit': "Sommet d'Hyjal", "Onyxia's Lair": "Repaire d'Onyxia", 'Blackrock Spire': 'Pic Rochenoire', 'Blackrock Depths': 'Profondeurs de Rochenoire', 'Dire Maul': 'Hache-Tripes', 'Sunken Temple': 'Temple englouti', 'Western Plaguelands': "Maleterres de l'Ouest",
        'Eastern Plaguelands': "Maleterres de l'Est", 'Burning Steppes': 'Steppes ardentes', 'Searing Gorge': 'Gorge des Vents brûlants', "Un'Goro Crater": "Cratère d'Un'Goro", 'Winterspring': 'Berceau-de-l\'Hiver',
        'Felwood': 'Gangrebois', 'Feralas': 'Féralas', 'Tanaris': 'Tanaris', 'Azshara': 'Azshara', 'Silithus': 'Silithus', 'Stranglethorn Vale': 'Vallée de Strangleronce', 'Badlands': 'Terres ingrates'}
 def get(i):

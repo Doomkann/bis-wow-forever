@@ -29,3 +29,10 @@
 - `ranking.json` : statistiques par spé de Warcraft Logs Forever (forever.warcraftlogs.com), raids Sommet d'Hyjal (20), Barrow Deeps (10) et Onyxia (40), DPS et soins, médiane (50) et 95e centile, score normalisé sur les deux dernières semaines. Uniquement des logs réels, aucune simulation.
 - Mise à jour : ouvrir une page de forever.warcraftlogs.com dans un navigateur, exécuter `tools/wcl_extract.js`, enregistrer le résultat dans `ranking.json` en ajoutant `read` (date du jour) et `note`. Puis changer `BUILD`.
 - Un nouveau raid : l'ajouter dans `Z` de wcl_extract.js (id de zone et taille du raid, visibles dans l'adresse des statistiques).
+
+# Liste « Warcraft Logs · meilleurs joueurs » (l)
+
+- `sources/warcraftlogs.json` : équipement des 10 meilleurs joueurs de chaque boss (Sommet d'Hyjal, Barrow Deeps, Onyxia), pour chaque spé ; un joueur compte une fois par spé. Relevé par `tools/wcl_gear.js`, à exécuter dans un onglet ouvert sur forever.warcraftlogs.com ; remplacer le champ `specs` par le résultat et mettre `read` à la date du jour.
+- `merge_sources.py` classe chaque pièce d'après son type (les pièces manquantes décalent les positions) et coche « l » sur la pièce la plus portée de chaque emplacement (deux pour les anneaux et les bijoux) ; les autres pièces portées par au moins 2 joueurs deviennent des options. `lg` = part des meilleurs joueurs qui portent la pièce (étiquette « Logs : x % des meilleurs »).
+- Les tanks sont classés par Warcraft Logs sur leurs dégâts : leur liste reflète les tanks qui font le plus de dégâts. Le Choc sacré n'existe pas dans les logs (pas de liste l).
+- Le script relève aussi les démonistes (aff, demo, destro), ignorés tant que la classe n'est pas sur le site.

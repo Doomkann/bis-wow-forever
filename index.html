@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-11-3); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-11-4); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -731,7 +731,10 @@ details.fold > summary::after { display: none; }
 .guidev ol.gd-steps > li ol + p { margin-top: 8px; }
 
 /* ---------- notes de patch ---------- */
-.toptools { position: absolute; top: 26px; right: 18px; z-index: 30; display: flex; align-items: center; gap: 10px; }
+.headrow { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; margin-bottom: 16px; }
+.headrow .lede { margin-bottom: 0; }
+.headtxt { flex: 1 1 420px; min-width: 0; }
+.toptools { position: relative; z-index: 30; display: flex; align-items: flex-start; gap: 10px; flex: none; margin-top: 4px; }
 .toptools .account { position: relative; top: auto; right: auto; max-width: none; }
 .patchbtn { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border: 1px solid var(--navedge, #2a3445); border-radius: 4px; background: #0f1520; color: var(--ink); font: 600 12.5px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .patchbtn:hover, .patchbtn:focus-visible { border-color: #148eff; color: #fff; background: #122033; }
@@ -740,7 +743,7 @@ details.fold > summary::after { display: none; }
 .toolstack .patchbtn { justify-content: flex-start; }
 .rankbtn svg { color: var(--gold); }
 .patchbtn .pdot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8000; box-shadow: 0 0 0 2px #0b0e13; }
-@media (max-width: 720px) { .toolstack { flex-direction: row; flex-wrap: wrap; } .toptools { position: static; justify-content: flex-start; flex-wrap: wrap; margin: -8px 0 14px; } .toptools .account { margin: 0; } }
+@media (max-width: 720px) { .toolstack { flex-direction: row; flex-wrap: wrap; min-width: 0; } .toptools { flex: 1 1 100%; min-width: 0; justify-content: flex-start; flex-wrap: wrap; margin: 0; } .toptools .account { margin: 0; } }
 .patchdlg { width: min(760px, calc(100vw - 24px)); max-height: min(86vh, 900px); padding: 18px 20px 22px; background: #0d121b; color: var(--ink); border: 1px solid var(--navedge, #2a3445); border-radius: 8px; box-shadow: 0 20px 60px rgb(0 0 0 / .7); }
 .patchdlg::backdrop { background: rgb(0 0 0 / .6); }
 .patchdlg header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
@@ -785,9 +788,9 @@ button.rk-name:hover b { text-decoration: underline; }
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><div class="account" id="account"></div></div>
-    <h1>BiS, WoW Forever</h1>
-    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p>
+    <div class="headrow"><div class="headtxt"><h1>BiS, WoW Forever</h1>
+    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
+    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
       <nav class="specs" aria-label="Spécialisation" id="specs">
@@ -1395,6 +1398,7 @@ const LISTS = {
   b: { name: 'ConquestCapped', sub: 'meilleur pré-raid' },
   r: { name: 'ConquestCapped', sub: 'pré-raid réaliste' },
   f: { name: 'Frostyboost', sub: 'pré-raid' },
+  l: { name: 'Warcraft Logs', sub: 'meilleurs joueurs' },
   k: { name: 'Consensus', sub: 'la pièce la plus citée' },
   c: { name: 'Claude', sub: 'selon les poids des stats' }
 };
@@ -1979,7 +1983,7 @@ function optimize(spec) {
     if (best) sel[s.id] = best.key;
   }
   // Plusieurs départs (ma liste gloutonne et chaque liste des guides) pour ne pas rester coincé avant un palier de bonus de set.
-  const starts = [sel].concat(['k', 'w', 'x', 't', 'b', 'r', 'f'].map(p => fillSel(spec, listSelection(spec, p))));
+  const starts = [sel].concat(['k', 'w', 'x', 't', 'b', 'r', 'f', 'l'].map(p => fillSel(spec, listSelection(spec, p))));
   let bestSel = null, bestScore = -Infinity;
   for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
   return (optCache[ck] = bestSel);
@@ -2109,6 +2113,7 @@ function tagsHtml(o) {
   if (p.includes('f')) c.push('<span class="tag">Frostyboost</span>');
   if (p.includes('b')) c.push('<span class="tag">CC meilleur</span>');
   if (p.includes('r')) c.push('<span class="tag">CC réaliste</span>');
+  if (r.lg) c.push(`<span class="tag${p.includes('l') ? ' bis' : ''}" title="Part des meilleurs joueurs de la spé sur Warcraft Logs qui portent cette pièce">Logs : ${r.lg} % des meilleurs</span>`);
   if (r.co && !p.includes('b') && !p.includes('r')) c.push('<span class="tag">CC option</span>');
   if (r.x === 't0') c.push('<span class="tag">set T0</span>');
   else if (r.x) c.push(`<span class="tag">liste ${esc(SPECS[r.x])}</span>`);
@@ -2206,7 +2211,7 @@ function saveMine(spec, name) {
   return i >= 0 ? 'remplacée' : 'sauvegardée';
 }
 // Barre des listes repliable : une ligne avec la liste en cours, le détail s'ouvre au clic.
-const LIST_SITES = [['Synthèse', ['k', 'c']], ['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']]];
+const LIST_SITES = [['Synthèse', ['k', 'c']], ['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']], ['Warcraft Logs', ['l']]];
 function listbarHtml(spec) {
   const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0, open = !!ui.listsOpen;
   const cur = match ? `${LISTS[match].name} · ${LISTS[match].sub}` : mi >= 0 ? `${my[mi].n} · ma liste` : 'Liste modifiée';
@@ -2935,7 +2940,7 @@ function render() {
   document.getElementById('todo').innerHTML = asMode('goal', () => todoHtml(spec));
   document.getElementById('notes').innerHTML = notesHtml(spec);
   document.getElementById('notes-title').textContent = 'Repères : ' + CLASSES[SPEC_CLS[spec]].n.toLowerCase() + ' ' + SPECS[spec];
-  document.getElementById('sources').innerHTML = (SOURCES[spec] || [['wowtbc.gg, liste ' + SPECS[spec], 'https://wowtbc.gg/warcraftforever/bis-list/' + WTBC[spec] + '/'], ['ConquestCapped, pré-raid ' + SPECS[spec], 'https://conquestcapped.com/guides/wow-forever/wow-forever-' + WTBC[spec] + '-bis/']]).concat([['Frostyboost, pré-raid de toutes les spés', 'https://frostyboost.com/fr/blog/guides/wow-forever-bis-list']]).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a></li>`).join('') +
+  document.getElementById('sources').innerHTML = (SOURCES[spec] || [['wowtbc.gg, liste ' + SPECS[spec], 'https://wowtbc.gg/warcraftforever/bis-list/' + WTBC[spec] + '/'], ['ConquestCapped, pré-raid ' + SPECS[spec], 'https://conquestcapped.com/guides/wow-forever/wow-forever-' + WTBC[spec] + '-bis/']]).concat([['Frostyboost, pré-raid de toutes les spés', 'https://frostyboost.com/fr/blog/guides/wow-forever-bis-list']]).concat(spec === 'shock' ? [] : [['Warcraft Logs, équipement des 10 meilleurs joueurs de chaque boss (raids de Forever)', 'https://forever.warcraftlogs.com/zone/rankings/3002']]).map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a></li>`).join('') +
     '<li>ConquestCapped (CC) est le site d\'un service de boost : seules ses listes d\'équipement sont reprises.</li>';
   document.getElementById('todo-block').hidden = false;
   document.getElementById('notes-block').hidden = false;
@@ -3919,7 +3924,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-11-3';
+const BUILD = '2026-12-11-4';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

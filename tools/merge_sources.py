@@ -23,6 +23,9 @@ for sp, slug in WTBC.items():
     # Le chaman garde ses listes relevées à la main (Wowhead, wowtbc.gg, ConquestCapped) : pas de relecture automatique.
     if sp not in ('enh', 'resto', 'elem') and os.path.exists(f): wt[sp] = json.load(open(f))['result']['pageContext']['bisList']
 fb = json.load(open(f'{REPO}/sources/frostyboost.json'))['specs']
+# Warcraft Logs : équipement des meilleurs joueurs de chaque spé (tools/wcl_gear.js), liste « l ».
+WLF = f'{REPO}/sources/warcraftlogs.json'
+wl = {sp: d for sp, d in (json.load(open(WLF))['specs'] if os.path.exists(WLF) else {}).items() if sp in WTBC and d.get('n')}
 
 def ids_of(v): return [int(x) for x in str(v).split('/') if x.strip().isdigit()]
 need = set()
@@ -36,6 +39,8 @@ for rows in fb.values():
 for bl in wt.values():
     for L in ('pre-raid', 'pre-raid-realistic'):
         for arr in bl[L]['gear'].values(): need |= {e['id'] for e in arr}
+for d in wl.values():
+    for arr in list(d['f'].values()) + list(d['t'].values()): need |= {i for i, c in arr}
 need |= {int(x) for x in os.environ.get('EXTRA_IDS', '').split() if x.isdigit()}
 missing = sorted(i for i in need if i not in by)
 print('objets à ajouter :', len(missing))
@@ -132,6 +137,8 @@ for f in os.listdir(os.environ.get('WTBC_DIR', '/tmp/wtbc')) if os.path.isdir(os
         for x in json.load(open(os.path.join(os.environ.get('WTBC_DIR', '/tmp/wtbc'), f)))['result']['pageContext']['gearData']: gear[x['id']] = x
     except Exception: pass
 C.gear = gear; C.item = lambda i: by.get(i); C.groups = dict(classes['groups'])
+# raids de Forever (butin repéré par tools/fill_sources.py)
+for g, n in (('hyjal', "Sommet d'Hyjal (raid)"), ('barrow', 'Barrow Deeps (raid)'), ('ony', "Repaire d'Onyxia (raid)")): C.groups.setdefault(g, n)
 DUNG = {'Stratholme': 'strat', 'Scholomance': 'scholo', 'Upper Blackrock Spire': 'ubrs', 'Lower Blackrock Spire': 'lbrs', 'Blackrock Depths': 'brd', 'Dire Maul North': 'dmn',
         'Dire Maul West': 'dmw', 'Dire Maul East': 'dme', 'Dire Maul': 'dm', 'Blackmaw Hold': 'bmh', "The Shaper's Terrace": 'shaper', 'Maraudon': 'mara', 'Sunken Temple': 'st', "Zul'Farrak": 'zf', 'Alcaz Prison': 'alcaz'}
 def src_from_text(i, txt):
@@ -166,12 +173,13 @@ def key_for(slot, i):
     if k == 'ranged' and it['s'] == 'Relic': return 'relic'
     return k
 
-FLAGS = set('brf')
+FLAGS = set('brfl')
 cc_specs = set(cc)
 for r in catalog:
+    if r['s'] in wl: r.pop('lg', None)
     p = r.get('p', '')
     if not p: continue
-    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt)))
+    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt) or (ch == 'l' and r['s'] in wl)))
     if keep: r['p'] = keep
     else: r.pop('p', None)
 idx = {(r['s'], r['k'], r['i']): r for r in catalog}
@@ -217,6 +225,51 @@ for sp, rows in fb.items():
         bis = r['bis']
         if bis: ensure(sp, r['slot'], [x['i'] for x in bis], r['src'], 'f', facs=[x['fac'] for x in bis])
         for x in r['alt']: ensure(sp, r['slot'], [x['i']], '')
+# Warcraft Logs : par emplacement, la pièce la plus portée par les meilleurs joueurs (l) ; les autres pièces portées
+# par au moins 2 joueurs deviennent des options. lg = part des meilleurs joueurs qui la portent (en %).
+WL_TYPE = {'Head': 'head', 'Neck': 'neck', 'Shoulder': 'shoulder', 'Chest': 'chest', 'Robe': 'chest', 'Waist': 'waist', 'Legs': 'legs', 'Feet': 'feet',
+           'Wrist': 'wrist', 'Hands': 'hands', 'Finger': 'ring', 'Trinket': 'trinket', 'Back': 'back', 'Two-Hand': '2h', 'Main Hand': 'mh',
+           'Off Hand': 'oh', 'Held In Off-hand': 'oh', 'Ranged': 'ranged', 'Thrown': 'ranged', 'Relic': 'relic'}
+WL_NAME = {'head': 'Head', 'neck': 'Neck', 'shoulder': 'Shoulders', 'chest': 'Chest', 'waist': 'Waist', 'legs': 'Legs', 'feet': 'Feet', 'wrist': 'Wrists', 'hands': 'Hands',
+           'ring': 'Rings', 'trinket': 'Trinkets', 'back': 'Back', '2h': 'Two-hand', 'mh': 'Main hand', 'oh': 'Off hand', 'ranged': 'Ranged', 'relic': 'Relic'}
+def wl_key(i, where):
+    """Emplacement d'une pièce d'après son type ; une arme à une main va en main droite ou gauche selon sa place parmi les armes
+    (les dernières pièces de la liste du joueur : main droite, main gauche, distance)."""
+    s = by.get(i, {}).get('s', '')
+    if s != 'One-Hand': return WL_TYPE.get(s)
+    if where is None: return None
+    L, ix = where
+    return 'oh' if L >= 3 and ix == L - 2 else 'mh'
+wl_flags = collections.Counter()
+for sp, d in wl.items():
+    n = d['n']; cnt = collections.defaultdict(collections.Counter)
+    for pos, arr in d['f'].items():
+        for i, c in arr:
+            k = wl_key(i, None)
+            if k: cnt[k][i] += c
+    for key, arr in d['t'].items():
+        L, ix = map(int, key.split('.'))
+        for i, c in arr:
+            k = wl_key(i, (L, ix))
+            if k: cnt[k][i] += c
+    pick = {}
+    for k, ctr in cnt.items():
+        top = [i for i, c in ctr.most_common() if c >= 2]
+        pick[k] = top[:2] if k in ('ring', 'trinket') else top[:1]
+    # arme à deux mains ou main droite (+ main gauche) : la configuration la plus portée l'emporte
+    two = cnt['2h'].most_common(1)[0][1] if cnt['2h'] else 0
+    one = cnt['mh'].most_common(1)[0][1] if cnt['mh'] else 0
+    drop = {'mh', 'oh'} if two > one else {'2h'}
+    for k, ctr in cnt.items():
+        for i, c in ctr.most_common():
+            if c < 2: continue
+            flag = 'l' if i in pick.get(k, []) and k not in drop else None
+            ensure(sp, WL_NAME[k], [i], '', flag)
+            r = idx.get((sp, 'relic' if k == 'relic' else key_for(WL_NAME[k], i), i))
+            if r is not None:
+                r['lg'] = max(r.get('lg', 0), round(100 * c / n))
+                if flag: wl_flags[sp] += 1
+print('liste Warcraft Logs', dict(wl_flags))
 # Les récompenses de la vallée d'Alterac (et autres pièces ouvertes aux deux camps) ne sont pas réservées à une faction.
 def both_sides(i, src=''):
     it = by.get(i, {}); rq = (' '.join(it.get('rq') or []) + ' ' + (src or '')).lower()
@@ -237,7 +290,7 @@ for rs in grp.values():
         if r.get('p', '') != flags: r['p'] = ''.join(ch for ch in flags); mirrored += 1
 print('miroirs alignés', mirrored)
 # les choix des listes passent devant les autres options de leur emplacement
-ORDER = 'wxtbrf'
+ORDER = 'wxtbrfl'
 catalog.sort(key=lambda r: (0 if r.get('p') else 1))
 classes['groups'] = C.groups
 json.dump(items, open(f'{REPO}/items.json', 'w'), ensure_ascii=False, separators=(',', ':'))
