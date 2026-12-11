@@ -1,6 +1,60 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-11",
  "entries": [
+  {
+   "d": "2026-12-10",
+   "t": "Correctifs du 10 décembre : raids d'entrée allégés",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-gb/article/24315281/wow-forever-hotfixes-december-10-2026"
+    ]
+   ],
+   "site": "Rien à corriger : aucun objet, talent ni enchantement de la liste ne change de valeur.",
+   "b": [
+    [
+     "hunter",
+     "Piège explosif touche maintenant ses cibles de façon fiable, déclenche Piégeage et peut, comme Piège givrant, être posé sur une même cible par plusieurs chasseurs."
+    ],
+    [
+     "all",
+     "Hyjal Summit et Barrow Deeps : tous les ennemis font 25 % de dégâts de mêlée en moins, et la plupart des boss perdent 10 à 20 % de vie et de dégâts (Chillhowl, Khalith, Elder Tangleclaw, Well of Sorrow, Bandalar, Ancient of Decay, Anara Chillwind…). Blizzard veut une montée en difficulté plus progressive et moins de pression sur les soigneurs."
+    ],
+    [
+     "all",
+     "Draconic Infused Emblem est bien « unique équipé » : on ne peut plus en porter deux."
+    ],
+    [
+     "all",
+     "Pic Rochenoire : Rend Blackhand, Pyroguard Emberseer et Lord Valthalak deviennent élites ; les gardes chromatiques réapparaissent avec le général Drakkisath. Goulet des Chanteguerres : capturer le drapeau rapporte 180 points d'honneur au lieu de 80. Petits correctifs d'ennemis et de quêtes (Gorge des Vents brûlants)."
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-09",
+   "t": "Correctifs du 9 décembre",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-gb/article/24315281/wow-forever-hotfixes-december-10-2026"
+    ]
+   ],
+   "site": "Rien à corriger : Enchant Necklace - Deflection, déjà conseillé aux tanks (guerrier, ours, paladin protection), donne enfin la Défense annoncée.",
+   "b": [
+    [
+     "all",
+     "Enchant Bracer - Lesser Deflection et Enchant Necklace - Deflection donnent bien +5 Défense (au lieu de +2 par erreur)."
+    ],
+    [
+     "all",
+     "Les buffs mondiaux Warchief's Blessing, Might of Stormwind et Rallying Cry of the Dragonslayer touchent maintenant les joueurs de toutes les capitales des deux factions ; les deux premiers ne s'appliquent plus dans les zones de départ (Durotar, Tarides, Elwynn, Marche de l'Ouest, Les Carmines)."
+    ],
+    [
+     "all",
+     "Les cartes de la foire de Sombrelune (decks) fonctionnent. Stratholme : Ezra Grimm apparaît de façon fiable et Grand Crusader Dathrohan se transforme toujours à 40 % de vie. Quelques correctifs de quêtes (dont la quête de paladin « The Bloody Missive », de nouveau achetable à Theramore)."
+    ]
+   ]
+  },
   {
    "d": "2026-12-08",
    "t": "Correctifs du 8 décembre",
