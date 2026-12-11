@@ -24,7 +24,7 @@
 
 `python3 tools/refresh_stats.py` relit l'infobulle Wowhead de chaque objet et affiche les stats qui ont changé ; `--write` les enregistre dans items.json. Quelques lignes connues pour être mal lues (pénétration des sorts, armure d'enchantement aléatoire, chances de proc) gardent l'ancienne valeur.
 
-# Classement des spés (onglet « Classement »)
+# Classement des spés (bouton « Classement des spés », sous les notes de patch)
 
 - `ranking.json` : statistiques par spé de Warcraft Logs Forever (forever.warcraftlogs.com), raids Sommet d'Hyjal (20), Barrow Deeps (10) et Onyxia (40), DPS et soins, médiane (50) et 95e centile, score normalisé sur les deux dernières semaines. Uniquement des logs réels, aucune simulation.
 - Mise à jour : ouvrir une page de forever.warcraftlogs.com dans un navigateur, exécuter `tools/wcl_extract.js`, enregistrer le résultat dans `ranking.json` en ajoutant `read` (date du jour) et `note`. Puis changer `BUILD`.
