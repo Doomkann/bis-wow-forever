@@ -36,3 +36,10 @@
 - `merge_sources.py` classe chaque pièce d'après son type (les pièces manquantes décalent les positions) et coche « l » sur la pièce la plus portée de chaque emplacement (deux pour les anneaux et les bijoux) ; les autres pièces portées par au moins 2 joueurs deviennent des options. `lg` = part des meilleurs joueurs qui portent la pièce (étiquette « Logs : x % des meilleurs »).
 - Les tanks sont classés par Warcraft Logs sur leurs dégâts : leur liste reflète les tanks qui font le plus de dégâts. Le Choc sacré n'existe pas dans les logs (pas de liste l).
 - Le script relève aussi les démonistes (aff, demo, destro), ignorés tant que la classe n'est pas sur le site.
+
+# Démoniste (ajouté le 11 décembre)
+
+- Spés aff, demo, destro ; sources : wowtbc.gg, ConquestCapped, Frostyboost et Warcraft Logs (pas de liste Wowhead).
+- Talents : `python3 tools/warlock_talents.py` traduit les 52 talents de Forever (calculateur wowtbc.gg) et refait `talents-warlock.webp`.
+- T0 : Grande tenue de Brume-funeste (tools/class_extras.py) ; les enchantements ne sont relus que pour le démoniste, ceux des autres spés ont été annotés à la main.
+- Stats de base du démoniste (CLS_BASE) estimées d'après Classic.

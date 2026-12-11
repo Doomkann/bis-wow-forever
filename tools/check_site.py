@@ -13,7 +13,7 @@ try:
         pg = b.new_page(viewport={'width': 1400, 'height': 1000})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto('http://localhost:8799/'); pg.wait_for_selector('#sheet button', timeout=30000)
-        for c, sps in [('shaman', ['enh', 'resto', 'elem']), ('warrior', ['arms', 'fury', 'prot']), ('rogue', ['assa', 'combat', 'sub']), ('druid', ['bal', 'cat', 'bear', 'rdru']), ('hunter', ['bm', 'mm', 'sv']), ('paladin', ['hpal', 'ppal', 'ret', 'shock']), ('priest', ['disc', 'hpri', 'spri'])]:
+        for c, sps in [('shaman', ['enh', 'resto', 'elem']), ('warrior', ['arms', 'fury', 'prot']), ('rogue', ['assa', 'combat', 'sub']), ('druid', ['bal', 'cat', 'bear', 'rdru']), ('hunter', ['bm', 'mm', 'sv']), ('paladin', ['hpal', 'ppal', 'ret', 'shock']), ('priest', ['disc', 'hpri', 'spri']), ('warlock', ['aff', 'demo', 'destro'])]:
             pg.click(f'#cls-{c}'); pg.wait_for_timeout(150)
             for sp in sps:
                 pg.click(f'#tab-{sp}'); pg.wait_for_timeout(150)

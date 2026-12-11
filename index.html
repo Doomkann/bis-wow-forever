@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-11-4); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-11-5); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -789,7 +789,7 @@ button.rk-name:hover b { text-decoration: underline; }
 <header class="top">
   <div class="wrap">
     <div class="headrow"><div class="headtxt"><h1>BiS, WoW Forever</h1>
-    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin et prêtre. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
+    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin, prêtre et démoniste. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
     <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
@@ -1340,17 +1340,20 @@ const CLASSES = {
   druid: { n: 'Druide', specs: ['bal', 'cat', 'bear', 'rdru'], color: '#ff7d0a' },
   hunter: { n: 'Chasseur', specs: ['bm', 'mm', 'sv'], color: '#abd473' },
   paladin: { n: 'Paladin', specs: ['hpal', 'ppal', 'ret', 'shock'], color: '#f58cba' },
-  priest: { n: 'Prêtre', specs: ['disc', 'hpri', 'spri'], color: '#e8e8e8' }
+  priest: { n: 'Prêtre', specs: ['disc', 'hpri', 'spri'], color: '#e8e8e8' },
+  warlock: { n: 'Démoniste', specs: ['aff', 'demo', 'destro'], color: '#9482c9' }
 };
 const SPECS = { enh: 'Amélioration', resto: 'Restauration', elem: 'Élémentaire', arms: 'Armes', fury: 'Fureur', prot: 'Protection',
   assa: 'Assassinat', combat: 'Combat', sub: 'Finesse', bal: 'Équilibre', cat: 'Farouche (félin)', bear: 'Farouche (ours)', rdru: 'Restauration', bm: 'Maîtrise des bêtes', mm: 'Précision', sv: 'Survie',
-  hpal: 'Sacré', ppal: 'Protection', ret: 'Vindicte', shock: 'Choc sacré', disc: 'Discipline', hpri: 'Sacré', spri: 'Ombre' };
+  hpal: 'Sacré', ppal: 'Protection', ret: 'Vindicte', shock: 'Choc sacré', disc: 'Discipline', hpri: 'Sacré', spri: 'Ombre',
+  aff: 'Affliction', demo: 'Démonologie', destro: 'Destruction' };
 const HASH = { enh: 'amelioration', resto: 'restauration', elem: 'elementaire', arms: 'armes', fury: 'fureur', prot: 'protection',
   assa: 'assassinat', combat: 'combat', sub: 'finesse', bal: 'equilibre', cat: 'farouche-felin', bear: 'farouche-ours', rdru: 'restauration-druide', bm: 'maitrise-des-betes', mm: 'precision', sv: 'survie',
-  hpal: 'paladin-sacre', ppal: 'paladin-protection', ret: 'vindicte', shock: 'choc-sacre', disc: 'discipline', hpri: 'pretre-sacre', spri: 'ombre' };
+  hpal: 'paladin-sacre', ppal: 'paladin-protection', ret: 'vindicte', shock: 'choc-sacre', disc: 'discipline', hpri: 'pretre-sacre', spri: 'ombre',
+  aff: 'affliction', demo: 'demonologie', destro: 'destruction' };
 const SPEC_CLS = Object.fromEntries(Object.entries(CLASSES).flatMap(([c, x]) => x.specs.map(s => [s, c])));
 const classSpecs = spec => CLASSES[SPEC_CLS[spec]].specs;
-const ROLE = { enh: 'melee', elem: 'caster', resto: 'healer', arms: 'melee', fury: 'melee', prot: 'tank', assa: 'melee', combat: 'melee', sub: 'melee', bal: 'caster', cat: 'melee', bear: 'tank', rdru: 'healer', bm: 'ranged', mm: 'ranged', sv: 'ranged', hpal: 'healer', ppal: 'tank', ret: 'melee', shock: 'caster', disc: 'healer', hpri: 'healer', spri: 'caster' };
+const ROLE = { enh: 'melee', elem: 'caster', resto: 'healer', arms: 'melee', fury: 'melee', prot: 'tank', assa: 'melee', combat: 'melee', sub: 'melee', bal: 'caster', cat: 'melee', bear: 'tank', rdru: 'healer', bm: 'ranged', mm: 'ranged', sv: 'ranged', hpal: 'healer', ppal: 'tank', ret: 'melee', shock: 'caster', disc: 'healer', hpri: 'healer', spri: 'caster' , aff: 'caster', demo: 'caster', destro: 'caster' };
 // Armes et dernier emplacement de chaque spé : clés de catalogue de l'arme, main gauche, relique ou arme à distance.
 const CFG = {
   enh: { w: ['2h'], oh: false, last: 'relic' }, elem: { w: ['2h', 'mh'], oh: true, last: 'relic' }, resto: { w: ['2h', 'mh'], oh: true, last: 'relic' },
@@ -1359,7 +1362,8 @@ const CFG = {
   bal: { w: ['2h', 'mh'], oh: true, last: 'relic' }, cat: { w: ['2h'], oh: false, last: 'relic' }, bear: { w: ['2h'], oh: false, last: 'relic' }, rdru: { w: ['2h', 'mh'], oh: true, last: 'relic' },
   bm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, mm: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' }, sv: { w: ['2h', 'mh'], oh: true, dw: true, last: 'ranged' },
   hpal: { w: ['mh', '2h'], oh: true, last: 'relic' }, ppal: { w: ['mh'], oh: true, last: 'relic' }, ret: { w: ['2h'], oh: false, last: 'relic' }, shock: { w: ['2h', 'mh'], oh: true, last: 'relic' },
-  disc: { w: ['mh', '2h'], oh: true, last: 'ranged' }, hpri: { w: ['mh', '2h'], oh: true, last: 'ranged' }, spri: { w: ['mh', '2h'], oh: true, last: 'ranged' }
+  disc: { w: ['mh', '2h'], oh: true, last: 'ranged' }, hpri: { w: ['mh', '2h'], oh: true, last: 'ranged' }, spri: { w: ['mh', '2h'], oh: true, last: 'ranged' },
+  aff: { w: ['mh', '2h'], oh: true, last: 'ranged' }, demo: { w: ['mh', '2h'], oh: true, last: 'ranged' }, destro: { w: ['mh', '2h'], oh: true, last: 'ranged' }
 };
 const SPEC_ICON = {
   enh: 'M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7', resto: 'M12 3c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.2 12 3z', elem: 'M13.5 2.5 5 13.5h5.5l-1 8 8.5-11h-5.5l1-8z',
@@ -1368,7 +1372,8 @@ const SPEC_ICON = {
   bal: 'M18 14.5A7 7 0 1 1 9.5 6a5.5 5.5 0 0 0 8.5 8.5z', cat: 'M6 4l2 5M18 4l-2 5M5 10c0 6 3 10 7 10s7-4 7-10M9 14h.01M15 14h.01', bear: 'M7 5a2 2 0 1 0 0 4M17 5a2 2 0 1 1 0 4M5 12c0-3 3-5 7-5s7 2 7 5c0 5-3 8-7 8s-7-3-7-8z', rdru: 'M12 21V10M12 10c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5z',
   bm: 'M5 9l3-5 2 4h4l2-4 3 5c0 6-3 10-7 10S5 15 5 9zM9.5 12h.01M14.5 12h.01', mm: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01M6.5 6.5a8 8 0 0 1 11 0 8 8 0 0 1 0 11 8 8 0 0 1-11 0 8 8 0 0 1 0-11z', sv: 'M4 20 15 9M15 9l1-5 4 4-5 1M8 16l-3-1M8 16l1 3',
   hpal: 'M12 3v18M7 8h10M8 21h8', ppal: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM12 8v8M9 11h6', ret: 'M12 2v14M8 6h8M10 16h4l-1 5h-2z', shock: 'M13 2 6 13h5l-1 9 8-12h-5l1-8z',
-  disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18', hpri: 'M12 4v16M6 10h12M9 20h6', spri: 'M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4zM9 12h.01'
+  disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18', hpri: 'M12 4v16M6 10h12M9 20h6', spri: 'M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4zM9 12h.01',
+  aff: 'M12 3c-4 3-6 6-6 10a6 6 0 0 0 12 0c0-4-2-7-6-10zM9 14c1 1.5 5 1.5 6 0', demo: 'M6 4l3 5M18 4l-3 5M5 12c0 5 3 8 7 8s7-3 7-8-3-4-7-4-7-1-7 4zM9.5 13h.01M14.5 13h.01', destro: 'M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 2 2 3 3 3 0-2-1-4 0-6zM12 21v-4'
 };
 const SLOTS = [
   { id: 'head', label: 'Tête', key: 'head', col: 1, row: 1 },
@@ -1440,7 +1445,7 @@ const ENCH = {
   elem: {"neck": "Enchant Necklace - Spell Power", "back": "Enchant Cloak - Greater Resistance", "chest": "Enchant Chest - Major Intellect", "wrist": "Enchant Bracer - Greater Spellpower", "feet": "Enchant Boots - Greater Stamina", "weapon": "Enchant Weapon - Mighty Intellect, ou 2H Weapon - Spellblasting sur un bâton (Spell Power +30 : formule pas encore disponible)", "offhand": "Enchant Shield - Greater Stamina, ou Off-Hand - Wisdom", "head": "Arcanum of Focus", "legs": "Arcanum of Focus", "hands": "Enchant Gloves - Natural Power"}
 };
 const ENCH_NOTE = "Revu le 2 décembre 2026 d'après timesaver.gg (poids de Forever du 1er décembre) et le guide des enchantements de ConquestCapped. Quand la meilleure formule n'a pas encore de source dans Forever (raids pas encore ouverts), la meilleure disponible est indiquée. Les têtes et jambes prennent des arcanums (Atal'ai exilés, Lorekeeper Lydros à Hache-Tripes).";
-const WTBC = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue', bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter', hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest' };
+const WTBC = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue', bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter', hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest' , aff: 'affliction-warlock', demo: 'demonology-warlock', destro: 'destruction-warlock' };
 const SOURCES = {
   enh: [['Wowhead, BiS Amélioration', 'https://www.wowhead.com/forever/guide/classes/shaman/enhancement/bis-gear'], ['wowtbc.gg, liste Amélioration', 'https://wowtbc.gg/warcraftforever/bis-list/enhancement-shaman/'], ['ConquestCapped, pré-raid Amélioration', 'https://conquestcapped.com/guides/wow-forever/wow-forever-enhancement-shaman-bis/']],
   resto: [['Wowhead, BiS Restauration', 'https://www.wowhead.com/forever/guide/classes/shaman/restoration/bis-gear'], ['wowtbc.gg, liste Restauration', 'https://wowtbc.gg/warcraftforever/bis-list/restoration-shaman/'], ['ConquestCapped, pré-raid Restauration', 'https://conquestcapped.com/guides/wow-forever/wow-forever-restoration-shaman-bis/']],
@@ -1720,7 +1725,10 @@ const W_DEF = {
   shock: { sd: 1, int: 0.9, str: 0.3, crit: 9, hit: 11, mp5: 1, spi: 0.1, spen: 0.8, sta: 0.1, cap: 17, thit: 8 },
   disc: { heal: 1, int: 0.6, spi: 0.6, mp5: 2, crit: 6, sta: 0.1 },
   hpri: { heal: 1, spi: 0.9, int: 0.6, mp5: 2, crit: 6, sta: 0.1 },
-  spri: { sd: 1, crit: 9, hit: 13, int: 0.3, spi: 0.25, mp5: 1, spen: 1.2, sta: 0.1, cap: 17, thit: 0 }
+  spri: { sd: 1, crit: 9, hit: 13, int: 0.3, spi: 0.25, mp5: 1, spen: 1.2, sta: 0.1, cap: 17, thit: 0 },
+  aff: { sd: 1, dfir: 0.1, crit: 7, hit: 14, int: 0.3, spi: 0.05, mp5: 0.8, spen: 1.3, sta: 0.2, cap: 17, thit: 5 },
+  demo: { sd: 1, dfir: 0.15, crit: 9, hit: 14, int: 0.3, spi: 0.05, mp5: 0.8, spen: 1.3, sta: 0.25, cap: 17, thit: 0 },
+  destro: { sd: 1, dfir: 0.3, crit: 12, hit: 14, int: 0.3, spi: 0.05, mp5: 0.8, spen: 1.3, sta: 0.15, cap: 17, thit: 0 }
 };
 // ShadowPanther (shadowpanther.net), valeurs AEP PvE du 19/11/2026 : Agi 1, For 0,55, PA 0,55, crit 13, toucher 10 (en Agilité), ramenées à 1 PA.
 const SP_AEP = { agi: 1.82, str: 1, ap: 1, crit: 23.6, hit: 18.2 };
@@ -1752,7 +1760,8 @@ const W_UNIT = { enh: "points de puissance d'attaque", elem: 'points de dégâts
   prot: "points d'Endurance", assa: "points de puissance d'attaque", combat: "points de puissance d'attaque", sub: "points de puissance d'attaque", bal: 'points de dégâts des sorts',
   cat: "points de puissance d'attaque", bear: "points d'Endurance", rdru: 'points de soins',
   bm: "points de puissance d'attaque à distance", mm: "points de puissance d'attaque à distance", sv: "points de puissance d'attaque à distance",
-  hpal: 'points de soins', ppal: "points d'Endurance", ret: "points de puissance d'attaque", shock: 'points de dégâts des sorts', disc: 'points de soins', hpri: 'points de soins', spri: 'points de dégâts des sorts' };
+  hpal: 'points de soins', ppal: "points d'Endurance", ret: "points de puissance d'attaque", shock: 'points de dégâts des sorts', disc: 'points de soins', hpri: 'points de soins', spri: 'points de dégâts des sorts',
+  aff: 'points de dégâts des sorts', demo: 'points de dégâts des sorts', destro: 'points de dégâts des sorts' };
 const W_LBL = {
   dps: "1 DPS d'arme", str: 'Force', agi: 'Agilité', int: 'Intelligence', ap: "Puissance d'attaque", crit: '1 % de critique',
   hit: '1 % de toucher', hitover: '1 % de toucher en trop', exp: "1 % d'expertise", sd: 'Dégâts des sorts', dnat: 'Dégâts de Nature',
@@ -1829,7 +1838,16 @@ const W_WHY = {
     "Valeurs estimées à partir des règles connues."],
   spri: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss ; Focalisation de l'ombre en donne jusqu'à 5 %. Puis les dégâts des sorts.",
     "Forme d'Ombre double le bonus des critiques d'Ombre : 1 % de critique vaut environ 9 points de dégâts des sorts. Direction spirituelle ajoute un peu de dégâts selon l'Esprit.",
-    "Valeurs estimées ; les dégâts d'Ombre seuls d'un objet sont comptés comme des dégâts des sorts."]
+    "Valeurs estimées ; les dégâts d'Ombre seuls d'un objet sont comptés comme des dégâts des sorts."],
+  aff: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss ; Suppression en donne jusqu'à 5 %. Puis les dégâts des sorts : vos dégâts périodiques et vos drains en profitent à chaque tick.",
+    "Les sorts périodiques ne font pas de critique, sauf avec Pandémie : 1 % de critique vaut environ 7 points de dégâts des sorts. Connexion transforme la vie en mana : l'Endurance compte un peu, l'Esprit presque pas.",
+    "Valeurs estimées ; les dégâts d'Ombre seuls d'un objet sont comptés comme des dégâts des sorts, les dégâts de Feu seuls valent peu."],
+  demo: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss. Puis les dégâts des sorts, que Connaissance démoniaque augmente encore tant que votre démon est là.",
+    "Le Trait de l'ombre reste le sort principal : 1 % de critique vaut environ 9 points de dégâts des sorts. Étreinte démoniaque fait monter l'Endurance, utile pour Connexion.",
+    "Valeurs estimées ; les dégâts de Feu seuls comptent un peu pour le diablotin et Feu de l'âme."],
+  destro: ["Le toucher des sorts d'abord, jusqu'à 17 % contre un boss. Puis les dégâts des sorts.",
+    "Ruine double le bonus des critiques des sorts de Destruction : 1 % de critique vaut environ 12 points de dégâts des sorts. Les dégâts de Feu servent Immolation, Conflagration et Incinérer.",
+    "Valeurs estimées ; Connexion fournit le mana, d'où le faible poids de l'Esprit et du mana toutes les 5 s."]
 };
 // Effets « Équipé » et « Utiliser » que les stats ne disent pas : mon estimation moyenne, par spé (Amélioration, Élémentaire, Restauration).
 const FXV = {
@@ -2349,7 +2367,7 @@ function sharedMap(cls) {
   }
   return (optCache['shared:' + cls] = m);
 }
-const SHORT = { enh: 'Amélio', elem: 'Élém', resto: 'Resto', arms: 'Armes', fury: 'Fureur', prot: 'Protec', assa: 'Assa', combat: 'Combat', sub: 'Finesse', bal: 'Équi', cat: 'Félin', bear: 'Ours', rdru: 'Resto', bm: 'BM', mm: 'Préci', sv: 'Survie', hpal: 'Sacré', ppal: 'Prot', ret: 'Vindicte', shock: 'Choc', disc: 'Disci', hpri: 'Sacré', spri: 'Ombre' };
+const SHORT = { enh: 'Amélio', elem: 'Élém', resto: 'Resto', arms: 'Armes', fury: 'Fureur', prot: 'Protec', assa: 'Assa', combat: 'Combat', sub: 'Finesse', bal: 'Équi', cat: 'Félin', bear: 'Ours', rdru: 'Resto', bm: 'BM', mm: 'Préci', sv: 'Survie', hpal: 'Sacré', ppal: 'Prot', ret: 'Vindicte', shock: 'Choc', disc: 'Disci', hpri: 'Sacré', spri: 'Ombre', aff: 'Afflic', demo: 'Démono', destro: 'Destru' };
 function sharedTag(spec, o) {
   if (!o.item) return '';
   const e = sharedMap(SPEC_CLS[spec])[o.id]; if (!e) return '';
@@ -2692,7 +2710,7 @@ function readImport(text) {
       r = { player: '', items: [{ tag: 'B', place: '', item: p.item, ench: p.ench, unread: p.unread, known: false }] };
     }
   }
-  const GAME_CLS = { SHAMAN: 'shaman', WARRIOR: 'warrior', ROGUE: 'rogue', DRUID: 'druid', HUNTER: 'hunter', PALADIN: 'paladin', PRIEST: 'priest' };
+  const GAME_CLS = { SHAMAN: 'shaman', WARRIOR: 'warrior', ROGUE: 'rogue', DRUID: 'druid', HUNTER: 'hunter', PALADIN: 'paladin', PRIEST: 'priest', WARLOCK: 'warlock' };
   if (r && !r.err && r.cls) {
     const c = GAME_CLS[String(r.cls).toUpperCase()];
     if (!c) r = { err: `Ce personnage est de la classe ${r.cls} : le site ne couvre que le chaman, le guerrier, le voleur, le druide, le chasseur, le paladin et le prêtre.` };
@@ -2893,7 +2911,7 @@ function t0Html(spec) {
 function render() {
   const spec = ui.spec, focusId = document.activeElement && document.activeElement.id;
   document.documentElement.dataset.spec = spec;
-  const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a', hpal: '#f5d76e', ppal: '#9fb6d6', ret: '#f58cba', shock: '#ffcf4d', disc: '#d8e3f0', hpri: '#fff1b8', spri: '#a982e8' };
+  const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a', hpal: '#f5d76e', ppal: '#9fb6d6', ret: '#f58cba', shock: '#ffcf4d', disc: '#d8e3f0', hpri: '#fff1b8', spri: '#a982e8', aff: '#7ed957', demo: '#b07cf0', destro: '#ff7043' };
   document.documentElement.dataset.cls = cls; document.documentElement.style.setProperty('--accent', CA[spec]);
   document.getElementById('classes').innerHTML = Object.entries(CLASSES).map(([c, x]) => `<button type="button" class="cls" data-act="cls" data-cls="${c}" id="cls-${c}" style="--cc:${x.color}"${c === cls ? ' aria-current="page"' : ''}><img src="https://wow.zamimg.com/images/wow/icons/medium/classicon_${c}.jpg" alt="" width="30" height="30"><span>${x.n}</span><small>${x.specs.length} spés</small></button>`).join('');
   document.getElementById('specs').innerHTML = classSpecs(spec).map(sp => `<button class="spec" type="button" data-act="spec" data-spec="${sp}" id="tab-${sp}" style="--tab:${CA[sp]}"${sp === spec ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SPEC_ICON[sp]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${SPECS[sp]}</b></button>`).join('');
@@ -3028,6 +3046,9 @@ function notesHtml(spec) {
     disc: ['<p>Un soin ne rate pas : pas de plafond de toucher. Les soins, l\'Intelligence et l\'Esprit d\'abord.</p>', '<p>Le T0.5 Vertueux existe en version soins et en version Ombre : prenez la version soins.</p>'],
     hpri: ['<p>Un soin ne rate pas. Direction spirituelle fait de l\'Esprit une stat de soins : les pièces à Esprit gagnent en valeur.</p>', '<p>Arme à une main et objet tenu en main gauche, ou bâton, et une baguette.</p>'],
     spri: ['<p>Toucher des sorts visé à 17 % contre un boss, dont 5 % par Focalisation de l\'ombre. Les listes prennent beaucoup de pièces de couture.</p>', '<p>Le T0.5 Vertueux a une version Ombre, différente de la version soins.</p>'],
+    aff: ['<p>Toucher des sorts visé à 17 % contre un boss, dont jusqu\'à 5 % par Suppression. Les listes prennent beaucoup de pièces de couture : Robe du Vide, Gants en gangrétoffe, Ceinture de l\'archimage, Mantelet des Grumegueules.</p>', '<p>La liste réaliste de ConquestCapped s\'appuie sur le T0.5 du démoniste (Mortebrume).</p>'],
+    demo: ['<p>Toucher des sorts visé à 17 % contre un boss. Les listes ressemblent à celles de l\'Affliction, avec un peu plus d\'Endurance pour Étreinte démoniaque.</p>', '<p>ConquestCapped garde l\'Esprit d\'Aquamentas, objet tenu en main gauche de la quête « It\'s Dangerous to Go Alone » (cratère d\'Un\'Goro).</p>'],
+    destro: ['<p>Toucher des sorts visé à 17 % contre un boss. Ruine fait du critique une stat forte, et les dégâts de Feu comptent pour Immolation et Incinérer.</p>', '<p>Arme : la Lame feuille-de-saule (forge) dans la meilleure liste ; Mind Carver du Prince Tortheldrin (Hache-Tripes) dans la liste réaliste de ConquestCapped.</p>'],
     rdru: ['<p>Un soin ne rate pas : pas de plafond de toucher. Les soins passent en premier, puis l\'Esprit et l\'Intelligence pour tenir le mana.</p>', '<p>Les listes de wowtbc.gg combinent arme à une main et objet tenu en main gauche, ou bâton.</p>']
   }[spec];
   const ench = ENCH[spec] || {};
@@ -3296,7 +3317,8 @@ const CLS_BASE = {
   rogue: { b: [80, 130, 75, 35, 50], hp: 1523, ap: 100, mana: 0, pc: 0, sc: 0, cpa: 0.0345, cpi: 0, dg: 0, apS: 1, apA: 1, races: ['human', 'dwarf', 'nelf', 'gnome', 'hos', 'orc', 'undead', 'troll', 'skyborne'] },
   priest: { b: [35, 40, 50, 120, 125], hp: 1397, ap: -10, mana: 1376, pc: 3, sc: 0.8, cpa: 0.05, cpi: 0.0168, dg: 3, apS: 1, apA: 0, races: ['human', 'dwarf', 'nelf', 'gnome', 'undead', 'troll'] },
   shaman: { b: [88, 52, 95, 87, 100], hp: 1280, ap: 100, mana: 1520, pc: 1.7, sc: 2.3, cpa: 0.0508, cpi: 0.0169, dg: 1.7, apS: 2, apA: 0, races: ['dwarf', 'orc', 'tauren', 'troll', 'skyborne'] },
-  druid: { b: [65, 60, 70, 100, 110], hp: 1483, ap: -20, mana: 1244, pc: 0.9, sc: 1.8, cpa: 0.05, cpi: 0.0167, dg: 0.9, apS: 2, apA: 0, races: ['nelf', 'hos', 'tauren', 'skyborne'] }
+  druid: { b: [65, 60, 70, 100, 110], hp: 1483, ap: -20, mana: 1244, pc: 0.9, sc: 1.8, cpa: 0.05, cpi: 0.0167, dg: 0.9, apS: 2, apA: 0, races: ['nelf', 'hos', 'tauren', 'skyborne'] },
+  warlock: { b: [45, 50, 65, 110, 115], hp: 1414, ap: -10, mana: 1373, pc: 2, sc: 1.7, cpa: 0.05, cpi: 0.0167, dg: 2, apS: 1, apA: 0, races: ['human', 'gnome', 'orc', 'undead'] }
 };
 const BASE_LBL = ['For', 'Agi', 'End', 'Int', 'Esp'];
 const racesOf = spec => { const c = CLS_BASE[SPEC_CLS[spec]]; return RACE_FAC[state.fac].filter(r => c.races.includes(r)); };
@@ -3365,6 +3387,7 @@ const TSTAT = {
   druid: [[5, 'crit', 4], [5, 'scrit', 4], [19, 'dodge', 4, 'f'], [26, 'crit', 6, 'f'], [27, 'apl', 90, 'f'], [32, 'healInt', 25], [34, 'dodge', 5, 'f'], [38, 'int', 10], [38, 'sta', 20, 'bear'], [38, 'str', 10, 'cat'], [49, 'spi', 15]],
   hunter: [[19, 'crit', 5], [22, 'apInt', 100], [34, 'parry', 5], [49, 'agi', 15]],
   priest: [[6, 'int', 10], [33, 'healSpi', 25], [33, 'sdSpi', 8]],
+  warlock: [[11, 'scrit', 5], [20, 'sta', 15]],
   paladin: [[2, 'str', 10], [18, 'int', 10], [26, 'armp', 10], [29, 'def', 20], [35, 'parry', 5], [38, 'crit', 6], [38, 'scrit', 6], [50, 'sdInt', 60]]
 };
 function talStats(spec) {
@@ -3870,7 +3893,8 @@ const WCL_CLS = { Warrior: ['Guerrier', '#c79c6e', 'warrior'], Rogue: ['Voleur',
 const WCL_SPEC = { 'Warrior Arms': 'arms', 'Warrior Fury': 'fury', 'Warrior Protection': 'prot', 'Rogue Assassination': 'assa', 'Rogue Combat': 'combat', 'Rogue Subtlety': 'sub',
   'Druid Balance': 'bal', 'Druid Feral': 'cat', 'Druid Guardian': 'bear', 'Druid Restoration': 'rdru', 'Hunter Beast Mastery': 'bm', 'Hunter Marksmanship': 'mm', 'Hunter Survival': 'sv',
   'Paladin Holy': 'hpal', 'Paladin Protection': 'ppal', 'Paladin Retribution': 'ret', 'Priest Discipline': 'disc', 'Priest Holy': 'hpri', 'Priest Shadow': 'spri',
-  'Shaman Elemental': 'elem', 'Shaman Enhancement': 'enh', 'Shaman Restoration': 'resto' };
+  'Shaman Elemental': 'elem', 'Shaman Enhancement': 'enh', 'Shaman Restoration': 'resto',
+  'Warlock Affliction': 'aff', 'Warlock Demonology': 'demo', 'Warlock Destruction': 'destro' };
 const WCL_FR = { Arcane: 'Arcanes', Fire: 'Feu', Frost: 'Givre', Affliction: 'Affliction', Demonology: 'Démonologie', Destruction: 'Destruction' };
 const RK_FEW = 1000;
 function rkSel() {
@@ -3907,7 +3931,7 @@ function rankViewHtml(spec) {
     ${body}
     <div class="rk-notes">
       <p><b>Score</b> : le score normalisé de Warcraft Logs. Les dégâts ou les soins de chaque combat sont ramenés à une même échelle pour comparer les boss entre eux, puis moyennés sur tous les boss du raid qui comptent au moins 50 victoires publiques. <b>Médiane</b> : le joueur typique de la spé. <b>5 % meilleurs</b> : le potentiel de la spé entre de bonnes mains.</p>
-      <p>Le classement mesure la spé et ses joueurs : une spé jouée par beaucoup de débutants a une médiane plus basse. « Peu de logs » signale moins de ${RK_FEW.toLocaleString('fr-FR')} combats, un résultat encore fragile. Les mages et démonistes figurent pour comparaison, sans liste BiS sur ce site.</p>
+      <p>Le classement mesure la spé et ses joueurs : une spé jouée par beaucoup de débutants a une médiane plus basse. « Peu de logs » signale moins de ${RK_FEW.toLocaleString('fr-FR')} combats, un résultat encore fragile. Les mages figurent pour comparaison, sans liste BiS sur ce site.</p>
       <p>Source : <a href="${esc(SRANK.source)}" target="_blank" rel="noopener">Warcraft Logs Forever</a>, statistiques des deux dernières semaines, relevées le ${esc(frDate(SRANK.read))}. Les raids ont ouvert le 9 décembre : le classement bougera beaucoup les premières semaines.</p>
     </div></section>`;
 }
@@ -3924,7 +3948,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-11-4';
+const BUILD = '2026-12-11-5';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

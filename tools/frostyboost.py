@@ -5,7 +5,8 @@ SPEC = {'Fury Warrior': 'fury', 'Arms Warrior': 'arms', 'Protection Warrior': 'p
         'Assassination Rogue': 'assa', 'Combat Rogue': 'combat', 'Subtlety Rogue': 'sub', 'Elemental Shaman': 'elem', 'Enhancement Shaman': 'enh', 'Restoration Shaman': 'resto',
         'Balance Druid': 'bal', 'Feral Druid (Cat)': 'cat', 'Feral Druid (Bear)': 'bear', 'Restoration Druid': 'rdru',
         'Holy Paladin': 'hpal', 'Protection Paladin': 'ppal', 'Retribution Paladin': 'ret', 'Shockadin Paladin': 'shock',
-        'Discipline Priest': 'disc', 'Holy Priest': 'hpri', 'Shadow Priest': 'spri'}
+        'Discipline Priest': 'disc', 'Holy Priest': 'hpri', 'Shadow Priest': 'spri',
+        'Affliction Warlock': 'aff', 'Demonology Warlock': 'demo', 'Destruction Warlock': 'destro'}
 t = open(sys.argv[1], encoding='utf-8').read()
 upd = re.search(r'"dateModified"\s*:\s*"([^"]+)"', t)
 parts = re.split(r'<h3[^>]*>(.*?)</h3>', t, flags=re.S)

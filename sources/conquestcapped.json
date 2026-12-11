@@ -5338,6 +5338,861 @@
 13938
 ]
 }
+},
+"aff": {
+"m": "2026-12-08",
+"b": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"18691",
+"Vectus, Scholomance"
+],
+[
+"Shoulders",
+"19050",
+"Tailoring"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14153",
+"Tailoring, Warlock only"
+],
+[
+"Wrists",
+"254067",
+"Tailoring, source in Forever not confirmed yet"
+],
+[
+"Hands",
+"18407",
+"Tailoring"
+],
+[
+"Waist",
+"18405",
+"Tailoring"
+],
+[
+"Legs",
+"22342",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Feet",
+"11822",
+"Golem Lord Argelmach, Blackrock Depths"
+],
+[
+"Ring 1",
+"12545",
+"Quest The Princess Saved?, Blackrock Depths"
+],
+[
+"Ring 2",
+"22433",
+"Darkmaster Gandling, Scholomance"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"18467",
+"Quest Harnessing Shadows, Dire Maul"
+],
+[
+"Main hand",
+"22383",
+"Blacksmithing"
+],
+[
+"Off hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13396",
+"Skul, Stratholme"
+]
+],
+"r": [
+[
+"Head",
+"226909",
+"Tier 0.5 questline"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226912",
+"Tier 0.5 questline"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"280057",
+"Impaan the Imprisoner, Blackmaw Hold"
+],
+[
+"Wrists",
+"226907",
+"Tier 0.5 questline"
+],
+[
+"Hands",
+"226911",
+"Tier 0.5 questline"
+],
+[
+"Waist",
+"226905",
+"Tier 0.5 questline"
+],
+[
+"Legs",
+"226910",
+"Tier 0.5 questline"
+],
+[
+"Feet",
+"11822",
+"Golem Lord Argelmach, Blackrock Depths"
+],
+[
+"Ring 1",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Ring 2",
+"18314",
+"Dire Maul"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde!, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"18467",
+"Quest Harnessing Shadows, Dire Maul"
+],
+[
+"Main hand",
+"18372",
+"Immol'thar, Dire Maul"
+],
+[
+"Off hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13396",
+"Skul, Stratholme"
+]
+],
+"o": {
+"Head": [
+22267,
+226909,
+18727,
+14111,
+280072,
+10250
+],
+"Neck": [
+22403,
+18691,
+19426,
+12103
+],
+"Shoulders": [
+19050,
+227808,
+14112,
+18681,
+14538,
+226912,
+10253
+],
+"Back": [
+272411,
+279269,
+18350,
+19085,
+10249
+],
+"Chest": [
+14153,
+280057,
+14136,
+14106,
+18385,
+226906
+],
+"Wrists": [
+19595,
+254067,
+13409,
+226907,
+10248
+],
+"Hands": [
+18407,
+226911,
+14146,
+13253
+],
+"Waist": [
+228190,
+18405,
+272393,
+13956,
+226905,
+18475,
+10255
+],
+"Legs": [
+22342,
+226910,
+22747,
+13170,
+14107,
+10252
+],
+"Feet": [
+11822,
+22231,
+18735,
+226908,
+13101,
+10247
+],
+"Rings": [
+272406,
+22339,
+12545,
+22433,
+13001,
+276073,
+18314,
+19518,
+19522
+],
+"Trinkets": [
+272438,
+18467,
+13968,
+12930,
+249469,
+13213,
+18371,
+11832
+],
+"Main Hand": [
+22383,
+2243,
+18372,
+13349,
+287034,
+13964
+],
+"Off Hand": [
+19309,
+19315,
+18316,
+15942
+],
+"Wand": [
+13396,
+22408,
+13938,
+287036
+]
+}
+},
+"demo": {
+"m": "2026-12-08",
+"b": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"19050",
+"Tailoring, Timbermaw Hold pattern at Revered"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14153",
+"Tailoring, binds when picked up, pattern from Darkmaster Gandling"
+],
+[
+"Wrists",
+"18497",
+"Guard Slip'kik and Guard Mol'dar, Dire Maul North"
+],
+[
+"Hands",
+"226911",
+"Quest Just Compensation, Tier 0.5"
+],
+[
+"Waist",
+"18405",
+"Tailoring"
+],
+[
+"Legs",
+"13170",
+"Highlord Omokk, Lower Blackrock Spire"
+],
+[
+"Feet",
+"11822",
+"Golem Lord Argelmach, Blackrock Depths"
+],
+[
+"Ring 1",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Ring 2",
+"272406",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"13968",
+"Quest For The Horde!, Upper Blackrock Spire"
+],
+[
+"Main Hand",
+"22383",
+"Blacksmithing, binds when equipped"
+],
+[
+"Off-hand",
+"11904",
+"Quest It's Dangerous to Go Alone, Un'Goro Crater"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"r": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226912",
+"Tier 0.5 questline"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"280057",
+"Impaan the Imprisoner, Blackmaw Hold"
+],
+[
+"Wrists",
+"226907",
+"Tier 0.5 questline"
+],
+[
+"Hands",
+"226911",
+"Tier 0.5 questline"
+],
+[
+"Waist",
+"226905",
+"Tier 0.5 questline"
+],
+[
+"Legs",
+"226910",
+"Tier 0.5 questline"
+],
+[
+"Feet",
+"226908",
+"Tier 0.5 questline"
+],
+[
+"Ring 1",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Ring 2",
+"18314",
+"Alzzin the Wildshaper, Dire Maul East"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde!, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"18467",
+"Quest Harnessing Shadows, Dire Maul, Warlock version"
+],
+[
+"Main Hand",
+"18372",
+"Immol'thar, Dire Maul West"
+],
+[
+"Off-hand",
+"11904",
+"Quest It's Dangerous to Go Alone, Un'Goro Crater"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"o": {
+"Head": [
+22267,
+18727,
+280072,
+226909
+],
+"Neck": [
+22403,
+19426,
+18691,
+12103
+],
+"Shoulders": [
+227808,
+19050,
+14112,
+22412,
+272103,
+226912,
+13374
+],
+"Back": [
+272411,
+279269,
+18350,
+19085,
+11623
+],
+"Chest": [
+14153,
+14136,
+280057,
+14106,
+13314,
+226906
+],
+"Wrists": [
+19595,
+18497,
+226907
+],
+"Hands": [
+226911,
+18407,
+13253,
+14146
+],
+"Waist": [
+18405,
+272393,
+19090,
+20163,
+11662,
+226905
+],
+"Legs": [
+22342,
+13170,
+22747,
+14107,
+226910
+],
+"Feet": [
+11822,
+275606,
+18102,
+18735,
+226908
+],
+"Rings": [
+22339,
+272406,
+13001,
+19518,
+19522,
+22433,
+18314
+],
+"Trinkets": [
+272438,
+13968,
+18467,
+249469,
+22268,
+12930,
+18371,
+11832
+],
+"Main Hand": [
+22383,
+18372,
+13349,
+20214,
+13964
+],
+"Off-hand": [
+19309,
+19315,
+11904,
+22329
+],
+"Wand": [
+13938,
+13396,
+22408
+]
+}
+},
+"destro": {
+"m": "2026-12-08",
+"b": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"19050",
+"Tailoring, pattern from Meilosh at Revered with Timbermaw Hold"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14153",
+"Tailoring, pattern from Darkmaster Gandling in Scholomance"
+],
+[
+"Wrists",
+"18497",
+"Guard Slip'kik and Guard Mol'dar, Dire Maul North"
+],
+[
+"Hands",
+"226911",
+"Tier 0.5 questline, second turn-in"
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul North"
+],
+[
+"Legs",
+"13170",
+"Highlord Omokk, Lower Blackrock Spire"
+],
+[
+"Feet",
+"11822",
+"Golem Lord Argelmach, Blackrock Depths"
+],
+[
+"Ring 1",
+"272406",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, summoned in Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"18467",
+"Warlock quest Harnessing Shadows, Dire Maul"
+],
+[
+"Main Hand",
+"22383",
+"Blacksmithing, Swordsmith. Plans are a very rare drop from dungeon trash and world bosses"
+],
+[
+"Off Hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"r": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226912",
+"Tier 0.5 questline, third turn-in"
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"280057",
+"Impaan the Imprisoner, Blackmaw Hold"
+],
+[
+"Wrists",
+"226907",
+"Tier 0.5 questline, first turn-in"
+],
+[
+"Hands",
+"226911",
+"Tier 0.5 questline, second turn-in"
+],
+[
+"Waist",
+"226905",
+"Tier 0.5 questline, second turn-in"
+],
+[
+"Legs",
+"13170",
+"Highlord Omokk, Lower Blackrock Spire"
+],
+[
+"Feet",
+"11822",
+"Golem Lord Argelmach, Blackrock Depths"
+],
+[
+"Ring 1",
+"18314",
+"Alzzin the Wildshaper, Dire Maul"
+],
+[
+"Ring 2",
+"22433",
+"Darkmaster Gandling, Scholomance"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"18467",
+"Warlock quest Harnessing Shadows, Dire Maul"
+],
+[
+"Main Hand",
+"18396",
+"Prince Tortheldrin, Dire Maul"
+],
+[
+"Off Hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"o": {
+"Head": [
+22267,
+18727,
+226909,
+280072
+],
+"Neck": [
+22403,
+12103,
+22149,
+18691
+],
+"Shoulders": [
+19050,
+273942,
+18681,
+22412,
+226912
+],
+"Back": [
+272411,
+18350,
+19085,
+279269,
+3475,
+13007
+],
+"Chest": [
+14153,
+280057,
+18385,
+14136,
+279266
+],
+"Wrists": [
+18497,
+226907
+],
+"Hands": [
+226911,
+14146,
+18407,
+18408,
+273941
+],
+"Waist": [
+18405,
+272393,
+226905
+],
+"Legs": [
+13170,
+273940,
+226910
+],
+"Feet": [
+11822,
+273943,
+226908,
+18735
+],
+"Rings": [
+272406,
+22339,
+13001,
+18314,
+22433,
+13392,
+21563
+],
+"Trinkets": [
+18467,
+13968,
+272438,
+12930
+],
+"Main Hand": [
+22383,
+287034,
+13964,
+18396,
+18372
+],
+"Off Hand": [
+18316,
+22253,
+13353
+],
+"Wand": [
+13938,
+22408,
+18761,
+249385,
+15282
+]
+}
 }
 }
 }

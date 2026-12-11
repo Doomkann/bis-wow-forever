@@ -3,7 +3,8 @@
 (async () => {
   const S = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue',
     bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter',
-    hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest' };
+    hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest',
+    aff: 'affliction-warlock', demo: 'demonology-warlock', destro: 'destruction-warlock' };
   const id = a => { const m = ((a.getAttribute('href') || '') + ' ' + (a.getAttribute('data-wowhead') || '')).match(/item[=\/](\d+)/); return m ? +m[1] : null; };
   const out = {};
   for (const [k, slug] of Object.entries(S)) {
