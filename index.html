@@ -182,7 +182,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-11-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-11-2); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -750,6 +750,31 @@ details.fold > summary::after { display: none; }
 .patchdlg .ptag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; font-size: 11.5px; font-weight: 700; color: #0d121b; background: var(--cc); vertical-align: 1px; }
 .patchdlg .psite { margin: 8px 0 0; padding: 7px 10px; border-left: 3px solid #148eff; background: rgba(20,142,255,.08); font-size: 14px; }
 .patchdlg .psrc { margin-top: 8px; }
+/* classement des spés (ranking.json, Warcraft Logs Forever) */
+.rankv { padding: 16px 0 28px; }
+.rankv .rk-lead { color: var(--muted); max-width: 75ch; margin: 2px 0 12px; }
+.rk-ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 12px; }
+.rk-ctrl > div { display: flex; align-items: center; gap: 8px; }
+.rk-ctrl > div > span { color: var(--muted); font-size: 14.5px; }
+.rk-you { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); background: rgb(8 11 16 / .55); font-size: 15.5px; }
+.rk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-width: 860px; }
+.rk-row { display: grid; grid-template-columns: 30px minmax(150px, 290px) 1fr 54px; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 5px; border: 1px solid transparent; }
+.rk-row.cur { border-color: var(--accent); background: rgb(255 255 255 / .04); }
+.rk-n { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; font-size: 14px; }
+.rk-name { display: flex; align-items: center; gap: 8px; min-width: 0; background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-align: left; }
+button.rk-name { cursor: pointer; }
+button.rk-name:hover b { text-decoration: underline; }
+.rk-name img { width: 22px; height: 22px; border-radius: 3px; flex: none; }
+.rk-name b { font-weight: 600; color: var(--cc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-name small { color: var(--muted); font-size: 12.5px; }
+.rk-bar { height: 12px; background: var(--frame-2); border-radius: 3px; overflow: hidden; }
+.rk-bar span { display: block; height: 100%; background: var(--cc); opacity: .8; border-radius: 3px; }
+.rk-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.rk-few { color: var(--warn); font-size: 12px; white-space: nowrap; }
+.rk-notes { margin-top: 16px; max-width: 75ch; color: var(--muted); font-size: 14.5px; }
+.rk-notes p { margin: 0 0 6px; }
+.rk-notes a { color: var(--gold); }
+@media (max-width: 640px) { .rk-row { grid-template-columns: 24px minmax(0, 1fr) 46px; } .rk-bar { grid-column: 2 / 4; grid-row: 2; }  }
 </style>
 </head>
 <body>
@@ -772,6 +797,7 @@ details.fold > summary::after { display: none; }
     <button type="button" class="view" data-act="view" data-view="tal" id="view-tal">Talents <span id="tal-count"></span></button>
     <button type="button" class="view" data-act="view" data-view="ep" id="view-ep">Poids des stats</button>
     <button type="button" class="view" data-act="view" data-view="craft" id="view-craft">Artisanat <span id="craft-count"></span></button>
+    <button type="button" class="view" data-act="view" data-view="rank" id="view-rank">Classement</button>
     <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide du chasseur</button>
   </nav>
   <div id="gear-view">
@@ -797,6 +823,7 @@ details.fold > summary::after { display: none; }
   <div id="tal-view" hidden></div>
   <div id="ep-view" hidden></div>
   <div id="craft-view" hidden></div>
+  <div id="rank-view" hidden></div>
   <div id="guide-view" hidden></div>
   <template id="guide-tpl">
 <!-- Guide du chasseur pour les nouveaux joueurs. Fragment inséré par index.html (vue « Guide »). Mis à jour le 1er décembre 2026. -->
@@ -2875,7 +2902,9 @@ function render() {
   document.getElementById('view-guide').hidden = !hunter;
   document.getElementById('guide-view').hidden = ui.view !== 'guide';
   if (ui.view === 'guide') guideRender(spec); else document.getElementById('guide-view').innerHTML = '';
-  for (const v of ['gear', 'tal', 'ep', 'craft', 'guide']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  document.getElementById('rank-view').hidden = ui.view !== 'rank';
+  document.getElementById('rank-view').innerHTML = ui.view === 'rank' ? rankViewHtml(spec) : '';
+  for (const v of ['gear', 'tal', 'ep', 'craft', 'rank', 'guide']) { const b = document.getElementById('view-' + v); if (ui.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   document.getElementById('gear-view').hidden = ui.view !== 'gear';
   document.getElementById('tal-view').hidden = ui.view !== 'tal';
   document.getElementById('ep-view').hidden = ui.view !== 'ep';
@@ -3399,7 +3428,7 @@ function charHtmlAll(spec) {
     </details>
   </section>`;
 }
-const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat', guide: '-guide' };
+const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat', rank: '-classement', guide: '-guide' };
 /* ---------- guide du chasseur (contenu dans <template id="guide-tpl">, en bas du <main>) ---------- */
 let GUIDE_HTML = null;
 function guideRender(spec) {
@@ -3418,8 +3447,8 @@ function guideRender(spec) {
   if (y != null) scrollTo(0, y);
 }
 function parseHash(h) {
-  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : h.endsWith('-artisanat') ? 'craft' : h.endsWith('-guide') ? 'guide' : 'gear';
-  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids|artisanat|guide)$/, ''));
+  const view = h.endsWith('-talents') ? 'tal' : h.endsWith('-poids') ? 'ep' : h.endsWith('-artisanat') ? 'craft' : h.endsWith('-classement') ? 'rank' : h.endsWith('-guide') ? 'guide' : 'gear';
+  const sp = Object.keys(HASH).find(k => HASH[k] === h.replace(/-(talents|poids|artisanat|classement|guide)$/, ''));
   return { sp, view };
 }
 function setHash() { const h = HASH[ui.spec] + VIEW_SUF[ui.view]; if (location.hash !== '#' + h) location.hash = h; }
@@ -3471,6 +3500,7 @@ document.addEventListener('click', e => {
   if (a === 'cls') { const c = el.dataset.cls; if (SPEC_CLS[ui.spec] !== c) { el.dataset.spec = (ui.lastSpec && ui.lastSpec[c]) || CLASSES[c].specs[0]; } else return; }
   if (a === 'spec' || a === 'cls') { ui.open = null; ui.pending = null; ui.saveOpen = false; ui.delPending = null; ui.listMsg = ''; ui.wornClear = false; ui.epBase = null; if (ui.spec !== el.dataset.spec) { ui.lastSpec = Object.assign(ui.lastSpec || {}, { [SPEC_CLS[ui.spec]]: ui.spec }); ui.spec = el.dataset.spec; setHash(); render(); const b = document.getElementById(a === 'cls' ? 'cls-' + SPEC_CLS[ui.spec] : 'tab-' + ui.spec); if (b) b.focus(); } }
   else if (a === 'view') { if (ui.view !== el.dataset.view) { ui.view = el.dataset.view; ui.open = null; setHash(); render(); } }
+  else if (a === 'rk') { ui.rk = Object.assign(rkSel(), { [el.dataset.k]: el.dataset.v }); render(); }
   else if (a === 'tal') { talClick(+el.dataset.id, e.shiftKey || ui.minus ? -1 : 1); }
   else if (a === 'tal-reset') { const st = S(), t = el.dataset.tree; if (t === 'all') st.tal = {}; else for (const x of TAL.talents) if (x.t === +t) delete st.tal[x.id]; touch(); }
   else if (a === 'tal-minus') { ui.minus = !ui.minus; render(); }
@@ -3824,11 +3854,62 @@ document.addEventListener('click', e => {
   else if (a === 'all' || a === 'mine') { patchMine = a === 'mine'; const sc = d.scrollTop; d.innerHTML = patchHtml(); d.scrollTop = sc; }
 });
 
+/* ---------- classement des spés (ranking.json : statistiques Warcraft Logs Forever, relevées par tools/wcl_extract.js) ---------- */
+let SRANK = null;
+const WCL_CLS = { Warrior: ['Guerrier', '#c79c6e', 'warrior'], Rogue: ['Voleur', '#fff569', 'rogue'], Druid: ['Druide', '#ff7d0a', 'druid'], Hunter: ['Chasseur', '#abd473', 'hunter'],
+  Paladin: ['Paladin', '#f58cba', 'paladin'], Priest: ['Prêtre', '#e8e8e8', 'priest'], Shaman: ['Chaman', '#0070de', 'shaman'], Mage: ['Mage', '#69ccf0', 'mage'], Warlock: ['Démoniste', '#9482c9', 'warlock'] };
+// Spé Warcraft Logs -> spé du site (les spés absentes du site gardent un nom traduit, sans lien).
+const WCL_SPEC = { 'Warrior Arms': 'arms', 'Warrior Fury': 'fury', 'Warrior Protection': 'prot', 'Rogue Assassination': 'assa', 'Rogue Combat': 'combat', 'Rogue Subtlety': 'sub',
+  'Druid Balance': 'bal', 'Druid Feral': 'cat', 'Druid Guardian': 'bear', 'Druid Restoration': 'rdru', 'Hunter Beast Mastery': 'bm', 'Hunter Marksmanship': 'mm', 'Hunter Survival': 'sv',
+  'Paladin Holy': 'hpal', 'Paladin Protection': 'ppal', 'Paladin Retribution': 'ret', 'Priest Discipline': 'disc', 'Priest Holy': 'hpri', 'Priest Shadow': 'spri',
+  'Shaman Elemental': 'elem', 'Shaman Enhancement': 'enh', 'Shaman Restoration': 'resto' };
+const WCL_FR = { Arcane: 'Arcanes', Fire: 'Feu', Frost: 'Givre', Affliction: 'Affliction', Demonology: 'Démonologie', Destruction: 'Destruction' };
+const RK_FEW = 1000;
+function rkSel() {
+  const r = Object.assign({ z: SRANK && SRANK.zones[0] ? String(SRANK.zones[0].id) : '', m: '', p: '50' }, ui.rk || {});
+  if (!r.m) r.m = ROLE[ui.spec] === 'healer' ? 'hps' : 'dps';
+  return r;
+}
+function rankViewHtml(spec) {
+  if (!SRANK) return '<section class="block rankv"><p class="loading">Chargement du classement…</p></section>';
+  const sel = rkSel(), zone = SRANK.zones.find(z => String(z.id) === sel.z) || SRANK.zones[0];
+  const rows = ((SRANK.data[zone.id] || {})[sel.m] || {})[sel.p];
+  const seg = (k, label, opts) => `<div><span id="rk-${k}">${label}</span><div class="seg" role="group" aria-labelledby="rk-${k}">${opts.map(([v, t]) => `<button type="button" data-act="rk" data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k] === String(v))}">${t}</button>`).join('')}</div></div>`;
+  const list = Array.isArray(rows) ? rows.slice().sort((a, b) => b[2] - a[2]) : [];
+  const mine = list.findIndex(r => WCL_SPEC[r[0] + ' ' + r[1]] === spec);
+  const roleTxt = sel.m === 'hps' ? 'en soins' : 'en DPS';
+  const pTxt = sel.p === '95' ? 'parmi les 5 % meilleurs joueurs' : 'pour un joueur médian';
+  let you;
+  if (mine >= 0) you = `<b>${esc(SPECS[spec])} (${esc(CLASSES[SPEC_CLS[spec]].n.toLowerCase())})</b> : ${mine + 1}<sup>${mine ? 'e' : 're'}</sup> sur ${list.length} ${roleTxt} ${/^Sommet/.test(zone.n) ? 'au' : 'à'} ${esc(zone.n.replace(/^Sommet/, 'Sommet'))}, ${pTxt}.`;
+  else if (ROLE[spec] === 'tank') you = `Les tanks ne sont pas classés ici : leurs logs mesurent surtout les dégâts, pas la tenue de l'aggro ni les dégâts encaissés.`;
+  else if (spec === 'shock') you = `Warcraft Logs ne distingue pas le paladin Choc sacré : il est compté avec le Sacré ou la Vindicte selon ses talents.`;
+  else you = `Votre spé ne figure pas dans ce classement ${roleTxt} : choisissez l'autre rôle.`;
+  const body = list.length ? `<ol class="rk-list">${list.map((r, i) => {
+    const [cn, col, ck] = WCL_CLS[r[0]] || [r[0], '#aaa', ''], sp = WCL_SPEC[r[0] + ' ' + r[1]];
+    const name = sp ? SPECS[sp] : (WCL_FR[r[1]] || r[1]);
+    const inner = `${ck ? `<img src="https://wow.zamimg.com/images/wow/icons/medium/classicon_${ck}.jpg" alt="">` : ''}<b>${esc(name)}</b> <small>${esc(cn)}</small>${r[4] < RK_FEW ? `<span class="rk-few" title="${r[4].toLocaleString('fr-FR')} combats seulement">peu de logs</span>` : ''}`;
+    const nm = sp ? `<button type="button" class="rk-name" data-act="spec" data-spec="${sp}" title="Ouvrir ${esc(name)} (${esc(cn)})">${inner}</button>` : `<span class="rk-name" title="Pas encore de liste BiS sur ce site">${inner}</span>`;
+    return `<li class="rk-row${sp === spec ? ' cur' : ''}" style="--cc:${col}" title="${esc(name)} ${esc(cn)} : score ${r[2].toLocaleString('fr-FR')}, ${r[4].toLocaleString('fr-FR')} combats">
+      <span class="rk-n">${i + 1}</span>${nm}<span class="rk-bar" aria-hidden="true"><span style="width:${Math.max(2, Math.min(100, r[2]))}%"></span></span><span class="rk-v">${r[2].toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</span></li>`;
+  }).join('')}</ol>` : `<p class="hint">Pas encore assez de combats publiés pour ce raid.</p>`;
+  return `<section class="block rankv"><h2 class="eph">Classement des spés d'après les logs</h2>
+    <p class="rk-lead">Ce classement vient des combats réels publiés sur Warcraft Logs Forever, pas de simulations. Plus le score est haut, mieux la spé s'en sort face aux autres joueurs de la même spé sur chaque boss.</p>
+    <div class="rk-ctrl">${seg('z', 'Raid', SRANK.zones.map(z => [z.id, `${z.n} <small>(${z.size})</small>`]))}${seg('m', 'Rôle', [['dps', 'DPS'], ['hps', 'Soins']])}${seg('p', 'Niveau', [['50', 'Médiane'], ['95', '5 % meilleurs']])}</div>
+    <p class="rk-you">${you}</p>
+    ${body}
+    <div class="rk-notes">
+      <p><b>Score</b> : le score normalisé de Warcraft Logs. Les dégâts ou les soins de chaque combat sont ramenés à une même échelle pour comparer les boss entre eux, puis moyennés sur tous les boss du raid qui comptent au moins 50 victoires publiques. <b>Médiane</b> : le joueur typique de la spé. <b>5 % meilleurs</b> : le potentiel de la spé entre de bonnes mains.</p>
+      <p>Le classement mesure la spé et ses joueurs : une spé jouée par beaucoup de débutants a une médiane plus basse. « Peu de logs » signale moins de ${RK_FEW.toLocaleString('fr-FR')} combats, un résultat encore fragile. Les mages et démonistes figurent pour comparaison, sans liste BiS sur ce site.</p>
+      <p>Source : <a href="${esc(SRANK.source)}" target="_blank" rel="noopener">Warcraft Logs Forever</a>, statistiques des deux dernières semaines, relevées le ${esc(frDate(SRANK.read))}. Les raids ont ouvert le 9 décembre : le classement bougera beaucoup les premières semaines.</p>
+    </div></section>`;
+}
+
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-11-1';
+const BUILD = '2026-12-11-2';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
+    fetch('ranking.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { SRANK = d; if (state && ui.view === 'rank') render(); } }).catch(() => {});
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     for (const it of items) ITEMS[it.i] = it;
