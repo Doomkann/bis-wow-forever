@@ -44,3 +44,9 @@
 - Talents : `python3 tools/warlock_talents.py` traduit les 52 talents de Forever (calculateur wowtbc.gg) et refait `talents-warlock.webp`.
 - T0 : Grande tenue de Brume-funeste (tools/class_extras.py) ; les enchantements ne sont relus que pour le démoniste, ceux des autres spés ont été annotés à la main.
 - Stats de base du démoniste (CLS_BASE) estimées d'après Classic.
+
+# Thème clair
+
+- Bouton soleil / lune à côté des notes de patch ; le choix est gardé dans le navigateur (`bis-theme`), sinon le site suit le réglage du système.
+- `python3 tools/light_theme.py` relit la feuille de style d'index.html et régénère, entre les repères « thème clair (généré) », une copie :root[data-theme="light"] de toutes les déclarations de couleur, de fond et de bordure (couleurs neutres inversées, couleurs vives assombries quand elles servent de texte). À relancer après chaque changement de couleurs dans le CSS.
+- Les réglages écrits à la main (infobulles restées sombres, classe active, barres du classement…) suivent le bloc généré et ne sont pas touchés par le script.
