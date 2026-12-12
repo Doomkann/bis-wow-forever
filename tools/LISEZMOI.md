@@ -15,9 +15,10 @@
 
 # Notes de patch
 
-- `patchnotes.json` : `updated` (date de relecture) et `entries`, la plus récente en premier. Chaque entrée : `d` (AAAA-MM-JJ), `t` (titre), `src` (liste de [nom, url]), `site` (facultatif : ce qui a changé sur le site), `b` (liste de [classe, texte] ; classe = shaman, warrior, rogue, druid, hunter, paladin, priest ou all).
+- `patchnotes.json` : `updated` (date de relecture) et `entries`, la plus récente en premier. Chaque entrée : `d` (AAAA-MM-JJ), `t` (titre), `src` (liste de [nom, url]), `site` (facultatif : ce qui a changé sur le site), `b` (liste de [classe, texte] ; classe = shaman, warrior, rogue, druid, hunter, paladin, priest, warlock ou all).
 - Sources : l'article de correctifs WoW Forever de Blizzard (news.blizzard.com, mis à jour en continu) et le résumé de ConquestCapped (conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/).
 - Le site affiche le bouton « Notes de patch » sous le titre, avec « nouveau » tant que le visiteur n'a pas ouvert la dernière entrée.
+- Consigne de Doomkann (12 décembre) : à chaque lancement, quelle que soit la tâche, faire d'abord un petit check des notes de patch (date de entries[0] contre l'article de correctifs Blizzard) et les ajouter s'il y en a de nouvelles.
 - Tâche planifiée « Notes de patch WoW Forever pour le site BiS » (mardi et mercredi, 21 h 13, Paris) : ajoute les nouvelles entrées, lance `tools/refresh_stats.py`, publie.
 
 # Stats des objets

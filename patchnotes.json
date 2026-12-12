@@ -1,6 +1,51 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "entries": [
+  {
+   "d": "2026-12-11",
+   "t": "Correctifs du 11 décembre : consommables de raid moins chers",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-11-2026"
+    ],
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-11-2026/2403040"
+    ]
+   ],
+   "site": "Rien à corriger : seuls les rangs inférieurs des sorts changent (le rang maximal reste identique) et le site ne donne ni durée ni recette des consommables.",
+   "b": [
+    [
+     "priest",
+     "Mot de pouvoir : Bouclier absorbe plus aux rangs inférieurs : rangs 1 à 6 +30 %, rang 7 +20 %, rang 8 +15 %, rang 9 +7 %. Rang 10 inchangé : rien ne change au niveau 60."
+    ],
+    [
+     "warlock",
+     "Drain de vie : rangs 1 à 4 +20 %, rang 5 +9 %. Rang 6 inchangé."
+    ],
+    [
+     "all",
+     "Mage : Barrière de glace, Bouclier de mana, Gardien de feu et Gardien de givre absorbent 8 à 30 % de plus aux rangs inférieurs ; le rang maximal ne change pas. But : aider la montée en niveau sans renforcer le niveau 60."
+    ],
+    [
+     "all",
+     "Alchimie : tous les élixirs de stats de 30 min durent maintenant 1 h ; Winterfall Firewater et Distilled Firewater passent de 20 à 30 min."
+    ],
+    [
+     "all",
+     "Flacons et potions de raid moins chers : Flacon des Titans 20 Gromsblood et 6 Stonescale Oil (au lieu de 30 et 10), même baisse pour les flacons de sagesse distillée, de pouvoir suprême et de résistance chromatique. Baisse d'une plante environ pour une vingtaine d'élixirs et potions (Mageblood supérieur, Phalanx, Ferocity, Cunning, Arcane supérieur, Shadow Power, Potion de mana majeure, Mighty Rage…) ; certains utilisent une Crystal Vial au lieu d'une Imbued Vial."
+    ],
+    [
+     "all",
+     "Les Damaged Undermine Supply Crate donnent plus de plantes de raid, plus souvent un matériau rare, et contiennent maintenant Dark Rune et Death Lotus. Désenchanter une pièce de raid fabriquée ne donne plus de Malleable Essence of Nature."
+    ],
+    [
+     "all",
+     "Hyjal Summit : Anara Chillwind encore allégée (Singularity, Starfall et Lunar Venting −35 %, Singularity et Starfall peuvent être résistés, Lunar Mark touche 5 cibles au lieu de 6). Deux ennemis devant l'entrée de Barrow Deeps (Berceau-de-l'Hiver) sont retirés."
+    ]
+   ]
+  },
   {
    "d": "2026-12-10",
    "t": "Correctifs du 10 décembre : raids d'entrée allégés",
