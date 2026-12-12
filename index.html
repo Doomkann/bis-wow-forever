@@ -1959,7 +1959,13 @@ const selItems = (spec, sel) => selPairs(spec, sel).map(x => x[1]);
 function setsFor(spec) {
   if (optCache['sets:' + spec]) return optCache['sets:' + spec];
   const out = SPEC_CLS[spec] === 'shaman' ? SETB.slice() : [];
-  for (const st of CSETS) out.push({ name: st.nf || st.n, has: id => st.idset.has(id), b: st.b.map(([n, , fr, vec]) => [n, vec, fr]) });
+  // Seuls comptent les sets dont au moins deux pièces sont proposées à cette spé (un bonus demande au moins 2 pièces).
+  const pool = new Set();
+  for (const sl of slotsOf(spec)) for (const o of optionsFor(spec, sl.id)) if (o.item) pool.add(o.item.i);
+  for (const st of CSETS) {
+    let n = 0; for (const id of st.idset) if (pool.has(id) && ++n >= 2) break;
+    if (n >= 2) out.push({ name: st.nf || st.n, has: id => st.idset.has(id), b: st.b.map(([n, , fr, vec]) => [n, vec, fr]) });
+  }
   return (optCache['sets:' + spec] = out);
 }
 function scoreSel(spec, sel, w) {
@@ -1990,8 +1996,16 @@ function bestOffhand(spec, sel, w) {
   for (const o of optionsFor(spec, 'offhand')) { if (!o.item) continue; const v = scoreSel(spec, Object.assign({}, sel, { offhand: o.key }), w).score; if (v > bv) { bv = v; best = o.key; } }
   return best;
 }
+// Le calcul selon les poids est long : son résultat est gardé tant que rien de ce dont il dépend ne change
+// (poids, buffs, talents, race, faction, pièces ajoutées ou importées), même quand optCache est vidé à chaque rendu.
+const optMemo = new Map();
+function optKey(spec) {
+  const st = state.sp[spec];
+  return [spec, state.fac, race(spec), JSON.stringify(W(spec)), JSON.stringify(st.custom), JSON.stringify(st.tal), (st.buffs || []).join(','), Object.keys(state.imp || {}).join(','), Object.keys(ITEMS).length].join('|');
+}
 function optimize(spec) {
   const ck = 'opt:' + spec; if (optCache[ck]) return optCache[ck];
+  const mk = optKey(spec); if (optMemo.has(mk)) return (optCache[ck] = optMemo.get(mk));
   const w = W(spec), slots = slotsOf(spec), sel = {};
   for (const s of slots) {
     let opts = optionsFor(spec, s.id).filter(o => o.item);
@@ -2004,6 +2018,8 @@ function optimize(spec) {
   const starts = [sel].concat(['k', 'w', 'x', 't', 'b', 'r', 'f', 'l'].map(p => fillSel(spec, listSelection(spec, p))));
   let bestSel = null, bestScore = -Infinity;
   for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
+  if (optMemo.size > 200) optMemo.clear();
+  optMemo.set(mk, bestSel);
   return (optCache[ck] = bestSel);
 }
 function descend(spec, sel, w, slots) {
