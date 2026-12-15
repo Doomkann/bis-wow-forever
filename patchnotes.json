@@ -1,6 +1,39 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-15",
  "entries": [
+  {
+   "d": "2026-12-14",
+   "t": "Correctifs du 14 décembre : butin de raid légèrement amélioré",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-14-2026"
+    ],
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://www.wowhead.com/blue-tracker/topic/us/wow-forever-hotfixes-december-14-2026-2403040"
+    ]
+   ],
+   "site": "Stats relues sur Wowhead et mises à jour pour 12 objets de raid (dont Bandalar's Grasp, Bulwark of Lost Seasons, Halberd of Regret, Matron's Call, Gallowsbough, Crystalstring Hornbow, Skyhowl Spaulder, Crown of Conviction, Grovekeeper Spaulders). D'autres objets pourront suivre quand Wowhead aura tout relu.",
+   "b": [
+    [
+     "all",
+     "Objets : la plupart des récompenses de raid (Barrow Deeps, Sommet d'Hyjal, repaire d'Onyxia) sont un peu améliorées ; Blizzard dit rester prudent pour limiter la hausse de puissance. Exemples relevés : Halberd of Regret passe à 66,9 DPS, Crystalstring Hornbow à 40,2 DPS, Bulwark of Lost Seasons gagne 13 Endurance et de l'armure."
+    ],
+    [
+     "all",
+     "Mage : la chance d'appliquer Frisson hivernal avec Éclair de givre dépend maintenant du temps d'incantation de l'Éclair de givre utilisé, par rapport au rang maximal (environ 40 % pour un Éclair de 1 s avec Éclair de givre amélioré, 50 % pour 1,5 s sans). But : 5 cumuls dans le même temps qu'avec 5 Éclairs de rang maximal."
+    ],
+    [
+     "all",
+     "Barrow Deeps : l'effet Power Overwhelming du raid ne peut plus être emporté hors des raids ; à Well of Sorrow, on peut de nouveau lancer des sorts quand Power Overwhelming et Idées claires sont actifs en même temps."
+    ],
+    [
+     "all",
+     "Sommet d'Hyjal : les Underdusk Frenzies frappent beaucoup moins fort en mêlée. Divers : gardes ajoutés au point de vol du Sommet de l'Éternité, dialogue de l'intendante de l'Aube d'argent corrigé pour la Horde, PNJ de « The True Masters » disponibles plus longtemps."
+    ]
+   ]
+  },
   {
    "d": "2026-12-11",
    "t": "Correctifs du 11 décembre : consommables de raid moins chers",
