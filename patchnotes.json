@@ -1,6 +1,59 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "entries": [
+  {
+   "d": "2026-12-15",
+   "t": "Correctifs du 15 décembre : soins du paladin, du prêtre et du chaman renforcés",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-15-2026"
+    ],
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-15-2026/2403040"
+    ]
+   ],
+   "site": "Descriptions de talents corrigées (Remous, Focalisation des flots, Purification, Illumination, Serment de lumière, Horion sacré, Infusion de lumière, Pénitence, Infusion de puissance, Protection de l'âme, Frappe mortelle, Enrager) ; texte des poids du paladin Sacré : Illumination rend 70 %. Stats relues sur Wowhead pour 105 objets (surtout les sets JcJ Premier et les Warden's Signets, plus Crown of Conviction, Justice Spaulders, Stagspeaker Sash). Volonté de fer (passée à 3 points) et Totem de Vague de mana restent à mettre à jour dans l'arbre de talents.",
+   "b": [
+    [
+     "shaman",
+     "Remous : temps de recharge de 8 s au lieu de 12, soin immédiat à l'application, bonus des dégâts et soins des sorts doublé (20 % par tick) et bonus à Salve de guérison porté à 50 % (au lieu de 25 %)."
+    ],
+    [
+     "shaman",
+     "Purification réduit aussi le temps d'incantation de Vague de soins et de Salve de guérison de 0,1 à 0,5 s ; Focalisation des flots baisse le coût des soins de 2 à 10 % (au lieu de 1 à 5 %) ; Totem de Vague de mana (tous rangs) donne 25 % de mana en plus."
+    ],
+    [
+     "paladin",
+     "Horion sacré soigne deux fois plus (base) ; Serment de lumière n'a plus de coût en mana et son bonus passe à 600 pour Horion sacré et 350 pour Éclair lumineux."
+    ],
+    [
+     "paladin",
+     "Infusion de lumière n'a plus de charges : la Lumière sacrée est 1 s plus rapide pendant les 15 s entières. Illumination rend 70 % du coût (au lieu de 50 %) ; Veille de la Lumière coûte 20 % de mana en moins."
+    ],
+    [
+     "priest",
+     "Protection de l'âme réduit le coût de Mot de pouvoir : Bouclier de 60 % (au lieu de 15 %) ; Pénitence soigne deux fois plus (base) ; Infusion de puissance touche aussi le prêtre et renforce désormais Mot de pouvoir : Bouclier."
+    ],
+    [
+     "warrior",
+     "Armes : Frappe mortelle inflige 150 % des dégâts de l'arme (au lieu de 100 %) ; Spearing Strike génère 15 de rage au lieu d'en coûter 15, recharge en 15 s (au lieu de 20) et son bonus touche aussi les cibles protégées par un bouclier d'absorption physique."
+    ],
+    [
+     "warrior",
+     "Fureur : Enrager donne en plus 100 % de chances d'obtenir 5 à 25 % de dégâts physiques pendant 12 s après un coup critique subi. Protection : Volonté de fer passe à 3 points (5/10/15 % de durée de peur et d'étourdissement en moins)."
+    ],
+    [
+     "all",
+     "Objets : les bonus 4 pièces de Rock Sentinel Slicer, Matron's Call et Spirit of Eskhandar se déclenchent enfin."
+    ],
+    [
+     "all",
+     "Barrow Deeps et Sommet d'Hyjal : ennemis hors boss avec 15 % de vie en moins et nombreux sorts de boss affaiblis (10 à 33 %), plusieurs bugs de rencontre corrigés. Shaper's Terrace donne des Tarnished Undermine Reals ; la quête « The Wild King Must Die » a enfin une récompense (à réclamer auprès de Rix Xizzix à Baie-du-Butin si déjà faite)."
+    ]
+   ]
+  },
   {
    "d": "2026-12-14",
    "t": "Correctifs du 14 décembre : butin de raid légèrement amélioré",

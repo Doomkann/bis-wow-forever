@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-15-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-16-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -923,7 +923,7 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-15-1); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-16-1); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -2483,7 +2483,7 @@ const W_WHY = {
   sv: ["Réflexes éclair donne 15 % d'Agilité : chaque point d'Agilité vaut plus qu'ailleurs (environ 2,8 PA à distance avec le critique). Pied sûr apporte 3 % de toucher.",
     "Dans Forever, la Survie se bat aussi au corps à corps (Tranchant du prédateur, Frappes lacérantes) : le DPS de l'arme de mêlée compte un peu plus qu'en Maîtrise des bêtes ou en Précision.",
     "Valeurs estimées à partir des règles connues ; réglez le DPS d'arme de mêlée selon la part de combat rapproché que vous jouez."],
-  hpal: ["Les soins d'abord, puis l'Intelligence : le paladin vit sur sa réserve de mana et Illumination rend 50 % du coût d'un soin critique. J'estime 1 % de critique à 9 points de soins.",
+  hpal: ["Les soins d'abord, puis l'Intelligence : le paladin vit sur sa réserve de mana et Illumination rend 70 % du coût d'un soin critique. J'estime 1 % de critique à 9 points de soins.",
     "Le mana toutes les 5 s marche aussi pendant l'incantation : je le compte double. L'Esprit compte peu, Révérence ne garde que 30 % de la régénération en incantation.",
     "Valeurs estimées à partir des règles connues ; aucun guide de Forever ne les chiffre encore."],
   ppal: ["Unité : un point d'Endurance. La défense, l'esquive, la parade et le blocage évitent des coups ; le bouclier sacré et la Spécialisation Bouclier font du blocage une vraie source de mana.",
@@ -4646,7 +4646,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-15-1';
+const BUILD = '2026-12-16-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
