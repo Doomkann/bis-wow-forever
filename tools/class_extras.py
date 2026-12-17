@@ -31,27 +31,41 @@ for cls, c in T0.items():
         rows.append(r)
     classes['t0'][cls] = {'name': c['name'], 'nf': c['nf'], 'rows': rows}
 # sets : relus dans les infobulles de tous les objets connus
-have = {s['id']: s for s in classes['sets']}; added = 0
+have = {s['id']: s for s in classes['sets']}; added = 0; updated = []
 found = {}
+SETRE = r'\((\d+)\) Set : (?:<a[^>]*>)?(.*?)(?:</a>)?</span>'
+clean = lambda x: html.unescape(re.sub(r'<[^>]+>', '', x))
 for i in items:
     fe = f'{CACHE}/{i}_0.json'
     if not os.path.exists(fe): continue
     de = json.load(open(fe)); t = de.get('tooltip', '')
     m = re.search(r'item-set=(\d+)[^>]*>([^<]+)</a>', t)
     if not m: continue
-    sid = int(m.group(1)); s = found.setdefault(sid, {'id': sid, 'n': html.unescape(m.group(2)), 'ids': set(), 'b': None})
+    sid = int(m.group(1)); s = found.setdefault(sid, {'id': sid, 'n': html.unescape(m.group(2)), 'ids': set(), 'en': None, 'fr': None})
     s['ids'].add(i)
-    if s['b'] is None:
-        ff = f'{CACHE}/{i}_2.json'; dfr = json.load(open(ff)) if os.path.exists(ff) else {}
-        be = re.findall(r'\((\d+)\) Set : (?:<a[^>]*>)?(.*?)(?:</a>)?</span>', t)
-        bf = re.findall(r'\((\d+)\) Set : (?:<a[^>]*>)?(.*?)(?:</a>)?</span>', dfr.get('tooltip', ''))
-        mf = re.search(r'item-set=\d+[^>]*>([^<]+)</a>', dfr.get('tooltip', ''))
+    be = re.findall(SETRE, t)
+    if be and (s['en'] is None or len(be) > len(s['en'])): s['en'] = be
+    ff = f'{CACHE}/{i}_2.json'
+    if os.path.exists(ff):
+        tf = json.load(open(ff)).get('tooltip', '')
+        bf = re.findall(SETRE, tf); mf = re.search(r'item-set=\d+[^>]*>([^<]+)</a>', tf)
         if mf: s['nf'] = html.unescape(mf.group(1))
-        s['b'] = [[int(n), html.unescape(re.sub(r'<[^>]+>', '', x)), html.unescape(re.sub(r'<[^>]+>', '', bf[k][1])) if k < len(bf) else ''] for k, (n, x) in enumerate(be)]
+        if bf and (s['fr'] is None or len(bf) > len(s['fr'])): s['fr'] = bf
+for s in found.values():
+    en, fr = s['en'] or [], s['fr'] or []
+    # français pris sur n'importe quelle pièce du set, seulement si les bonus correspondent un à un
+    s['b'] = [[int(n), clean(x), clean(fr[k][1]) if len(fr) == len(en) and fr[k][0] == n else ''] for k, (n, x) in enumerate(en)] or None
 for sid, s in found.items():
     ids = sorted(s['ids'])
     if len(ids) < 2 or not s['b'] or s['n'] in ('The Elements', 'The Five Thunders'): continue
-    if sid in have: have[sid]['ids'] = sorted(set(have[sid]['ids']) | set(ids))
+    if sid in have:
+        h = have[sid]; h['ids'] = sorted(set(h['ids']) | set(ids))
+        # bonus relus à chaque passage (Blizzard les modifie) ; la traduction déjà connue est gardée quand le texte anglais est le même
+        old = {(n, en): fr for n, en, fr in h['b']}
+        nb = [[n, en, fr or old.get((n, en), '')] for n, en, fr in s['b']]
+        if [x[:2] for x in nb] != [x[:2] for x in h['b']]: h['b'] = nb; updated.append(s['n'])
+        elif any(fr and not ofr for (n, en, fr), (_, _, ofr) in zip(nb, h['b'])): h['b'] = nb
+        if s.get('nf') and h.get('nf') in (None, '', h['n']): h['nf'] = s['nf']
     else: classes['sets'].append({'id': sid, 'n': s['n'], 'nf': s.get('nf') or s['n'], 'ids': ids, 'b': s['b']}); added += 1
 SLOT_EN = {'head': 'head', 'neck': 'neck', 'back': 'back', 'chest': 'chest', 'wrist': 'wrist', 'hands': 'hands', 'legs': 'legs', 'feet': 'feet', 'weapon': 'weapon', 'off hand': 'offhand', 'shoulder': 'shoulder', 'ranged': 'ranged'}
 # Enchantements relus seulement pour la dernière classe ajoutée : ceux des autres spés ont été annotés à la main.
@@ -62,5 +76,5 @@ for sp, slug in NEW.items():
         d = json.load(open(f))['result']['pageContext']
         classes['ench'][sp] = {SLOT_EN[k]: v['name'] for k, v in (d['bisList']['pre-raid'].get('enchants') or {}).items() if k in SLOT_EN and v and v.get('name')}
 json.dump(classes, open(f'{REPO}/classes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print('sets ajoutés', added, '; T0', {c: len(classes['t0'][c]['rows']) for c in T0})
+print('sets ajoutés', added, '; bonus relus', updated, '; T0', {c: len(classes['t0'][c]['rows']) for c in T0})
 print([ (s['n'], s['nf'], len(s['ids'])) for s in classes['sets'] if any(i in (16690, 16726, 226945, 226969) for i in s['ids'])])

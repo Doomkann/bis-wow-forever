@@ -53,7 +53,7 @@
 
 # Paliers de BiS (pré-raid / raid)
 
-- Sélecteur « Pré-raid | Raid » à gauche du menu des listes ; le choix est gardé dans le navigateur (`bis-palier`).
+- Grand sélecteur « Pré-raid | Raid » au-dessus de la feuille ; le palier est propre à chaque spé et gardé dans le navigateur (`bis-paliers`).
 - Listes du palier Raid : wowtbc.gg « T1 » (lettre y, relue par merge_sources.py pour toutes les spés, chaman compris), ConquestCapped « Phase 1 Raid BiS » (lettre p, champ p1 de sources/conquestcapped.json relevé par cc_extract.js), Warcraft Logs (l, dans les deux paliers), consensus K (y et p) et calcul selon les poids C.
 - Une pièce est « de raid » si son groupe est hyjal, barrow ou ony (source wowtbc.gg ou boss du raid). Le calcul selon les poids du palier pré-raid (c) les écarte ; celui du palier raid (C) prend tout.
 - Changer de palier applique la liste par défaut du palier (k en pré-raid, K ou y en raid), sauf si la liste visée a été modifiée sans être sauvegardée : le menu s'ouvre alors sans rien écraser.

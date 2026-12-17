@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-17-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-18-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -790,9 +790,17 @@ button.rk-name:hover b { text-decoration: underline; }
 .rk-notes a { color: var(--gold); }
 @media (max-width: 640px) { .rk-row { grid-template-columns: 24px minmax(0, 1fr) 46px; } .rk-bar { grid-column: 2 / 4; grid-row: 2; }  }
 /* paliers de BiS */
-.tierseg { margin-right: 8px; }
-.tierseg button { font-weight: 600; }
-.tierseg button[aria-pressed="true"] { background: var(--gold); color: #15110a; }
+.tierbar { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px; align-items: stretch; margin: 4px 0 14px; }
+.tierlbl { align-self: center; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); padding-right: 4px; }
+.tiercard { position: relative; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 6px; background: var(--frame); color: var(--muted); cursor: pointer; font: inherit; }
+.tiercard b { display: block; font: 700 16px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.tiercard small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tiercard svg { flex: none; color: var(--muted); }
+.tiercard:hover { border-color: var(--gold); }
+.tiercard.on { border: 2px solid var(--gold); background: linear-gradient(rgb(242 181 68 / .16), rgb(242 181 68 / .05)); padding: 11px 15px; }
+.tiercard.on svg, .tiercard.on b { color: var(--gold); }
+.tiercard em { position: absolute; top: 8px; right: 10px; font: 700 10.5px/1 var(--font-body); font-style: normal; text-transform: uppercase; letter-spacing: .08em; color: #15110a; background: var(--gold); padding: 3px 6px; border-radius: 3px; }
+@media (max-width: 640px) { .tierbar { grid-template-columns: 1fr 1fr; } .tierlbl { grid-column: 1 / -1; } .tiercard { padding: 10px; gap: 8px; } .tiercard small { display: none; } .tiercard em { display: none; } }
 .tierhint { margin: 0 0 10px; }
 .tag.raid { border-color: #c4723a; color: #ffb37a; }
 /* thème clair (généré) */
@@ -929,7 +937,7 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-17-1); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-18-1); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1432,8 +1440,22 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] .rk-few { color: var(--warn); }
 :root[data-theme="light"] .rk-notes { color: var(--muted); }
 :root[data-theme="light"] .rk-notes a { color: var(--gold); }
-:root[data-theme="light"] .tierseg button[aria-pressed="true"] { background: var(--gold); }
-:root[data-theme="light"] .tierseg button[aria-pressed="true"] { color: #15110a; }
+:root[data-theme="light"] .tierlbl { color: var(--muted); }
+:root[data-theme="light"] .tiercard { border: 1px solid var(--edge); }
+:root[data-theme="light"] .tiercard { border-radius: 6px; }
+:root[data-theme="light"] .tiercard { background: var(--frame); }
+:root[data-theme="light"] .tiercard { color: var(--muted); }
+:root[data-theme="light"] .tiercard b { color: var(--ink); }
+:root[data-theme="light"] .tiercard small { color: var(--muted); }
+:root[data-theme="light"] .tiercard svg { color: var(--muted); }
+:root[data-theme="light"] .tiercard:hover { border-color: var(--gold); }
+:root[data-theme="light"] .tiercard.on { border: 2px solid var(--gold); }
+:root[data-theme="light"] .tiercard.on { background: linear-gradient(rgb(242 181 68 / 0.16), rgb(242 181 68 / 0.05)); }
+:root[data-theme="light"] .tiercard.on b { color: var(--gold); }
+:root[data-theme="light"] .tiercard.on svg { color: var(--gold); }
+:root[data-theme="light"] .tiercard em { color: #15110a; }
+:root[data-theme="light"] .tiercard em { background: var(--gold); }
+:root[data-theme="light"] .tiercard em { border-radius: 3px; }
 :root[data-theme="light"] .tag.raid { border-color: #a8602e; }
 :root[data-theme="light"] .tag.raid { color: #b84f00; }
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
@@ -1448,7 +1470,7 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="light"] .tip { --muted: #8b909b; --green: #1eff00; --q2: #1eff00; --q3: #3d8cff; --q4: #b55cff; --ink: #eceef2; --gold: #f2b544; color-scheme: dark; }
 :root[data-theme="light"] .btn.primary, :root[data-theme="light"] .btn.primary:hover { color: #fff; }
-:root[data-theme="light"] .tierseg button[aria-pressed="true"] { color: #fff; }
+:root[data-theme="light"] .tiercard em { color: #fff; }
 :root[data-theme="light"] .tip .tag, :root[data-theme="light"] .tip .cite { color: #c9d3e0; border-color: #3c4250; background: transparent; }
 :root[data-theme="light"] .tip .tag.bis { color: var(--accent); border-color: var(--accent); }
 :root[data-theme="light"] .cls[aria-current="page"] { color: color-mix(in oklab, var(--cc) 55%, #000); }
@@ -1486,6 +1508,7 @@ button.rk-name:hover b { text-decoration: underline; }
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
     <div id="importbox"></div>
+    <div id="tierbar"></div>
     <div class="sheetbar">
       <div class="listbar" id="listbar"></div>
     <div class="faction">
@@ -2236,7 +2259,8 @@ const TIER_SRC = { pre: 'wxtbrf', raid: 'yp' };  // Warcraft Logs ne vote pas : 
 const TIER_LISTS = { pre: ['k', 'c', 'w', 'x', 't', 'b', 'r', 'f', 'l'], raid: ['K', 'C', 'y', 'p', 'l'] };
 const RAID_G = new Set(['hyjal', 'barrow', 'ony']);
 const isRaidRec = r => !!r && RAID_G.has(r.g);
-const tier = () => (ui.tier === 'raid' ? 'raid' : 'pre');
+// Palier propre à chaque spé (une spé peut viser le raid pendant qu'une autre reste en pré-raid), gardé dans le navigateur.
+const tier = (spec = ui.spec) => ((ui.tiers || {})[spec] === 'raid' ? 'raid' : 'pre');
 const SRC_LISTS = TIER_SRC.pre, consCache = {};
 function consensusSel(spec, tr = 'pre') {
   const ck = spec + state.fac + tr; if (consCache[ck]) return consCache[ck];
@@ -2909,7 +2933,7 @@ function midHtml(spec) {
     ${progress}
     ${alerts.length ? `<section class="card"><h2>À vérifier</h2>${alerts.map(a => `<p class="alert">${esc(a)}</p>`).join('')}</section>` : ''}
     ${charHtml(spec)}
-    ${shaman ? `<section class="card"><h2>Les Cinq tonnerres : ${set.length}/8</h2><ul class="bonus">${BON.map(([n, x]) => `<li class="${set.length >= n ? 'on' : ''}"><b>(${n})</b> ${x}</li>`).join('')}</ul></section>` : ''}
+    ${shaman && (set.length || tier() === 'pre') ? `<section class="card"><h2>Les Cinq tonnerres : ${set.length}/8</h2><ul class="bonus">${BON.map(([n, x]) => `<li class="${set.length >= n ? 'on' : ''}"><b>(${n})</b> ${x}</li>`).join('')}</ul></section>` : ''}
     ${setCardsHtml(spec, picked.map(x => x.o.id))}
   </div>`;
 }
@@ -2945,12 +2969,21 @@ const LIST_SITES = {
   raid: [['Synthèse', ['K', 'C']], ['wowtbc.gg', ['y']], ['ConquestCapped', ['p']], ['Warcraft Logs', ['l']]]
 };
 const TIER_DEFAULT = spec => tier() === 'raid' ? (hasList(spec, 'K') ? 'K' : 'y') : 'k';
+// Grand sélecteur de palier, au-dessus de la feuille : pré-raid ou raid.
+function tierbarHtml(spec) {
+  const t = tier();
+  const card = (k, title, sub, icon) => `<button type="button" class="tiercard${t === k ? ' on' : ''}" data-act="tier" data-tier="${k}" id="tier-${k}" aria-pressed="${t === k}">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${icon}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>${title}</b><small>${sub}</small></span>${t === k ? '<em>Affiché</em>' : ''}</button>`;
+  return `<div class="tierbar" role="group" aria-label="Palier de BiS"><span class="tierlbl">Palier de BiS</span>
+    ${card('pre', 'Pré-raid', 'Donjons, artisanat, quêtes, réputations', 'M4 20 14 10M10 4l10 10M7 17l-3 3M17 7l3-3')}
+    ${card('raid', 'Raid', "Sommet d'Hyjal, Barrow Deeps, Onyxia", 'M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z')}</div>`;
+}
 function listbarHtml(spec) {
   const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0, open = !!ui.listsOpen;
   const cur = match ? `${LISTS[match].name} · ${LISTS[match].sub}` : mi >= 0 ? `${my[mi].n} · ma liste` : 'Liste modifiée';
   const t = tier();
-  const tierSeg = `<div class="seg tierseg" role="group" aria-label="Palier de BiS"><button type="button" data-act="tier" data-tier="pre" id="tier-pre" aria-pressed="${t === 'pre'}">Pré-raid</button><button type="button" data-act="tier" data-tier="raid" id="tier-raid" aria-pressed="${t === 'raid'}">Raid</button></div>`;
-  const head = tierSeg + `<button class="lists-toggle" type="button" data-act="lists-toggle" id="lists-toggle" aria-expanded="${open}" aria-controls="lists-panel">
+  const head = `<button class="lists-toggle" type="button" data-act="lists-toggle" id="lists-toggle" aria-expanded="${open}" aria-controls="lists-panel">
       <span class="k">Liste</span><b>${esc(cur)}</b><span class="chev" aria-hidden="true"></span></button>
     <button class="list-btn save" type="button" data-act="my-save-toggle" id="my-save" aria-expanded="${!!ui.saveOpen}">${mi >= 0 ? 'Mettre à jour' : '+ Sauvegarder'}</button>
     <span class="state">${[dirty ? 'Non sauvegardée' : '', ui.listMsg ? esc(ui.listMsg) : ''].filter(Boolean).join(' · ')}</span>`;
@@ -3665,6 +3698,7 @@ function render() {
   { const ib = document.getElementById('importbox'), keep = ib.querySelector('#imp-text'), val = keep ? keep.value : ''; ib.innerHTML = importPanelHtml(); const t = ib.querySelector('#imp-text'); if (t && val) t.value = val; }
   document.getElementById('bag').innerHTML = bagHtml();
   document.getElementById('listbar').innerHTML = gearMode() === 'worn' ? wornbarHtml(spec) : listbarHtml(spec);
+  document.getElementById('tierbar').innerHTML = gearMode() === 'worn' ? '' : tierbarHtml(spec);
   document.getElementById('shared').innerHTML = sharedHtml();
   const sheet = document.getElementById('sheet');
   if (ui.view !== 'gear') { sheet.innerHTML = ''; ui.open = null; } else sheet.innerHTML = `<div class="col col-left">${LEFT.map(id => slotHtml(spec, id)).join('')}</div>
@@ -4324,7 +4358,7 @@ document.addEventListener('click', e => {
   else if (a === 'tier') {
     const t = el.dataset.tier === 'raid' ? 'raid' : 'pre'; if (tier() === t) return;
     const keep = unsaved(ui.spec) && state.t;  // une liste modifiée non sauvegardée n'est pas écrasée
-    ui.tier = t; lsSet('bis-palier', t); ui.pending = null; ui.listMsg = '';
+    ui.tiers = Object.assign({}, ui.tiers, { [ui.spec]: t }); lsSet('bis-paliers', JSON.stringify(ui.tiers)); ui.pending = null; ui.listMsg = '';
     if (keep) { ui.listsOpen = true; ui.listMsg = t === 'raid' ? 'Choisissez une liste de raid' : 'Choisissez une liste pré-raid'; render(); }
     else { ui.listsOpen = false; applyAny(ui.spec, TIER_DEFAULT(ui.spec)); ui.open = null; touch(); }
     const b = document.getElementById('tier-' + t); if (b) b.focus();
@@ -4692,7 +4726,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-17-1';
+const BUILD = '2026-12-18-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -4722,7 +4756,7 @@ async function start() {
     state = { v: 1, t: 0, fac: 'H', lang: 'fr', race: '', races: {}, base: {}, t0: [], imp: {}, bag: [], sp: Object.fromEntries(Object.keys(SPECS).map(s => [s, blank()])) };
   }
   for (const sp of Object.keys(SPECS)) if (!Object.keys(state.sp[sp].sel).length) applyList(sp, defaultList(sp));
-  { let t0 = null; try { t0 = localStorage.getItem('bis-palier'); } catch (e) {} ui.tier = t0 === 'raid' ? 'raid' : 'pre'; }
+  { let t0 = null; try { t0 = JSON.parse(localStorage.getItem('bis-paliers') || '{}'); } catch (e) {} ui.tiers = t0 && typeof t0 === 'object' ? t0 : {}; }
   const h0 = parseHash(location.hash.replace('#', ''));
   if (h0.sp) { ui.spec = h0.sp; ui.view = h0.view; }
   render();
