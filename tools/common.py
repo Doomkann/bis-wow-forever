@@ -32,6 +32,8 @@ BOSS_ZONE = {'General Drakkisath': 'ubrs', 'Gyth': 'ubrs', 'Pyroguard Emberseer'
 SRC_TYPE = {'Stratholme': 'strat', 'Blackrock Spire: Upper': 'ubrs', 'Blackrock Spire: Lower': 'lbrs', 'Blackrock Depths': 'brd', 'Scholomance': 'scholo',
             'Dire Maul: East': 'dme', 'Dire Maul: West': 'dmw', 'Dire Maul: North': 'dmn', 'Dire Maul': 'dm', 'Blackmaw Hold': 'bmh', "Shaper's Terrace": 'shaper',
             'Alcaz Prison': 'alcaz', "Zul'Farrak": 'zf', 'Maraudon': 'mara', "The Temple of Atal'Hakkar": 'st', 'Honor Vendor': 'pvp', 'Vendor': 'vendor'}
+# Raids de Forever : ces groupes marquent les pièces de raid (palier « Raid » du site).
+RAID_TYPE = {'Hyjal Summit': 'hyjal', 'Barrow Deeps': 'barrow', "Onyxia's Lair": 'ony'}
 NEW_GROUPS = {'dm': 'Hache-Tripes', 'eng': 'Ingénierie', 'rep': 'Réputation', 'rare': 'Monstre rare', 'vendor': 'Marchand', 'game': 'Importée du jeu'}
 PROF = {'Blacksmithing': 'bs', 'Leatherworking': 'lw', 'Tailoring': 'tailor', 'Engineering': 'eng', 'Enchanting': 'ench'}
 PROF_FR = {'Blacksmithing': 'Forge', 'Leatherworking': 'Travail du cuir', 'Tailoring': 'Couture', 'Engineering': 'Ingénierie', 'Enchanting': 'Enchantement'}
@@ -90,6 +92,10 @@ def source_rec(i):
     src, st = g.get('source') or '', g.get('source_type') or ''
     rec = {}
     if src in T05Q: rec.update(g='t05', step=T05Q[src]); return rec
+    if st in RAID_TYPE:
+        rec['g'] = RAID_TYPE[st]
+        if src and src.lower() != 'unknown': rec['src'] = f"Butin : {src}."
+        return rec
     if st in SRC_TYPE: rec['g'] = SRC_TYPE[st]
     elif st == 'Crafted':
         rec['g'] = PROF.get(src, 'craft'); rec['src'] = f"{PROF_FR.get(src, src)}."

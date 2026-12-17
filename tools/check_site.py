@@ -16,16 +16,22 @@ try:
         for c, sps in [('shaman', ['enh', 'resto', 'elem']), ('warrior', ['arms', 'fury', 'prot']), ('rogue', ['assa', 'combat', 'sub']), ('druid', ['bal', 'cat', 'bear', 'rdru']), ('hunter', ['bm', 'mm', 'sv']), ('paladin', ['hpal', 'ppal', 'ret', 'shock']), ('priest', ['disc', 'hpri', 'spri']), ('warlock', ['aff', 'demo', 'destro'])]:
             pg.click(f'#cls-{c}'); pg.wait_for_timeout(150)
             for sp in sps:
-                pg.click(f'#tab-{sp}'); pg.wait_for_timeout(150)
+              pg.click(f'#tab-{sp}'); pg.wait_for_timeout(150)
+              # chaque palier de BiS (pré-raid, puis raid) avec ses propres listes
+              for tier in ('pre', 'raid'):
+                if pg.locator(f'#tier-{tier}[aria-pressed="false"]').count():
+                    pg.click(f'#tier-{tier}'); pg.wait_for_timeout(200)
+                    if pg.locator('#list-ok').count(): pg.click('#list-ok'); pg.wait_for_timeout(100)
                 if pg.locator('#lists-toggle[aria-expanded="false"]').count(): pg.click('#lists-toggle'); pg.wait_for_timeout(100)
-                ids = pg.evaluate("[...document.querySelectorAll('#listbar .list-btn')].map(b=>b.id).filter(x=>/^list-[a-z]$/.test(x) && x !== 'list-c')")
+                ids = pg.evaluate("[...document.querySelectorAll('#listbar .list-btn')].map(b=>b.id).filter(x=>/^list-[a-zA-Z]$/.test(x) && x !== 'list-c' && x !== 'list-C')")
+                if tier == 'raid' and not any(x in ids for x in ('list-y', 'list-p')): bad.append(f'{sp} : aucune liste de raid')
                 for lid in ids:
                     if pg.locator('#lists-toggle[aria-expanded="false"]').count(): pg.click('#lists-toggle'); pg.wait_for_timeout(100)
                     pg.click('#' + lid); pg.wait_for_timeout(120)
                     if pg.locator('#list-ok').count(): pg.click('#list-ok'); pg.wait_for_timeout(100)
                     empty = pg.evaluate("[...document.querySelectorAll('#sheet .slot')].filter(e=>/Aucune option/.test(e.innerText)).length")
                     if empty: bad.append(f'{sp} {lid}: {empty} emplacement(s) vide(s)')
-                print(sp, 'listes', ' '.join(i[5:] for i in ids))
+                print(sp, tier, 'listes', ' '.join(i[5:] for i in ids))
         if errs: bad += ['erreur JavaScript : ' + e for e in errs]
         b.close()
 finally:

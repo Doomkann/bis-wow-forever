@@ -50,3 +50,10 @@
 - Bouton soleil / lune à côté des notes de patch ; le choix est gardé dans le navigateur (`bis-theme`), sinon le site suit le réglage du système.
 - `python3 tools/light_theme.py` relit la feuille de style d'index.html et régénère, entre les repères « thème clair (généré) », une copie :root[data-theme="light"] de toutes les déclarations de couleur, de fond et de bordure (couleurs neutres inversées, couleurs vives assombries quand elles servent de texte). À relancer après chaque changement de couleurs dans le CSS.
 - Les réglages écrits à la main (infobulles restées sombres, classe active, barres du classement…) suivent le bloc généré et ne sont pas touchés par le script.
+
+# Paliers de BiS (pré-raid / raid)
+
+- Sélecteur « Pré-raid | Raid » à gauche du menu des listes ; le choix est gardé dans le navigateur (`bis-palier`).
+- Listes du palier Raid : wowtbc.gg « T1 » (lettre y, relue par merge_sources.py pour toutes les spés, chaman compris), ConquestCapped « Phase 1 Raid BiS » (lettre p, champ p1 de sources/conquestcapped.json relevé par cc_extract.js), Warcraft Logs (l, dans les deux paliers), consensus K (y et p) et calcul selon les poids C.
+- Une pièce est « de raid » si son groupe est hyjal, barrow ou ony (source wowtbc.gg ou boss du raid). Le calcul selon les poids du palier pré-raid (c) les écarte ; celui du palier raid (C) prend tout.
+- Changer de palier applique la liste par défaut du palier (k en pré-raid, K ou y en raid), sauf si la liste visée a été modifiée sans être sauvegardée : le menu s'ouvre alors sans rien écraser.

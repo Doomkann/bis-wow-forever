@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-16-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-17-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -789,6 +789,12 @@ button.rk-name:hover b { text-decoration: underline; }
 .rk-notes p { margin: 0 0 6px; }
 .rk-notes a { color: var(--gold); }
 @media (max-width: 640px) { .rk-row { grid-template-columns: 24px minmax(0, 1fr) 46px; } .rk-bar { grid-column: 2 / 4; grid-row: 2; }  }
+/* paliers de BiS */
+.tierseg { margin-right: 8px; }
+.tierseg button { font-weight: 600; }
+.tierseg button[aria-pressed="true"] { background: var(--gold); color: #15110a; }
+.tierhint { margin: 0 0 10px; }
+.tag.raid { border-color: #c4723a; color: #ffb37a; }
 /* thème clair (généré) */
 :root[data-theme="light"] { --q2: #16b800; }
 :root[data-theme="light"] { --q3: #004bb8; }
@@ -923,7 +929,7 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-16-1); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-17-1); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1426,6 +1432,10 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] .rk-few { color: var(--warn); }
 :root[data-theme="light"] .rk-notes { color: var(--muted); }
 :root[data-theme="light"] .rk-notes a { color: var(--gold); }
+:root[data-theme="light"] .tierseg button[aria-pressed="true"] { background: var(--gold); }
+:root[data-theme="light"] .tierseg button[aria-pressed="true"] { color: #15110a; }
+:root[data-theme="light"] .tag.raid { border-color: #a8602e; }
+:root[data-theme="light"] .tag.raid { color: #b84f00; }
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
 @media (max-width: 640px) {
 :root[data-theme="light"] .picker { border-radius: 12px 12px 0 0; }
@@ -1438,6 +1448,7 @@ button.rk-name:hover b { text-decoration: underline; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="light"] .tip { --muted: #8b909b; --green: #1eff00; --q2: #1eff00; --q3: #3d8cff; --q4: #b55cff; --ink: #eceef2; --gold: #f2b544; color-scheme: dark; }
 :root[data-theme="light"] .btn.primary, :root[data-theme="light"] .btn.primary:hover { color: #fff; }
+:root[data-theme="light"] .tierseg button[aria-pressed="true"] { color: #fff; }
 :root[data-theme="light"] .tip .tag, :root[data-theme="light"] .tip .cite { color: #c9d3e0; border-color: #3c4250; background: transparent; }
 :root[data-theme="light"] .tip .tag.bis { color: var(--accent); border-color: var(--accent); }
 :root[data-theme="light"] .cls[aria-current="page"] { color: color-mix(in oklab, var(--cc) 55%, #000); }
@@ -2069,10 +2080,14 @@ const LISTS = {
   r: { name: 'ConquestCapped', sub: 'pré-raid réaliste' },
   f: { name: 'Frostyboost', sub: 'pré-raid' },
   l: { name: 'Warcraft Logs', sub: 'meilleurs joueurs' },
+  y: { name: 'wowtbc.gg', sub: 'BiS de raid (T1)' },
+  p: { name: 'ConquestCapped', sub: 'BiS de raid (phase 1)' },
+  K: { name: 'Consensus', sub: 'raid, la pièce la plus citée' },
+  C: { name: 'Claude', sub: 'raid, selon les poids des stats' },
   k: { name: 'Consensus', sub: 'la pièce la plus citée' },
   c: { name: 'Claude', sub: 'selon les poids des stats' }
 };
-const hasList = (spec, p) => p === 'c' || (p === 'k' ? [...SRC_LISTS].filter(f => f !== 'k' && hasList(spec, f)).length >= 2 : false) || Object.values(CAT[spec]).some(arr => arr.some(r => (r.p || '').includes(p)));
+const hasList = (spec, p) => p === 'c' || p === 'C' || (p === 'k' || p === 'K' ? [...TIER_SRC[p === 'K' ? 'raid' : 'pre']].filter(f => hasList(spec, f)).length >= 2 : false) || Object.values(CAT[spec]).some(arr => arr.some(r => (r.p || '').includes(p)));
 const defaultList = spec => 'k';
 const GROUPS = {
   t05: 'Suite de quêtes T0.5', scholo: 'Scholomance', strat: 'Stratholme', lbrs: 'Pic Rochenoire inférieur',
@@ -2216,10 +2231,16 @@ function activeSlots(spec) {
   return slotsOf(spec).filter(s => !(s.id === 'offhand' && two));
 }
 // Consensus : par emplacement, la pièce choisie par le plus de listes de départ (Wowhead, wowtbc.gg, ConquestCapped, Frostyboost).
-const SRC_LISTS = 'wxtbrf', consCache = {};
-const votes = r => [...SRC_LISTS].filter(f => (r.p || '').includes(f)).length;
-function consensusSel(spec) {
-  const ck = spec + state.fac; if (consCache[ck]) return consCache[ck];
+// Paliers : le pré-raid et le raid ont chacun leurs listes, leur consensus et leur calcul selon les poids.
+const TIER_SRC = { pre: 'wxtbrf', raid: 'yp' };  // Warcraft Logs ne vote pas : les meilleurs joueurs portent encore surtout du pré-raid
+const TIER_LISTS = { pre: ['k', 'c', 'w', 'x', 't', 'b', 'r', 'f', 'l'], raid: ['K', 'C', 'y', 'p', 'l'] };
+const RAID_G = new Set(['hyjal', 'barrow', 'ony']);
+const isRaidRec = r => !!r && RAID_G.has(r.g);
+const tier = () => (ui.tier === 'raid' ? 'raid' : 'pre');
+const SRC_LISTS = TIER_SRC.pre, consCache = {};
+function consensusSel(spec, tr = 'pre') {
+  const ck = spec + state.fac + tr; if (consCache[ck]) return consCache[ck];
+  const src = TIER_SRC[tr], votes = r => [...src].filter(f => (r.p || '').includes(f)).length;
   const cat = CAT[spec], ok = r => !r.fac || r.fac === state.fac;
   const top = (k, n) => (cat[k] || []).filter(r => ok(r) && votes(r) > 0 && keyOK(spec, k)).map((r, i) => ({ r, v: votes(r), i })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, n);
   const sel = {};
@@ -2235,8 +2256,10 @@ function consensusSel(spec) {
   return (consCache[ck] = sel);
 }
 function listSelection(spec, p) {
-  if (p === 'c') return optimize(spec);
-  if (p === 'k') return consensusSel(spec);
+  if (p === 'c') return optimize(spec, 'pre');
+  if (p === 'C') return optimize(spec, 'raid');
+  if (p === 'k') return consensusSel(spec, 'pre');
+  if (p === 'K') return consensusSel(spec, 'raid');
   const sel = {}, has = r => (r.p || '').includes(p) && (!r.fac || r.fac === state.fac), cat = CAT[spec];
   for (const s of SLOTS) {
     if (s.pair || s.key === 'weapon' || s.key === 'oh') continue;
@@ -2254,7 +2277,8 @@ function listSelection(spec, p) {
 }
 function matchingList(spec) { return asMode('goal', () => matchingList0(spec)); }
 function matchingList0(spec) {
-  for (const p of Object.keys(LISTS).filter(p => hasList(spec, p))) {
+  const t = tier(), other = t === 'raid' ? 'c' : 'C', order = [...new Set(TIER_LISTS[t].concat(Object.keys(LISTS)))].filter(p => p !== other);
+  for (const p of order.filter(p => hasList(spec, p))) {
     const sel = listSelection(spec, p);
     // Un emplacement sans choix de la liste pour cette faction ne compte pas comme une différence.
     if (activeSlots(spec).every(s => { if (!sel[s.id]) return true; const c = current(spec, s.id); return c && c.key === sel[s.id]; })) return p;
@@ -2656,47 +2680,50 @@ function curSel(spec) {
   for (const s of slotsOf(spec)) { const c = current(spec, s.id); if (c) sel[s.id] = c.key; }
   return sel;
 }
-function bestOffhand(spec, sel, w) {
+function bestOffhand(spec, sel, w, ok = () => true) {
   let best = sel.offhand, bv = -Infinity;
-  for (const o of optionsFor(spec, 'offhand')) { if (!o.item) continue; const v = scoreSel(spec, Object.assign({}, sel, { offhand: o.key }), w).score; if (v > bv) { bv = v; best = o.key; } }
+  for (const o of optionsFor(spec, 'offhand')) { if (!o.item || !ok(o)) continue; const v = scoreSel(spec, Object.assign({}, sel, { offhand: o.key }), w).score; if (v > bv) { bv = v; best = o.key; } }
   return best;
 }
 // Le calcul selon les poids est long : son résultat est gardé tant que rien de ce dont il dépend ne change
 // (poids, buffs, talents, race, faction, pièces ajoutées ou importées), même quand optCache est vidé à chaque rendu.
 const optMemo = new Map();
-function optKey(spec) {
+function optKey(spec, tr) {
   const st = state.sp[spec];
-  return [spec, state.fac, race(spec), JSON.stringify(W(spec)), JSON.stringify(st.custom), JSON.stringify(st.tal), (st.buffs || []).join(','), Object.keys(state.imp || {}).join(','), Object.keys(ITEMS).length].join('|');
+  return [spec, tr, state.fac, race(spec), JSON.stringify(W(spec)), JSON.stringify(st.custom), JSON.stringify(st.tal), (st.buffs || []).join(','), Object.keys(state.imp || {}).join(','), Object.keys(ITEMS).length].join('|');
 }
-function optimize(spec) {
-  const ck = 'opt:' + spec; if (optCache[ck]) return optCache[ck];
-  const mk = optKey(spec); if (optMemo.has(mk)) return (optCache[ck] = optMemo.get(mk));
+function optimize(spec, tr = tier()) {
+  const ck = 'opt:' + tr + ':' + spec; if (optCache[ck]) return optCache[ck];
+  const mk = optKey(spec, tr); if (optMemo.has(mk)) return (optCache[ck] = optMemo.get(mk));
+  // Palier pré-raid : les pièces de raid sont écartées du calcul (on peut toujours les choisir à la main).
+  const ok = o => tr === 'raid' || !isRaidRec(o.rec);
   const w = W(spec), slots = slotsOf(spec), sel = {};
   for (const s of slots) {
-    let opts = optionsFor(spec, s.id).filter(o => o.item);
+    let opts = optionsFor(spec, s.id).filter(o => o.item && ok(o));
     if (s.pair) opts = opts.filter(o => o.key !== sel[s.pair]);
     let best = null, bv = -Infinity;
     for (const o of opts) { const v = itemScore(spec, o.item, w); if (v > bv) { bv = v; best = o; } }
     if (best) sel[s.id] = best.key;
   }
   // Plusieurs départs (ma liste gloutonne et chaque liste des guides) pour ne pas rester coincé avant un palier de bonus de set.
-  const starts = [sel].concat(['k', 'w', 'x', 't', 'b', 'r', 'f', 'l'].map(p => fillSel(spec, listSelection(spec, p))));
+  const clean = ls => { const o = Object.assign({}, sel); for (const id in ls) { const x = optByKey(spec, id, ls[id]); if (x && x.item && ok(x)) o[id] = ls[id]; } return o; };
+  const starts = [sel].concat(TIER_LISTS[tr].filter(p => p !== 'c' && p !== 'C' && (p === 'k' || p === 'K' || hasList(spec, p))).map(p => clean(listSelection(spec, p))));
   let bestSel = null, bestScore = -Infinity;
-  for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
+  for (const st0 of starts) { const r = descend(spec, Object.assign({}, st0), w, slots, ok), v = scoreSel(spec, r, w).score; if (v > bestScore + 1e-9) { bestScore = v; bestSel = r; } }
   if (optMemo.size > 200) optMemo.clear();
   optMemo.set(mk, bestSel);
   return (optCache[ck] = bestSel);
 }
-function descend(spec, sel, w, slots) {
+function descend(spec, sel, w, slots, ok = () => true) {
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
     for (const s of slots) {
       let bestV = scoreSel(spec, sel, w).score, bestK = sel[s.id], bestOh = null;
       for (const o of optionsFor(spec, s.id)) {
-        if (!o.item || o.key === sel[s.id] || (s.pair && o.key === sel[s.pair])) continue;
+        if (!o.item || !ok(o) || o.key === sel[s.id] || (s.pair && o.key === sel[s.pair])) continue;
         const t = Object.assign({}, sel, { [s.id]: o.key });
         let oh = null;
-        if (s.id === 'weapon' && o.kind === 'mh') { oh = bestOffhand(spec, t, w); t.offhand = oh; }
+        if (s.id === 'weapon' && o.kind === 'mh') { oh = bestOffhand(spec, t, w, ok); t.offhand = oh; }
         const v = scoreSel(spec, t, w).score;
         if (v > bestV + 1e-9) { bestV = v; bestK = o.key; bestOh = oh; }
       }
@@ -2796,8 +2823,8 @@ function citeSites(r) {
   if (!r) return [];
   const p = r.p || '', out = [];
   if (r.w || p.includes('w')) out.push('Wowhead');
-  if (/[xt]/.test(p)) out.push('wowtbc.gg');
-  if (/[br]/.test(p) || r.co) out.push('ConquestCapped');
+  if (/[xty]/.test(p)) out.push('wowtbc.gg');
+  if (/[brp]/.test(p) || r.co) out.push('ConquestCapped');
   if (p.includes('f')) out.push('Frostyboost');
   return out;
 }
@@ -2812,6 +2839,9 @@ function tagsHtml(o) {
   if (p.includes('f')) c.push('<span class="tag">Frostyboost</span>');
   if (p.includes('b')) c.push('<span class="tag">CC meilleur</span>');
   if (p.includes('r')) c.push('<span class="tag">CC réaliste</span>');
+  if (p.includes('y')) c.push('<span class="tag raid">wowtbc.gg raid</span>');
+  if (p.includes('p')) c.push('<span class="tag raid">CC raid</span>');
+  if (isRaidRec(r)) c.push('<span class="tag raid">pièce de raid</span>');
   if (r.lg) c.push(`<span class="tag${p.includes('l') ? ' bis' : ''}" title="Part des meilleurs joueurs de la spé sur Warcraft Logs qui portent cette pièce">Logs : ${r.lg} % des meilleurs</span>`);
   if (r.co && !p.includes('b') && !p.includes('r')) c.push('<span class="tag">CC option</span>');
   if (r.x === 't0') c.push('<span class="tag">set T0</span>');
@@ -2910,21 +2940,29 @@ function saveMine(spec, name) {
   return i >= 0 ? 'remplacée' : 'sauvegardée';
 }
 // Barre des listes repliable : une ligne avec la liste en cours, le détail s'ouvre au clic.
-const LIST_SITES = [['Synthèse', ['k', 'c']], ['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']], ['Warcraft Logs', ['l']]];
+const LIST_SITES = {
+  pre: [['Synthèse', ['k', 'c']], ['Wowhead', ['w']], ['wowtbc.gg', ['x', 't']], ['ConquestCapped', ['b', 'r']], ['Frostyboost', ['f']], ['Warcraft Logs', ['l']]],
+  raid: [['Synthèse', ['K', 'C']], ['wowtbc.gg', ['y']], ['ConquestCapped', ['p']], ['Warcraft Logs', ['l']]]
+};
+const TIER_DEFAULT = spec => tier() === 'raid' ? (hasList(spec, 'K') ? 'K' : 'y') : 'k';
 function listbarHtml(spec) {
   const match = matchingList(spec), mi = matchingMine(spec), my = mine(spec), dirty = !match && mi < 0, open = !!ui.listsOpen;
   const cur = match ? `${LISTS[match].name} · ${LISTS[match].sub}` : mi >= 0 ? `${my[mi].n} · ma liste` : 'Liste modifiée';
-  const head = `<button class="lists-toggle" type="button" data-act="lists-toggle" id="lists-toggle" aria-expanded="${open}" aria-controls="lists-panel">
+  const t = tier();
+  const tierSeg = `<div class="seg tierseg" role="group" aria-label="Palier de BiS"><button type="button" data-act="tier" data-tier="pre" id="tier-pre" aria-pressed="${t === 'pre'}">Pré-raid</button><button type="button" data-act="tier" data-tier="raid" id="tier-raid" aria-pressed="${t === 'raid'}">Raid</button></div>`;
+  const head = tierSeg + `<button class="lists-toggle" type="button" data-act="lists-toggle" id="lists-toggle" aria-expanded="${open}" aria-controls="lists-panel">
       <span class="k">Liste</span><b>${esc(cur)}</b><span class="chev" aria-hidden="true"></span></button>
     <button class="list-btn save" type="button" data-act="my-save-toggle" id="my-save" aria-expanded="${!!ui.saveOpen}">${mi >= 0 ? 'Mettre à jour' : '+ Sauvegarder'}</button>
     <span class="state">${[dirty ? 'Non sauvegardée' : '', ui.listMsg ? esc(ui.listMsg) : ''].filter(Boolean).join(' · ')}</span>`;
   let panel = '';
   if (open) {
-    const btn = p => `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${p === 'k' ? 'Consensus des sources' : p === 'c' ? 'Calcul selon les poids' : LISTS[p].sub.replace(/^./, c => c.toUpperCase())}</button>`;
-    const groups = LIST_SITES.map(([site, ps]) => [site, ps.filter(p => hasList(spec, p))]).filter(([, ps]) => ps.length)
+    const btn = p => `<button class="list-btn" type="button" data-act="list" data-list="${p}" id="list-${p}" aria-pressed="${match === p}">${p === 'k' || p === 'K' ? 'Consensus des sources' : p === 'c' || p === 'C' ? 'Calcul selon les poids' : p === 'y' || p === 'p' ? 'BiS de raid' : LISTS[p].sub.replace(/^./, c => c.toUpperCase())}</button>`;
+    const groups = LIST_SITES[t].map(([site, ps]) => [site, ps.filter(p => hasList(spec, p))]).filter(([, ps]) => ps.length)
       .map(([site, ps]) => `<div class="lgrp"><h4>${site}</h4><div class="lbtns">${ps.map(btn).join('')}</div></div>`).join('');
     const mineBtns = my.map((m, i) => `<span class="mybtn"><button class="list-btn mine" type="button" data-act="list" data-list="m${i}" id="list-m${i}" aria-pressed="${mi === i}">${esc(m.n)}</button><button class="x" type="button" data-act="my-del" data-ix="${i}" aria-label="Supprimer la liste ${esc(m.n)}" title="Supprimer">×</button></span>`).join('');
-    panel = `<div class="lists-panel" id="lists-panel">
+    const tierHint = t === 'raid' ? `<p class="hint tierhint">Palier Raid : butin du Sommet d'Hyjal, de Barrow Deeps et d'Onyxia${hasList(spec, 'p') ? '' : ". La liste de raid de ConquestCapped sera ajoutée à la prochaine relecture de ce site"}. Le calcul selon les poids prend toutes les pièces, raid compris.</p>`
+      : `<p class="hint tierhint">Palier Pré-raid : donjons, artisanat, quêtes et réputations. Le calcul selon les poids écarte les pièces de raid.</p>`;
+    panel = `<div class="lists-panel" id="lists-panel">${tierHint}
       <div class="lgrid">${groups}</div>
       <div class="lgrp wide"><h4>Mes listes</h4><div class="lbtns">${mineBtns || '<span class="hint">Aucune liste sauvegardée pour cette spé.</span>'}</div></div>
       <div class="lgrp wide"><h4>Amis</h4><div class="lbtns">${friendsHtml(spec)}</div></div>
@@ -4283,6 +4321,14 @@ document.addEventListener('click', e => {
     if (!unsaved(ui.spec) || !state.t) { ui.pending = null; ui.listsOpen = false; applyAny(ui.spec, p); ui.open = null; touch(); }
     else { ui.pending = p; render(); const ok = document.getElementById('list-ok'); if (ok) ok.focus(); }
   }
+  else if (a === 'tier') {
+    const t = el.dataset.tier === 'raid' ? 'raid' : 'pre'; if (tier() === t) return;
+    const keep = unsaved(ui.spec) && state.t;  // une liste modifiée non sauvegardée n'est pas écrasée
+    ui.tier = t; lsSet('bis-palier', t); ui.pending = null; ui.listMsg = '';
+    if (keep) { ui.listsOpen = true; ui.listMsg = t === 'raid' ? 'Choisissez une liste de raid' : 'Choisissez une liste pré-raid'; render(); }
+    else { ui.listsOpen = false; applyAny(ui.spec, TIER_DEFAULT(ui.spec)); ui.open = null; touch(); }
+    const b = document.getElementById('tier-' + t); if (b) b.focus();
+  }
   else if (a === 'lists-toggle') { ui.listsOpen = !ui.listsOpen; render(); const t = document.getElementById('lists-toggle'); if (t) t.focus(); }
   else if (a === 'list-ok') { const p = ui.pending; ui.pending = null; if (p) { ui.listsOpen = false; applyAny(ui.spec, p); ui.open = null; touch(); const b = document.getElementById('list-' + p); if (b) b.focus(); } }
   else if (a === 'list-no') { const p = ui.pending; ui.pending = null; render(); const b = document.getElementById('list-' + p); if (b) b.focus(); }
@@ -4646,7 +4692,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-16-1';
+const BUILD = '2026-12-17-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -4676,6 +4722,7 @@ async function start() {
     state = { v: 1, t: 0, fac: 'H', lang: 'fr', race: '', races: {}, base: {}, t0: [], imp: {}, bag: [], sp: Object.fromEntries(Object.keys(SPECS).map(s => [s, blank()])) };
   }
   for (const sp of Object.keys(SPECS)) if (!Object.keys(state.sp[sp].sel).length) applyList(sp, defaultList(sp));
+  { let t0 = null; try { t0 = localStorage.getItem('bis-palier'); } catch (e) {} ui.tier = t0 === 'raid' ? 'raid' : 'pre'; }
   const h0 = parseHash(location.hash.replace('#', ''));
   if (h0.sp) { ui.spec = h0.sp; ui.view = h0.view; }
   render();

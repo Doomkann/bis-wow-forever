@@ -22,7 +22,10 @@ wt = {}
 for sp, slug in WTBC.items():
     f = os.path.join(WDIR, slug + '.json')
     # Le chaman garde ses listes relevées à la main (Wowhead, wowtbc.gg, ConquestCapped) : pas de relecture automatique.
-    if sp not in ('enh', 'resto', 'elem') and os.path.exists(f): wt[sp] = json.load(open(f))['result']['pageContext']['bisList']
+    if not os.path.exists(f): continue
+    bl_ = json.load(open(f))['result']['pageContext']['bisList']
+    if sp not in ('enh', 'resto', 'elem'): wt[sp] = bl_
+    elif 't1' in bl_: wt[sp] = {'t1': bl_['t1']}  # chaman : seulement la liste de raid (y), ses listes pré-raid restent à la main
 fb = json.load(open(f'{REPO}/sources/frostyboost.json'))['specs']
 # Warcraft Logs : équipement des meilleurs joueurs de chaque spé (tools/wcl_gear.js), liste « l ».
 WLF = f'{REPO}/sources/warcraftlogs.json'
@@ -31,15 +34,16 @@ wl = {sp: d for sp, d in (json.load(open(WLF))['specs'] if os.path.exists(WLF) e
 def ids_of(v): return [int(x) for x in str(v).split('/') if x.strip().isdigit()]
 need = set()
 for sp in cc.values():
-    for L in ('b', 'r'):
-        for row in sp[L]: need |= set(ids_of(row[1]))
+    for L in ('b', 'r', 'p1'):
+        for row in sp.get(L, []): need |= set(ids_of(row[1]))
     for arr in sp['o'].values(): need |= set(arr)
 for rows in fb.values():
     for r in rows:
         need |= {x['i'] for x in r['bis'] + r['alt']}
 for bl in wt.values():
-    for L in ('pre-raid', 'pre-raid-realistic'):
-        for arr in bl[L]['gear'].values(): need |= {e['id'] for e in arr}
+    for L in ('pre-raid', 'pre-raid-realistic', 't1'):
+        if L in bl:
+            for arr in bl[L]['gear'].values(): need |= {e['id'] for e in arr}
 for d in wl.values():
     for arr in list(d['f'].values()) + list(d['t'].values()): need |= {i for i, c in arr}
 need |= {int(x) for x in os.environ.get('EXTRA_IDS', '').split() if x.isdigit()}
@@ -174,13 +178,13 @@ def key_for(slot, i):
     if k == 'ranged' and it['s'] == 'Relic': return 'relic'
     return k
 
-FLAGS = set('brfl')
+FLAGS = set('brflyp')
 cc_specs = set(cc)
 for r in catalog:
     if r['s'] in wl: r.pop('lg', None)
     p = r.get('p', '')
     if not p: continue
-    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt) or (ch == 'l' and r['s'] in wl)))
+    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt and not SPEC_IS_SHAMAN(r['s'])) or (ch == 'y' and r['s'] in wt) or (ch == 'p' and r['s'] in cc_specs) or (ch == 'l' and r['s'] in wl)))
     if keep: r['p'] = keep
     else: r.pop('p', None)
 idx = {(r['s'], r['k'], r['i']): r for r in catalog}
@@ -211,13 +215,17 @@ def ensure(sp, slot, ids, txt, flag=None, pair_a_first=True, facs=None):
 for sp, d in cc.items():
     for L in ('b', 'r'):
         for slot, ids, txt in d[L]: ensure(sp, slot, ids_of(ids), txt, L)
+    # liste de raid « Phase 1 Raid BiS » (champ p1 relevé par cc_extract.js) : liste p
+    for slot, ids, txt in d.get('p1', []): ensure(sp, slot, ids_of(ids), txt, 'p')
     for slot, arr in d['o'].items():
         for i in arr: ensure(sp, slot, [i], '')
 WSLOT = {'finger 1': 'Ring 1', 'finger 2': 'Ring 2', 'trinket 1': 'Trinket 1', 'trinket 2': 'Trinket 2', 'weapon': 'Main hand', 'off hand': 'Off hand', 'ranged': 'Ranged'}
 for sp, bl in wt.items():
     # le chaman garde seulement la liste réaliste de wowtbc.gg (t) ; les autres spés ont les deux (x et t).
-    for L, flag in (('pre-raid', 'x'), ('pre-raid-realistic', 't')):
+    # t1 : liste de raid (palier 1), liste y, pour toutes les spés
+    for L, flag in (('pre-raid', 'x'), ('pre-raid-realistic', 't'), ('t1', 'y')):
         if flag == 'x' and SPEC_IS_SHAMAN(sp): continue
+        if L not in bl: continue
         for slot, arr in bl[L]['gear'].items():
             for e in arr:
                 ensure(sp, WSLOT.get(slot, slot.title()), [e['id']], '', None if e.get('alternative') else flag)
@@ -271,6 +279,14 @@ for sp, d in wl.items():
                 r['lg'] = max(r.get('lg', 0), round(100 * c / n))
                 if flag: wl_flags[sp] += 1
 print('liste Warcraft Logs', dict(wl_flags))
+# Pièces de raid sans source : rattachées au raid de leur boss (boss des raids relevés dans les données wowtbc.gg).
+RAID_BOSS = {g_['source']: C.RAID_TYPE[g_['source_type']] for g_ in gear.values() if g_.get('source_type') in C.RAID_TYPE and g_.get('source')}
+raid_fixed = 0
+for r in catalog:
+    d_ = by.get(r['i'], {}).get('d')
+    if r.get('g') in ('unk', None, 'world') and d_ and d_[0] in RAID_BOSS:
+        r['g'] = RAID_BOSS[d_[0]]; r.pop('src', None); raid_fixed += 1
+print('pièces de raid rattachées à leur raid', raid_fixed)
 # Les récompenses de la vallée d'Alterac (et autres pièces ouvertes aux deux camps) ne sont pas réservées à une faction.
 def both_sides(i, src=''):
     it = by.get(i, {}); rq = (' '.join(it.get('rq') or []) + ' ' + (src or '')).lower()
@@ -291,7 +307,7 @@ for rs in grp.values():
         if r.get('p', '') != flags: r['p'] = ''.join(ch for ch in flags); mirrored += 1
 print('miroirs alignés', mirrored)
 # les choix des listes passent devant les autres options de leur emplacement
-ORDER = 'wxtbrfl'
+ORDER = 'wxtbrflyp'
 catalog.sort(key=lambda r: (0 if r.get('p') else 1))
 classes['groups'] = C.groups
 json.dump(items, open(f'{REPO}/items.json', 'w'), ensure_ascii=False, separators=(',', ':'))
