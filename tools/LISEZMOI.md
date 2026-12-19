@@ -63,7 +63,11 @@
 
 - Cartes compactes : une ligne par bonus actif et le prochain bonus à atteindre ; « Tout lire » déplie tout (choix gardé dans `bis-sets-full`).
 
-# Thème clair
+# Guides de classe
+
+- Onglet « Guide » visible pour les classes qui en ont un (`GUIDES` dans index.html) : contenu dans `<template id="guide-tpl-<classe>">` en bas du `<main>`.
+- Chasseur (1er décembre) et paladin (19 décembre : Sacré, Protection, Vindicte, Choc sacré ; correctifs jusqu'au 15 décembre). Les cartes `data-gd-spec` encadrent la spé affichée ; les macros ont une version FR et EN (`pre data-l`).
+
 
 - Bouton soleil / lune à côté des notes de patch ; le choix est gardé dans le navigateur (`bis-theme`), sinon le site suit le réglage du système.
 - `python3 tools/light_theme.py` relit la feuille de style d'index.html et régénère, entre les repères « thème clair (généré) », une copie :root[data-theme="light"] de toutes les déclarations de couleur, de fond et de bordure (couleurs neutres inversées, couleurs vives assombries quand elles servent de texte). À relancer après chaque changement de couleurs dans le CSS.

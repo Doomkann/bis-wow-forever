@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-19-4); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-19-5); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1060,7 +1060,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-19-4); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-19-5); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1702,7 +1702,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     <button type="button" class="view" data-act="view" data-view="tal" id="view-tal">Talents <span id="tal-count"></span></button>
     <button type="button" class="view" data-act="view" data-view="ep" id="view-ep">Poids des stats</button>
     <button type="button" class="view" data-act="view" data-view="craft" id="view-craft">Artisanat <span id="craft-count"></span></button>
-    <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide du chasseur</button>
+    <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide</button>
   </nav>
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
@@ -1729,7 +1729,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
   <div id="ep-view" hidden></div>
   <div id="craft-view" hidden></div>
   <div id="guide-view" hidden></div>
-  <template id="guide-tpl">
+  <template id="guide-tpl-hunter">
 <!-- Guide du chasseur pour les nouveaux joueurs. Fragment inséré par index.html (vue « Guide »). Mis à jour le 1er décembre 2026. -->
 <p class="hint gd-lead">Un mémo pour prendre le chasseur en main dans Forever. Il rassemble plusieurs guides et les simulations publiées pour WoWSims Forever (sources en bas de page). Commencez par « Les bases », puis ouvrez la rotation de votre spé. Les macros indispensables, le classement des familiers et leur progression sont plus bas.</p>
 
@@ -2143,6 +2143,253 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     <li><a href="https://www.warcrafttavern.com/forever/guides/hunter-pet-abilities/" target="_blank" rel="noopener">Warcraft Tavern, loyauté et dressage</a>.</li>
     <li><a href="https://playhub.com/blog/wow-forever/hunter-pet-tier-list-654453" target="_blank" rel="noopener">PlayHub, classement des familles</a> et <a href="https://skycoach.gg/blog/wow-forever/articles/forever-hunter-best-pets" target="_blank" rel="noopener">Skycoach, classement des familiers</a>.</li>
     <li><a href="https://guided.news/en/guides/wow-forever-tame-train-hunter-pets-rare-beasts/" target="_blank" rel="noopener">guided.news, apprivoiser et dresser</a> (régimes, rares de Zephras).</li>
+  </ul>
+</details>
+
+  </template>
+  <template id="guide-tpl-paladin">
+<!-- Guide du paladin pour les nouveaux joueurs. Fragment inséré par index.html (vue « Guide »). Mis à jour le 19 décembre 2026. -->
+<p class="hint gd-lead">Un mémo pour prendre le paladin en main dans Forever : Sacré, Protection, Vindicte et Choc sacré. Il rassemble les guides de ConquestCapped, Warcraft Tavern, Method et Kami Labs, les annonces de Blizzard et les correctifs jusqu'au 15 décembre (sources en bas de page). Commencez par « Les bases », puis ouvrez la rotation de votre spé : sa carte est encadrée.</p>
+
+<details class="fold gd-sec" open>
+  <summary><h2>Les bases</h2></summary>
+  <div class="gd-cols">
+    <div class="card"><h3>Sceaux et Jugements</h3>
+      <p>Le cœur du paladin. Un <b>Sceau</b> actif (30 s) ajoute un effet à vos coups. <b>Jugement</b> libère l'effet du Sceau sur la cible.</p>
+      <p>Dans Forever, <b>le Jugement ne consomme plus le Sceau</b> : jugez dès que c'est prêt, sans relancer le Sceau derrière. Les effets de Jugement durent 40 s et se rafraîchissent avec vos attaques.</p>
+      <ul>
+        <li><b>Sceau d'autorité</b> : gros coups de Sacré aléatoires, pour une arme lente.</li>
+        <li><b>Sceau de piété</b> : dégâts de Sacré à chaque coup, régulier.</li>
+        <li><b>Sceau de fureur</b> (nouveau) : le Sceau du tank. Son Jugement est une <b>provocation</b> : ne le jugez jamais sur un boss si vous n'êtes pas tank.</li>
+        <li><b>Sceau du Croisé</b>, <b>de sagesse</b>, <b>de lumière</b> : on les juge pour laisser leur effet sur le boss (dégâts subis, mana, soins).</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Frappe sacrée</h3>
+      <p>Nouveau sort de base, appris au niveau 6 : un coup instantané de dégâts du Sacré, basé sur les dégâts de l'arme. Recharge 12 s (10 s avec Frappe sacrée améliorée, 6 s en Protection avec Lié par le bouclier).</p>
+      <p>Toutes les spés de dégâts et le tank l'utilisent dès qu'elle est prête.</p>
+    </div>
+    <div class="card"><h3>Bénédictions et auras</h3>
+      <p>Les Bénédictions durent <b>1 heure</b>, comme les Bénédictions supérieures (une par classe, avec un Symbole des rois). <b>Bénédiction des rois</b> est apprise de base. <b>Salut</b> n'existe plus.</p>
+      <p>Une seule aura par paladin, pour le groupe. Les auras de résistance (Feu, Givre, Ombre) touchent tout le raid à 30 m.</p>
+    </div>
+    <div class="card"><h3>Le mana</h3>
+      <p>Le paladin de mêlée vit de ses Jugements : avec <b>Jugement sanctifié</b> 3/3, chaque Jugement rend 60 % du coût du Sceau. Un Sceau coûte environ 200 mana au niveau 60.</p>
+      <p>Coupez d'abord la <b>Consécration</b> quand le mana baisse : c'est le bouton le plus cher.</p>
+      <p>Le soigneur garde la <b>Bénédiction de sagesse</b> sur lui si aucun autre paladin ne la donne.</p>
+    </div>
+  </div>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Ce que Forever change</h2></summary>
+  <ul class="gd-list">
+    <li><b>Frappe sacrée</b> et <b>Sceau de fureur</b> (le Sceau du tank) sont de nouveaux sorts de base. <b>Consécration</b> est apprise par tous au niveau 20 : elle frappe fort les 4 premiers ennemis, très peu les autres.</li>
+    <li>Le <b>Jugement ne consomme plus le Sceau</b>. Les effets de Jugement durent 40 s ; le bonus de Jugement du Croisé amélioré est de base.</li>
+    <li><b>Imposition des mains</b> : recharge de 20 min (au lieu d'1 h). <b>Bouclier divin</b> : vos dégâts sont divisés par deux tant qu'il est actif.</li>
+    <li>Plus de « seal twisting » de base : il passe par le talent de Vindicte <b>Courroux sans sceau</b> (voir Rotation).</li>
+    <li><b>Horion sacré</b> arrive plus tôt dans l'arbre Sacré, avec 10 s de recharge, ce qui permet le <b>Choc sacré</b> : une spé hybride Sacré-Vindicte qui frappe à l'arme à deux mains et au Horion.</li>
+    <li>Nouveaux talents Sacré : <b>Serment de lumière</b> (un allié protégé reçoit plus de soins), <b>Veille de la Lumière</b> (soin de groupe via le Horion), <b>Infusion de lumière</b>, <b>Précision divine</b> (toucher des sorts du Sacré).</li>
+    <li>Nouveaux talents Protection : <b>Rempart du templier</b> (absorbe 100 % de la vie pendant 8 s), <b>Jugement rapide</b> (un second Jugement), <b>Credo de fer</b>, <b>Lié par le bouclier</b>. Bénédiction du sanctuaire disparaît.</li>
+    <li>Nouveaux talents Vindicte : <b>Jugement sanctifié</b>, <b>Conduit sacré</b>, <b>Arbitre sacré</b> (la Frappe sacrée rafraîchit tous les Jugements de la cible), <b>Champion de la Lumière</b> (jusqu'à 60 % de l'Intelligence en dégâts des sorts, Marteau de courroux instantané).</li>
+    <li><b>7 décembre</b> : Fureur vertueuse +80 % de menace (au lieu de 33 %) ; Fureur vertueuse améliorée jusqu'à 12 % de dégâts subis en moins ; Sceau de fureur, son Jugement et Bouclier sacré −18 % de dégâts, mais l'absorption du Sceau de fureur passe à 100 % des dégâts. Horion sacré +20 % de soins.</li>
+    <li><b>15 décembre</b> : soins du Horion sacré doublés (base) ; Serment de lumière gratuit, jusqu'à 600 de plus pour le Horion ; Infusion de lumière dure 15 s entières ; Illumination rend 70 % du coût ; Veille de la Lumière 20 % moins chère.</li>
+  </ul>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Quelle spé choisir ?</h2></summary>
+  <div class="gd-scroll"><table class="gtab">
+    <thead><tr><th>Spé</th><th>Rôle</th><th>Difficulté</th><th>Talents en raid</th><th>Pour qui</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sacré</b></td><td>Soins</td><td>Facile</td><td>31 / 7 / 13</td><td>Le meilleur soigneur sur une cible (le tank). Très demandé, encore plus depuis les renforts du 15 décembre.</td></tr>
+      <tr><td><b>Protection</b></td><td>Tank</td><td>Moyenne</td><td>0 / 35 / 16</td><td>Un tank solide et économe, fort sur plusieurs cibles grâce à la Consécration. Pas de provocation de zone.</td></tr>
+      <tr><td><b>Vindicte</b></td><td>Dégâts en mêlée</td><td>Moyenne</td><td>12 / 8 / 31</td><td>Arme à deux mains lente et Sceaux. Le jeu demande de suivre ses coups pour le Courroux sans sceau.</td></tr>
+      <tr><td><b>Choc sacré</b></td><td>Dégâts hybrides</td><td>Moyenne</td><td>23 / 0 / 28</td><td>Arme à deux mains, Horion sacré et sorts du Sacré. Peut soigner en dépannage. Très fort en JcJ.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">Dans les logs réels (Warcraft Logs, deux dernières semaines, relevé du 19 décembre), la Vindicte est au milieu des spés de dégâts au Sommet d'Hyjal (9<sup>e</sup> sur 20 à la médiane) et plus bas à Barrow Deeps. Le paladin Sacré est encore le dernier des soigneurs à Hyjal à la médiane, mais remonte depuis le 15 décembre. Le détail est dans « Classement des spés », en haut du site.</p>
+  <p class="hint">Race : Humain ou Nain côté Alliance, Mort-vivant (nouveauté de Forever) côté Horde. L'écart entre races tient en 1 % : jouez celle qui vous plaît. Le Nain gagne 1 % de toucher en mêlée et Forme de pierre, utile au tank.</p>
+</details>
+
+<details class="fold gd-sec gd-rot">
+  <summary><h2>Rotation</h2></summary>
+  <p class="hint">Avant chaque combat : votre aura, vos Bénédictions et le Sceau de départ. Les talents donnés sont ceux de ConquestCapped pour le raid ; le site affiche votre arbre dans l'onglet Talents.</p>
+  <div class="gd-cols">
+    <div class="card" data-gd-spec="hpal"><h3>Sacré (soins)</h3>
+      <ol>
+        <li><b>Serment de lumière</b> sur le tank principal (1 h, gratuit).</li>
+        <li><b>Horion sacré</b> dès qu'il est prêt, en priorité sur le tank sous Serment.</li>
+        <li><b>Éclair lumineux</b> entre deux Horions : votre soin principal.</li>
+        <li><b>Lumière sacrée</b> quand Infusion de lumière est active (1 s plus rapide pendant 15 s après un critique de Horion ou d'Éclair), ou avant un gros coup connu.</li>
+        <li><b>Veille de la Lumière</b> avant des dégâts de groupe prévisibles, puis un Horion sur ce joueur : tout son groupe est soigné.</li>
+      </ol>
+      <p>Prenez les rangs maximum : ConquestCapped déconseille de baisser les rangs dans Forever. Annulez un soin long si la cible est déjà pleine. Gardez <b>Faveur divine</b> pour un critique garanti au bon moment.</p>
+    </div>
+    <div class="card" data-gd-spec="ppal"><h3>Protection (tank)</h3>
+      <p class="gd-note">Avant le combat : <b>Fureur vertueuse</b> (30 min, à relancer s'il reste moins de 5 min), Aura de vindicte, <b>Sceau de fureur</b>.</p>
+      <ol>
+        <li><b>Bouclier sacré</b> juste avant que le boss arrive, puis dès qu'il est prêt.</li>
+        <li><b>Jugement</b> dès qu'il est prêt (provocation de 3 s à 10 m), <b>Jugement rapide</b> si vous n'aurez pas besoin de provoquer dans la minute.</li>
+        <li><b>Frappe sacrée</b> dès qu'elle est prête : deux par Bouclier sacré.</li>
+        <li><b>Consécration</b> si le mana le permet. Sur un pack, elle passe en premier.</li>
+        <li><b>Exorcisme</b> sur les morts-vivants et les démons, <b>Marteau de courroux</b> sous 20 %.</li>
+      </ol>
+      <p>Sur un long combat, jugez d'abord le Sceau du Croisé ou de sagesse pour laisser l'effet, puis passez au Sceau de fureur. Sur du menu fretin facile, Sceau de sagesse pour le mana.</p>
+    </div>
+    <div class="card" data-gd-spec="ret"><h3>Vindicte</h3>
+      <ol>
+        <li>Avant le combat : <b>Sceau du Croisé</b>, jugé sur le boss.</li>
+        <li><b>Jugement</b> dès qu'il est prêt (le Sceau reste en place).</li>
+        <li><b>Marteau de courroux</b> sous 20 % de vie.</li>
+        <li><b>Frappe sacrée</b> dès qu'elle est prête.</li>
+        <li><b>Exorcisme</b> sur les morts-vivants et les démons.</li>
+        <li>Le changement de Sceau pour <b>Courroux sans sceau</b> (ci-dessous).</li>
+        <li><b>Consécration</b> seulement si le mana suit.</li>
+      </ol>
+      <p><b>Courroux sans sceau</b> : chaque coup qui touche garde une copie de votre Sceau (jusqu'à 3, 15 s). Le prochain coup sous un autre Sceau libère toutes les copies. Changez de Sceau <b>juste après</b> un coup, pas juste avant le suivant.</p>
+      <div class="gd-scroll"><table class="gtab"><thead><tr><th>Vitesse de l'arme</th><th>Cycle conseillé</th></tr></thead><tbody>
+        <tr><td>3,3 s ou plus lente</td><td>3 coups sous Sceau d'autorité, puis 1 sous Sceau de piété</td></tr>
+        <tr><td>2,6 à 3,2 s</td><td>2 coups sous Sceau de piété, puis Sceau d'autorité</td></tr>
+        <tr><td>plus rapide</td><td>3 coups sous Sceau de piété, puis Sceau de fureur</td></tr>
+      </tbody></table></div>
+      <p class="gd-note">Les ratés, esquives et parades ne gardent rien : le toucher passe en premier. Évitez les sorts à incantation au contact, ils relancent votre attaque.</p>
+    </div>
+    <div class="card" data-gd-spec="shock"><h3>Choc sacré</h3>
+      <p>Trois recharges de 10 s : <b>Jugement</b>, <b>Frappe sacrée</b>, <b>Horion sacré</b>. Entre elles, frappez à l'arme à deux mains.</p>
+      <ol>
+        <li>Un Sceau toujours actif : <b>Sceau de piété</b> avec une arme rapide, <b>Sceau d'autorité</b> avec une arme lente. Sur un boss, ouvrez par le Sceau du Croisé jugé.</li>
+        <li><b>Jugement</b> dès qu'il est prêt.</li>
+        <li><b>Consécration</b> à l'arrêt, si le mana est au-dessus de 20 %.</li>
+        <li><b>Frappe sacrée</b> et <b>Horion sacré</b> dès qu'ils sont prêts.</li>
+        <li><b>Marteau de courroux</b> sous 20 %, juste après un coup d'arme. <b>Exorcisme</b> sur les morts-vivants et les démons.</li>
+      </ol>
+      <p>Gardez <b>Jugement sanctifié</b> 3/3 : sans lui, vous buvez après chaque combat. Pas de Courroux sans sceau en Choc sacré, faute de points.</p>
+    </div>
+  </div>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Stats et caps</h2></summary>
+  <div class="gd-cols">
+    <div class="card" data-gd-spec="hpal"><h3>Sacré</h3><p>Soins sur l'équipement, puis Intelligence et critique (Illumination rend du mana sur chaque critique), puis mana toutes les 5 s et Esprit. Un soin ne rate pas : pas de toucher.</p></div>
+    <div class="card" data-gd-spec="ppal"><h3>Protection</h3><p>La défense d'abord : <b>440</b> pour ne plus subir de coup critique d'un boss de raid (Anticipation donne 20). Puis Endurance et puissance des sorts (la menace vient du Sacré), puis toucher jusqu'à 8 % et expertise jusqu'à 6,5 %.</p></div>
+    <div class="card" data-gd-spec="ret"><h3>Vindicte</h3><p>Toucher jusqu'à <b>8 %</b> contre un boss (Précision en donne 3 %, le Nain 1 %), expertise jusqu'à 6,5 %, puis puissance des sorts, Force et Intelligence (Champion de la Lumière), critique. Arme à deux mains lente d'abord : 3,3 s ou plus.</p></div>
+    <div class="card" data-gd-spec="shock"><h3>Choc sacré</h3><p>Dégâts des sorts, Intelligence, Force et toucher. Précision divine donne 8 % de toucher aux sorts du Sacré ; le site vise 17 % contre un boss pour les sorts.</p></div>
+  </div>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Bénédictions et utilitaires en raid</h2></summary>
+  <ul class="gd-list">
+    <li>Suivez la répartition du chef de raid. Par défaut : <b>Rois</b> pour tous, <b>Sagesse</b> pour les soigneurs et les lanceurs de sorts, <b>Puissance</b> pour guerriers, voleurs et chasseurs.</li>
+    <li><b>Bénédiction de protection</b> sur un joueur qui a pris l'aggro : le monstre retourne au tank, mais le joueur ne peut plus attaquer tant qu'elle dure.</li>
+    <li><b>Bénédiction de liberté</b> sur un joueur immobilisé, <b>Bénédiction de sacrifice</b> sur un joueur fragile qui prend beaucoup de petits coups. Remettez sa Bénédiction habituelle ensuite.</li>
+    <li><b>Épuration</b> retire poison, maladie et magie, sur le joueur sous la souris avec la macro plus bas.</li>
+    <li><b>Longanimité</b> : Bouclier divin, Protection divine, Bénédiction de protection et Rempart du templier la partagent. Un seul par minute.</li>
+    <li><b>Intervention divine</b> : seulement pour sauver un soigneur loin du combat quand le raid va mourir.</li>
+  </ul>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Les réflexes qui font la différence</h2></summary>
+  <ul class="gd-check">
+    <li><b>Jugez dès que c'est prêt</b> : le Jugement ne coûte plus votre Sceau.</li>
+    <li>Ne jugez <b>jamais le Sceau de fureur</b> sur un boss si vous n'êtes pas tank : c'est une provocation.</li>
+    <li><b>Fureur vertueuse</b> toujours active en Protection, jamais dans les autres spés.</li>
+    <li>Gardez <b>Jugement sanctifié</b> à 3/3 dans toutes les spés de mêlée : c'est votre mana.</li>
+    <li>Coupez la <b>Consécration</b> en premier quand le mana baisse, sauf sur un pack.</li>
+    <li>Changez de Sceau <b>juste après un coup</b> en Vindicte.</li>
+    <li>Gardez <b>Serment de lumière</b> sur le tank en Sacré, et rafraîchissez-le après une mort.</li>
+    <li>Relancez vos <b>Bénédictions supérieures</b> après chaque mort en raid : prévoyez des Symboles des rois.</li>
+  </ul>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Macros</h2></summary>
+  <p class="hint">Tapez <code>/macro</code>, cliquez sur « Nouvelle », choisissez l'icône point d'interrogation (elle prend celle du sort), collez le texte et glissez la macro dans vos barres. Les noms des sorts doivent être ceux de votre client : choisissez la langue ci-dessous. Si une macro ne marche pas, effacez le nom du sort et faites Maj-clic sur le sort dans votre grimoire pour l'insérer.</p>
+  <div class="gd-langbar">Langue du jeu <span class="seg"><button type="button" data-act="lang" data-lang="fr" class="gd-lang-fr">FR</button><button type="button" data-act="lang" data-lang="en" class="gd-lang-en">EN</button></span></div>
+  <h3 class="gd-h3">Pour toutes les spés</h3>
+  <div class="gd-macros">
+    <div class="macro must"><h3>Bénédiction de protection en survol</h3><p>Sauve le joueur sous votre souris sans perdre votre cible. Même modèle pour Épuration et Bénédiction de liberté : changez le nom du sort.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead] Bénédiction de protection</pre><pre data-l="en">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead] Blessing of Protection</pre></div>
+    <div class="macro must"><h3>Épuration en survol</h3><p>Retire un poison, une maladie ou un effet magique du joueur sous la souris, sinon de votre cible amie, sinon de vous.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead][@player] Épuration</pre><pre data-l="en">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead][@player] Cleanse</pre></div>
+  </div>
+  <h3 class="gd-h3">Sacré</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Éclair lumineux en survol</h3><p>Soigne le joueur sous la souris, sinon votre cible amie, sinon vous. Même modèle pour Lumière sacrée et Horion sacré.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead][@player] Éclair lumineux</pre><pre data-l="en">#showtooltip
+/cast [@mouseover,help,nodead][help,nodead][@player] Flash of Light</pre></div>
+    <div class="macro"><h3>Faveur divine et Lumière sacrée</h3><p>Lance Faveur divine si elle est prête, puis la Lumière sacrée : un critique garanti.</p>
+      <pre data-l="fr">#showtooltip Lumière sacrée
+/cast Faveur divine
+/cast [@mouseover,help,nodead][help,nodead][@player] Lumière sacrée</pre><pre data-l="en">#showtooltip Holy Light
+/cast Divine Favor
+/cast [@mouseover,help,nodead][help,nodead][@player] Holy Light</pre></div>
+    <div class="macro"><h3>Serment de lumière sur le focus</h3><p>Place le Serment sur le tank mis en focus, même si vous ciblez le boss.</p>
+      <pre data-l="fr">#showtooltip
+/cast [@focus,help,nodead][help,nodead] Serment de lumière</pre><pre data-l="en">#showtooltip
+/cast [@focus,help,nodead][help,nodead] Oath of Light</pre></div>
+  </div>
+  <h3 class="gd-h3">Protection</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Frappe sacrée avec attaque</h3><p>Relance l'attaque automatique à chaque Frappe sacrée, sans jamais la couper.</p>
+      <pre data-l="fr">#showtooltip
+/startattack
+/cast Frappe sacrée</pre><pre data-l="en">#showtooltip
+/startattack
+/cast Holy Strike</pre></div>
+    <div class="macro"><h3>Bouclier divin : poser et retirer</h3><p>Un premier appui lance le Bouclier divin, un second le retire. Pour provoquer sous la bulle puis reprendre tous vos dégâts.</p>
+      <pre data-l="fr">#showtooltip
+/cast Bouclier divin
+/cancelaura Bouclier divin</pre><pre data-l="en">#showtooltip
+/cast Divine Shield
+/cancelaura Divine Shield</pre></div>
+  </div>
+  <h3 class="gd-h3">Vindicte et Choc sacré</h3>
+  <div class="gd-macros">
+    <div class="macro"><h3>Jugement, sinon Frappe sacrée</h3><p>Lance le Jugement s'il est prêt, sinon la Frappe sacrée. Ne la mettez pas sur le bouton de vos Sceaux.</p>
+      <pre data-l="fr">#showtooltip Frappe sacrée
+/cast Jugement
+/cast Frappe sacrée</pre><pre data-l="en">#showtooltip Holy Strike
+/cast Judgement
+/cast Holy Strike</pre></div>
+    <div class="macro"><h3>Horion sacré sur un ennemi seulement</h3><p>Évite de soigner votre cible par erreur (Choc sacré).</p>
+      <pre data-l="fr">#showtooltip Horion sacré
+/cast [harm,nodead] Horion sacré</pre><pre data-l="en">#showtooltip Holy Shock
+/cast [harm,nodead] Holy Shock</pre></div>
+    <div class="macro"><h3>Horion sacré sur soi</h3><p>Vous soigne sans perdre votre cible ennemie (Choc sacré).</p>
+      <pre data-l="fr">#showtooltip Horion sacré
+/cast [@player] Horion sacré</pre><pre data-l="en">#showtooltip Holy Shock
+/cast [@player] Holy Shock</pre></div>
+  </div>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Consommables et enchantements</h2></summary>
+  <ul class="gd-list">
+    <li><b>Sacré</b> : Élixir de clerc supérieur ou Élixir magesang supérieur, ou Flacon de sagesse distillée ; Huile de mana inférieure ; Thé de sauge ; Potion de mana majeure et Rune sombre ou démoniaque. Enchantements : soins sur l'arme, le cou et les poignets, Intelligence majeure sur le torse, Esprit aux pieds, Arcanum de focalisation sur la tête et les jambes.</li>
+    <li><b>Vindicte</b> : Élixir du grizzly, Élixir des Arcanes supérieur, un élixir de puissance d'attaque (Puissance de Juju ou Eau-de-feu des Tombe-hiver), Flacon de pouvoir suprême ou de précision naturelle ; Huile de sorcier, Piment soufflecordragon. Enchantements : Croisé ou Spellblasting sur l'arme, Force supérieure aux poignets et aux mains.</li>
+    <li><b>Choc sacré</b> : Potion de Spellblasting majeure, Rune démoniaque, Piment soufflecordragon, Charge de sapeur gobelin (simulation de Kami Labs).</li>
+    <li><b>Protection</b> : visez la vie et la menace (Endurance, puissance des sorts). Lesser Arcanum of Constitution, sur la tête et les jambes, donne 50 % de vie en plus depuis le 8 décembre.</li>
+  </ul>
+  <p class="hint">Depuis le 11 décembre, les élixirs de stats de 30 min durent 1 h et les flacons de raid coûtent moins de plantes.</p>
+</details>
+
+<details class="fold gd-sec">
+  <summary><h2>Sources</h2></summary>
+  <ul class="gd-src">
+    <li><a href="https://worldofwarcraft.blizzard.com/en-us/news/24302099/" target="_blank" rel="noopener">Blizzard, plongée dans la classe paladin</a> (15 octobre) et <a href="https://www.warcrafttavern.com/forever/news/all-changes-to-paladins-in-wow-forever/" target="_blank" rel="noopener">Warcraft Tavern, tous les changements du paladin</a>.</li>
+    <li>ConquestCapped : <a href="https://conquestcapped.com/guides/wow-forever/wow-forever-holy-paladin-rotation/" target="_blank" rel="noopener">Sacré</a>, <a href="https://conquestcapped.com/guides/wow-forever/wow-forever-protection-paladin-rotation/" target="_blank" rel="noopener">Protection</a>, <a href="https://conquestcapped.com/guides/wow-forever/wow-forever-retribution-paladin-rotation/" target="_blank" rel="noopener">Vindicte</a>, <a href="https://conquestcapped.com/guides/wow-forever/shockadin-paladin-guide/" target="_blank" rel="noopener">Choc sacré</a> (rotations, talents, macros, enchantements).</li>
+    <li>Warcraft Tavern : <a href="https://www.warcrafttavern.com/forever/guides/holy-paladin/" target="_blank" rel="noopener">Sacré</a>, <a href="https://www.warcrafttavern.com/forever/guides/protection-paladin/" target="_blank" rel="noopener">Protection</a>, <a href="https://www.warcrafttavern.com/forever/guides/retribution-paladin/" target="_blank" rel="noopener">Vindicte</a>.</li>
+    <li><a href="https://www.method.gg/wow-forever/class-guides/retribution-paladin/rotation-and-playstyle" target="_blank" rel="noopener">Method, rotation de la Vindicte</a> et <a href="https://wowtbc.gg/warcraftforever/class-guides/retribution-paladin/" target="_blank" rel="noopener">wowtbc.gg, Vindicte</a> (races et consommables).</li>
+    <li><a href="https://kami-labs.fr/en/wow-forever/build-paladin-shockadin-wow-forever/" target="_blank" rel="noopener">Kami Labs, Choc sacré</a> (simulation MythicSim) et <a href="https://kami-labs.fr/wow-forever/paladin-wow-forever-sorts-et-talents-modifies/" target="_blank" rel="noopener">noms français des sorts</a>.</li>
+    <li>Correctifs de Blizzard du 7 et du 15 décembre : voir « Notes de patch » en haut du site. Classement : Warcraft Logs Forever, relevé du 19 décembre.</li>
   </ul>
 </details>
 
@@ -3901,9 +4148,9 @@ function render() {
   if (ui.view === 'tal') drawLinksLater = true;
   syncImp();
   optCache = {};
-  const hunter = SPEC_CLS[spec] === 'hunter';
-  if (ui.view === 'guide' && !hunter) { ui.view = 'gear'; setHash(); }
-  document.getElementById('view-guide').hidden = !hunter;
+  const gd = GUIDES[SPEC_CLS[spec]];
+  if (ui.view === 'guide' && !gd) { ui.view = 'gear'; setHash(); }
+  { const b = document.getElementById('view-guide'); b.hidden = !gd; if (gd) b.textContent = gd.btn; }
   document.getElementById('guide-view').hidden = ui.view !== 'guide';
   if (ui.view === 'guide') guideRender(spec); else document.getElementById('guide-view').innerHTML = '';
   if (ui.view === 'rank') { ui.view = 'gear'; setHash(); setTimeout(rankOpen, 0); }
@@ -4444,13 +4691,16 @@ function charHtmlAll(spec) {
   </section>`;
 }
 const VIEW_SUF = { gear: '', tal: '-talents', ep: '-poids', craft: '-artisanat', rank: '-classement', guide: '-guide' };
-/* ---------- guide du chasseur (contenu dans <template id="guide-tpl">, en bas du <main>) ---------- */
-let GUIDE_HTML = null;
+/* ---------- guides de classe (contenu dans <template id="guide-tpl-<classe>">, en bas du <main>) ---------- */
+const GUIDES = { hunter: { btn: 'Guide du chasseur', title: 'Guide du chasseur pour bien débuter' }, paladin: { btn: 'Guide du paladin', title: 'Guide du paladin pour bien débuter' } };
+const GUIDE_HTML = {};
 function guideRender(spec) {
-  const box = document.getElementById('guide-view');
-  if (GUIDE_HTML == null) { const t = document.getElementById('guide-tpl'); GUIDE_HTML = t ? t.innerHTML : '<p class="hint">Guide introuvable : rechargez la page (Ctrl + F5).</p>'; }
+  const box = document.getElementById('guide-view'), cls = SPEC_CLS[spec], gd = GUIDES[cls];
+  if (GUIDE_HTML[cls] == null) { const t = document.getElementById('guide-tpl-' + cls); GUIDE_HTML[cls] = t ? t.innerHTML : '<p class="hint">Guide introuvable : rechargez la page (Ctrl + F5).</p>'; }
+  if (box.dataset.cls !== cls) box.innerHTML = '';
+  box.dataset.cls = cls;
   const opened = [...box.querySelectorAll('details.gd-sec')].map(d => d.open), y = box.firstElementChild ? scrollY : null;
-  box.innerHTML = `<section class="block guidev"><h2 class="eph">Guide du chasseur pour bien débuter</h2>${GUIDE_HTML}</section>`;
+  box.innerHTML = `<section class="block guidev"><h2 class="eph">${gd.title}</h2>${GUIDE_HTML[cls]}</section>`;
   box.classList.toggle('en', state.lang === 'en');
   box.querySelectorAll('details.gd-sec').forEach((d, i) => { if (opened.length) d.open = opened[i]; });
   { const secs = [...box.querySelectorAll('details.gd-sec')], nav = document.createElement('nav'); nav.className = 'gd-toc'; nav.setAttribute('aria-label', 'Sommaire du guide');
@@ -4958,7 +5208,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-19-4';
+const BUILD = '2026-12-19-5';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
