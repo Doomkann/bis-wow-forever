@@ -57,3 +57,8 @@
 - Listes du palier Raid : wowtbc.gg « T1 » (lettre y, relue par merge_sources.py pour toutes les spés, chaman compris), ConquestCapped « Phase 1 Raid BiS » (lettre p, champ p1 de sources/conquestcapped.json relevé par cc_extract.js), Warcraft Logs (l, dans les deux paliers), consensus K (y et p) et calcul selon les poids C.
 - Une pièce est « de raid » si son groupe est hyjal, barrow ou ony (source wowtbc.gg ou boss du raid). Le calcul selon les poids du palier pré-raid (c) les écarte ; celui du palier raid (C) prend tout.
 - Changer de palier applique la liste par défaut du palier (k en pré-raid, K ou y en raid), sauf si la liste visée a été modifiée sans être sauvegardée : le menu s'ouvre alors sans rien écraser.
+
+# Habillage Forever
+
+- Bloc « Habillage Forever » à la fin de la feuille de style (avant le thème clair généré) : fonds sarcelle de vieille carte, cadres bronze, titres en Cinzel (Google Fonts), onglets actifs en ruban turquoise ou plaque bronze. Aucun logo ni visuel de Blizzard.
+- Toutes les surfaces passent par des variables (--pl-a, --tile, --doll-a, --top-a…) ; le thème clair « parchemin » les redéfinit à la main dans le bloc `:root[data-theme="light"]` qui suit le bloc généré. Après un changement de couleur, relancer `python3 tools/light_theme.py`.
