@@ -57,7 +57,7 @@
 # Nom et feu follet
 
 - Le site s'appelle « Compagnon Forever » depuis le 19 décembre (titre, onglet, README).
-- Le feu follet qui tourne autour du titre est un dessin original en CSS (`.wisp`, script en fin de page) ; il s'arrête hors écran et reste immobile si le système demande moins d'animations.
+- Le feu follet qui tourne autour du titre est un dessin original : flamme bleutée, flammèches et étincelles dessinées sur deux canvas (`.wisp-cv`, derrière et devant le titre ; script en fin de page). Il s'arrête hors écran ou onglet caché et reste immobile si le système demande moins d'animations.
 
 # Bonus de set
 

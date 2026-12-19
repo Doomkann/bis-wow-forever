@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-19-2); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-19-3); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -801,16 +801,12 @@ button.rk-name:hover b { text-decoration: underline; }
 .rk-notes p { margin: 0 0 6px; }
 .rk-notes a { color: var(--gold); }
 @media (max-width: 640px) { .rk-row { grid-template-columns: 24px minmax(0, 1fr) 46px; } .rk-bar { grid-column: 2 / 4; grid-row: 2; }  }
-/* Feu follet : petite lueur qui tourne autour du titre (dessin original, en CSS) */
-.title-wrap { position: relative; display: inline-block; --wisp-core: #ffffff; --wisp-a: rgb(201 246 255 / .95); --wisp-b: rgb(86 205 238 / .55); --wisp-glow: rgb(80 200 235 / .45); --wisp-far: rgb(60 170 220 / .18); }
+/* Feu follet : flamme bleutée qui tourne autour du titre (dessin original, sur deux canvas : derrière et devant le texte) */
+.title-wrap { position: relative; display: inline-block; }
 .title-wrap h1 { position: relative; z-index: 1; }
-.wisp, .wisp-t { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 50%; will-change: transform, opacity; opacity: 0; }
-.wisp { width: 14px; height: 14px; }
-.wisp i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--wisp-core) 0 22%, var(--wisp-a) 36%, var(--wisp-b) 56%, transparent 72%);
-  box-shadow: 0 0 12px 5px var(--wisp-glow), 0 0 30px 12px var(--wisp-far); animation: wisp-flicker 1.7s ease-in-out infinite alternate; }
-.wisp-t { width: 7px; height: 7px; background: radial-gradient(circle, var(--wisp-a) 0 26%, var(--wisp-b) 52%, transparent 72%); }
-@keyframes wisp-flicker { 0% { transform: scale(.9); filter: brightness(1); } 45% { transform: scale(1.08); filter: brightness(1.25); } 100% { transform: scale(.96); filter: brightness(1.05); } }
-@media (prefers-reduced-motion: reduce) { .wisp i { animation: none; } }
+.wisp-cv { position: absolute; pointer-events: none; }
+.wisp-cv.back { z-index: 0; }
+.wisp-cv.front { z-index: 2; }
 /* phases de BiS : sélecteur compact */
 .tierbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 14px; }
 .tierlbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
@@ -1064,7 +1060,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-19-2); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-19-3); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1473,17 +1469,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .rk-few { color: var(--warn); }
 :root[data-theme="light"] .rk-notes { color: var(--muted); }
 :root[data-theme="light"] .rk-notes a { color: var(--gold); }
-:root[data-theme="light"] .title-wrap { --wisp-core: #000000; }
-:root[data-theme="light"] .title-wrap { --wisp-a: rgb(201 246 255 / 0.95); }
-:root[data-theme="light"] .title-wrap { --wisp-b: rgb(86 205 238 / 0.55); }
-:root[data-theme="light"] .title-wrap { --wisp-glow: rgb(80 200 235 / 0.45); }
-:root[data-theme="light"] .title-wrap { --wisp-far: rgb(60 170 220 / 0.18); }
-:root[data-theme="light"] .wisp { border-radius: 50%; }
-:root[data-theme="light"] .wisp-t { border-radius: 50%; }
-:root[data-theme="light"] .wisp i { border-radius: 50%; }
-:root[data-theme="light"] .wisp i { background: radial-gradient(circle, var(--wisp-core) 0 22%, var(--wisp-a) 36%, var(--wisp-b) 56%, transparent 72%); }
-:root[data-theme="light"] .wisp i { box-shadow: 0 0 12px 5px var(--wisp-glow), 0 0 30px 12px var(--wisp-far); }
-:root[data-theme="light"] .wisp-t { background: radial-gradient(circle, var(--wisp-a) 0 26%, var(--wisp-b) 52%, transparent 72%); }
 :root[data-theme="light"] .tierlbl { color: var(--muted); }
 :root[data-theme="light"] .tierseg { border: 1px solid var(--gold); }
 :root[data-theme="light"] .tierseg { border-radius: 6px; }
@@ -1671,7 +1656,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="light"] .tip { --muted: #8b909b; --green: #1eff00; --q2: #1eff00; --q3: #3d8cff; --q4: #b55cff; --ink: #eceef2; --gold: #f2b544; color-scheme: dark; }
 :root[data-theme="light"] .btn.primary, :root[data-theme="light"] .btn.primary:hover { color: #fff; }
-:root[data-theme="light"] .title-wrap { --wisp-core: #ffffff; --wisp-a: rgb(190 242 252 / .95); --wisp-b: rgb(24 150 190 / .6); --wisp-glow: rgb(20 140 185 / .5); --wisp-far: rgb(20 120 170 / .22); }
 :root[data-theme="light"] .tip .tag, :root[data-theme="light"] .tip .cite { color: #c9d3e0; border-color: #3c4250; background: transparent; }
 :root[data-theme="light"] .tip .tag.bis { color: var(--accent); border-color: var(--accent); }
 :root[data-theme="light"] {
@@ -1701,7 +1685,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="headrow"><div class="headtxt"><div class="title-wrap"><h1>Compagnon Forever</h1><span class="wisp" aria-hidden="true"><i></i></span></div>
+    <div class="headrow"><div class="headtxt"><div class="title-wrap"><canvas class="wisp-cv back" aria-hidden="true"></canvas><h1>Compagnon Forever</h1><canvas class="wisp-cv front" aria-hidden="true"></canvas></div>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin, prêtre, démoniste et mage. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
     <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
@@ -4974,7 +4958,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-19-2';
+const BUILD = '2026-12-19-3';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -5015,42 +4999,88 @@ start();
 
 })();
 
-// Feu follet autour du titre : une ellipse autour du texte, avec une petite traîne ; il passe derrière le titre sur la moitié haute.
+// Feu follet autour du titre : une flamme bleutée qui suit une ellipse autour du texte et sème des flammèches et des étincelles.
+// Deux canvas : les particules nées sur la moitié haute de l'orbite passent derrière le titre.
 (function () {
   const wrap = document.querySelector('.title-wrap'); if (!wrap) return;
-  const h1 = wrap.querySelector('h1'), orb = wrap.querySelector('.wisp'), N = 7, LAG = 3;
-  const trail = Array.from({ length: N }, () => { const s = document.createElement('span'); s.className = 'wisp-t'; s.setAttribute('aria-hidden', 'true'); wrap.appendChild(s); return s; });
+  const h1 = wrap.querySelector('h1'), cvB = wrap.querySelector('.wisp-cv.back'), cvF = wrap.querySelector('.wisp-cv.front');
+  if (!cvB || !cvF || !cvB.getContext) return;
+  const cB = cvB.getContext('2d'), cF = cvF.getContext('2d'), M = 60, MAX = 420;
   const reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  let box = null, on = true, raf = 0; const hist = [];
+  const PAL = {
+    dark: { stops: [[235, 252, 255], [120, 230, 255], [40, 185, 235], [30, 120, 220], [70, 60, 200]], op: 'lighter', glow: [70, 200, 240], pa: 0.42 },
+    light: { stops: [[255, 255, 255], [120, 220, 245], [25, 160, 205], [10, 105, 160], [40, 60, 150]], op: 'source-over', glow: [20, 150, 195], pa: 0.8 } };
+  let box = null, W = 0, H = 0, dpr = 1, on = true, raf = 0, last = 0, acc = 0; const parts = [];
   function measure() {
     const r = document.createRange(); r.selectNodeContents(h1);
     const t = r.getBoundingClientRect(), w = wrap.getBoundingClientRect(); if (!t.width) return;
-    const pad = Math.min(18, Math.max(6, t.left - 4));
-    box = { cx: t.left - w.left + t.width / 2, cy: t.top - w.top + t.height / 2, rx: t.width / 2 + pad, ry: t.height / 2 + 9 };
+    const pad = Math.min(20, Math.max(8, t.left - 4));
+    W = Math.ceil(Math.min(w.width + 2 * M, document.documentElement.clientWidth - w.left + M)); H = Math.ceil(w.height + 2 * M); dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const c of [cvB, cvF]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.left = -M + 'px'; c.style.top = -M + 'px'; }
+    box = { cx: M + t.left - w.left + t.width / 2, cy: M + t.top - w.top + t.height / 2, rx: t.width / 2 + pad, ry: t.height / 2 + 10 };
   }
-  function pos(ms) {
-    const a = ms * 2 * Math.PI / 9500;
-    return { x: box.cx + box.rx * Math.cos(a) + 5 * Math.sin(a * 3.1), y: box.cy + box.ry * Math.sin(a) + 4 * Math.sin(a * 2.3 + 1), z: Math.sin(a) };
+  const orbit = ms => { const a = ms * 2 * Math.PI / 12500;
+    return { x: box.cx + box.rx * Math.cos(a) + 5 * Math.sin(a * 3.1), y: box.cy + box.ry * Math.sin(a) + 4 * Math.sin(a * 2.3 + 1), z: Math.sin(a) }; };
+  const mix = (st, t) => { const f = Math.min(st.length - 1.001, t * (st.length - 1)), i = Math.floor(f), k = f - i, a = st[i], b = st[i + 1];
+    return [0, 1, 2].map(j => Math.round(a[j] + (b[j] - a[j]) * k)); };
+  function spawn(p, vx, vy, n) {
+    for (let i = 0; i < n && parts.length < MAX; i++) {
+      const spark = Math.random() < 0.12, ang = Math.random() * Math.PI * 2, sp = spark ? 30 + Math.random() * 50 : 6 + Math.random() * 16;
+      parts.push({ x: p.x + (Math.random() - .5) * 6, y: p.y + (Math.random() - .5) * 5, z: p.z,
+        vx: -vx * 0.15 + Math.cos(ang) * sp, vy: -vy * 0.15 + Math.sin(ang) * sp * 0.5 - (spark ? 35 : 55 + Math.random() * 45),
+        life: 0, max: spark ? 0.9 + Math.random() * 0.9 : 0.35 + Math.random() * 0.45, r: spark ? 1 + Math.random() * 0.9 : 3 + Math.random() * 3.5, spark, seed: Math.random() * 6.28 });
+    }
   }
-  function place(el, p, k) {
-    const front = p.z > -0.15, sc = (0.78 + 0.22 * (p.z + 1) / 2) * (0.45 + 0.55 * k);
-    el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-    el.style.zIndex = front ? 2 : 0; el.style.opacity = (k * (front ? 1 : 0.6)).toFixed(2);
+  function flame(ctx, p, ms, P) {
+    const g = P.glow, fl = 0.85 + 0.15 * Math.sin(ms / 70) * Math.sin(ms / 113 + 1);
+    let gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 30 * fl);
+    gr.addColorStop(0, `rgba(${g},.55)`); gr.addColorStop(.4, `rgba(${g},.18)`); gr.addColorStop(1, `rgba(${g},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, 30 * fl, 0, 7); ctx.fill();
+    for (let k = 0; k < 3; k++) {  // trois langues de flamme qui dansent vers le haut
+      const h = (22 + 9 * Math.sin(ms / (90 + k * 37) + k * 2) - k * 4) * fl, w = 7.5 - k * 1.5, dx = (k - 1) * 2.6 + Math.sin(ms / 130 + k) * 1.5, top = p.y - h;
+      gr = ctx.createLinearGradient(0, p.y + 4, 0, top);
+      const c1 = mix(P.stops, .15 + k * .12), c2 = mix(P.stops, .7);
+      gr.addColorStop(0, `rgba(${c1},.9)`); gr.addColorStop(.55, `rgba(${c2},.5)`); gr.addColorStop(1, `rgba(${c2},0)`);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(p.x - w + dx * .3, p.y + 2);
+      ctx.bezierCurveTo(p.x - w, p.y - h * .45, p.x + dx - w * .3, p.y - h * .7, p.x + dx * 1.6, top);
+      ctx.bezierCurveTo(p.x + dx + w * .3, p.y - h * .7, p.x + w, p.y - h * .45, p.x + w + dx * .3, p.y + 2);
+      ctx.quadraticCurveTo(p.x, p.y + 7, p.x - w + dx * .3, p.y + 2); ctx.fill();
+    }
+    gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 7);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, `rgba(${mix(P.stops, .25)},.95)`); gr.addColorStop(1, `rgba(${mix(P.stops, .6)},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill();
   }
+  let prev = null;
   function step(ms) {
     raf = 0; if (!on || !box) return;
-    if (reduce.matches) { place(orb, { x: box.cx + box.rx, y: box.cy - box.ry * 0.6, z: 1 }, 1); trail.forEach(s => { s.style.opacity = 0; }); return; }
-    const p = pos(ms); place(orb, p, 1);
-    hist.unshift(p); if (hist.length > N * LAG + 1) hist.length = N * LAG + 1;
-    trail.forEach((s, i) => { const q = hist[(i + 1) * LAG]; if (q) place(s, q, 0.75 * (1 - (i + 1) / (N + 1))); });
+    const P = PAL[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
+    const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0.016; last = ms;
+    for (const c of [cB, cF]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.globalCompositeOperation = P.op; }
+    if (reduce.matches) { flame(cF, { x: box.cx + box.rx, y: box.cy - box.ry * 0.5, z: 1 }, 0, P); return; }
+    const p = orbit(ms), vx = prev ? (p.x - prev.x) / dt : 0, vy = prev ? (p.y - prev.y) / dt : 0; prev = p;
+    acc += dt * 300; const n = Math.floor(acc); acc -= n; spawn(p, vx, vy, n);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i]; q.life += dt; const t = q.life / q.max;
+      if (t >= 1) { parts.splice(i, 1); continue; }
+      q.vx += Math.sin(ms / 140 + q.seed) * 70 * dt; q.vy -= (q.spark ? 12 : 60) * dt; q.vx *= 0.985;
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      const ctx = q.z > -0.15 ? cF : cB, c = mix(P.stops, q.spark ? 0.1 + t * .5 : 0.25 + t * .75);
+      const al = (q.spark ? (0.6 + 0.4 * Math.sin(ms / 40 + q.seed)) : 1) * Math.pow(1 - t, 1.4) * (q.z > -0.15 ? 1 : 0.6) * (q.spark ? 1 : P.pa), r = q.r * (q.spark ? 1 : 1 - t * 0.6);
+      if (q.spark) { ctx.fillStyle = `rgba(${c},${al.toFixed(3)})`; ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2); }
+      else { const gr = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 2.2); gr.addColorStop(0, `rgba(${c},${(al * .9).toFixed(3)})`); gr.addColorStop(1, `rgba(${c},0)`);
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.2, 0, 7); ctx.fill(); }
+    }
+    cB.globalAlpha = 0.6; if (p.z <= -0.15) flame(cB, p, ms, P); cB.globalAlpha = 1;
+    if (p.z > -0.15) flame(cF, p, ms, P);
     raf = requestAnimationFrame(step);
   }
-  const go = () => { if (!raf && on) raf = requestAnimationFrame(step); };
+  const go = () => { if (!raf && on) { last = 0; prev = null; raf = requestAnimationFrame(step); } };
   measure(); go();
   addEventListener('resize', () => { measure(); go(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); go(); });
   if (reduce.addEventListener) reduce.addEventListener('change', go);
   if ('IntersectionObserver' in window) new IntersectionObserver(e => { on = e[0].isIntersecting; go(); }).observe(wrap);
+  document.addEventListener('visibilitychange', () => { on = !document.hidden; go(); });
 })();
 </script>
 <dialog id="patch-dlg" class="patchdlg" aria-labelledby="patch-h"></dialog>
