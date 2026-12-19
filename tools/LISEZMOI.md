@@ -46,7 +46,7 @@
 
 # Mage (ajouté le 19 décembre)
 
-- Spés arc, fire, frost ; sources : wowtbc.gg (pré-raid et phase 1), ConquestCapped, Frostyboost et Warcraft Logs (pas de liste Wowhead).
+- Spés arc, fire, frost ; sources : wowtbc.gg (pré-raid et phase 1), Frostyboost et Warcraft Logs (relevé du 19 décembre) ; ConquestCapped à relever (pas de liste Wowhead).
 - Talents : `python3 tools/mage_talents.py` (53 talents, via `tools/class_talents.py`, commun au démoniste) refait `talents-mage.webp`.
 - T0 : Tenue de parade de magistère (tools/class_extras.py). Stats de base du mage (CLS_BASE) estimées d'après Classic.
 
