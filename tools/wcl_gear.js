@@ -15,7 +15,8 @@
     hpal: ['Paladin', 'Holy', 'hps'], ppal: ['Paladin', 'Protection', 'dps'], ret: ['Paladin', 'Retribution', 'dps'],
     disc: ['Priest', 'Discipline', 'hps'], hpri: ['Priest', 'Holy', 'hps'], spri: ['Priest', 'Shadow', 'dps'],
     enh: ['Shaman', 'Enhancement', 'dps'], elem: ['Shaman', 'Elemental', 'dps'], resto: ['Shaman', 'Restoration', 'hps'],
-    aff: ['Warlock', 'Affliction', 'dps'], demo: ['Warlock', 'Demonology', 'dps'], destro: ['Warlock', 'Destruction', 'dps'] };
+    aff: ['Warlock', 'Affliction', 'dps'], demo: ['Warlock', 'Demonology', 'dps'], destro: ['Warlock', 'Destruction', 'dps'],
+    arc: ['Mage', 'Arcane', 'dps'], fire: ['Mage', 'Fire', 'dps'], frost: ['Mage', 'Frost', 'dps'] };
   const only = (window.WCL_ONLY || Object.keys(S));
   const out = {};
   for (const sp of only) {

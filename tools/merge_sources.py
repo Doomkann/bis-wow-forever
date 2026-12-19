@@ -16,7 +16,8 @@ WTBC = {'enh': 'enhancement-shaman', 'resto': 'restoration-shaman', 'elem': 'ele
         'rdru': 'restoration-druid', 'bm': 'beast-mastery-hunter', 'mm': 'marksmanship-hunter', 'sv': 'survival-hunter',
         'hpal': 'holy-paladin', 'ppal': 'protection-paladin', 'ret': 'retribution-paladin', 'shock': 'shockadin-paladin',
         'disc': 'discipline-priest', 'hpri': 'holy-priest', 'spri': 'shadow-priest',
-        'aff': 'affliction-warlock', 'demo': 'demonology-warlock', 'destro': 'destruction-warlock'}
+        'aff': 'affliction-warlock', 'demo': 'demonology-warlock', 'destro': 'destruction-warlock',
+        'arc': 'arcane-mage', 'fire': 'fire-mage', 'frost': 'frost-mage'}
 WDIR = os.environ.get('WTBC_DIR', '/tmp/wtbc')
 wt = {}
 for sp, slug in WTBC.items():

@@ -15,7 +15,7 @@
 
 # Notes de patch
 
-- `patchnotes.json` : `updated` (date de relecture) et `entries`, la plus récente en premier. Chaque entrée : `d` (AAAA-MM-JJ), `t` (titre), `src` (liste de [nom, url]), `site` (facultatif : ce qui a changé sur le site), `b` (liste de [classe, texte] ; classe = shaman, warrior, rogue, druid, hunter, paladin, priest, warlock ou all).
+- `patchnotes.json` : `updated` (date de relecture) et `entries`, la plus récente en premier. Chaque entrée : `d` (AAAA-MM-JJ), `t` (titre), `src` (liste de [nom, url]), `site` (facultatif : ce qui a changé sur le site), `b` (liste de [classe, texte] ; classe = shaman, warrior, rogue, druid, hunter, paladin, priest, warlock, mage ou all).
 - Sources : l'article de correctifs WoW Forever de Blizzard (news.blizzard.com, mis à jour en continu) et le résumé de ConquestCapped (conquestcapped.com/guides/wow-forever/wow-forever-patch-notes/).
 - Le site affiche le bouton « Notes de patch » sous le titre, avec « nouveau » tant que le visiteur n'a pas ouvert la dernière entrée.
 - Consigne de Doomkann (12 décembre) : à chaque lancement, quelle que soit la tâche, faire d'abord un petit check des notes de patch (date de entries[0] contre l'article de correctifs Blizzard) et les ajouter s'il y en a de nouvelles.
@@ -36,7 +36,6 @@
 - `sources/warcraftlogs.json` : équipement des 10 meilleurs joueurs de chaque boss (Sommet d'Hyjal, Barrow Deeps, Onyxia), pour chaque spé ; un joueur compte une fois par spé. Relevé par `tools/wcl_gear.js`, à exécuter dans un onglet ouvert sur forever.warcraftlogs.com ; remplacer le champ `specs` par le résultat et mettre `read` à la date du jour.
 - `merge_sources.py` classe chaque pièce d'après son type (les pièces manquantes décalent les positions) et coche « l » sur la pièce la plus portée de chaque emplacement (deux pour les anneaux et les bijoux) ; les autres pièces portées par au moins 2 joueurs deviennent des options. `lg` = part des meilleurs joueurs qui portent la pièce (étiquette « Logs : x % des meilleurs »).
 - Les tanks sont classés par Warcraft Logs sur leurs dégâts : leur liste reflète les tanks qui font le plus de dégâts. Le Choc sacré n'existe pas dans les logs (pas de liste l).
-- Le script relève aussi les démonistes (aff, demo, destro), ignorés tant que la classe n'est pas sur le site.
 
 # Démoniste (ajouté le 11 décembre)
 
@@ -44,6 +43,25 @@
 - Talents : `python3 tools/warlock_talents.py` traduit les 52 talents de Forever (calculateur wowtbc.gg) et refait `talents-warlock.webp`.
 - T0 : Grande tenue de Brume-funeste (tools/class_extras.py) ; les enchantements ne sont relus que pour le démoniste, ceux des autres spés ont été annotés à la main.
 - Stats de base du démoniste (CLS_BASE) estimées d'après Classic.
+
+# Mage (ajouté le 19 décembre)
+
+- Spés arc, fire, frost ; sources : wowtbc.gg (pré-raid et phase 1), ConquestCapped, Frostyboost et Warcraft Logs (pas de liste Wowhead).
+- Talents : `python3 tools/mage_talents.py` (53 talents, via `tools/class_talents.py`, commun au démoniste) refait `talents-mage.webp`.
+- T0 : Tenue de parade de magistère (tools/class_extras.py). Stats de base du mage (CLS_BASE) estimées d'après Classic.
+
+# Phases de BiS
+
+- Le sélecteur au-dessus de la feuille propose Pré-raid, Phase 1 (Sommet d'Hyjal, Barrow Deeps, Onyxia) et Phase 2 (désactivé, « bientôt »). En interne, la phase 1 garde la clé `raid` (localStorage `bis-paliers`, listes y, p, K, C).
+
+# Nom et feu follet
+
+- Le site s'appelle « Compagnon Forever » depuis le 19 décembre (titre, onglet, README).
+- Le feu follet qui tourne autour du titre est un dessin original en CSS (`.wisp`, script en fin de page) ; il s'arrête hors écran et reste immobile si le système demande moins d'animations.
+
+# Bonus de set
+
+- Cartes compactes : une ligne par bonus actif et le prochain bonus à atteindre ; « Tout lire » déplie tout (choix gardé dans `bis-sets-full`).
 
 # Thème clair
 

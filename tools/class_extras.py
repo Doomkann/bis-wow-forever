@@ -8,6 +8,7 @@ items = {x['i']: x for x in json.load(open(f'{REPO}/items.json'))}
 classes = json.load(open(f'{REPO}/classes.json'))
 T0 = {
   'priest': {'name': 'Vestments of the Devout', 'nf': 'Habits de dévotion', 'ids': {'head': 16693, 'shoulder': 16695, 'chest': 16690, 'wrist': 16697, 'hands': 16692, 'waist': 16696, 'legs': 16694, 'feet': 16691}},
+  'mage': {'name': "Magister's Regalia", 'nf': 'Tenue de magistère', 'ids': {'head': 16686, 'shoulder': 16689, 'chest': 16688, 'wrist': 16683, 'hands': 16684, 'waist': 16685, 'legs': 16687, 'feet': 16682}},
   'warlock': {'name': 'Dreadmist Raiment', 'nf': 'Grande tenue de Brume-funeste', 'ids': {'head': 16698, 'shoulder': 16701, 'chest': 16700, 'wrist': 16703, 'hands': 16705, 'waist': 16702, 'legs': 16699, 'feet': 16704}},
   'paladin': {'name': 'Lightforge Armor', 'nf': 'Armure de Forgelumière', 'ids': {'head': 16727, 'shoulder': 16729, 'chest': 16726, 'wrist': 16722, 'hands': 16724, 'waist': 16723, 'legs': 16728, 'feet': 16725}},
 }
@@ -69,7 +70,7 @@ for sid, s in found.items():
     else: classes['sets'].append({'id': sid, 'n': s['n'], 'nf': s.get('nf') or s['n'], 'ids': ids, 'b': s['b']}); added += 1
 SLOT_EN = {'head': 'head', 'neck': 'neck', 'back': 'back', 'chest': 'chest', 'wrist': 'wrist', 'hands': 'hands', 'legs': 'legs', 'feet': 'feet', 'weapon': 'weapon', 'off hand': 'offhand', 'shoulder': 'shoulder', 'ranged': 'ranged'}
 # Enchantements relus seulement pour la dernière classe ajoutée : ceux des autres spés ont été annotés à la main.
-NEW = {'aff': 'affliction-warlock', 'demo': 'demonology-warlock', 'destro': 'destruction-warlock'}
+NEW = {'arc': 'arcane-mage', 'fire': 'fire-mage', 'frost': 'frost-mage'}
 for sp, slug in NEW.items():
     f = f'{WDIR}/{slug}.json'
     if os.path.exists(f):

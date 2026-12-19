@@ -1,4 +1,4 @@
-# BiS WoW Forever
+# Compagnon Forever
 
 Planificateur de BiS pour WoW Forever : chaman, guerrier, voleur, druide, chasseur, paladin et prêtre (toutes les spés), talents, poids des stats, import depuis le jeu avec l'addon BisChamanExport.
 

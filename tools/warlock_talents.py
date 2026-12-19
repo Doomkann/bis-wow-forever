@@ -1,13 +1,9 @@
-"""Talents du démoniste (WoW Forever) en français, d'après le calculateur de wowtbc.gg, et planche d'icônes talents-warlock.webp.
-Usage : python3 tools/warlock_talents.py [page-data.json]
+"""Talents du démoniste (WoW Forever) en français : python3 tools/warlock_talents.py [page-data.json]
 (page : https://wowtbc.gg/page-data/warcraftforever/talent-calculator/warlock/page-data.json)
 Chaque modèle reprend les nombres du texte anglais dans l'ordre : {0}, {1}, ... ; un talent à un rang garde son texte tel quel."""
-import json, re, os, sys, urllib.request
-from PIL import Image
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/wtbc_tal_warlock.json'
-data = json.load(open(SRC))['result']['pageContext']['talentData']
-
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from class_talents import build
 FR = {
   1: ('Connexion améliorée', "Augmente de {0} % le mana rendu par votre sort Connexion."),
   2: ('Suppression', "Augmente de {0} % vos chances de toucher et réduit de {1} % toute la menace que vous générez."),
@@ -62,42 +58,5 @@ FR = {
   51: ('Ombre et flammes', "Toucher un ennemi avec Conflagration augmente de {0} % tous vos dégâts d'Ombre pendant {1} s, et le toucher avec Brûlure de l'ombre augmente de {2} % tous vos dégâts de Feu pendant {3} s. De plus, Conflagration a {4} % de chances de ne pas consumer l'Immolation, et Brûlure de l'ombre {5} % de chances de vous rendre aussitôt un fragment d'âme."),
   52: ('Incinérer', "Inflige 97 points de dégâts de Feu à la cible, et 25 % de plus si elle est affectée par votre Immolation. Incantation 2,5 s, 30 m, 205 points de mana."),
 }
-TREES = {'Affliction': 0, 'Demonology': 1, 'Destruction': 2}
-NUM = re.compile(r'\d+(?:\.\d+)?')
-fr_num = lambda s: s.replace('.', ',')
-out, icons = [], []
-for x in data:
-    i = int(x['id']); name, tpl = FR[i]
-    ranks = int(x['total_ranks'])
-    if 'value' in x and ranks > 1:
-        ds = []
-        for v in x['value']:
-            nums = [fr_num(n) for n in NUM.findall(v)]
-            need = len(set(re.findall(r'\{(\d+)\}', tpl)))
-            assert need == len(nums), (i, need, nums)
-            ds.append(tpl.format(*nums))
-    elif 'value' in x:
-        nums = [fr_num(n) for n in NUM.findall(x['value'][0])]
-        ds = [tpl.format(*nums) if '{' in tpl else tpl]
-    else:
-        ds = [tpl]
-    r = {'t': TREES[x['tree']], 'r': int(x['row'][1:]) - 1, 'c': int(x['column'][1:]) - 1, 'm': ranks, 'id': i, 'n': name, 'd1': ds[0], 'dm': ds[-1], 'ds': ds, 'ic': len(icons)}
-    if x.get('pre_req'): r['req'] = int(x['pre_req'])
-    if i == 2: r['hit'] = [float(k) for k in range(1, ranks + 1)]  # Suppression : +1 % de toucher par rang
-    icons.append(x['icon']); out.append(r)
-# icônes des arbres, à la suite des talents
-tree_icons = ['spell_shadow_deathcoil', 'spell_shadow_metamorphosis', 'spell_shadow_rainoffire']
-first_tree_icon = len(icons); icons += tree_icons
-CACHE = os.environ.get('ICON_CACHE', '/tmp/icons'); os.makedirs(CACHE, exist_ok=True)
-COLS, CELL = 10, 32
-sheet = Image.new('RGB', (COLS * CELL, ((len(icons) + COLS - 1) // COLS) * CELL), (11, 14, 19))
-for k, n in enumerate(icons):
-    fn = f'{CACHE}/{n}.jpg'
-    if not (os.path.exists(fn) and os.path.getsize(fn) > 200):
-        open(fn, 'wb').write(urllib.request.urlopen(urllib.request.Request(f'https://wow.zamimg.com/images/wow/icons/medium/{n}.jpg', headers={'User-Agent': 'Mozilla/5.0'}), timeout=25).read())
-    sheet.paste(Image.open(fn).convert('RGB').resize((CELL, CELL), Image.LANCZOS), ((k % COLS) * CELL, (k // COLS) * CELL))
-sheet.save(f'{REPO}/talents-warlock.webp', 'WEBP', quality=88, method=6)
-t2 = json.load(open(f'{REPO}/talents2.json'))
-t2['warlock'] = {'trees': ['Affliction', 'Démonologie', 'Destruction'], 'icons': [first_tree_icon, first_tree_icon + 1, first_tree_icon + 2], 'talents': out, 'sheet': 'talents-warlock.webp'}
-json.dump(t2, open(f'{REPO}/talents2.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(out), 'talents ;', 'icônes', len(icons), '; planche', sheet.size)
+build('warlock', FR, {'Affliction': 0, 'Demonology': 1, 'Destruction': 2}, ['Affliction', 'Démonologie', 'Destruction'],
+      ['spell_shadow_deathcoil', 'spell_shadow_metamorphosis', 'spell_shadow_rainoffire'], hit_id=2, src=sys.argv[1] if len(sys.argv) > 1 else None)
