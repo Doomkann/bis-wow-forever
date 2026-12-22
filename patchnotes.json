@@ -1,6 +1,127 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-22",
  "entries": [
+  {
+   "d": "2026-12-22",
+   "t": "Ajustements du mage : dégâts de Feu et d'Arcanes relevés (maintenance de la semaine)",
+   "src": [
+    [
+     "Blizzard, forum officiel (en anglais)",
+     "https://us.forums.blizzard.com/en/wow/t/2457893/1"
+    ],
+    [
+     "Blue Tracker (en anglais)",
+     "https://www.bluetracker.gg/wow/topic/us-en/2457893-mage-tuning-incoming-december-22/"
+    ]
+   ],
+   "b": [
+    [
+     "mage",
+     "Feu : dégâts de base d'Explosion pyrotechnique (impact) +11 %, Boule de feu (impact) +13 %, Brûlure +12 %, Trait de feu +9 %."
+    ],
+    [
+     "mage",
+     "Arcanes : dégâts de base de Projectiles des Arcanes +13 %, Déflagration des Arcanes +14 %, Courroux des Arcanes +19 %."
+    ],
+    [
+     "mage",
+     "Arrive avec la maintenance hebdomadaire (mercredi 23 décembre en Europe) ; Blizzard annonce d'autres changements du mage en janvier."
+    ]
+   ],
+   "site": "Stats relues sur Wowhead pour 4 objets : Twisted Bough of the World Tree, Bough of the World Tree et Taldramir, the Whispering Wood (un peu plus forts), et Band of Fallen Ambition (stats ajoutées). Volonté de fer (3 points depuis le 15 décembre) reste à mettre à jour dans l'arbre de talents."
+  },
+  {
+   "d": "2026-12-18",
+   "t": "Correctifs du 18 décembre : buffs de camp et Volonté de fer",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026"
+    ]
+   ],
+   "b": [
+    [
+     "all",
+     "Camp : le buff de camp n'est plus perdu quand on reçoit un buff semblable (par exemple Bénédiction de sagesse) ; il tombe à 0 tant que l'autre buff est actif puis reprend."
+    ],
+    [
+     "warrior",
+     "Protection : Volonté de fer réduit enfin la durée des peurs et des étourdissements."
+    ],
+    [
+     "all",
+     "Objets : certains bonus de set de puissance d'attaque contre un type de créature s'appliquent aussi à la puissance d'attaque à distance."
+    ],
+    [
+     "paladin",
+     "Monture : les paladins (et démonistes) qui ont fini la quête de classe du niveau 40 sans apprendre la monte d'apprenti l'apprennent gratuitement auprès de leur maître (Danitha Morr, Lord Grayson Shadowbreaker, Zevrost, Ursula Deline)."
+    ],
+    [
+     "all",
+     "Donjons et raids : objet de quête « The Reliquary of Tyr » (Blackmaw Hold) ramassable par tout le groupe, Shadowshard Fragments pour tous à Maraudon ; Barrow Deeps : Sonya Darkhallow ne bloque plus en combat et le Cache of the Wardens est corrigé. Winter Wonderform de Powderfuse Port réparé."
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-17",
+   "t": "Correctifs du 17 décembre : mage Arcanes, Pluie de feu et récolte doublée",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-17-2026"
+    ]
+   ],
+   "b": [
+    [
+     "mage",
+     "Arcanes : Courroux des Arcanes profite enfin du trait gnome Eureka! et de Subtilité des Arcanes ; Contresort profite aussi de Subtilité des Arcanes."
+    ],
+    [
+     "warlock",
+     "Pluie de feu : la canalisation n'est plus accélérée par la hâte."
+    ],
+    [
+     "druid",
+     "Camp : Chef de la meute et Aura de sélénien ne se cumulent plus avec le buff de la chaise de camp."
+    ],
+    [
+     "all",
+     "Objets : Carte de Sombrelune : Héroïsme n'a plus sa chance de déclenchement supplémentaire en permanence dans les villes et bastions."
+    ],
+    [
+     "all",
+     "Métiers : deux fois plus d'herbes par nœud (sauf ressources rares ou de quête), 1 à 3 % de chances d'un Lotus noir en plus sur les herbes de haut niveau ; les ennemis lâchent deux fois plus de potions de mana. Huit recettes de cuisine à 5 pa et plus liées quand ramassées ; la formule Enchantement de bracelets (Agilité) n'est plus liée quand ramassée ; Pattern: Pants of Conviction demande « Friendly Advice »."
+    ],
+    [
+     "all",
+     "Raids : dans Barrow Deeps, un Fallen Warden fantôme près de l'entrée de Berceau-de-l'Hiver téléporte les morts vers l'entrée du mont Hyjal, et le haut fait Conqueror of the Deeps est corrigé ; Sommet d'Hyjal : plusieurs remises à zéro de rencontres corrigées, la vie du Wild King devait baisser de 40 % (et non 60 %). Venomhide Ravasaur ne demande plus la monte de raptor."
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-16",
+   "t": "Correctifs du 16 décembre : Enrager corrigé, Onyxia affaiblie",
+   "src": [
+    [
+     "Blizzard (en anglais)",
+     "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-16-2026"
+    ]
+   ],
+   "b": [
+    [
+     "warrior",
+     "Fureur : Enrager donne bien le bonus de dégâts prévu après un coup critique subi."
+    ],
+    [
+     "all",
+     "Raids : en plus des baisses du 15 décembre (Barrow Deeps et Sommet d'Hyjal, ennemis et boss affaiblis), Onyxia a 33 % de vie en moins, ses gardes et dragonnets 30 % ; les Crystal Revenants sont insensibles au contrôle et les Hungering Felhounds ne peuvent plus être asservis ni apeurés."
+    ],
+    [
+     "all",
+     "Divers : les boules de neige ne déclenchent plus aucun effet, les Hyjal Berries tombent aussi sur les ours et les furbolgs Deadwood de la zone ; la quête « In Dreams » (Maleterres de l'Ouest) peut se rendre à Tirion dans les Maleterres de l'Est."
+    ]
+   ]
+  },
   {
    "d": "2026-12-15",
    "t": "Correctifs du 15 décembre : soins du paladin, du prêtre et du chaman renforcés",
