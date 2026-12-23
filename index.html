@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-3); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-4); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -298,7 +298,12 @@ body { isolation: isolate; }
 #scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg) center 35% / cover no-repeat; opacity: 0; transition: opacity .6s ease; }
 #scene.on { opacity: var(--sc-op); }
 #scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--sc-veil-top) 0%, var(--sc-veil) 45%, var(--sc-veil-bot) 100%); }
-:root { --sc-op: 1; --sc-veil-top: rgb(8 21 26 / .55); --sc-veil: rgb(8 21 26 / .72); --sc-veil-bot: rgb(8 21 26 / .9); }
+:root { --sc-op: 1; --sc-veil-top: rgb(8 21 26 / .66); --sc-veil: rgb(8 21 26 / .82); --sc-veil-bot: rgb(8 21 26 / .9); }
+#scene { filter: saturate(.75); }
+/* Zones sans cadre posées sur le fond : un voile de plus pour la lecture */
+.block.fold, footer { background: color-mix(in srgb, var(--bg) 80%, transparent); border-radius: 6px; }
+.block.fold { padding: 12px 14px; }
+footer { border-radius: 0; }
 @media print { #scene { display: none; } }
 /* Talents */
 .talwrap { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 320px; padding-top: 14px; align-items: start; }
@@ -1079,7 +1084,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-3); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-4); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1168,9 +1173,12 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .char details { color: var(--muted); }
 :root[data-theme="light"] #scene { background: var(--bg) center 35% / cover no-repeat; }
 :root[data-theme="light"] #scene::after { background: linear-gradient(180deg, var(--sc-veil-top) 0%, var(--sc-veil) 45%, var(--sc-veil-bot) 100%); }
-:root[data-theme="light"] { --sc-veil-top: rgb(229 242 247 / 0.55); }
-:root[data-theme="light"] { --sc-veil: rgb(229 242 247 / 0.72); }
+:root[data-theme="light"] { --sc-veil-top: rgb(229 242 247 / 0.66); }
+:root[data-theme="light"] { --sc-veil: rgb(229 242 247 / 0.82); }
 :root[data-theme="light"] { --sc-veil-bot: rgb(229 242 247 / 0.9); }
+:root[data-theme="light"] .block.fold { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+:root[data-theme="light"] .block.fold { border-radius: 6px; }
+:root[data-theme="light"] footer { border-radius: 0; }
 :root[data-theme="light"] .talbar .sum { color: var(--gold); }
 :root[data-theme="light"] .tb { border: 1px solid var(--edge); }
 :root[data-theme="light"] .tb { border-radius: 5px; }
@@ -1547,8 +1555,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     radial-gradient(ellipse 60% 50% at 100% 30%, rgb(176 132 71 / 0.08), transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .75 0 0 0 0 .72 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :root[data-theme="light"] body { background-attachment: fixed; }
-:root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
-    linear-gradient(180deg, var(--top-a) 0%, var(--top-b) 55%, var(--bg) 100%); }
 :root[data-theme="light"] .top { border-bottom: 0; }
 :root[data-theme="light"] .top::after { background: linear-gradient(90deg, transparent, var(--bronze) 18%, var(--bronze-l) 50%, var(--bronze) 82%, transparent); }
 :root[data-theme="light"] .top h1 { background: linear-gradient(180deg, var(--h1-a) 0%, var(--h1-b) 55%, var(--h1-c) 100%); }
@@ -1675,6 +1681,8 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .guidev .macro.must h3::before { color: var(--ribbon-ink); }
 :root[data-theme="light"] .guidev ol.gd-steps > li::before { color: var(--ribbon-ink); }
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
+:root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
 @media (max-width: 640px) {
 :root[data-theme="light"] .picker { border-radius: 12px 12px 0 0; }
 :root[data-theme="light"] .scrim.on { background: rgb(255 255 255 / 0.5); }
@@ -1710,16 +1718,30 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .hubtile.on { background: linear-gradient(#dcebfd, #c8dcf6); }
 :root[data-theme="light"] .hubtile.on::after { background: #c8dcf6; }
 
-:root[data-theme="light"] { --sc-op: 1; --sc-veil-top: rgb(239 230 209 / .6); --sc-veil: rgb(239 230 209 / .8); --sc-veil-bot: rgb(239 230 209 / .93); }
+:root[data-theme="light"] { --sc-op: 1; --sc-veil-top: rgb(239 230 209 / .7); --sc-veil: rgb(239 230 209 / .85); --sc-veil-bot: rgb(239 230 209 / .93); }
 .top, :root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
+/* Titre : lettrage en capitales romaines ivoire, liseré bronze et relief (Cinzel) ; « Compagnon » au-dessus, ornement original dessous */
+:root[data-theme] .top h1 { display: inline-grid; justify-items: center; gap: 2px; background: none; color: inherit; filter: none; line-height: 1; letter-spacing: 0; }
+:root[data-theme] .top h1 .tw-sm { font: 700 clamp(13px, 1.6vw, 18px)/1 var(--font-title); letter-spacing: .42em; margin-right: -.42em; text-transform: uppercase;
+  background: linear-gradient(180deg, #f6e3b0, #c9974e); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(40 22 6 / .9)); }
+:root[data-theme] .top h1 .tw-big { font: 700 clamp(40px, 5.6vw, 66px)/.95 var(--font-title); letter-spacing: .07em; margin-right: -.07em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf3df 38%, #ead7ad 62%, #f7ecd2 78%, #d8bd86 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px rgb(92 58 22 / .85);
+  filter: drop-shadow(0 1px 0 #a8793c) drop-shadow(0 2px 0 #6b4520) drop-shadow(0 3px 0 #3e260d) drop-shadow(0 6px 8px rgb(0 0 0 / .55)); }
+:root[data-theme] .top h1::after { display: block; width: min(300px, 90%); height: 22px; margin-top: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22'%3E%3Cg fill='none' stroke='%23e3c27d' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M136 11 H58 Q40 11 34 5 Q30 1 25 4 Q21 8 26 11 Q30 13 33 10'/%3E%3Cpath d='M164 11 H242 Q260 11 266 5 Q270 1 275 4 Q279 8 274 11 Q270 13 267 10'/%3E%3Cpath d='M58 11 Q80 15 110 13 M242 11 Q220 15 190 13' stroke-width='.9' opacity='.7'/%3E%3C/g%3E%3Cpath d='M150 3 L158 11 L150 19 L142 11Z' fill='%23e3c27d'/%3E%3Cpath d='M150 7 L154 11 L150 15 L146 11Z' fill='%230b2d35'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-theme="light"] .top h1 .tw-sm { background: linear-gradient(180deg, #8f5a1c, #5a3510); -webkit-background-clip: text; background-clip: text; filter: none; }
+:root[data-theme="light"] .top h1 .tw-big { background: linear-gradient(180deg, #fffdf6 0%, #f7ecd2 45%, #e2c99a 75%, #c9a463 100%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 1.2px #6b4520; filter: drop-shadow(0 1px 0 #8a5a24) drop-shadow(0 2px 0 #5a3510) drop-shadow(0 4px 5px rgb(60 35 10 / .35)); }
+:root[data-theme="light"] .top h1::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22'%3E%3Cg fill='none' stroke='%239a6a2e' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M136 11 H58 Q40 11 34 5 Q30 1 25 4 Q21 8 26 11 Q30 13 33 10'/%3E%3Cpath d='M164 11 H242 Q260 11 266 5 Q270 1 275 4 Q279 8 274 11 Q270 13 267 10'/%3E%3Cpath d='M58 11 Q80 15 110 13 M242 11 Q220 15 190 13' stroke-width='.9' opacity='.7'/%3E%3C/g%3E%3Cpath d='M150 3 L158 11 L150 19 L142 11Z' fill='%239a6a2e'/%3E%3Cpath d='M150 7 L154 11 L150 15 L146 11Z' fill='%23efe6d1'/%3E%3C/svg%3E"); }
 </style>
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap">
-    <div class="headrow"><div class="headtxt"><div class="title-wrap"><canvas class="wisp-cv back" aria-hidden="true"></canvas><h1>Compagnon Forever</h1><canvas class="wisp-cv front" aria-hidden="true"></canvas></div>
+    <div class="headrow"><div class="headtxt"><div class="title-wrap"><canvas class="wisp-cv back" aria-hidden="true"></canvas><h1><span class="tw-sm">Compagnon</span> <span class="tw-big">Forever</span></h1><canvas class="wisp-cv front" aria-hidden="true"></canvas></div>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin, prêtre, démoniste et mage. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
     <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
@@ -5275,7 +5297,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-3';
+const BUILD = '2026-12-23-4';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

@@ -96,3 +96,8 @@
 - `bg/<classe>.webp` : une capture du kit presse officiel de WoW Forever (blizzard.gamespress.com, « WoW Forever Launch Press Kit »), réduite en 1920 × 1080. Chaman : Darkspear Islands 091 ; druide : Hyjal 032 ; prêtre : Zephras 049 ; chasseur : Riverglades 040 ; voleur : Shendralas 024 ; guerrier : Mulgore 022 ; paladin : raid Hyjal 085 ; mage : Hyjal 025 ; démoniste : Hyjal 030.
 - Affichée dans `#scene` (fixe, sous le contenu) avec un voile de la couleur du fond (`--sc-veil*`, thèmes sombre et clair) ; changée par `sceneSet(classe)` à chaque rendu.
 - Droits : © Blizzard Entertainment, usage toléré pour un site de fan non commercial (FAQ juridique de Blizzard) ; la mention est dans le pied de page. Ne pas modifier les images au-delà de la taille.
+- Lisibilité : voile `--sc-veil*` renforcé, image un peu désaturée ; « Reste à obtenir » et le pied de page ont leur propre fond translucide.
+
+# Titre (23 décembre)
+
+- `<h1>` en deux lignes : « Compagnon » (petites capitales espacées) au-dessus de « Forever » (grandes capitales Cinzel ivoire, liseré et relief bronze, ombres en `drop-shadow`), puis un ornement original en SVG (losange et volutes). Règles en fin de feuille de style, préfixées `:root[data-theme]` pour passer devant le bloc du thème clair généré. Le feu follet suit le titre sans réglage.
