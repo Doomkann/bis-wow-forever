@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-7); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-8); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1139,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-7); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-8); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1867,7 +1867,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
   </nav>
   <div id="gear-view">
     <div class="modebar" id="modebar"></div>
-    <div id="importbox"></div>
     <div id="tierbar"></div>
     <div class="sheetbar">
       <div class="listbar" id="listbar"></div>
@@ -2568,35 +2567,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     <summary><h2>Pièces partagées entre vos spés</h2></summary>
     <p class="hint">Les pièces qui servent à plusieurs de vos spécialisations : un seul loot pour deux ou trois feuilles. À garder en priorité, ou en banque quand vous changez de spé.</p>
     <div id="shared"></div>
-  </details>
-  <details class="block fold" id="bag-block">
-    <summary><h2>Dans mes sacs : garder ou vendre ?</h2></summary>
-    <p class="hint">Les pièces équipables de vos sacs, importées depuis le jeu, notées pour chaque spé.</p>
-    <div id="bag"></div>
-  </details>
-  <details class="block fold" id="addon">
-    <summary><h2>L'addon BiS Chaman Export</h2></summary>
-    <p class="hint">Un petit addon pour WoW Forever : il lit vos pièces portées et celles de vos sacs, et affiche un texte à coller ici. Il n'envoie rien sur Internet.</p>
-    <ol class="steps addonsteps">
-      <li><p><b>Téléchargez l'addon</b> et décompressez-le.</p><ul><li><button class="btn primary" type="button" data-act="addon-dl" id="addon-dl">Télécharger BisChamanExport.zip</button> <span id="addon-msg" class="hint"></span></li></ul></li>
-      <li><p><b>Copiez le dossier « BisChamanExport »</b> dans <code>World of Warcraft\_forever_\Interface\AddOns\</code>, jeu fermé.</p><ul><li>S'il apparaît « périmé » dans la liste des addons, cochez « Charger les addons périmés ».</li></ul></li>
-      <li><p><b>En jeu, hors combat, tapez /bisexport.</b> Le texte est déjà sélectionné : Ctrl+C (Cmd+C sur Mac).</p></li>
-      <li><p><b>Ici, cliquez « Importer depuis le jeu »</b>, collez, puis « Lire ». Vérifiez la liste et validez.</p></li>
-    </ol>
-    <div class="card manual" id="addon-manual">
-      <h3>Le téléchargement ne marche pas ? Créez l'addon à la main</h3>
-      <p class="hint">Le bouton de téléchargement n'est pas disponible partout (par exemple sans compte Claude). Cette méthode marche pour tout le monde, en deux minutes.</p>
-      <ol class="steps">
-        <li><p>Dans <code>World of Warcraft\_forever_\Interface\AddOns\</code>, créez un dossier nommé exactement <code>BisChamanExport</code>.</p></li>
-        <li><p>Dans ce dossier, créez un fichier texte <code>BisChamanExport.toc</code> et collez-y ce contenu :</p>
-          <p><button class="btn" type="button" data-act="addon-copy" data-file="toc" id="copy-toc">Copier le contenu du .toc</button></p></li>
-        <li><p>Créez un second fichier <code>BisChamanExport.lua</code> et collez-y :</p>
-          <p><button class="btn" type="button" data-act="addon-copy" data-file="lua" id="copy-lua">Copier le contenu du .lua</button></p></li>
-        <li><p>Vérifiez que les fichiers finissent bien par <code>.toc</code> et <code>.lua</code>, et non <code>.toc.txt</code> : sous Windows, affichez les extensions dans l'Explorateur (Affichage, Extensions de noms de fichiers). Enregistrez en UTF-8.</p></li>
-      </ol>
-      <p class="hint" id="copy-msg" aria-live="polite"></p>
-      <textarea id="copy-box" class="copybox" readonly hidden rows="8"></textarea>
-    </div>
   </details>
   <details class="block fold" id="t0-block">
     <summary><h2 id="t0-title">Le set T0 : où trouver chaque pièce</h2></summary>
@@ -3794,7 +3764,7 @@ function modebarHtml(spec) {
     const same = slots.filter(s => ws[s.id] === gs[s.id]).length;
     const diff = scoreSel(spec, fillSel(spec, gs), w).score - scoreSel(spec, ws, w).score;
     cmp = `<span class="cmp-sum"><b>${same}</b> pièce${same > 1 ? 's' : ''} sur ${slots.length} de la liste visée déjà portée${same > 1 ? 's' : ''}${Math.abs(diff) >= 1 ? ` · écart de valeur : <b class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : '−'}${Math.round(Math.abs(diff))}</b> ${esc(W_UNIT[spec])} ${diff > 0 ? 'à gagner' : 'en faveur du porté'}` : ''}</span>`;
-  } else cmp = `<span class="cmp-sum">Importez ou notez votre équipement porté pour le comparer à la liste visée.</span>`;
+  } else cmp = `<span class="cmp-sum">Notez votre équipement porté (onglet « Porté aujourd'hui ») pour le comparer à la liste visée.</span>`;
   return `<div class="compare" role="group" aria-label="Feuille affichée : liste visée ou équipement porté">
       <button type="button" class="cmp-side goal" data-act="mode" data-mode="goal" id="mode-goal" aria-pressed="${goal}">
         <span class="cmp-ic" aria-hidden="true"></span><span><b>Liste visée</b><small>ce que vous voulez obtenir</small></span></button>
@@ -3802,9 +3772,7 @@ function modebarHtml(spec) {
       <button type="button" class="cmp-side worn" data-act="mode" data-mode="worn" id="mode-worn" aria-pressed="${!goal}">
         <span class="cmp-ic" aria-hidden="true"></span><span><b>Porté aujourd'hui${n ? ` <em>${n}</em>` : ''}</b><small>ce que vous portez en jeu</small></span></button>
     </div>
-    <div class="cmp-tools">${cmp}
-      <button class="btn" type="button" data-act="import-open" id="import-open" aria-expanded="${!!ui.importOpen}">⇩ Importer depuis le jeu</button>
-      <button class="btn quiet" type="button" data-act="addon-dl" id="addon-dl-top" title="L'addon BiS Chaman Export pour WoW Forever">Récupérer l'addon</button></div>`;
+    <div class="cmp-tools">${cmp}</div>`;
 }
 function wornbarHtml(spec) {
   const st = state.sp[spec], nGot = Object.keys(st.got).length;
@@ -4330,8 +4298,6 @@ function render() {
   document.getElementById('tal-count').textContent = `(${TAL ? treePoints(spec, 0) + '/' + treePoints(spec, 1) + '/' + treePoints(spec, 2) : ''})`;
   document.getElementById('tal-view').innerHTML = ui.view === 'tal' ? talViewHtml(spec) : '';
   document.getElementById('modebar').innerHTML = modebarHtml(spec);
-  { const ib = document.getElementById('importbox'), keep = ib.querySelector('#imp-text'), val = keep ? keep.value : ''; ib.innerHTML = importPanelHtml(); const t = ib.querySelector('#imp-text'); if (t && val) t.value = val; }
-  document.getElementById('bag').innerHTML = bagHtml();
   document.getElementById('listbar').innerHTML = gearMode() === 'worn' ? wornbarHtml(spec) : listbarHtml(spec);
   document.getElementById('tierbar').innerHTML = gearMode() === 'worn' ? '' : tierbarHtml(spec);
   document.getElementById('shared').innerHTML = sharedHtml();
@@ -4509,8 +4475,8 @@ const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(state))
 
 /* ---------- tuiles des sections du bas : un résumé chiffré par section ---------- */
 const HUB = [
-  ['todo-block', 'Reste à obtenir', 'inv_misc_map_01'], ['shared-block', 'Pièces partagées', 'ability_dualwield'], ['bag-block', 'Dans mes sacs', 'inv_misc_bag_08'],
-  ['t0-block', 'Set T0', null], ['notes-block', 'Repères', 'inv_misc_book_11'], ['addon', "L'addon d'import", 'inv_gizmo_02']];
+  ['todo-block', 'Reste à obtenir', 'inv_misc_map_01'], ['shared-block', 'Pièces partagées', 'ability_dualwield'],
+  ['t0-block', 'Set T0', null], ['notes-block', 'Repères', 'inv_misc_book_11']];
 function hubStats(spec) {
   const out = {};
   asMode('goal', () => {
@@ -4521,12 +4487,9 @@ function hubStats(spec) {
   });
   const m = sharedMap(); let n = 0; for (const id in m) { const e = m[id]; if (ITEMS[id] && new Set([...e.goal, ...e.claude]).size >= 2) n++; }
   out['shared-block'] = n ? [`${n} en commun`, `entre vos ${CLASSES[SPEC_CLS[spec]].specs.length} spés`] : ['Aucune', 'pour l\'instant'];
-  const bag = (state.bag || []).filter(b => ITEMS[b]);
-  out['bag-block'] = bag.length ? [`${bag.length} pièce${bag.length > 1 ? 's' : ''}`, 'à garder ou vendre'] : ['Vide', 'importez depuis le jeu'];
   const list = t0Of(spec), ids = new Set(list.map(t => t.i)), got = (state.t0 || []).filter(i => ids.has(i)).length;
   out['t0-block'] = list.length ? [`${got} / ${list.length}`, 'pièces du set'] : null;
   out['notes-block'] = ['Caps et conseils', SPECS[spec]];
-  out['addon'] = ['Installer', '/bisexport en jeu'];
   return out;
 }
 function hubHtml(spec) {
@@ -4981,9 +4944,6 @@ document.addEventListener('click', e => {
   }
   else if (a === 'close') closePicker();
   else if (a === 'choose') { const m = el.dataset.mode || ui.mode; if (el.dataset.oh) { if (m === 'worn') { S().worn = S().worn || {}; S().worn.offhand = el.dataset.oh; } else S().sel.offhand = el.dataset.oh; } choose(el.dataset.slot, el.dataset.key, m); }
-  else if (a === 'import-open') { ui.importOpen = !ui.importOpen; ui.importRes = null; render(); const t = document.getElementById(ui.importOpen ? 'imp-text' : 'import-open'); if (t) t.focus(); }
-  else if (a === 'import-cancel') { ui.importOpen = false; ui.importRes = null; render(); const b = document.getElementById('import-open'); if (b) b.focus(); }
-  else if (a === 'import-apply') applyImport();
   else if (a === 'choose-in') { const old = ui.spec; ui.spec = el.dataset.spec; setPick(el.dataset.slot, el.dataset.key, el.dataset.mode); ui.spec = old; touch(); }
   else if (a === 'bag-clear') { state.bag = []; touch(); }
   else if (a === 'hub') {
@@ -4993,9 +4953,6 @@ document.addEventListener('click', e => {
     d.open = open; syncHub();
     if (open) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  else if (a === 'addon-help') { e.preventDefault(); for (const [id] of HUB) { const x = document.getElementById(id); if (x) x.open = false; } document.getElementById('addon').open = true; document.getElementById('addon').scrollIntoView({ behavior: 'smooth' }); }
-  else if (a === 'addon-dl') downloadAddon();
-  else if (a === 'addon-copy') copyAddon(el.dataset.file);
   else if (a === 'mode') { if (ui.mode !== el.dataset.mode) { ui.mode = el.dataset.mode; ui.open = null; ui.pending = null; ui.saveOpen = false; ui.listMsg = ''; ui.wornClear = false; render(); const b = document.getElementById('mode-' + ui.mode); if (b) b.focus(); } }
   else if (a === 'worn-from-got') { const st = S(); st.worn = st.worn || {}; let n = 0; asMode('goal', () => { for (const s of activeSlots(ui.spec)) { const c = current(ui.spec, s.id); if (c && st.got[s.id] === c.key) { st.worn[s.id] = c.key; n++; } } }); ui.listMsg = `${n} pièce${n > 1 ? 's' : ''} reprise${n > 1 ? 's' : ''}.`; touch(); }
   else if (a === 'worn-clear') { ui.wornClear = true; render(); const b = document.getElementById('worn-clear-ok'); if (b) b.focus(); }
@@ -5473,7 +5430,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-7';
+const BUILD = '2026-12-23-8';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

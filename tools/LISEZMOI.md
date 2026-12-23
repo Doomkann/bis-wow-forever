@@ -108,3 +108,7 @@
 - Ordre des boss : celui des tables de butin de wowtbc.gg. Textes rédigés en français d'après Method, Warcraft Tavern, Icy Veins, Kami Labs, Mamytwink… (voir `src` de chaque boss) ; correctifs des 10, 16 et 17 décembre compris.
 - Vidéos : uniquement des liens YouTube trouvés dans des recherches ou des guides, vérifiés (titre et chaîne) ; intégrées via youtube-nocookie. Mettre à jour après chaque correctif de raid.
 - Fenêtre `#strat-dlg` (fonctions `stratHtml`, `stratOpen`, attribut `data-sact`) : le fichier n'est chargé qu'à l'ouverture. Le rôle par défaut suit la spé affichée ; raid, boss et mode (texte ou vidéo) sont gardés dans `bis-strat`.
+
+# Addon et import depuis le jeu (retirés le 23 décembre)
+
+- À la demande de Doomkann, le site n'affiche plus rien sur l'addon BisChamanExport : boutons « Importer depuis le jeu » et « Récupérer l'addon », sections « Dans mes sacs » et « L'addon », tuiles correspondantes. Les fonctions JavaScript (readImport, applyImport, bagHtml, downloadAddon…) restent dans index.html sans être appelées ; les pièces déjà importées par un visiteur restent proposées comme options. Le code de sauvegarde du pied de page (« Importer un code ») n'a rien à voir avec l'addon et reste.
