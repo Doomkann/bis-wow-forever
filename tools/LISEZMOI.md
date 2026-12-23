@@ -84,3 +84,9 @@
 
 - Bloc « Habillage Forever » à la fin de la feuille de style (avant le thème clair généré) : fonds sarcelle de vieille carte, cadres bronze, titres en Cinzel (Google Fonts), onglets actifs en ruban turquoise ou plaque bronze. Aucun logo ni visuel de Blizzard.
 - Toutes les surfaces passent par des variables (--pl-a, --tile, --doll-a, --top-a…) ; le thème clair « parchemin » les redéfinit à la main dans le bloc `:root[data-theme="light"]` qui suit le bloc généré. Après un changement de couleur, relancer `python3 tools/light_theme.py`.
+
+# Builds de talents conseillés (onglet Talents, ajouté le 23 décembre)
+
+- `builds.json` : pour chaque spé, les builds de raid des guides de classe de wowtbc.gg (`n` nom français, `en` nom d'origine, `d` conseil traduit, `pts` points par arbre, `tal` id du talent → rang, `url`), avec `read` (date du relevé). Les builds « Leveling 1-60 » sont ignorés ; le Choc sacré vient du guide Vindicte.
+- Mise à jour : `python3 tools/talent_builds.py` (télécharge les guides dans /tmp/wtbc_guides ; supprimer ce dossier pour relire). Chaque talent est retrouvé par sa place dans l'arbre et chaque build est vérifié avec les règles de l'onglet. Un conseil anglais nouveau fait échouer le script : l'ajouter traduit dans `DESC_FR`. Puis changer `BUILD`.
+- Le bloc « Builds conseillés » s'affiche au-dessus des arbres ; « Appliquer ce build » remplace les talents de la spé (bouton « Annuler » pour revenir aux talents d'avant).

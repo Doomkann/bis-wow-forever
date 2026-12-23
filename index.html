@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-22-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -298,6 +298,17 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .talwrap .mid { grid-area: auto; }
 .talbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .talbar .sum { font: 400 20px var(--font-display); color: var(--gold); }
+.tbuilds { grid-column: 1 / -1; }
+.tb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.tb { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; border: 1px solid var(--edge); border-radius: 6px; padding: 9px 11px; background: var(--frame-2); }
+.tb.on { border-color: var(--accent); }
+.tb-head { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; width: 100%; }
+.tb-head b { font-weight: 600; }
+.tb-pts { font: 400 16px var(--font-display); color: var(--gold); white-space: nowrap; }
+.tb p { font-size: 13px; color: var(--muted); margin: 0; }
+.tb .btn { margin-top: auto; }
+.tbuilds .hint { margin: 0; }
+.tbuilds .hint .btn { margin-left: 6px; }
 .trees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tree { background: radial-gradient(ellipse at 50% 0%, #232b37, var(--frame) 75%); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 10px 12px; min-width: 0; }
 .tree.spent { border-color: color-mix(in srgb, var(--accent) 60%, var(--edge)); }
@@ -1060,7 +1071,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-22-1); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-1); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1148,6 +1159,12 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .char .stats dd.low { color: var(--warn); }
 :root[data-theme="light"] .char details { color: var(--muted); }
 :root[data-theme="light"] .talbar .sum { color: var(--gold); }
+:root[data-theme="light"] .tb { border: 1px solid var(--edge); }
+:root[data-theme="light"] .tb { border-radius: 6px; }
+:root[data-theme="light"] .tb { background: var(--frame-2); }
+:root[data-theme="light"] .tb.on { border-color: var(--accent); }
+:root[data-theme="light"] .tb-pts { color: var(--gold); }
+:root[data-theme="light"] .tb p { color: var(--muted); }
 :root[data-theme="light"] .tree.spent { border-color: color-mix(in srgb, var(--accent) 60%, var(--edge)); }
 :root[data-theme="light"] .tree-head span { color: var(--muted); }
 :root[data-theme="light"] .tic { border: 2px solid #b4b4b4; }
@@ -4437,7 +4454,23 @@ function dispName(it) { return state.lang === 'fr' && it.f ? it.f : it.n; }
 function altName(it) { return state.lang === 'fr' ? it.n : (it.f || ''); }
 
 /* ---------- talents ---------- */
-let TAL = null, TALS = {}, drawLinksLater = false, TREE_NAMES = ['Élémentaire', 'Amélioration', 'Restauration'];
+let TAL = null, TALS = {}, drawLinksLater = false, TREE_NAMES = ['Élémentaire', 'Amélioration', 'Restauration'], TBUILDS = null;
+// Builds conseillés (builds.json, relevé par tools/talent_builds.py dans les guides de classe de wowtbc.gg)
+const sameTal = (a, b) => { const ka = Object.keys(a).filter(k => a[k]), kb = Object.keys(b).filter(k => b[k]); return ka.length === kb.length && ka.every(k => +a[k] === +b[k]); };
+function buildsHtml(spec) {
+  const list = TBUILDS && TBUILDS.builds[spec]; if (!list || !list.length) return '';
+  const cur = state.sp[spec].tal || {}, undo = ui.talUndo && ui.talUndo.spec === spec;
+  const d = TBUILDS.read.split('-');
+  return `<section class="card tbuilds" aria-label="Builds conseillés">
+    <h2>Builds conseillés${list.length > 1 ? ` · ${list.length} variantes` : ''}</h2>
+    <div class="tb-list">${list.map((b, i) => { const on = sameTal(cur, b.tal); return `<div class="tb${on ? ' on' : ''}">
+      <div class="tb-head"><b>${esc(b.n)}</b><span class="tb-pts">${b.pts.map((p, t) => `<span title="${esc(TREE_NAMES[t])}">${p}</span>`).join(' / ')}</span></div>
+      ${b.d ? `<p>${esc(b.d)}</p>` : ''}
+      <button class="btn${on ? '' : ' primary'}" type="button" data-act="tal-build" data-i="${i}"${on ? ' disabled' : ''}>${on ? 'Appliqué' : 'Appliquer ce build'}</button>
+    </div>`; }).join('')}</div>
+    <p class="hint">Builds de raid des guides de classe de <a href="${esc(list[0].url)}" target="_blank" rel="noopener">wowtbc.gg</a> (en anglais), relevés le ${+d[2]} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+d[1] - 1]} ${d[0]}. Appliquer remplace vos talents ; l'arbre et la carte Personnage se mettent à jour.${undo ? ' <button class="btn" type="button" data-act="tal-undo">Annuler : reprendre mes talents</button>' : ''}</p>
+  </section>`;
+}
 const talOf = spec => TALS[SPEC_CLS[spec]] || TAL;
 const TOTAL_POINTS = 51;
 const tr = (spec, id) => ((state.sp[spec].tal || {})[id]) || 0;
@@ -4484,6 +4517,7 @@ function talViewHtml(spec) {
       <span class="hint">${used} point${used > 1 ? 's' : ''} sur ${TOTAL_POINTS} (niveau 60). Clic : ajouter un point. Clic droit ou Maj+clic : retirer.</span>
       <button class="btn${ui.minus ? ' primary' : ''}" type="button" data-act="tal-minus" aria-pressed="${!!ui.minus}">Mode retrait</button>
       <button class="btn" type="button" data-act="tal-reset" data-tree="all"${used ? '' : ' disabled'}>Tout réinitialiser</button></div>
+    ${buildsHtml(spec)}
     <div class="trees">${trees}</div>
     <div class="mid">${charHtml(spec)}</div>
   </div>`;
@@ -4769,6 +4803,13 @@ document.addEventListener('click', e => {
   else if (a === 'tal') { talClick(+el.dataset.id, e.shiftKey || ui.minus ? -1 : 1); }
   else if (a === 'tal-reset') { const st = S(), t = el.dataset.tree; if (t === 'all') st.tal = {}; else for (const x of TAL.talents) if (x.t === +t) delete st.tal[x.id]; touch(); }
   else if (a === 'tal-minus') { ui.minus = !ui.minus; render(); }
+  else if (a === 'tal-build') {
+    const b = TBUILDS && TBUILDS.builds[ui.spec] && TBUILDS.builds[ui.spec][+el.dataset.i]; if (!b) return;
+    const st = S(), prev = Object.assign({}, st.tal || {});
+    ui.talUndo = Object.keys(prev).some(k => prev[k]) && !sameTal(prev, b.tal) ? { spec: ui.spec, tal: prev } : null;
+    st.tal = Object.fromEntries(Object.entries(b.tal).map(([k, v]) => [k, +v])); touch();
+  }
+  else if (a === 'tal-undo') { if (ui.talUndo && ui.talUndo.spec === ui.spec) { S().tal = ui.talUndo.tal; ui.talUndo = null; touch(); } }
   else if (a === 'race') {}
   else if (a === 'fac') {
     if (state.fac !== el.dataset.fac) {
@@ -5208,11 +5249,12 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-22-1';
+const BUILD = '2026-12-23-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
     fetch('ranking.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { SRANK = d; rankRefresh(); } }).catch(() => {});
+    fetch('builds.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { TBUILDS = d; if (state && ui.view === 'tal') render(); } }).catch(() => {});
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     for (const it of items) ITEMS[it.i] = it;
