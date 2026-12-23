@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-9); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-10); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1139,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-9); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-10); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1785,12 +1785,19 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
 :root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
+:root[data-theme="light"] .views .view-more { color: var(--gold); }
+:root[data-theme="light"] .hubwrap:focus { outline: none; }
+:root[data-theme="light"] .hubwrap.flash { box-shadow: 0 0 0 2px var(--accent); }
 @media (max-width: 760px) {
 :root[data-theme="light"] .st-list button { border-color: var(--edge); }
 }
 @media (max-width: 640px) {
 :root[data-theme="light"] .picker { border-radius: 12px 12px 0 0; }
 :root[data-theme="light"] .scrim.on { background: rgb(255 255 255 / 0.5); }
+}
+@media (max-width: 720px) {
+:root[data-theme="light"] .views .view-more { background: var(--pl-b, var(--frame)); }
+:root[data-theme="light"] .views .view-more { box-shadow: -10px 0 10px -2px var(--pl-b, var(--frame)); }
 }
 /* fin du thème clair (généré) */
 /* thème clair : réglages écrits à la main */
@@ -1840,6 +1847,16 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .top h1 .tw-big { background: linear-gradient(180deg, #fffdf6 0%, #f7ecd2 45%, #e2c99a 75%, #c9a463 100%); -webkit-background-clip: text; background-clip: text;
   -webkit-text-stroke: 1.2px #6b4520; filter: drop-shadow(0 1px 0 #8a5a24) drop-shadow(0 2px 0 #5a3510) drop-shadow(0 4px 5px rgb(60 35 10 / .35)); }
 :root[data-theme="light"] .top h1::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22'%3E%3Cg fill='none' stroke='%239a6a2e' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M136 11 H58 Q40 11 34 5 Q30 1 25 4 Q21 8 26 11 Q30 13 33 10'/%3E%3Cpath d='M164 11 H242 Q260 11 266 5 Q270 1 275 4 Q279 8 274 11 Q270 13 267 10'/%3E%3Cpath d='M58 11 Q80 15 110 13 M242 11 Q220 15 190 13' stroke-width='.9' opacity='.7'/%3E%3C/g%3E%3Cpath d='M150 3 L158 11 L150 19 L142 11Z' fill='%239a6a2e'/%3E%3Cpath d='M150 7 L154 11 L150 15 L146 11Z' fill='%23efe6d1'/%3E%3C/svg%3E"); }
+.views .view-more { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--gold); }
+.views .view-more svg { transition: transform .2s; }
+.views .view-more:hover svg { transform: translateY(2px); }
+.hubwrap:focus { outline: none; }
+.hubwrap.flash { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow .3s; }
+.views .view-more .vm-s { display: none; }
+@media (max-width: 720px) {
+  .views .view-more { position: sticky; right: -6px; margin-left: auto; padding-left: 12px; padding-right: 12px; flex: none; background: var(--pl-b, var(--frame)); box-shadow: -10px 0 10px -2px var(--pl-b, var(--frame)); }
+  .views .view-more .vm-l { display: none; } .views .view-more .vm-s { display: inline; }
+}
 </style>
 </head>
 <body>
@@ -1864,6 +1881,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     <button type="button" class="view" data-act="view" data-view="ep" id="view-ep">Poids des stats</button>
     <button type="button" class="view" data-act="view" data-view="craft" id="view-craft">Artisanat <span id="craft-count"></span></button>
     <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide</button>
+    <button type="button" class="view view-more" data-act="go-hub" id="go-hub" aria-controls="hubwrap"><span class="vm-l">Pour aller plus loin</span><span class="vm-s">Plus loin</span> <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </nav>
   <div id="gear-view">
     <div id="tierbar"></div>
@@ -2553,7 +2571,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 </details>
 
   </template>
-  <section class="hubwrap" aria-label="Pour aller plus loin">
+  <section class="hubwrap" id="hubwrap" tabindex="-1" aria-label="Pour aller plus loin">
     <h2 class="hub-title">Pour aller plus loin</h2>
     <nav class="hub" id="hub"></nav>
   </section>
@@ -4913,6 +4931,7 @@ document.addEventListener('click', e => {
   else if (a === 'rk') { ui.rk = Object.assign(rkSel(), { [el.dataset.k]: el.dataset.v }); rankRefresh(); return; }
   else if (a === 'tal') { talClick(+el.dataset.id, e.shiftKey || ui.minus ? -1 : 1); }
   else if (a === 'tal-reset') { const st = S(), t = el.dataset.tree; if (t === 'all') st.tal = {}; else for (const x of TAL.talents) if (x.t === +t) delete st.tal[x.id]; touch(); }
+  else if (a === 'go-hub') { const h = document.getElementById('hubwrap'); if (h) { h.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 1200); } }
   else if (a === 'tal-minus') { ui.minus = !ui.minus; render(); }
   else if (a === 'tal-build') {
     const b = TBUILDS && TBUILDS.builds[ui.spec] && TBUILDS.builds[ui.spec][+el.dataset.i]; if (!b) return;
@@ -5425,7 +5444,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-9';
+const BUILD = '2026-12-23-10';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
