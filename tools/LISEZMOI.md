@@ -90,3 +90,9 @@
 - `builds.json` : pour chaque spé, les builds de raid des guides de classe de wowtbc.gg (`n` nom français, `en` nom d'origine, `d` conseil traduit, `pts` points par arbre, `tal` id du talent → rang, `url`), avec `read` (date du relevé). Les builds « Leveling 1-60 » sont ignorés ; le Choc sacré vient du guide Vindicte.
 - Mise à jour : `python3 tools/talent_builds.py` (télécharge les guides dans /tmp/wtbc_guides ; supprimer ce dossier pour relire). Chaque talent est retrouvé par sa place dans l'arbre et chaque build est vérifié avec les règles de l'onglet. Un conseil anglais nouveau fait échouer le script : l'ajouter traduit dans `DESC_FR`. Puis changer `BUILD`.
 - Le bloc « Builds conseillés » s'affiche au-dessus des arbres ; « Appliquer ce build » remplace les talents de la spé (bouton « Annuler » pour revenir aux talents d'avant).
+
+# Fond par classe (ajouté le 23 décembre)
+
+- `bg/<classe>.webp` : une capture du kit presse officiel de WoW Forever (blizzard.gamespress.com, « WoW Forever Launch Press Kit »), réduite en 1920 × 1080. Chaman : Darkspear Islands 091 ; druide : Hyjal 032 ; prêtre : Zephras 049 ; chasseur : Riverglades 040 ; voleur : Shendralas 024 ; guerrier : Mulgore 022 ; paladin : raid Hyjal 085 ; mage : Hyjal 025 ; démoniste : Hyjal 030.
+- Affichée dans `#scene` (fixe, sous le contenu) avec un voile de la couleur du fond (`--sc-veil*`, thèmes sombre et clair) ; changée par `sceneSet(classe)` à chaque rendu.
+- Droits : © Blizzard Entertainment, usage toléré pour un site de fan non commercial (FAQ juridique de Blizzard) ; la mention est dans le pied de page. Ne pas modifier les images au-delà de la taille.

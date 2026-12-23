@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-2); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-3); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -293,6 +293,13 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .basegrid label { display: grid; gap: 1px; font-size: 12.5px; }
 .basegrid input { width: 100%; }
 
+/* Fond : un paysage officiel de WoW Forever par classe (bg/<classe>.webp, kit presse Blizzard), en fondu sous le contenu */
+body { isolation: isolate; }
+#scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg) center 35% / cover no-repeat; opacity: 0; transition: opacity .6s ease; }
+#scene.on { opacity: var(--sc-op); }
+#scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--sc-veil-top) 0%, var(--sc-veil) 45%, var(--sc-veil-bot) 100%); }
+:root { --sc-op: 1; --sc-veil-top: rgb(8 21 26 / .55); --sc-veil: rgb(8 21 26 / .72); --sc-veil-bot: rgb(8 21 26 / .9); }
+@media print { #scene { display: none; } }
 /* Talents */
 .talwrap { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 320px; padding-top: 14px; align-items: start; }
 .talwrap .mid { grid-area: auto; }
@@ -1072,7 +1079,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-2); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-3); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1159,6 +1166,11 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .char .stats dd.ok { color: var(--good); }
 :root[data-theme="light"] .char .stats dd.low { color: var(--warn); }
 :root[data-theme="light"] .char details { color: var(--muted); }
+:root[data-theme="light"] #scene { background: var(--bg) center 35% / cover no-repeat; }
+:root[data-theme="light"] #scene::after { background: linear-gradient(180deg, var(--sc-veil-top) 0%, var(--sc-veil) 45%, var(--sc-veil-bot) 100%); }
+:root[data-theme="light"] { --sc-veil-top: rgb(229 242 247 / 0.55); }
+:root[data-theme="light"] { --sc-veil: rgb(229 242 247 / 0.72); }
+:root[data-theme="light"] { --sc-veil-bot: rgb(229 242 247 / 0.9); }
 :root[data-theme="light"] .talbar .sum { color: var(--gold); }
 :root[data-theme="light"] .tb { border: 1px solid var(--edge); }
 :root[data-theme="light"] .tb { border-radius: 5px; }
@@ -1698,9 +1710,13 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .hubtile.on { background: linear-gradient(#dcebfd, #c8dcf6); }
 :root[data-theme="light"] .hubtile.on::after { background: #c8dcf6; }
 
+:root[data-theme="light"] { --sc-op: 1; --sc-veil-top: rgb(239 230 209 / .6); --sc-veil: rgb(239 230 209 / .8); --sc-veil-bot: rgb(239 230 209 / .93); }
+.top, :root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
 </style>
 </head>
 <body>
+<div id="scene" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap">
     <div class="headrow"><div class="headtxt"><div class="title-wrap"><canvas class="wisp-cv back" aria-hidden="true"></canvas><h1>Compagnon Forever</h1><canvas class="wisp-cv front" aria-hidden="true"></canvas></div>
@@ -2475,6 +2491,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
       <h2>Sources</h2>
       <ul id="sources"></ul>
       <p style="margin-top:8px">Noms, statistiques, icônes, taux de butin et prix viennent de Wowhead, relevés le 30 novembre 2026 (patch 1.60.1). Vérifiez une pièce sur sa fiche avant de la farmer.</p>
+      <p style="margin-top:8px">Images de fond : captures du kit presse officiel de WoW Forever, © Blizzard Entertainment, Inc. World of Warcraft et Blizzard Entertainment sont des marques de Blizzard Entertainment, Inc. Site de fan non commercial, sans lien avec Blizzard.</p>
     </section>
     <section>
       <h2>Sauvegarde</h2>
@@ -4155,7 +4172,7 @@ function render() {
   const spec = ui.spec, focusId = document.activeElement && document.activeElement.id;
   document.documentElement.dataset.spec = spec;
   const cls = SPEC_CLS[spec], CA = { enh: '#e3b34f', resto: '#46cdbd', elem: '#ff8a57', arms: '#c79c6e', fury: '#e0663e', prot: '#8fa3b8', assa: '#7fd36b', combat: '#fff569', sub: '#a78bfa', bal: '#7aa7ff', cat: '#ff9f1c', bear: '#c8875a', rdru: '#46cd7a', bm: '#c9a227', mm: '#abd473', sv: '#5fb08a', hpal: '#f5d76e', ppal: '#9fb6d6', ret: '#f58cba', shock: '#ffcf4d', disc: '#d8e3f0', hpri: '#fff1b8', spri: '#a982e8', aff: '#7ed957', demo: '#b07cf0', destro: '#ff7043', arc: '#d38cff', fire: '#ff8a3d', frost: '#7fd0ff' };
-  document.documentElement.dataset.cls = cls; document.documentElement.style.setProperty('--accent', CA[spec]);
+  document.documentElement.dataset.cls = cls; sceneSet(cls); document.documentElement.style.setProperty('--accent', CA[spec]);
   document.getElementById('classes').innerHTML = Object.entries(CLASSES).map(([c, x]) => `<button type="button" class="cls" data-act="cls" data-cls="${c}" id="cls-${c}" style="--cc:${x.color}"${c === cls ? ' aria-current="page"' : ''}><img src="https://wow.zamimg.com/images/wow/icons/medium/classicon_${c}.jpg" alt="" width="30" height="30"><span>${x.n}</span><small>${x.specs.length} spés</small></button>`).join('');
   document.getElementById('specs').innerHTML = classSpecs(spec).map(sp => `<button class="spec" type="button" data-act="spec" data-spec="${sp}" id="tab-${sp}" style="--tab:${CA[sp]}"${sp === spec ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SPEC_ICON[sp]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${SPECS[sp]}</b></button>`).join('');
   TAL = TALS[cls] || TAL; TREE_NAMES = TAL.trees || TREE_NAMES;
@@ -4455,6 +4472,14 @@ function dispName(it) { return state.lang === 'fr' && it.f ? it.f : it.n; }
 function altName(it) { return state.lang === 'fr' ? it.n : (it.f || ''); }
 
 /* ---------- talents ---------- */
+// Fond par classe : captures du kit presse officiel de WoW Forever (© Blizzard Entertainment), voir tools/LISEZMOI.md
+function sceneSet(cls) {
+  const el = document.getElementById('scene'); if (!el || el.dataset.cls === cls) return;
+  el.dataset.cls = cls; el.classList.remove('on');
+  const url = `bg/${cls}.webp?v=${BUILD}`, img = new Image();
+  img.onload = () => { if (el.dataset.cls !== cls) return; el.style.backgroundImage = `url(${url})`; el.classList.add('on'); };
+  img.src = url;
+}
 let TAL = null, TALS = {}, drawLinksLater = false, TREE_NAMES = ['Élémentaire', 'Amélioration', 'Restauration'], TBUILDS = null;
 // Builds conseillés (builds.json, relevé par tools/talent_builds.py dans les guides de classe de wowtbc.gg)
 const sameTal = (a, b) => { const ka = Object.keys(a).filter(k => a[k]), kb = Object.keys(b).filter(k => b[k]); return ka.length === kb.length && ka.every(k => +a[k] === +b[k]); };
@@ -5250,7 +5275,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-2';
+const BUILD = '2026-12-23-3';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
