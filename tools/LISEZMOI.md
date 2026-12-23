@@ -57,7 +57,7 @@
 # Nom et feu follet
 
 - Le site s'appelle « Compagnon Forever » depuis le 19 décembre (titre, onglet, README).
-- Le feu follet qui tourne autour du titre est un dessin original : flamme bleutée, flammèches et étincelles dessinées sur deux canvas (`.wisp-cv`, derrière et devant le titre ; script en fin de page). Il s'arrête hors écran ou onglet caché et reste immobile si le système demande moins d'animations.
+- Le feu follet autour du titre a été retiré le 23 décembre (jugé trop chargé).
 
 # Bonus de set
 
@@ -100,4 +100,4 @@
 
 # Titre (23 décembre)
 
-- `<h1>` en deux lignes : « Compagnon » (petites capitales espacées) au-dessus de « Forever » (grandes capitales Cinzel ivoire, liseré et relief bronze, ombres en `drop-shadow`), puis un ornement original en SVG (losange et volutes). Règles en fin de feuille de style, préfixées `:root[data-theme]` pour passer devant le bloc du thème clair généré. Le feu follet suit le titre sans réglage.
+- `<h1>` en deux lignes : « Compagnon » (petites capitales espacées) au-dessus de « Forever » (grandes capitales Cinzel ivoire, liseré et relief bronze, ombres en `drop-shadow`), puis un ornement original en SVG (losange et volutes). Règles en fin de feuille de style, préfixées `:root[data-theme]` pour passer devant le bloc du thème clair généré.
