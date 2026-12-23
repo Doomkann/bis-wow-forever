@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-6); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-7); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1139,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-6); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-7); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1847,7 +1847,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 <header class="top">
   <div class="wrap">
     <div class="headrow"><div class="headtxt"><div class="title-wrap"><h1><span class="tw-sm">Compagnon</span> <span class="tw-big">Forever</span></h1></div>
-    <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin, prêtre, démoniste et mage. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
+    <p class="lede">Un compagnon pour le contenu haut niveau de WoW Forever : équipement, talents, poids des stats et stratégies de raid.</p></div>
     <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button><button type="button" class="patchbtn rankbtn" id="strat-btn" data-sact="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stratégies de boss</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
@@ -5473,7 +5473,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-6';
+const BUILD = '2026-12-23-7';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
