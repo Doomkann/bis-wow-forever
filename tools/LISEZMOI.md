@@ -112,3 +112,4 @@
 # Addon et import depuis le jeu (retirés le 23 décembre)
 
 - À la demande de Doomkann, le site n'affiche plus rien sur l'addon BisChamanExport : boutons « Importer depuis le jeu » et « Récupérer l'addon », sections « Dans mes sacs » et « L'addon », tuiles correspondantes. Les fonctions JavaScript (readImport, applyImport, bagHtml, downloadAddon…) restent dans index.html sans être appelées ; les pièces déjà importées par un visiteur restent proposées comme options. Le code de sauvegarde du pied de page (« Importer un code ») n'a rien à voir avec l'addon et reste.
+- Le bloc « Liste visée / Porté aujourd'hui » et le mode porté ont aussi été retirés (23 décembre) : `ui.mode` reste toujours 'goal', l'onglet Poids des stats compare toujours à la liste visée. Les fonctions du mode porté (modebarHtml, wornbarHtml, state.sp[spec].worn) restent dans le code sans être affichées.

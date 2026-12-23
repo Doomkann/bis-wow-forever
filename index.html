@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-8); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-9); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1139,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-8); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-9); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1866,7 +1866,6 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
     <button type="button" class="view" data-act="view" data-view="guide" id="view-guide" hidden>Guide</button>
   </nav>
   <div id="gear-view">
-    <div class="modebar" id="modebar"></div>
     <div id="tierbar"></div>
     <div class="sheetbar">
       <div class="listbar" id="listbar"></div>
@@ -3993,7 +3992,7 @@ function lootGain(spec, it) {
   const k = keyOfItem(it); if (!k) return null;
   if (!keyOK(spec, k)) return null;
   const group = k === 'ring' ? ['ring1', 'ring2'] : k === 'trinket' ? ['trinket1', 'trinket2'] : k === '2h' || k === 'mh' ? ['weapon'] : k === 'oh' ? ['offhand'] : [k];
-  const base = hasWorn(spec) ? 'worn' : 'goal', w = W(spec);
+  const base = 'goal', w = W(spec);
   return asMode(base, () => {
     const cur = curSel(spec), now = scoreSel(spec, cur, w).score;
     const o = optionsFor(spec, group[0]).find(x => x.id === it.i || (x.item && x.item.i === it.i)); if (!o) return null;
@@ -4175,7 +4174,7 @@ function epRows(spec, group, w, cur, base) {
   return rows.sort((a, b) => b.gain - a.gain || b.val - a.val);
 }
 function epViewHtml(spec) {
-  const base = ui.epBase || (hasWorn(spec) ? 'worn' : 'goal');
+  const base = 'goal';
   return asMode(base, () => epViewHtml0(spec, base));
 }
 function epViewHtml0(spec, base) {
@@ -4217,10 +4216,6 @@ function epViewHtml0(spec, base) {
         <p>Les effets « Équipé » et « Utiliser » (procs, bijoux, totems) ont une valeur moyenne estimée à la main, affichée « effet estimé ». Les bonus des sets T0 et T0.5 sont comptés dans le score d'un ensemble, pas dans la valeur d'une pièce seule. Ni enchantements, ni buffs.</p></details>
     </section>
     <section class="card epl"><h2>Score de chaque liste</h2>
-      <div class="basebar"><span>Comparer à</span><div class="seg" role="group" aria-label="Base de comparaison">
-        <button type="button" data-act="ep-base" data-base="worn" id="base-worn" aria-pressed="${base === 'worn'}">ce que je porte</button>
-        <button type="button" data-act="ep-base" data-base="goal" id="base-goal" aria-pressed="${base === 'goal'}">ma liste visée</button></div></div>
-      ${base === 'worn' && !hasWorn(spec) ? '<p class="alert">Vous n\'avez encore rien noté comme porté : passez la feuille sur « Porté aujourd\'hui » dans l\'onglet Équipement, ou utilisez « Je la porte » ci-dessous.</p>' : ''}
       <p class="hint">Somme des valeurs des pièces, plafond de toucher et bonus de set compris. Les emplacements qu'une liste ne remplit pas prennent la première option.</p>
       <ol class="bars">${bars}</ol>${hitLine}
       <p style="margin-top:8px">${match === 'c' ? '<span class="hint">Votre feuille porte déjà ma liste.</span>' : `<button class="btn primary" type="button" data-act="list-apply" data-list="c" id="ep-apply">Équiper la liste de Claude (+${r0(Math.max(0, best.score - now.score))})</button>`}</p>
@@ -4297,7 +4292,7 @@ function render() {
     document.getElementById('t0-hint').textContent = c === 'shaman' ? "Huit pièces en mailles, dans quatre donjons de niveau 60. Survolez une pièce pour ses statistiques. Les chances de butin viennent de Wowhead (30 novembre) et d'outof.games : les deux comptent des butins différents, prenez-les comme un ordre de grandeur." : "Huit pièces, dans les donjons de niveau 60. Survolez une pièce pour ses statistiques. Chances de butin relevées sur Wowhead le 30 novembre ; la ceinture et les brassards tombent sur des monstres ordinaires, sans taux publié."; }
   document.getElementById('tal-count').textContent = `(${TAL ? treePoints(spec, 0) + '/' + treePoints(spec, 1) + '/' + treePoints(spec, 2) : ''})`;
   document.getElementById('tal-view').innerHTML = ui.view === 'tal' ? talViewHtml(spec) : '';
-  document.getElementById('modebar').innerHTML = modebarHtml(spec);
+  ui.mode = 'goal';
   document.getElementById('listbar').innerHTML = gearMode() === 'worn' ? wornbarHtml(spec) : listbarHtml(spec);
   document.getElementById('tierbar').innerHTML = gearMode() === 'worn' ? '' : tierbarHtml(spec);
   document.getElementById('shared').innerHTML = sharedHtml();
@@ -5430,7 +5425,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-8';
+const BUILD = '2026-12-23-9';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
