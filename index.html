@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-5); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-23-6); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -305,6 +305,64 @@ body { isolation: isolate; }
 .block.fold { padding: 12px 14px; }
 footer { border-radius: 0; }
 @media print { #scene { display: none; } }
+/* Stratégies de boss (strats.json) */
+.patchdlg.stratdlg { width: min(1120px, calc(100vw - 24px)); }
+.stratdlg header h2#strat-h { margin: 0; font: 700 19px/1.2 var(--font-title); letter-spacing: .05em; color: var(--gold); }
+.st-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0 12px; }
+.st-top .hint { font-size: 13.5px; }
+.st-rv { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13.5px; margin: -4px 0 12px; color: var(--muted); }
+.st-rv a { color: var(--gold); }
+.st-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; position: sticky; top: 0; }
+.st-list button { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: baseline; width: 100%; text-align: left; padding: 6px 8px; border-radius: 5px; border: 1px solid transparent; background: none; cursor: pointer; color: var(--ink); font-size: 14.5px; line-height: 1.25; }
+.st-list button:hover { border-color: var(--edge); }
+.st-list button[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
+.st-list .n { color: var(--muted); font-size: 12.5px; text-align: right; }
+.st-det h3 { font: 400 24px/1.15 var(--font-title); color: var(--gold); margin: 0 0 4px; }
+.st-sum { font-size: 15.5px; margin: 0 0 10px; max-width: 78ch; }
+.st-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 3px; font: 600 11.5px/1.5 var(--font-body); letter-spacing: .04em; text-transform: uppercase; vertical-align: 4px; border: 1px solid var(--warn); color: var(--warn); }
+.st-nerf { margin: 0 0 12px; padding: 7px 10px; border-left: 3px solid var(--teal-l, #148eff); background: rgb(29 142 162 / .12); font-size: 14px; }
+.st-ctrl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; }
+.st-ctrl > div { display: flex; align-items: center; gap: 8px; }
+.st-ctrl > div > span { color: var(--muted); font-size: 14px; }
+.st-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.st-mine { margin: 0 0 14px; }
+.st-oth { margin: 0 0 12px; }
+.st-oth summary { cursor: pointer; font-weight: 600; }
+.st-role { border: 1px solid var(--edge); border-radius: 6px; padding: 8px 10px; font-size: 14px; background: rgb(0 0 0 / .12); }
+.st-role b { display: block; font: 600 12px/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.st-role.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.st-role.mine b { color: var(--accent); }
+.st-ph { list-style: none; margin: 0 0 12px; padding: 0; counter-reset: ph; }
+.st-ph > li { position: relative; padding: 0 0 12px 30px; border-left: 2px solid var(--edge); margin-left: 10px; }
+.st-ph > li:last-child { border-left-color: transparent; }
+.st-ph > li::before { counter-increment: ph; content: counter(ph); position: absolute; left: -12px; top: -1px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-body); background: var(--accent); color: #0b1013; }
+.st-ph h4 { margin: 0 0 4px; font: 600 15.5px/1.3 var(--font-body); color: var(--ink); }
+.st-ph ul { margin: 0; padding-left: 16px; list-style: disc; }
+.st-ph li li { margin-top: 3px; line-height: 1.45; font-size: 14.5px; }
+.st-ab { margin: 0 0 12px; }
+.st-ab summary { cursor: pointer; font-weight: 600; }
+.st-ab dl { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 5px 14px; margin: 8px 0 0; font-size: 14px; }
+.st-ab dt { font-weight: 600; color: var(--gold); }
+.st-vid { margin: 0 0 12px; }
+.st-frame { position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: 820px; background: #000; border-radius: 6px; overflow: hidden; border: 1px solid var(--edge); }
+.st-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.st-vlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; max-width: 820px; }
+.st-vlist button { width: 100%; text-align: left; display: flex; gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--edge); background: none; color: var(--ink); cursor: pointer; font-size: 14px; }
+.st-vlist button[aria-current="true"] { border-color: var(--accent); }
+.st-vlist small { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.st-lang { font: 700 10.5px/1.6 var(--font-body); padding: 0 5px; border-radius: 3px; background: var(--edge); color: var(--ink); }
+.st-lang.fr { background: var(--accent); color: #0b1013; }
+.st-src { font-size: 13px; }
+@media (max-width: 760px) {
+  .st-body { grid-template-columns: minmax(0, 1fr); }
+  .st-list { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .st-list li { flex: none; }
+  .st-list button { display: inline-flex; gap: 5px; white-space: nowrap; border-color: var(--edge); }
+  .st-roles { grid-template-columns: minmax(0, 1fr); }
+  .st-ab dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .st-ab dd { margin: 0 0 6px; }
+}
 /* Talents */
 .talwrap { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 320px; padding-top: 14px; align-items: start; }
 .talwrap .mid { grid-area: auto; }
@@ -1081,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-5); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-6); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1176,6 +1234,53 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .block.fold { background: color-mix(in srgb, var(--bg) 80%, transparent); }
 :root[data-theme="light"] .block.fold { border-radius: 6px; }
 :root[data-theme="light"] footer { border-radius: 0; }
+:root[data-theme="light"] .stratdlg header h2#strat-h { color: var(--gold); }
+:root[data-theme="light"] .st-rv { color: var(--muted); }
+:root[data-theme="light"] .st-rv a { color: var(--gold); }
+:root[data-theme="light"] .st-list button { border-radius: 5px; }
+:root[data-theme="light"] .st-list button { border: 1px solid transparent; }
+:root[data-theme="light"] .st-list button { background: none; }
+:root[data-theme="light"] .st-list button { color: var(--ink); }
+:root[data-theme="light"] .st-list button:hover { border-color: var(--edge); }
+:root[data-theme="light"] .st-list button[aria-current="true"] { border-color: var(--accent); }
+:root[data-theme="light"] .st-list button[aria-current="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:root[data-theme="light"] .st-list .n { color: var(--muted); }
+:root[data-theme="light"] .st-det h3 { color: var(--gold); }
+:root[data-theme="light"] .st-tag { border-radius: 3px; }
+:root[data-theme="light"] .st-tag { border: 1px solid var(--warn); }
+:root[data-theme="light"] .st-tag { color: var(--warn); }
+:root[data-theme="light"] .st-nerf { border-left: 3px solid var(--teal-l, #006fd6); }
+:root[data-theme="light"] .st-nerf { background: rgb(29 142 162 / 0.12); }
+:root[data-theme="light"] .st-ctrl > div > span { color: var(--muted); }
+:root[data-theme="light"] .st-role { border: 1px solid var(--edge); }
+:root[data-theme="light"] .st-role { border-radius: 6px; }
+:root[data-theme="light"] .st-role { background: rgb(255 255 255 / 0.12); }
+:root[data-theme="light"] .st-role b { color: var(--muted); }
+:root[data-theme="light"] .st-role.mine { border-color: var(--accent); }
+:root[data-theme="light"] .st-role.mine { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:root[data-theme="light"] .st-role.mine b { color: color-mix(in oklab, var(--accent) 58%, #000); }
+:root[data-theme="light"] .st-ph > li { border-left: 2px solid var(--edge); }
+:root[data-theme="light"] .st-ph > li:last-child { border-left-color: transparent; }
+:root[data-theme="light"] .st-ph > li::before { border-radius: 50%; }
+:root[data-theme="light"] .st-ph > li::before { background: var(--accent); }
+:root[data-theme="light"] .st-ph > li::before { color: #0b1013; }
+:root[data-theme="light"] .st-ph h4 { color: var(--ink); }
+:root[data-theme="light"] .st-ab dt { color: var(--gold); }
+:root[data-theme="light"] .st-frame { background: #ffffff; }
+:root[data-theme="light"] .st-frame { border-radius: 6px; }
+:root[data-theme="light"] .st-frame { border: 1px solid var(--edge); }
+:root[data-theme="light"] .st-frame iframe { border: 0; }
+:root[data-theme="light"] .st-vlist button { border-radius: 5px; }
+:root[data-theme="light"] .st-vlist button { border: 1px solid var(--edge); }
+:root[data-theme="light"] .st-vlist button { background: none; }
+:root[data-theme="light"] .st-vlist button { color: var(--ink); }
+:root[data-theme="light"] .st-vlist button[aria-current="true"] { border-color: var(--accent); }
+:root[data-theme="light"] .st-vlist small { color: var(--muted); }
+:root[data-theme="light"] .st-lang { border-radius: 3px; }
+:root[data-theme="light"] .st-lang { background: var(--edge); }
+:root[data-theme="light"] .st-lang { color: var(--ink); }
+:root[data-theme="light"] .st-lang.fr { background: var(--accent); }
+:root[data-theme="light"] .st-lang.fr { color: #0b1013; }
 :root[data-theme="light"] .talbar .sum { color: var(--gold); }
 :root[data-theme="light"] .tb { border: 1px solid var(--edge); }
 :root[data-theme="light"] .tb { border-radius: 5px; }
@@ -1680,6 +1785,9 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
 :root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
+@media (max-width: 760px) {
+:root[data-theme="light"] .st-list button { border-color: var(--edge); }
+}
 @media (max-width: 640px) {
 :root[data-theme="light"] .picker { border-radius: 12px 12px 0 0; }
 :root[data-theme="light"] .scrim.on { background: rgb(255 255 255 / 0.5); }
@@ -1740,7 +1848,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
   <div class="wrap">
     <div class="headrow"><div class="headtxt"><div class="title-wrap"><h1><span class="tw-sm">Compagnon</span> <span class="tw-big">Forever</span></h1></div>
     <p class="lede">Chaman, guerrier, voleur, druide, chasseur, paladin, prêtre, démoniste et mage. Cliquez sur une icône pour changer la pièce, survolez-la pour voir ses statistiques et où l'obtenir. Le nom ouvre la fiche Wowhead. L'onglet Poids des stats note chaque pièce et propose ma propre liste. <a href="#addon" data-act="addon-help">Récupérer l'addon d'import</a> pour remplir la feuille depuis le jeu.</p></div>
-    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
+    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button><button type="button" class="patchbtn rankbtn" id="strat-btn" data-sact="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stratégies de boss</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
       <nav class="specs" aria-label="Spécialisation" id="specs">
@@ -5276,6 +5384,77 @@ document.addEventListener('click', e => {
   if (el.dataset.ract === 'open') rankOpen(); else d.close();
 });
 
+/* ---------- stratégies de boss (strats.json : résumés en français relevés sur Method, Warcraft Tavern, Icy Veins… et vidéos YouTube) ---------- */
+let STRATS = null, stratLoading = false;
+function stSel() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('bis-strat') || 'null'); } catch (e) {}
+  const r = Object.assign({ r: 'hs', b: '', mode: 'txt', vi: 0 }, saved || {}, ui.st || {});
+  if (!r.role) r.role = ROLE[ui.spec] === 'tank' ? 'tank' : ROLE[ui.spec] === 'healer' ? 'heal' : 'dps';
+  return r;
+}
+function stSave(sel) { ui.st = sel; try { localStorage.setItem('bis-strat', JSON.stringify({ r: sel.r, b: sel.b, mode: sel.mode })); } catch (e) {} }
+const ytId = u => (u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/) || [])[1];
+function stratHtml() {
+  const head = `<header><h2 id="strat-h">Stratégies de boss</h2><button type="button" class="btn quiet" data-sact="close" aria-label="Fermer">Fermer</button></header>`;
+  if (!STRATS) return head + '<p class="loading">Chargement des stratégies…</p>';
+  const sel = stSel(), raid = STRATS.raids.find(r => r.id === sel.r) || STRATS.raids[0];
+  const boss = raid.b.find(b => b.id === sel.b) || raid.b[0];
+  const seg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" data-sact="${k}" data-v="${v}" aria-pressed="${String(cur === v)}">${t}</button>`).join('')}</div>`;
+  const RL = { tank: 'Tank', heal: 'Soins', dps: 'DPS' };
+  const roles = ['tank', 'heal', 'dps'].sort((a, b) => (b === sel.role) - (a === sel.role));
+  const vids = boss.vid || [], vi = Math.min(sel.vi || 0, Math.max(0, vids.length - 1));
+  const vlab = v => `<span class="st-lang${v.l === 'fr' ? ' fr' : ''}">${v.l === 'fr' ? 'FR' : 'EN'}</span>`;
+  const txt = `<ol class="st-ph">${boss.phases.map(p => `<li><h4>${esc(p.n)}</h4><ul>${p.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')}</ol>
+    ${boss.abil && boss.abil.length ? `<details class="st-ab"><summary>Techniques du boss (${boss.abil.length})</summary><dl>${boss.abil.map(([n, t]) => `<dt>${esc(n)}</dt><dd>${esc(t)}</dd>`).join('')}</dl></details>` : ''}`;
+  const vid = vids.length ? `<div class="st-vid"><div class="st-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(vids[vi].u) || '')}" title="${esc(vids[vi].t)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <ul class="st-vlist">${vids.map((v, i) => `<li><button type="button" data-sact="vid" data-v="${i}" aria-current="${String(i === vi)}">${vlab(v)}<span>${esc(v.t)}</span><small>${esc(v.c || '')}</small></button></li>`).join('')}</ul>
+      <p class="hint" style="margin-top:6px"><a href="${esc(vids[vi].u)}" target="_blank" rel="noopener">Ouvrir sur YouTube</a>. Vidéos de joueurs, souvent en anglais ; certaines datent d'avant les nerfs de décembre.</p></div>`
+    : `<p class="hint">Pas encore de vidéo trouvée pour ce boss : suivez l'explication écrite.</p>`;
+  return head + `<div class="st-top">${seg('raid', STRATS.raids.map(r => [r.id, `${esc(r.n)} <small>(${r.size})</small>`]), raid.id)}<span class="hint">${raid.b.length} boss</span></div>
+    ${raid.vid && raid.vid.length ? `<p class="st-rv">Tout le raid en vidéo : ${raid.vid.map(v => `<a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t)}</a>${v.c ? ` (${esc(v.c)})` : ''}`).join(' · ')}</p>` : ''}
+    <div class="st-body"><ol class="st-list">${raid.b.map((b, i) => `<li><button type="button" data-sact="boss" data-v="${esc(b.id)}" aria-current="${String(b === boss)}"><span class="n">${i + 1}</span><span>${esc(b.n)}</span></button></li>`).join('')}</ol>
+    <article class="st-det">
+      <h3>${esc(boss.n)}${boss.sure === 'basse' ? '<span class="st-tag">peu de sources</span>' : boss.sure === 'moyenne' ? '<span class="st-tag">sources partagées</span>' : ''}</h3>
+      <p class="st-sum">${esc(boss.sum)}</p>
+      ${boss.nerf ? `<p class="st-nerf"><b>Correctifs :</b> ${esc(boss.nerf)}</p>` : ''}
+      <div class="st-ctrl"><div><span>Mon rôle</span>${seg('role', [['tank', 'Tank'], ['heal', 'Soins'], ['dps', 'DPS']], sel.role)}</div><div><span>Afficher</span>${seg('mode', [['txt', 'Explication par phase'], ['vid', `Vidéo${vids.length ? ` (${vids.length})` : ''}`]], sel.mode)}</div></div>
+      <div class="st-role mine st-mine"><b>${RL[sel.role]} · votre rôle</b>${esc(boss.roles[sel.role] || '')}</div>
+      ${sel.mode === 'vid' ? vid : txt}
+      <details class="st-oth"><summary>Conseils des autres rôles</summary><div class="st-roles">${roles.filter(r => r !== sel.role).map(r => `<div class="st-role"><b>${RL[r]}</b>${esc(boss.roles[r] || '')}</div>`).join('')}</div></details>
+      <p class="hint st-src">Résumé rédigé d'après ${boss.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}, relevé le ${esc(frDate(STRATS.read))}.</p>
+    </article></div>`;
+}
+function stratRefresh(keepScroll) {
+  const d = document.getElementById('strat-dlg'); if (!d || !d.open) return;
+  const sc = d.scrollTop; d.innerHTML = stratHtml(); if (keepScroll) d.scrollTop = sc;
+}
+function stratOpen() {
+  const d = document.getElementById('strat-dlg'); if (!d) return;
+  d.innerHTML = stratHtml(); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  if (!STRATS && !stratLoading) {
+    stratLoading = true;
+    fetch('strats.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject())
+      .then(j => { STRATS = j; stratRefresh(); })
+      .catch(() => { d.innerHTML = '<header><h2 id="strat-h">Stratégies de boss</h2><button type="button" class="btn quiet" data-sact="close">Fermer</button></header><p class="fail">Les stratégies n\'ont pas pu être chargées. Réessayez.</p>'; })
+      .finally(() => { stratLoading = false; });
+  }
+}
+document.addEventListener('click', e => {
+  const d = document.getElementById('strat-dlg'), el = e.target.closest('[data-sact]');
+  if (!el) { if (d && d.open && e.target === d) d.close(); return; }
+  const a = el.dataset.sact, v = el.dataset.v, sel = stSel();
+  if (a === 'open') return stratOpen();
+  if (a === 'close') return d.close();
+  if (a === 'raid') { if (sel.r !== v) { sel.r = v; sel.b = ''; sel.vi = 0; } }
+  else if (a === 'boss') { sel.b = v; sel.vi = 0; }
+  else if (a === 'mode') sel.mode = v;
+  else if (a === 'role') sel.role = v;
+  else if (a === 'vid') sel.vi = +v;
+  stSave(sel);
+  stratRefresh(a === 'mode' || a === 'role' || a === 'vid');
+  if (a === 'boss' || a === 'raid') { const det = d.querySelector('.st-det'); if (det && window.matchMedia('(max-width: 760px)').matches) det.scrollIntoView({ block: 'start' }); else d.scrollTop = 0; }
+});
+
 /* ---------- thème clair ou sombre ---------- */
 function themeBtn() {
   const b = document.getElementById('theme-btn'); if (!b) return;
@@ -5294,7 +5473,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-5';
+const BUILD = '2026-12-23-6';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -5338,5 +5517,6 @@ start();
 </script>
 <dialog id="patch-dlg" class="patchdlg" aria-labelledby="patch-h"></dialog>
 <dialog id="rank-dlg" class="patchdlg rankdlg" aria-labelledby="rank-h"></dialog>
+<dialog id="strat-dlg" class="patchdlg stratdlg" aria-labelledby="strat-h"></dialog>
 </body>
 </html>

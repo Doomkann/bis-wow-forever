@@ -101,3 +101,10 @@
 # Titre (23 décembre)
 
 - `<h1>` en deux lignes : « Compagnon » (petites capitales espacées) au-dessus de « Forever » (grandes capitales Cinzel ivoire, liseré et relief bronze, ombres en `drop-shadow`), puis un ornement original en SVG (losange et volutes). Règles en fin de feuille de style, préfixées `:root[data-theme]` pour passer devant le bloc du thème clair généré.
+
+# Stratégies de boss (bouton sous « Classement des spés », ajouté le 23 décembre)
+
+- `strats.json` : `read` (date du relevé) et `raids` (Barrow Deeps, Sommet d'Hyjal, Repaire d'Onyxia ; `vid` = vidéos de tout le raid). Chaque boss (`b`) : `id`, `n`, `sum` (résumé), `roles` (tank, heal, dps), `phases` ([{n, b: [points]}]), `abil` ([nom anglais, effet]), `nerf` (correctifs), `vid` ([{t, u, c, l}] : titre, URL YouTube, chaîne, langue), `src` ([nom, url]), `sure` (haute, moyenne, basse : « sources partagées » ou « peu de sources » s'affiche).
+- Ordre des boss : celui des tables de butin de wowtbc.gg. Textes rédigés en français d'après Method, Warcraft Tavern, Icy Veins, Kami Labs, Mamytwink… (voir `src` de chaque boss) ; correctifs des 10, 16 et 17 décembre compris.
+- Vidéos : uniquement des liens YouTube trouvés dans des recherches ou des guides, vérifiés (titre et chaîne) ; intégrées via youtube-nocookie. Mettre à jour après chaque correctif de raid.
+- Fenêtre `#strat-dlg` (fonctions `stratHtml`, `stratOpen`, attribut `data-sact`) : le fichier n'est chargé qu'à l'ouverture. Le rôle par défaut suit la spé affichée ; raid, boss et mode (texte ou vidéo) sont gardés dans `bis-strat`.
