@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-23-10); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-24-1); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1139,7 +1139,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-23-10); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-24-1); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1785,9 +1785,17 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .themebtn svg { color: var(--gold); }
 :root[data-theme="light"] .top { background: radial-gradient(ellipse 70% 120% at 30% 0%, var(--top-glow), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--top-a) 50%, transparent) 0%, color-mix(in srgb, var(--top-b) 62%, transparent) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 100%); }
-:root[data-theme="light"] .views .view-more { color: var(--gold); }
 :root[data-theme="light"] .hubwrap:focus { outline: none; }
 :root[data-theme="light"] .hubwrap.flash { box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme="light"] .views .view-more .vm-l { color: inherit; }
+:root[data-theme="light"] .views .view-more .vm-s { color: inherit; }
+:root[data-theme="light"] .views .view-more { color: var(--gold); }
+:root[data-theme="light"] .views .view-more { border: 1px solid var(--bronze-l); }
+:root[data-theme="light"] .views .view-more { border-radius: 4px; }
+:root[data-theme="light"] .views .view-more { background: linear-gradient(180deg, rgb(227 194 125 / 0.16), rgb(227 194 125 / 0.06)); }
+:root[data-theme="light"] .views .view-more { box-shadow: 0 0 10px rgb(227 194 125 / 0.18); }
+:root[data-theme="light"] .views .view-more:hover { color: var(--ink); }
+:root[data-theme="light"] .views .view-more:hover { background: linear-gradient(180deg, rgb(227 194 125 / 0.28), rgb(227 194 125 / 0.12)); }
 @media (max-width: 760px) {
 :root[data-theme="light"] .st-list button { border-color: var(--edge); }
 }
@@ -1796,7 +1804,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .scrim.on { background: rgb(255 255 255 / 0.5); }
 }
 @media (max-width: 720px) {
-:root[data-theme="light"] .views .view-more { background: var(--pl-b, var(--frame)); }
+:root[data-theme="light"] .views .view-more { background: linear-gradient(180deg, rgb(227 194 125 / 0.16), rgb(227 194 125 / 0.06)), var(--pl-b, var(--frame)); }
 :root[data-theme="light"] .views .view-more { box-shadow: -10px 0 10px -2px var(--pl-b, var(--frame)); }
 }
 /* fin du thème clair (généré) */
@@ -1857,6 +1865,14 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
   .views .view-more { position: sticky; right: -6px; margin-left: auto; padding-left: 12px; padding-right: 12px; flex: none; background: var(--pl-b, var(--frame)); box-shadow: -10px 0 10px -2px var(--pl-b, var(--frame)); }
   .views .view-more .vm-l { display: none; } .views .view-more .vm-s { display: inline; }
 }
+/* « Pour aller plus loin » mis en avant : même police que les onglets, cadre doré */
+.views .view-more .vm-l, .views .view-more .vm-s { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.views .view-more { align-self: center; white-space: nowrap; flex: none; padding: 8px 14px; color: var(--gold); border: 1px solid var(--bronze-l); border-radius: 4px; background: linear-gradient(180deg, rgb(227 194 125 / .16), rgb(227 194 125 / .06)); box-shadow: 0 0 10px rgb(227 194 125 / .18); }
+.views .view-more:hover { color: var(--ink); background: linear-gradient(180deg, rgb(227 194 125 / .28), rgb(227 194 125 / .12)); }
+.views .view-more svg { animation: vm-nudge 2.4s ease-in-out 3; }
+@keyframes vm-nudge { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .views .view-more svg { animation: none; } }
+@media (max-width: 720px) { .views .view-more { padding: 7px 10px; background: linear-gradient(180deg, rgb(227 194 125 / .16), rgb(227 194 125 / .06)), var(--pl-b, var(--frame)); box-shadow: -10px 0 10px -2px var(--pl-b, var(--frame)); } }
 </style>
 </head>
 <body>
@@ -5444,7 +5460,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-23-10';
+const BUILD = '2026-12-24-1';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
