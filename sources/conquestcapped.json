@@ -1,9 +1,10 @@
 {
 "source": "https://conquestcapped.com/guides/wow-forever/",
-"read": "2026-12-08",
+"read": "2026-12-29",
+"note": "Relevé du 29 décembre : listes pré-raid, réaliste et Phase 1 Raid BiS de 26 spés ; options (o) gardées du 8 décembre ; druide farouche à la nouvelle adresse wow-forever-feral-druid-bis.",
 "specs": {
 "arms": {
-"m": "2026-12-08",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
@@ -17,8 +18,8 @@
 ],
 [
 "Shoulders",
-"272106",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"22241",
+""
 ],
 [
 "Back",
@@ -32,13 +33,13 @@
 ],
 [
 "Wrists",
-"12936",
-"Warchief Rend Blackhand, Upper Blackrock Spire"
+"13400",
+""
 ],
 [
 "Hands",
-"272095",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"15063",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Waist",
@@ -47,8 +48,8 @@
 ],
 [
 "Legs",
-"22385",
-"Blacksmithing, Armorsmith. Plans source in Forever not confirmed yet"
+"15062",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Feet",
@@ -57,18 +58,18 @@
 ],
 [
 "Ring 1",
-"260219",
-"Quest Blackmaw Reclamation, Blackmaw Hold"
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Ring 2",
-"13098",
-"General Drakkisath, Upper Blackrock Spire"
+"19325",
+""
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -77,13 +78,13 @@
 ],
 [
 "Two-hand",
-"19169",
-"Blacksmithing, Master Axesmith"
+"647",
+""
 ],
 [
 "Ranged",
-"18323",
-"Zevrim Thornhoof, Dire Maul"
+"19107",
+"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
 ]
 ],
 "r": [
@@ -149,8 +150,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -258,15 +259,97 @@
 12651,
 12653
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"279498",
+""
+],
+[
+"Shoulders",
+"280903",
+""
+],
+[
+"Back",
+"18204",
+""
+],
+[
+"Chest",
+"278452",
+""
+],
+[
+"Wrists",
+"278977",
+""
+],
+[
+"Hands",
+"278537",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"278486",
+""
+],
+[
+"Feet",
+"280900",
+""
+],
+[
+"Ring 1",
+"280212",
+""
+],
+[
+"Ring 2",
+"278311",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"278478",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
 },
 "fury": {
-"m": "2026-12-08",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
 "12640",
-"Blacksmithing, plans are a very rare drop"
+"Blacksmithing, Armorsmith, plans are a very rare drop"
 ],
 [
 "Neck",
@@ -275,13 +358,13 @@
 ],
 [
 "Shoulders",
-"272106",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"22241",
+""
 ],
 [
 "Back",
-"13340",
-"Baron Rivendare, Stratholme"
+"272414",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Chest",
@@ -295,23 +378,23 @@
 ],
 [
 "Hands",
-"272095",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"15063",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Waist",
-"20204",
-"Arathi Basin, The Defilers, Honored"
+"272403",
+"Pix Xizzix, 100 Tarnished Undermine Real"
 ],
 [
 "Legs",
-"22385",
-"Blacksmithing, Armorsmith. Plans source in Forever not confirmed yet"
+"15062",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Feet",
-"226857",
-"Tier 0.5 questline, Arms and Fury version"
+"287033",
+""
 ],
 [
 "Ring 1",
@@ -320,13 +403,13 @@
 ],
 [
 "Ring 2",
-"260219",
-"Quest Blackmaw Reclamation, Blackmaw Hold"
+"19325",
+""
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -335,18 +418,18 @@
 ],
 [
 "Main hand",
-"11684",
-"Emperor Dagran Thaurissan, Blackrock Depths"
+"22384",
+""
 ],
 [
 "Off hand",
-"10847",
-"Shade of Eranikus, Sunken Temple"
+"871",
+""
 ],
 [
 "Ranged",
-"18323",
-"Zevrim Thornhoof, Dire Maul"
+"19107",
+"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
 ]
 ],
 "r": [
@@ -412,8 +495,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -518,10 +601,97 @@
 12651,
 12653
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"279498",
+""
+],
+[
+"Shoulders",
+"280903",
+""
+],
+[
+"Back",
+"278412",
+""
+],
+[
+"Chest",
+"278452",
+""
+],
+[
+"Wrists",
+"278977",
+""
+],
+[
+"Hands",
+"278537",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"278486",
+""
+],
+[
+"Feet",
+"280900",
+""
+],
+[
+"Ring 1",
+"278426",
+""
+],
+[
+"Ring 2",
+"278311",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Main hand",
+"17068",
+""
+],
+[
+"Off hand",
+"278218",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
 },
 "prot": {
-"m": "2026-12-08",
+"m": "2026-12-23",
 "b": [
 [
 "Head",
@@ -535,8 +705,8 @@
 ],
 [
 "Shoulders",
-"272108",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"271959/272108",
+""
 ],
 [
 "Back",
@@ -555,8 +725,8 @@
 ],
 [
 "Hands",
-"272095",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"271940/272095",
+""
 ],
 [
 "Waist",
@@ -790,10 +960,97 @@
 16996,
 19107
 ]
-}
+},
+"p1": [
+[
+"Head",
+"280910",
+""
+],
+[
+"Neck",
+"275736",
+"Quest Work Well Done, Mount Hyjal"
+],
+[
+"Shoulders",
+"280909",
+""
+],
+[
+"Back",
+"18204",
+""
+],
+[
+"Chest",
+"280908",
+""
+],
+[
+"Wrists",
+"278445",
+""
+],
+[
+"Hands",
+"280905",
+""
+],
+[
+"Waist",
+"13142",
+""
+],
+[
+"Legs",
+"278486",
+""
+],
+[
+"Feet",
+"280906",
+""
+],
+[
+"Ring 1",
+"275984",
+""
+],
+[
+"Ring 2",
+"278426",
+""
+],
+[
+"Trinket 1",
+"278208",
+""
+],
+[
+"Trinket 2",
+"272440",
+""
+],
+[
+"Main hand",
+"279259",
+""
+],
+[
+"Shield",
+"278216",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
 },
 "assa": {
-"m": "2026-12-08",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
@@ -807,13 +1064,13 @@
 ],
 [
 "Shoulders",
-"226826",
-"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
+"15058",
+"Elemental Leatherworking, Bind on Equip"
 ],
 [
 "Back",
-"13340",
-"Baron Rivendare, Stratholme"
+"272414",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Chest",
@@ -837,8 +1094,8 @@
 ],
 [
 "Legs",
-"15057",
-"Elemental Leatherworking, Bind on Equip"
+"226827",
+"Tier 0.5 questline"
 ],
 [
 "Feet",
@@ -847,23 +1104,23 @@
 ],
 [
 "Ring 1",
+"19325",
+""
+],
+[
+"Ring 2",
 "272408",
 "Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
-"Ring 2",
-"13098",
-"General Drakkisath, Upper Blackrock Spire"
-],
-[
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Main hand",
@@ -877,15 +1134,15 @@
 ],
 [
 "Ranged",
-"19107",
-"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
+"18323",
+"Zevrim Thornhoof, Dire Maul"
 ]
 ],
 "r": [
 [
 "Head",
 "226829",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Saving the Best for Last (Alliance, Horde)"
 ],
 [
 "Neck",
@@ -895,7 +1152,7 @@
 [
 "Shoulders",
 "226826",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Back",
@@ -910,7 +1167,7 @@
 [
 "Wrists",
 "226830",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest An Earnest Proposition (Alliance, Horde)"
 ],
 [
 "Hands",
@@ -930,7 +1187,7 @@
 [
 "Feet",
 "226831",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Ring 1",
@@ -944,8 +1201,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -1058,10 +1315,97 @@
 280020,
 12653
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"279498",
+""
+],
+[
+"Shoulders",
+"280876",
+""
+],
+[
+"Back",
+"18204",
+""
+],
+[
+"Chest",
+"280879",
+""
+],
+[
+"Wrists",
+"278977",
+""
+],
+[
+"Hands",
+"280875",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"280872",
+""
+],
+[
+"Feet",
+"280878",
+""
+],
+[
+"Ring 1",
+"280212",
+""
+],
+[
+"Ring 2",
+"278945",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Main hand",
+"278461",
+""
+],
+[
+"Off hand",
+"12590",
+"Warchief Rend Blackhand, Upper Blackrock Spire"
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
 },
 "combat": {
-"m": "2026-12-08",
+"m": "2026-12-28",
 "b": [
 [
 "Head",
@@ -1075,18 +1419,18 @@
 ],
 [
 "Shoulders",
-"15058",
-"Elemental Leatherworking, Bind on Equip"
+"226826",
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Back",
-"13340",
-"Baron Rivendare, Stratholme"
+"272414",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Chest",
-"226825",
-"Tier 0.5 questline, quest Saving the Best for Last (Alliance, Horde)"
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
@@ -1095,8 +1439,8 @@
 ],
 [
 "Hands",
-"21278",
-"Elemental Leatherworking, Bind on Equip"
+"15063",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Waist",
@@ -1105,8 +1449,8 @@
 ],
 [
 "Legs",
-"15057",
-"Elemental Leatherworking, Bind on Equip"
+"15062",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Feet",
@@ -1115,45 +1459,45 @@
 ],
 [
 "Ring 1",
+"19325",
+""
+],
+[
+"Ring 2",
 "272408",
 "Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
-"Ring 2",
-"13098",
-"General Drakkisath, Upper Blackrock Spire"
-],
-[
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
 "13965",
 "Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
+"Trinket 2",
+"22321/19289",
+""
+],
+[
 "Main hand",
-"10847",
-"Shade of Eranikus, Sunken Temple"
+"22384",
+""
 ],
 [
 "Off hand",
-"18392",
-"Prince Tortheldrin, Dire Maul West"
+"871",
+""
 ],
 [
 "Ranged",
-"19107",
-"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
+"18323",
+"Zevrim Thornhoof, Dire Maul"
 ]
 ],
 "r": [
 [
 "Head",
 "226829",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Saving the Best for Last (Alliance, Horde)"
 ],
 [
 "Neck",
@@ -1163,7 +1507,7 @@
 [
 "Shoulders",
 "226826",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Back",
@@ -1178,7 +1522,7 @@
 [
 "Wrists",
 "226830",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest An Earnest Proposition (Alliance, Horde)"
 ],
 [
 "Hands",
@@ -1198,7 +1542,7 @@
 [
 "Feet",
 "226831",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Ring 1",
@@ -1212,8 +1556,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -1324,10 +1668,97 @@
 280020,
 12653
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"279498",
+""
+],
+[
+"Shoulders",
+"280876",
+""
+],
+[
+"Back",
+"18204",
+""
+],
+[
+"Chest",
+"280879",
+""
+],
+[
+"Wrists",
+"278977",
+""
+],
+[
+"Hands",
+"280875",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"280872",
+""
+],
+[
+"Feet",
+"280878",
+""
+],
+[
+"Ring 1",
+"278945",
+""
+],
+[
+"Ring 2",
+"280212",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Main hand",
+"17068",
+""
+],
+[
+"Off hand",
+"278218",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
 },
 "sub": {
-"m": "2026-12-08",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
@@ -1341,18 +1772,18 @@
 ],
 [
 "Shoulders",
-"15058",
-"Elemental Leatherworking, Bind on Equip"
+"226826",
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Back",
-"13340",
-"Baron Rivendare, Stratholme"
+"272414",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Chest",
-"226825",
-"Tier 0.5 questline, quest Saving the Best for Last (Alliance, Horde)"
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
@@ -1361,8 +1792,8 @@
 ],
 [
 "Hands",
-"21278",
-"Elemental Leatherworking, Bind on Equip"
+"15063",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Waist",
@@ -1371,8 +1802,8 @@
 ],
 [
 "Legs",
-"15057",
-"Elemental Leatherworking, Bind on Equip"
+"15062",
+"Tribal Leatherworking, binds when equipped"
 ],
 [
 "Feet",
@@ -1381,45 +1812,45 @@
 ],
 [
 "Ring 1",
+"19325",
+""
+],
+[
+"Ring 2",
 "272408",
 "Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
-"Ring 2",
-"13098",
-"General Drakkisath, Upper Blackrock Spire"
-],
-[
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
 "13965",
 "Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
+"Trinket 2",
+"22321/19289",
+""
+],
+[
 "Main hand",
-"12590",
-"Warchief Rend Blackhand, Upper Blackrock Spire"
+"22384",
+""
 ],
 [
 "Off hand",
-"18392",
-"Prince Tortheldrin, Dire Maul West"
+"871",
+""
 ],
 [
 "Ranged",
-"19107",
-"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
+"18323",
+"Zevrim Thornhoof, Dire Maul"
 ]
 ],
 "r": [
 [
 "Head",
 "226829",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Saving the Best for Last (Alliance, Horde)"
 ],
 [
 "Neck",
@@ -1429,7 +1860,7 @@
 [
 "Shoulders",
 "226826",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Back",
@@ -1444,7 +1875,7 @@
 [
 "Wrists",
 "226830",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest An Earnest Proposition (Alliance, Horde)"
 ],
 [
 "Hands",
@@ -1464,7 +1895,7 @@
 [
 "Feet",
 "226831",
-"Tier 0.5 questline"
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
 ],
 [
 "Ring 1",
@@ -1478,8 +1909,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -1595,790 +2026,97 @@
 280020,
 13023
 ]
-}
 },
-"bm": {
-"m": "2026-12-08",
-"b": [
+"p1": [
 [
 "Head",
-"252605",
-"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
+"278488",
+""
 ],
 [
 "Neck",
-"15411",
-"Quest In Dreams, Western Plaguelands"
+"18205",
+""
 ],
 [
 "Shoulders",
-"272106",
-"Exalted with Darkspear Raiders"
+"280876",
+""
 ],
 [
 "Back",
-"272414",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"18204",
+""
 ],
 [
 "Chest",
-"252483",
-"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+"280879",
+""
 ],
 [
 "Wrists",
-"13211",
-"Halycon, Lower Blackrock Spire"
+"278977",
+""
 ],
 [
 "Hands",
-"15063",
-"Tribal Leatherworking, binds when equipped"
+"280875",
+""
 ],
 [
 "Waist",
-"22232",
-"Urok Doomhowl, Lower Blackrock Spire"
+"278308",
+""
 ],
 [
 "Legs",
-"15062",
-"Tribal Leatherworking, binds when equipped"
+"280872",
+""
 ],
 [
 "Feet",
-"226881",
-"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
+"280878",
+""
 ],
 [
 "Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"280212",
+""
 ],
 [
 "Ring 2",
-"18500",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"278945",
+""
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
 "13965",
 "Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
-"Two-hand",
-"274419",
-"Dala Fairmaw, Mount Hyjal. Revered with Barkskin Burrow"
-],
-[
-"Ranged",
-"12653",
-"Shadow Hunter Vosh'gajin, Lower Blackrock Spire"
-]
-],
-"r": [
-[
-"Head",
-"226887",
-"Tier 0.5 questline"
-],
-[
-"Neck",
-"15411",
-"Quest In Dreams, Western Plaguelands"
-],
-[
-"Shoulders",
-"12927",
-"Pyroguard Emberseer, Upper Blackrock Spire"
-],
-[
-"Back",
-"13340",
-"Baron Rivendare, Stratholme"
-],
-[
-"Chest",
-"226886",
-"Tier 0.5 questline"
-],
-[
-"Wrists",
-"13211",
-"Halycon, Lower Blackrock Spire"
-],
-[
-"Hands",
-"226883",
-"Tier 0.5 questline"
-],
-[
-"Waist",
-"22232",
-"Urok Doomhowl, Lower Blackrock Spire"
-],
-[
-"Legs",
-"226882",
-"Tier 0.5 questline"
-],
-[
-"Feet",
-"226881",
-"Tier 0.5 questline"
-],
-[
-"Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Ring 2",
-"18500",
-"Dire Maul North tribute chest"
-],
-[
-"Trinket 1",
+"Trinket 2",
 "22321",
 "Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
-],
-[
-"Two-hand",
-"279910",
-"Quest Mapping the Way Forward (Alliance) or The Dark Crystal (Horde), The Shaper's Terrace"
-],
-[
-"Ranged",
-"280020",
-"Thunderhoof, The Shaper's Terrace"
-]
-],
-"o": {
-"Head": [
-252605,
-226887,
-13404,
-280019
-],
-"Neck": [
-15411,
-22340,
-22150,
-11933
-],
-"Shoulders": [
-272106,
-12927,
-13116,
-15051,
-226884
-],
-"Back": [
-272414,
-13340
-],
-"Chest": [
-252483,
-252892,
-226886,
-280084,
-11726,
-15050
-],
-"Wrists": [
-13211,
-226885,
-19587,
-18375
-],
-"Hands": [
-15063,
-15062,
-226883
-],
-"Waist": [
-22232,
-272397,
-226888
-],
-"Legs": [
-15062,
-15063,
-22673,
-18736,
-226882,
-15052
-],
-"Feet": [
-226881,
-13967
-],
-"Rings": [
-272408,
-18500,
-19325,
-17713
-],
-"Trinkets": [
-22321,
-280065,
-13965,
-18537,
-18473,
-13213
-],
-"Two-hand": [
-274419,
-279910,
-250619,
-12784,
-18520
-],
-"Ranged": [
-12653,
-280020,
-13023,
-18388,
-19107,
-18323
-]
-}
-},
-"mm": {
-"m": "2026-12-08",
-"b": [
-[
-"Head",
-"252605",
-"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
-],
-[
-"Neck",
-"15411",
-"Quest In Dreams, Western Plaguelands"
-],
-[
-"Shoulders",
-"272106",
-"Exalted with Darkspear Raiders"
-],
-[
-"Back",
-"272414",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Chest",
-"252483",
-"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
-],
-[
-"Wrists",
-"18375",
-"Prince Tortheldrin, Dire Maul West"
-],
-[
-"Hands",
-"15063",
-"Tribal Leatherworking, binds when equipped"
-],
-[
-"Waist",
-"22232",
-"Urok Doomhowl, Lower Blackrock Spire"
-],
-[
-"Legs",
-"15062",
-"Tribal Leatherworking, binds when equipped"
-],
-[
-"Feet",
-"13967",
-"Kirtonos the Herald, Scholomance"
-],
-[
-"Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Ring 2",
-"18500",
-"Mizzle the Crafty, Dire Maul North tribute chest"
-],
-[
-"Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Main hand",
-"280021",
-"Direhorn Matriarch, The Shaper's Terrace"
+"17068",
+""
 ],
 [
 "Off hand",
-"12783",
-"Weaponsmith Blacksmithing, binds when equipped"
+"18202",
+""
 ],
 [
 "Ranged",
-"18680",
-"Random drop in Scholomance"
+"278666",
+""
 ]
-],
-"r": [
-[
-"Head",
-"226887",
-"Tier 0.5 questline"
-],
-[
-"Neck",
-"22340",
-"Lord Valthalak, Upper Blackrock Spire"
-],
-[
-"Shoulders",
-"226884",
-"Tier 0.5 questline"
-],
-[
-"Back",
-"13340",
-"Baron Rivendare, Stratholme"
-],
-[
-"Chest",
-"226886",
-"Tier 0.5 questline"
-],
-[
-"Wrists",
-"226885",
-"Tier 0.5 questline"
-],
-[
-"Hands",
-"13963",
-"Quest Warlord's Command (Horde) or Maxwell's Mission (Alliance), Lower Blackrock Spire"
-],
-[
-"Waist",
-"22232",
-"Urok Doomhowl, Lower Blackrock Spire"
-],
-[
-"Legs",
-"226882",
-"Tier 0.5 questline"
-],
-[
-"Feet",
-"226881",
-"Tier 0.5 questline"
-],
-[
-"Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Ring 2",
-"18500",
-"Mizzle the Crafty, Dire Maul North tribute chest"
-],
-[
-"Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
-],
-[
-"Two-hand",
-"279910",
-"Quest Mapping the Way Forward (Alliance) or The Dark Crystal (Horde), The Shaper's Terrace"
-],
-[
-"Ranged",
-"280020",
-"Thunderhoof, The Shaper's Terrace"
 ]
-],
-"o": {
-"Head": [
-252605,
-226887,
-13404,
-280019,
-16677
-],
-"Neck": [
-15411,
-22340,
-22150
-],
-"Shoulders": [
-272106,
-13116,
-18742,
-12927,
-18686,
-226884
-],
-"Back": [
-272414,
-13340,
-20068
-],
-"Chest": [
-252483,
-252892,
-226886,
-280084,
-18530
-],
-"Wrists": [
-18375,
-226885,
-13211
-],
-"Hands": [
-15063,
-15062,
-272099,
-13963,
-226883
-],
-"Waist": [
-22232,
-272397,
-20150,
-226888
-],
-"Legs": [
-15062,
-15063,
-22673,
-18736,
-226882
-],
-"Feet": [
-13967,
-226881,
-16675
-],
-"Rings": [
-272408,
-18500,
-275981,
-19325,
-17713,
-13098
-],
-"Trinkets": [
-13965,
-280065,
-18537,
-13213,
-272438
-]
-}
-},
-"sv": {
-"m": "2026-12-08",
-"b": [
-[
-"Head",
-"252605",
-"Leatherworking, binds when equipped"
-],
-[
-"Neck",
-"15411",
-"Quest In Dreams, Western Plaguelands"
-],
-[
-"Shoulders",
-"272106",
-"Exalted with Darkspear Raiders"
-],
-[
-"Back",
-"272414",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Chest",
-"252483",
-"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
-],
-[
-"Wrists",
-"18375",
-"Prince Tortheldrin, Dire Maul West"
-],
-[
-"Hands",
-"13255",
-"Shadow Hunter Vosh'gajin, Lower Blackrock Spire"
-],
-[
-"Waist",
-"22207",
-"Emperor Dagran Thaurissan, Blackrock Depths"
-],
-[
-"Legs",
-"17754",
-"Lord Vyletongue, Maraudon"
-],
-[
-"Feet",
-"13967",
-"Kirtonos the Herald, Scholomance"
-],
-[
-"Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Ring 2",
-"18500",
-"Mizzle the Crafty, Dire Maul North tribute chest"
-],
-[
-"Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
-],
-[
-"Main hand",
-"12940",
-"Warchief Rend Blackhand, Upper Blackrock Spire"
-],
-[
-"Off hand",
-"18392",
-"Prince Tortheldrin, Dire Maul West"
-],
-[
-"Ranged",
-"12653",
-"Shadow Hunter Vosh'gajin, Lower Blackrock Spire"
-]
-],
-"r": [
-[
-"Head",
-"226887",
-"Tier 0.5 questline"
-],
-[
-"Neck",
-"15411",
-"Quest In Dreams, Western Plaguelands"
-],
-[
-"Shoulders",
-"12927",
-"Pyroguard Emberseer, Upper Blackrock Spire"
-],
-[
-"Back",
-"13340",
-"Baron Rivendare, Stratholme"
-],
-[
-"Chest",
-"226886",
-"Tier 0.5 questline"
-],
-[
-"Wrists",
-"18375",
-"Prince Tortheldrin, Dire Maul West"
-],
-[
-"Hands",
-"226883",
-"Tier 0.5 questline"
-],
-[
-"Waist",
-"22207",
-"Emperor Dagran Thaurissan, Blackrock Depths"
-],
-[
-"Legs",
-"226882",
-"Tier 0.5 questline"
-],
-[
-"Feet",
-"13967",
-"Kirtonos the Herald, Scholomance"
-],
-[
-"Ring 1",
-"272408",
-"Pix Xizzix, 75 Tarnished Undermine Real"
-],
-[
-"Ring 2",
-"18500",
-"Mizzle the Crafty, Dire Maul North tribute chest"
-],
-[
-"Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
-],
-[
-"Trinket 2",
-"13965",
-"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
-],
-[
-"Main hand",
-"12940",
-"Warchief Rend Blackhand, Upper Blackrock Spire"
-],
-[
-"Off hand",
-"12939",
-"Warchief Rend Blackhand, Upper Blackrock Spire"
-],
-[
-"Ranged",
-"280020",
-"Thunderhoof, The Shaper's Terrace"
-]
-],
-"o": {
-"Head": [
-252605,
-226887,
-2245,
-13404,
-280019
-],
-"Neck": [
-15411,
-22340,
-22150,
-11933
-],
-"Shoulders": [
-272106,
-13116,
-12927,
-226884
-],
-"Back": [
-272414,
-13340,
-20068
-],
-"Chest": [
-252483,
-252892,
-226886,
-14637
-],
-"Wrists": [
-18375,
-19587,
-226885,
-13120,
-12966
-],
-"Hands": [
-13255,
-272099,
-15063,
-15062,
-226883,
-14551
-],
-"Waist": [
-22207,
-272397,
-22232,
-226888
-],
-"Legs": [
-17754,
-22673,
-18736,
-226882,
-13130,
-15062,
-15063
-],
-"Feet": [
-13967,
-226881,
-18506
-],
-"Rings": [
-272408,
-18500,
-19325,
-275981,
-17713,
-13098
-],
-"Trinkets": [
-22321,
-13965,
-280065,
-11815,
-18537,
-19289,
-18473,
-272437,
-13213
-],
-"Ranged": [
-12653,
-280020,
-2099,
-13023,
-19107,
-12651,
-18323
-]
-}
 },
 "bal": {
-"m": "2026-12-01",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
@@ -2437,8 +2175,8 @@
 ],
 [
 "Ring 2",
-"272406",
-"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
+"13001",
+""
 ],
 [
 "Trinket 1",
@@ -2655,10 +2393,92 @@
 272430,
 23197
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278457",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"278946",
+""
+],
+[
+"Back",
+"278270",
+""
+],
+[
+"Chest",
+"278307",
+""
+],
+[
+"Wrists",
+"278542",
+""
+],
+[
+"Hands",
+"278941",
+""
+],
+[
+"Waist",
+"278204",
+""
+],
+[
+"Legs",
+"278414",
+""
+],
+[
+"Feet",
+"278274",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"275982",
+""
+],
+[
+"Trinket 1",
+"278304",
+""
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Relic",
+"272430",
+"Pix Xizzix, 50 Tarnished Undermine Real"
+]
+]
 },
 "cat": {
-"m": "2026-11-25",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
@@ -2667,33 +2487,33 @@
 ],
 [
 "Neck",
-"15411",
+"19491",
 ""
 ],
 [
 "Shoulders",
-"271955/272105",
-"Theramore Expeditionary Force (A) / Darkspear Raiders (H), Exalted"
-],
-[
-"Back",
-"13340",
+"226790",
 ""
 ],
 [
+"Back",
+"272414",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
 "Chest",
-"252484",
-"Leatherworking"
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
 ],
 [
 "Wrists",
-"270124",
-"Quest Lethtendris's Web, Dire Maul"
+"226788",
+""
 ],
 [
 "Hands",
-"271948/272099",
-"Theramore Expeditionary Force (A) / Darkspear Raiders (H), Exalted"
+"19049",
+""
 ],
 [
 "Waist",
@@ -2707,60 +2527,60 @@
 ],
 [
 "Feet",
-"12553",
-"Princess Moira Bronzebeard, Blackrock Depths"
+"226794",
+""
 ],
 [
 "Ring 1",
-"272408",
+"19325",
 ""
 ],
 [
 "Ring 2",
-"22255",
-"Secret Safe, Blackrock Depths"
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Trinket 1",
-"18537",
-""
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
 "13965",
-""
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
-"18420",
-"Quest The Treasure of the Shen'dralar, Dire Maul"
+"19323",
+""
 ],
 [
 "Relic",
-"272427",
-"Pix Xizzix, 50 Tarnished Undermine Real"
+"220606/272427",
+""
 ]
 ],
 "r": [
 [
 "Head",
 "226792",
-""
+"Tier 0.5 questline"
 ],
 [
 "Neck",
-"15411",
+"22150",
 ""
 ],
 [
 "Shoulders",
 "12927",
-""
+"Pyroguard Emberseer, Upper Blackrock Spire"
 ],
 [
 "Back",
 "13340",
-""
+"Baron Rivendare, Stratholme"
 ],
 [
 "Chest",
@@ -2770,7 +2590,7 @@
 [
 "Wrists",
 "270124",
-""
+"Quest Lethtendris's Web, Dire Maul"
 ],
 [
 "Hands",
@@ -2795,27 +2615,27 @@
 [
 "Ring 1",
 "272408",
-""
+"Pix Xizzix, 75 Tarnished Undermine Real"
 ],
 [
 "Ring 2",
 "22255",
-""
+"Secret Safe, Blackrock Depths"
 ],
 [
 "Trinket 1",
-"13965",
-""
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
 ],
 [
 "Trinket 2",
-"11815",
-"Emperor Dagran Thaurissan, Blackrock Depths"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
 "18420",
-""
+"Quest The Treasure of the Shen'dralar, Dire Maul"
 ],
 [
 "Relic",
@@ -2929,10 +2749,92 @@
 22397,
 220606
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"19491",
+""
+],
+[
+"Shoulders",
+"271955/272105",
+"Theramore Expeditionary Force (A) / Darkspear Raiders (H), Exalted"
+],
+[
+"Back",
+"278412",
+""
+],
+[
+"Chest",
+"252484",
+"Leatherworking"
+],
+[
+"Wrists",
+"278435",
+""
+],
+[
+"Hands",
+"280209",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"15065",
+"Leatherworking"
+],
+[
+"Feet",
+"278930",
+""
+],
+[
+"Ring 1",
+"19325",
+""
+],
+[
+"Ring 2",
+"278426",
+""
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Two-hand",
+"278477",
+""
+],
+[
+"Relic",
+"220606/272427",
+""
+]
+]
 },
 "bear": {
-"m": "2026-12-08",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
@@ -2966,8 +2868,8 @@
 ],
 [
 "Hands",
-"235044",
-"Source in Forever not confirmed yet"
+"226802",
+"Tier 0.5 questline, tank version"
 ],
 [
 "Waist",
@@ -3001,8 +2903,8 @@
 ],
 [
 "Trinket 2",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Two-hand",
@@ -3078,18 +2980,18 @@
 ],
 [
 "Trinket 1",
-"272437",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"11810",
+""
 ],
 [
 "Trinket 2",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Two-hand",
-"18531",
-"Mizzle the Crafty, Dire Maul North tribute chest"
+"943",
+""
 ],
 [
 "Relic",
@@ -3183,10 +3085,92 @@
 272428,
 279251
 ]
-}
+},
+"p1": [
+[
+"Head",
+"280986",
+""
+],
+[
+"Neck",
+"275736",
+"Quest Work Well Done, Mount Hyjal"
+],
+[
+"Shoulders",
+"280987",
+""
+],
+[
+"Back",
+"278446",
+""
+],
+[
+"Chest",
+"280988",
+""
+],
+[
+"Wrists",
+"278977",
+""
+],
+[
+"Hands",
+"280991",
+""
+],
+[
+"Waist",
+"278497",
+""
+],
+[
+"Legs",
+"278958",
+""
+],
+[
+"Feet",
+"280990",
+""
+],
+[
+"Ring 1",
+"280212",
+""
+],
+[
+"Ring 2",
+"279518",
+""
+],
+[
+"Trinket 1",
+"278208",
+""
+],
+[
+"Trinket 2",
+"272437",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Two-hand",
+"278228",
+""
+],
+[
+"Relic",
+"23198",
+"Magistrate Barthilas, Stratholme"
+]
+]
 },
 "rdru": {
-"m": "2026-12-08",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
@@ -3250,8 +3234,8 @@
 ],
 [
 "Trinket 1",
-"18371",
-"Magister Kalendris, Dire Maul"
+"18371/19288",
+""
 ],
 [
 "Trinket 2",
@@ -3259,19 +3243,19 @@
 "Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
-"Main Hand",
+"Main hand",
 "13360",
 "Balnazzar, Stratholme"
 ],
 [
-"Off Hand",
+"Off hand",
 "15805",
 "Quest Kirtonos the Herald, Scholomance"
 ],
 [
 "Relic",
-"272429",
-"Pix Xizzix, 50 Tarnished Undermine Real"
+"279250",
+""
 ]
 ],
 "r": [
@@ -3337,8 +3321,8 @@
 ],
 [
 "Trinket 1",
-"18371",
-"Magister Kalendris, Dire Maul"
+"18371/19288",
+""
 ],
 [
 "Trinket 2",
@@ -3346,12 +3330,12 @@
 "Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
-"Main Hand",
+"Main hand",
 "13360",
 "Balnazzar, Stratholme"
 ],
 [
-"Off Hand",
+"Off hand",
 "15805",
 "Quest Kirtonos the Herald, Scholomance"
 ],
@@ -3451,10 +3435,1118 @@
 272429,
 249396
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278318",
+""
+],
+[
+"Neck",
+"278913",
+""
+],
+[
+"Shoulders",
+"279487",
+""
+],
+[
+"Back",
+"278317",
+""
+],
+[
+"Chest",
+"12462",
+"Shade of Hakkar, Sunken Temple, about 2%"
+],
+[
+"Wrists",
+"278505",
+""
+],
+[
+"Hands",
+"278947",
+""
+],
+[
+"Waist",
+"278272",
+""
+],
+[
+"Legs",
+"278448",
+""
+],
+[
+"Feet",
+"278522",
+""
+],
+[
+"Ring 1",
+"278498",
+""
+],
+[
+"Ring 2",
+"275983",
+""
+],
+[
+"Trinket 1",
+"18470",
+""
+],
+[
+"Trinket 2",
+"19288",
+""
+],
+[
+"Main hand",
+"278223",
+""
+],
+[
+"Off hand",
+"15805",
+"Quest Kirtonos the Herald, Scholomance"
+],
+[
+"Relic",
+"279250",
+""
+]
+]
+},
+"bm": {
+"m": "2026-12-28",
+"b": [
+[
+"Head",
+"252605",
+"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
+],
+[
+"Neck",
+"22340",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Shoulders",
+"18686",
+""
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+],
+[
+"Wrists",
+"226885",
+"Tier 0.5 questline"
+],
+[
+"Hands",
+"15063",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Waist",
+"272397",
+""
+],
+[
+"Legs",
+"15062",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Feet",
+"13967",
+"Kirtonos the Herald, Scholomance"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"19325",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"250619",
+""
+],
+[
+"Ranged",
+"19107",
+"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
+]
+],
+"r": [
+[
+"Head",
+"226887",
+"Tier 0.5 questline"
+],
+[
+"Neck",
+"15411",
+"Quest In Dreams, Western Plaguelands"
+],
+[
+"Shoulders",
+"12927",
+"Pyroguard Emberseer, Upper Blackrock Spire"
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"226886",
+"Tier 0.5 questline"
+],
+[
+"Wrists",
+"13211",
+"Halycon, Lower Blackrock Spire"
+],
+[
+"Hands",
+"226883",
+"Tier 0.5 questline"
+],
+[
+"Waist",
+"22232",
+"Urok Doomhowl, Lower Blackrock Spire"
+],
+[
+"Legs",
+"226882",
+"Tier 0.5 questline"
+],
+[
+"Feet",
+"226881",
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"18500",
+"Dire Maul North tribute chest"
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Two-hand",
+"279910",
+"Quest Mapping the Way Forward (Alliance) or The Dark Crystal (Horde), The Shaper's Terrace"
+],
+[
+"Ranged",
+"280020",
+"Thunderhoof, The Shaper's Terrace"
+]
+],
+"o": {
+"Head": [
+252605,
+226887,
+13404,
+280019
+],
+"Neck": [
+15411,
+22340,
+22150,
+11933
+],
+"Shoulders": [
+272106,
+12927,
+13116,
+15051,
+226884
+],
+"Back": [
+272414,
+13340
+],
+"Chest": [
+252483,
+252892,
+226886,
+280084,
+11726,
+15050
+],
+"Wrists": [
+13211,
+226885,
+19587,
+18375
+],
+"Hands": [
+15063,
+15062,
+226883
+],
+"Waist": [
+22232,
+272397,
+226888
+],
+"Legs": [
+15062,
+15063,
+22673,
+18736,
+226882,
+15052
+],
+"Feet": [
+226881,
+13967
+],
+"Rings": [
+272408,
+18500,
+19325,
+17713
+],
+"Trinkets": [
+22321,
+280065,
+13965,
+18537,
+18473,
+13213
+],
+"Two-hand": [
+274419,
+279910,
+250619,
+12784,
+18520
+],
+"Ranged": [
+12653,
+280020,
+13023,
+18388,
+19107,
+18323
+]
+},
+"p1": [
+[
+"Head",
+"280898",
+""
+],
+[
+"Neck",
+"18404",
+""
+],
+[
+"Shoulders",
+"280897",
+""
+],
+[
+"Back",
+"278962",
+""
+],
+[
+"Chest",
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+],
+[
+"Wrists",
+"278473",
+""
+],
+[
+"Hands",
+"280893",
+""
+],
+[
+"Waist",
+"278256",
+""
+],
+[
+"Legs",
+"280895",
+""
+],
+[
+"Feet",
+"280894",
+""
+],
+[
+"Ring 1",
+"278433",
+""
+],
+[
+"Ring 2",
+"278426",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"278669",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
+},
+"mm": {
+"m": "2026-12-28",
+"b": [
+[
+"Head",
+"252605",
+"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
+],
+[
+"Neck",
+"22340",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Shoulders",
+"18686",
+""
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+],
+[
+"Wrists",
+"226885",
+"Tier 0.5 questline"
+],
+[
+"Hands",
+"15063",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Waist",
+"272397",
+""
+],
+[
+"Legs",
+"15062",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Feet",
+"13967",
+"Kirtonos the Herald, Scholomance"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"19325",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"250619",
+""
+],
+[
+"Ranged",
+"19107",
+"Alterac Valley, quest The Legend of Korrak (Horde) or Korrak the Bloodrager (Alliance)"
+]
+],
+"r": [
+[
+"Head",
+"226887",
+"Tier 0.5 questline"
+],
+[
+"Neck",
+"22340",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Shoulders",
+"226884",
+"Tier 0.5 questline"
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"226886",
+"Tier 0.5 questline"
+],
+[
+"Wrists",
+"226885",
+"Tier 0.5 questline"
+],
+[
+"Hands",
+"13963",
+"Quest Warlord's Command (Horde) or Maxwell's Mission (Alliance), Lower Blackrock Spire"
+],
+[
+"Waist",
+"22232",
+"Urok Doomhowl, Lower Blackrock Spire"
+],
+[
+"Legs",
+"226882",
+"Tier 0.5 questline"
+],
+[
+"Feet",
+"226881",
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"18500",
+"Dire Maul North tribute chest"
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Two-hand",
+"279910",
+"Quest Mapping the Way Forward (Alliance) or The Dark Crystal (Horde), The Shaper's Terrace"
+],
+[
+"Ranged",
+"280020",
+"Thunderhoof, The Shaper's Terrace"
+]
+],
+"o": {
+"Head": [
+252605,
+226887,
+13404,
+280019,
+16677
+],
+"Neck": [
+15411,
+22340,
+22150
+],
+"Shoulders": [
+272106,
+13116,
+18742,
+12927,
+18686,
+226884
+],
+"Back": [
+272414,
+13340,
+20068
+],
+"Chest": [
+252483,
+252892,
+226886,
+280084,
+18530
+],
+"Wrists": [
+18375,
+226885,
+13211
+],
+"Hands": [
+15063,
+15062,
+272099,
+13963,
+226883
+],
+"Waist": [
+22232,
+272397,
+20150,
+226888
+],
+"Legs": [
+15062,
+15063,
+22673,
+18736,
+226882
+],
+"Feet": [
+13967,
+226881,
+16675
+],
+"Rings": [
+272408,
+18500,
+275981,
+19325,
+17713,
+13098
+],
+"Trinkets": [
+13965,
+280065,
+18537,
+13213,
+272438
+]
+},
+"p1": [
+[
+"Head",
+"252605",
+"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
+],
+[
+"Neck",
+"279498",
+""
+],
+[
+"Shoulders",
+"280897",
+""
+],
+[
+"Back",
+"278962",
+""
+],
+[
+"Chest",
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+],
+[
+"Wrists",
+"278499",
+""
+],
+[
+"Hands",
+"278205",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"278436",
+""
+],
+[
+"Feet",
+"280894",
+""
+],
+[
+"Ring 1",
+"278433",
+""
+],
+[
+"Ring 2",
+"278426",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"278669",
+""
+],
+[
+"Ranged",
+"278666",
+""
+]
+]
+},
+"sv": {
+"m": "2026-12-28",
+"b": [
+[
+"Head",
+"252605",
+"Leatherworking, binds when equipped. Pattern: Black Dragonscale Helm drops from Blackhand "
+],
+[
+"Neck",
+"15411",
+"Quest In Dreams, Western Plaguelands"
+],
+[
+"Shoulders",
+"18686",
+""
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"252483",
+"Leatherworking, binds when equipped. Pattern: Dawn Armor drops from Gordok Ogre-Mages outs"
+],
+[
+"Wrists",
+"18375",
+"Prince Tortheldrin, Dire Maul West"
+],
+[
+"Hands",
+"15063",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Waist",
+"272397",
+""
+],
+[
+"Legs",
+"15062",
+"Tribal Leatherworking, binds when equipped"
+],
+[
+"Feet",
+"226881",
+"Tier 0.5 questline, quest Anthion's Parting Words (Alliance, Horde)"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"19325",
+""
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Main hand",
+"1728",
+""
+],
+[
+"Off hand",
+"18392",
+"Prince Tortheldrin, Dire Maul West"
+],
+[
+"Ranged",
+"18323",
+"Zevrim Thornhoof, Dire Maul"
+]
+],
+"r": [
+[
+"Head",
+"226887",
+"Tier 0.5 questline"
+],
+[
+"Neck",
+"15411",
+"Quest In Dreams, Western Plaguelands"
+],
+[
+"Shoulders",
+"12927",
+"Pyroguard Emberseer, Upper Blackrock Spire"
+],
+[
+"Back",
+"13340",
+"Baron Rivendare, Stratholme"
+],
+[
+"Chest",
+"226886",
+"Tier 0.5 questline"
+],
+[
+"Wrists",
+"18375",
+"Prince Tortheldrin, Dire Maul West"
+],
+[
+"Hands",
+"226883",
+"Tier 0.5 questline"
+],
+[
+"Waist",
+"22207",
+"Emperor Dagran Thaurissan, Blackrock Depths"
+],
+[
+"Legs",
+"226882",
+"Tier 0.5 questline"
+],
+[
+"Feet",
+"13967",
+"Kirtonos the Herald, Scholomance"
+],
+[
+"Ring 1",
+"272408",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"18500",
+"Dire Maul North tribute chest"
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Main hand",
+"12940",
+"Warchief Rend Blackhand, Upper Blackrock Spire"
+],
+[
+"Off hand",
+"12939",
+"Warchief Rend Blackhand, Upper Blackrock Spire"
+],
+[
+"Ranged",
+"280020",
+"Thunderhoof, The Shaper's Terrace"
+]
+],
+"o": {
+"Head": [
+252605,
+226887,
+2245,
+13404,
+280019
+],
+"Neck": [
+15411,
+22340,
+22150,
+11933
+],
+"Shoulders": [
+272106,
+13116,
+12927,
+226884
+],
+"Back": [
+272414,
+13340,
+20068
+],
+"Chest": [
+252483,
+252892,
+226886,
+14637
+],
+"Wrists": [
+18375,
+19587,
+226885,
+13120,
+12966
+],
+"Hands": [
+13255,
+272099,
+15063,
+15062,
+226883,
+14551
+],
+"Waist": [
+22207,
+272397,
+22232,
+226888
+],
+"Legs": [
+17754,
+22673,
+18736,
+226882,
+13130,
+15062,
+15063
+],
+"Feet": [
+13967,
+226881,
+18506
+],
+"Rings": [
+272408,
+18500,
+19325,
+275981,
+17713,
+13098
+],
+"Trinkets": [
+22321,
+13965,
+280065,
+11815,
+18537,
+19289,
+18473,
+272437,
+13213
+],
+"Ranged": [
+12653,
+280020,
+2099,
+13023,
+19107,
+12651,
+18323
+]
+},
+"p1": [
+[
+"Head",
+"280898",
+""
+],
+[
+"Neck",
+"278271",
+""
+],
+[
+"Shoulders",
+"280897",
+""
+],
+[
+"Back",
+"278962",
+""
+],
+[
+"Chest",
+"280896",
+""
+],
+[
+"Wrists",
+"278499",
+""
+],
+[
+"Hands",
+"280893",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"278436",
+""
+],
+[
+"Feet",
+"280894",
+""
+],
+[
+"Ring 1",
+"19325",
+""
+],
+[
+"Ring 2",
+"278433",
+""
+],
+[
+"Trinket 1",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Trinket 2",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Two-hand",
+"278614",
+""
+],
+[
+"Ranged",
+"278219",
+""
+]
+]
 },
 "hpal": {
-"m": "2026-12-08",
+"m": "2026-12-25",
 "b": [
 [
 "Head",
@@ -3468,8 +4560,8 @@
 ],
 [
 "Shoulders",
-"272958",
-"Darkspear Raiders, Exalted"
+"272957/272958",
+""
 ],
 [
 "Back",
@@ -3488,8 +4580,8 @@
 ],
 [
 "Hands",
-"272097",
-"Darkspear Raiders, Exalted"
+"271945/272097",
+""
 ],
 [
 "Waist",
@@ -3518,8 +4610,8 @@
 ],
 [
 "Trinket 1",
-"18371",
-"Magister Kalendris, Dire Maul"
+"18371/19288",
+""
 ],
 [
 "Trinket 2",
@@ -3714,10 +4806,97 @@
 228175,
 23201
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278247",
+""
+],
+[
+"Neck",
+"278913",
+""
+],
+[
+"Shoulders",
+"278481",
+""
+],
+[
+"Back",
+"278917",
+""
+],
+[
+"Chest",
+"278422",
+""
+],
+[
+"Wrists",
+"278321",
+""
+],
+[
+"Hands",
+"278947",
+""
+],
+[
+"Waist",
+"278392",
+""
+],
+[
+"Legs",
+"278408",
+""
+],
+[
+"Feet",
+"280932",
+""
+],
+[
+"Ring 1",
+"278498",
+""
+],
+[
+"Ring 2",
+"278519",
+""
+],
+[
+"Trinket 1",
+"11832",
+""
+],
+[
+"Trinket 2",
+"270276/270225",
+""
+],
+[
+"Main Hand",
+"278551",
+""
+],
+[
+"Off Hand",
+"279262",
+""
+],
+[
+"Relic",
+"279248",
+""
+]
+]
 },
 "ppal": {
-"m": "2026-12-08",
+"m": "2026-12-23",
 "b": [
 [
 "Head",
@@ -3731,8 +4910,8 @@
 ],
 [
 "Shoulders",
-"272107",
-"Creeg Bothunk, Darkspear Raiders, Exalted"
+"271957/272107",
+""
 ],
 [
 "Back",
@@ -3786,8 +4965,8 @@
 ],
 [
 "Trinket 2",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Main hand",
@@ -3801,8 +4980,8 @@
 ],
 [
 "Relic",
-"272435",
-"Pix Xizzix, 50 Tarnished Undermine Real"
+"279247",
+""
 ]
 ],
 "r": [
@@ -3864,7 +5043,7 @@
 [
 "Ring 2",
 "18315",
-"Alzzin the Wildshaper, Dire Maul"
+"Alzzin the Wildshaper, Dire Maul East"
 ],
 [
 "Trinket 1",
@@ -3873,8 +5052,8 @@
 ],
 [
 "Trinket 2",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Main hand",
@@ -3987,15 +5166,102 @@
 23203,
 22401
 ]
-}
+},
+"p1": [
+[
+"Head",
+"280937",
+""
+],
+[
+"Neck",
+"278475",
+""
+],
+[
+"Shoulders",
+"280942",
+""
+],
+[
+"Back",
+"278539",
+""
+],
+[
+"Chest",
+"280941",
+""
+],
+[
+"Wrists",
+"278507",
+""
+],
+[
+"Hands",
+"278277",
+""
+],
+[
+"Waist",
+"278240",
+""
+],
+[
+"Legs",
+"280940",
+""
+],
+[
+"Feet",
+"280939",
+""
+],
+[
+"Ring 1",
+"275984",
+""
+],
+[
+"Ring 2",
+"278927",
+""
+],
+[
+"Trinket 1",
+"278304",
+""
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Main hand",
+"22383",
+"Blacksmithing, Master Swordsmith, binds when equipped"
+],
+[
+"Shield",
+"278658",
+""
+],
+[
+"Relic",
+"23203",
+""
+]
+]
 },
 "ret": {
-"m": "2026-12-08",
+"m": "2026-12-25",
 "b": [
 [
 "Head",
-"226976",
-"Tier 0.5 questline, Retribution version"
+"12640",
+"Blacksmithing, Armorsmith, plans are a very rare drop"
 ],
 [
 "Neck",
@@ -4024,8 +5290,8 @@
 ],
 [
 "Hands",
-"12632",
-"Leatherworking"
+"226975",
+"Tier 0.5 questline, Retribution version"
 ],
 [
 "Waist",
@@ -4034,8 +5300,8 @@
 ],
 [
 "Legs",
-"250598",
-"Blacksmithing. Plans source in Forever not confirmed yet"
+"252606",
+""
 ],
 [
 "Feet",
@@ -4044,33 +5310,33 @@
 ],
 [
 "Ring 1",
-"272406",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"19325",
+""
 ],
 [
 "Ring 2",
-"22433",
-"Darkmaster Gandling, Scholomance"
+"272406",
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
-"272437",
-"Pix Xizzix, 125 Tarnished Undermine Real"
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
 ],
 [
 "Two-hand",
-"19169",
-"Blacksmithing, Master Axesmith, plans from Lokhtos Darkbargainer"
+"647",
+""
 ],
 [
-"Relic",
-"272435",
-"Pix Xizzix, 50 Tarnished Undermine Real"
+"Ranged",
+"23203",
+""
 ]
 ],
 "r": [
@@ -4136,8 +5402,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -4257,10 +5523,92 @@
 22401,
 249442
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278488",
+""
+],
+[
+"Neck",
+"278475",
+""
+],
+[
+"Shoulders",
+"280929",
+""
+],
+[
+"Back",
+"278446",
+""
+],
+[
+"Chest",
+"280928",
+""
+],
+[
+"Wrists",
+"280211",
+""
+],
+[
+"Hands",
+"280925",
+""
+],
+[
+"Waist",
+"278308",
+""
+],
+[
+"Legs",
+"280927",
+""
+],
+[
+"Feet",
+"280926",
+""
+],
+[
+"Ring 1",
+"278921",
+""
+],
+[
+"Ring 2",
+"280212",
+""
+],
+[
+"Trinket 1",
+"22321",
+"Overlord Wyrmthalak, Lower Blackrock Spire"
+],
+[
+"Trinket 2",
+"13965",
+"Quest For The Horde! or General Drakkisath's Demise, Upper Blackrock Spire"
+],
+[
+"Two-hand",
+"278217",
+""
+],
+[
+"Ranged",
+"23203",
+""
+]
+]
 },
 "shock": {
-"m": "2026-12-08",
+"m": "2026-12-23",
 "b": [
 [
 "Head",
@@ -4300,12 +5648,12 @@
 [
 "Waist",
 "18405",
-"Tailoring"
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Legs",
-"250598",
-"Blacksmithing. Plans source in Forever not confirmed yet"
+"252486",
+"Leatherworking, pattern from Firebrand Invoker in Upper Blackrock Spire"
 ],
 [
 "Feet",
@@ -4315,7 +5663,7 @@
 [
 "Ring 1",
 "272406",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
 ],
 [
 "Ring 2",
@@ -4324,8 +5672,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -4406,8 +5754,8 @@
 ],
 [
 "Trinket 1",
-"22321",
-"Overlord Wyrmthalak, Lower Blackrock Spire"
+"22321/19289",
+""
 ],
 [
 "Trinket 2",
@@ -4506,10 +5854,92 @@
 279248,
 22401
 ]
-}
+},
+"p1": [
+[
+"Head",
+"250599",
+"Blacksmithing, Plans: Stalwart Helm from Bloodaxe Veteran, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"278607",
+""
+],
+[
+"Back",
+"278539",
+""
+],
+[
+"Chest",
+"278307",
+""
+],
+[
+"Wrists",
+"279494",
+""
+],
+[
+"Hands",
+"273909",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"278414",
+""
+],
+[
+"Feet",
+"280926",
+""
+],
+[
+"Ring 1",
+"278921",
+""
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"278304",
+""
+],
+[
+"Trinket 2",
+"22321/19289",
+""
+],
+[
+"Two-hand",
+"278427",
+""
+],
+[
+"Relic",
+"272435",
+"Pix Xizzix, 50 Tarnished Undermine Real"
+]
+]
 },
 "disc": {
-"m": "2026-12-08",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
@@ -4529,7 +5959,7 @@
 [
 "Back",
 "18510",
-"Leatherworking, pattern from Knot Thimblejack's Cache in Dire Maul"
+"Leatherworking, Tribal Leatherworking, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Chest",
@@ -4573,8 +6003,8 @@
 ],
 [
 "Trinket 1",
-"18371",
-"Magister Kalendris, Dire Maul"
+"18371/19288",
+""
 ],
 [
 "Trinket 2",
@@ -4584,7 +6014,7 @@
 [
 "Main Hand",
 "13360",
-"Grand Crusader Dathrohan, Stratholme"
+"Balnazzar, Stratholme"
 ],
 [
 "Off Hand",
@@ -4671,7 +6101,7 @@
 [
 "Main Hand",
 "13360",
-"Grand Crusader Dathrohan, Stratholme"
+"Balnazzar, Stratholme"
 ],
 [
 "Off Hand",
@@ -4780,15 +6210,102 @@
 13938,
 18761
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278318",
+""
+],
+[
+"Neck",
+"278913",
+""
+],
+[
+"Shoulders",
+"280917",
+""
+],
+[
+"Back",
+"278317",
+""
+],
+[
+"Chest",
+"14154",
+""
+],
+[
+"Wrists",
+"278505",
+""
+],
+[
+"Hands",
+"280913",
+""
+],
+[
+"Waist",
+"278272",
+""
+],
+[
+"Legs",
+"278448",
+""
+],
+[
+"Feet",
+"278455",
+""
+],
+[
+"Ring 1",
+"278498",
+""
+],
+[
+"Ring 2",
+"275983",
+""
+],
+[
+"Trinket 1",
+"19288",
+""
+],
+[
+"Trinket 2",
+"11832",
+""
+],
+[
+"Main Hand",
+"278223",
+""
+],
+[
+"Off Hand",
+"15805",
+"Quest Kirtonos the Herald, Scholomance"
+],
+[
+"Wand",
+"279246",
+""
+]
+]
 },
 "hpri": {
-"m": "2026-12-08",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
 "226947",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Neck",
@@ -4798,27 +6315,27 @@
 [
 "Shoulders",
 "14139",
-"Tailoring, pattern from Huntsman Radley in Western Plaguelands and Necromancers in Eastern"
+"Tailoring, binds when equipped"
 ],
 [
 "Back",
 "18510",
-"Leatherworking, Tribal Leatherworking, pattern from Dire Maul"
+"Leatherworking, Tribal Leatherworking, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Chest",
 "226945",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Wrists",
 "226949",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Hands",
 "226950",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Waist",
@@ -4828,12 +6345,12 @@
 [
 "Legs",
 "226946",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Feet",
 "226952",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Ring 1",
@@ -4847,8 +6364,8 @@
 ],
 [
 "Trinket 1",
-"18371",
-"Magister Kalendris, Dire Maul"
+"18371/19288",
+""
 ],
 [
 "Trinket 2",
@@ -4856,14 +6373,9 @@
 "Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
-"Main Hand",
-"13360",
-"Grand Crusader Dathrohan and Balnazzar, Stratholme"
-],
-[
-"Off Hand",
-"15805",
-"Quest Kirtonos the Herald, Scholomance"
+"Two-Hand",
+"812",
+""
 ],
 [
 "Wand",
@@ -4875,7 +6387,7 @@
 [
 "Head",
 "226947",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Neck",
@@ -4895,17 +6407,17 @@
 [
 "Chest",
 "226945",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Wrists",
 "226949",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Hands",
 "226950",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Waist",
@@ -4915,12 +6427,12 @@
 [
 "Legs",
 "226946",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Feet",
 "226952",
-"Tier 0.5 questline, Holy version"
+"Tier 0.5 questline, healer version"
 ],
 [
 "Ring 1",
@@ -4943,14 +6455,9 @@
 "Pix Xizzix, 125 Tarnished Undermine Real"
 ],
 [
-"Main Hand",
-"13360",
-"Grand Crusader Dathrohan and Balnazzar, Stratholme"
-],
-[
-"Off Hand",
-"15805",
-"Quest Kirtonos the Herald, Scholomance"
+"Two-Hand",
+"22394",
+""
 ],
 [
 "Wand",
@@ -5056,10 +6563,92 @@
 279246,
 274030
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278318",
+""
+],
+[
+"Neck",
+"278913",
+""
+],
+[
+"Shoulders",
+"280917",
+""
+],
+[
+"Back",
+"278317",
+""
+],
+[
+"Chest",
+"14154",
+""
+],
+[
+"Wrists",
+"278505",
+""
+],
+[
+"Hands",
+"280913",
+""
+],
+[
+"Waist",
+"278272",
+""
+],
+[
+"Legs",
+"278448",
+""
+],
+[
+"Feet",
+"278455",
+""
+],
+[
+"Ring 1",
+"278498",
+""
+],
+[
+"Ring 2",
+"275983",
+""
+],
+[
+"Trinket 1",
+"19288",
+""
+],
+[
+"Trinket 2",
+"11832",
+""
+],
+[
+"Two-Hand",
+"278664",
+""
+],
+[
+"Wand",
+"279246",
+""
+]
+]
 },
 "spri": {
-"m": "2026-12-08",
+"m": "2026-12-23",
 "b": [
 [
 "Head",
@@ -5099,7 +6688,7 @@
 [
 "Waist",
 "18405",
-"Tailoring, pattern from Gordok ogres in Dire Maul"
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Legs",
@@ -5119,7 +6708,7 @@
 [
 "Ring 2",
 "272406",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
 ],
 [
 "Trinket 1",
@@ -5129,12 +6718,12 @@
 [
 "Trinket 2",
 "13968",
-"Quest General Drakkisath's Demise or For The Horde!"
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
 ],
 [
 "Main Hand",
-"18372",
-"Immol'thar, Dire Maul"
+"279513",
+""
 ],
 [
 "Off Hand",
@@ -5216,7 +6805,7 @@
 [
 "Trinket 2",
 "13968",
-"Quest General Drakkisath's Demise or For The Horde!"
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
 ],
 [
 "Main Hand",
@@ -5337,10 +6926,92 @@
 18761,
 13938
 ]
-}
+},
+"p1": [
+[
+"Head",
+"278615",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"278946",
+""
+],
+[
+"Back",
+"278270",
+""
+],
+[
+"Chest",
+"278236",
+""
+],
+[
+"Wrists",
+"280208",
+""
+],
+[
+"Hands",
+"278971",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"279495",
+""
+],
+[
+"Feet",
+"278463",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"278395",
+""
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"278304",
+""
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
 },
 "aff": {
-"m": "2026-12-08",
+"m": "2026-12-27",
 "b": [
 [
 "Head",
@@ -5370,7 +7041,7 @@
 [
 "Wrists",
 "254067",
-"Tailoring, source in Forever not confirmed yet"
+"Tailoring, pattern from Mivin Shadowweave in Redridge Mountains or Jim'bek in The Barrens "
 ],
 [
 "Hands",
@@ -5380,7 +7051,7 @@
 [
 "Waist",
 "18405",
-"Tailoring"
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Legs",
@@ -5394,8 +7065,8 @@
 ],
 [
 "Ring 1",
-"12545",
-"Quest The Princess Saved?, Blackrock Depths"
+"12543/12545",
+"Quest The Princess's Surprise or The Princess Saved?, Blackrock Depths"
 ],
 [
 "Ring 2",
@@ -5415,7 +7086,7 @@
 [
 "Main hand",
 "22383",
-"Blacksmithing"
+"Blacksmithing, Master Swordsmith, binds when equipped"
 ],
 [
 "Off hand",
@@ -5487,12 +7158,12 @@
 [
 "Ring 2",
 "18314",
-"Dire Maul"
+"Alzzin the Wildshaper, Dire Maul"
 ],
 [
 "Trinket 1",
 "13968",
-"Quest For The Horde!, Upper Blackrock Spire"
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
 ],
 [
 "Trinket 2",
@@ -5633,10 +7304,92 @@
 13938,
 287036
 ]
-}
+},
+"p1": [
+[
+"Head",
+"279484",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"278946",
+""
+],
+[
+"Back",
+"278539",
+""
+],
+[
+"Chest",
+"278236",
+""
+],
+[
+"Wrists",
+"278210",
+""
+],
+[
+"Hands",
+"278971",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"279495",
+""
+],
+[
+"Feet",
+"278463",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"278395",
+""
+],
+[
+"Trinket 1",
+"18467",
+"Quest Harnessing Shadows, Dire Maul"
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
 },
 "demo": {
-"m": "2026-12-08",
+"m": "2026-12-28",
 "b": [
 [
 "Head",
@@ -5651,7 +7404,7 @@
 [
 "Shoulders",
 "19050",
-"Tailoring, Timbermaw Hold pattern at Revered"
+"Tailoring"
 ],
 [
 "Back",
@@ -5661,7 +7414,7 @@
 [
 "Chest",
 "14153",
-"Tailoring, binds when picked up, pattern from Darkmaster Gandling"
+"Tailoring, Warlock only"
 ],
 [
 "Wrists",
@@ -5671,12 +7424,12 @@
 [
 "Hands",
 "226911",
-"Quest Just Compensation, Tier 0.5"
+"Tier 0.5 questline"
 ],
 [
 "Waist",
 "18405",
-"Tailoring"
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Legs",
@@ -5696,7 +7449,7 @@
 [
 "Ring 2",
 "272406",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
 ],
 [
 "Trinket 1",
@@ -5706,12 +7459,12 @@
 [
 "Trinket 2",
 "13968",
-"Quest For The Horde!, Upper Blackrock Spire"
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
 ],
 [
 "Main Hand",
 "22383",
-"Blacksmithing, binds when equipped"
+"Blacksmithing, Master Swordsmith, binds when equipped"
 ],
 [
 "Off-hand",
@@ -5783,22 +7536,22 @@
 [
 "Ring 2",
 "18314",
-"Alzzin the Wildshaper, Dire Maul East"
+"Alzzin the Wildshaper, Dire Maul"
 ],
 [
 "Trinket 1",
 "13968",
-"Quest For The Horde!, Upper Blackrock Spire"
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
 ],
 [
 "Trinket 2",
 "18467",
-"Quest Harnessing Shadows, Dire Maul, Warlock version"
+"Quest Harnessing Shadows, Dire Maul"
 ],
 [
 "Main Hand",
 "18372",
-"Immol'thar, Dire Maul West"
+"Immol'thar, Dire Maul"
 ],
 [
 "Off-hand",
@@ -5918,10 +7671,92 @@
 13396,
 22408
 ]
-}
+},
+"p1": [
+[
+"Head",
+"280887",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"278946",
+""
+],
+[
+"Back",
+"278539",
+""
+],
+[
+"Chest",
+"280883",
+""
+],
+[
+"Wrists",
+"278210",
+""
+],
+[
+"Hands",
+"278413",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"279495",
+""
+],
+[
+"Feet",
+"278463",
+""
+],
+[
+"Ring 1",
+"278395",
+""
+],
+[
+"Ring 2",
+"278981",
+""
+],
+[
+"Trinket 1",
+"278304",
+""
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
 },
 "destro": {
-"m": "2026-12-08",
+"m": "2026-12-29",
 "b": [
 [
 "Head",
@@ -5936,7 +7771,7 @@
 [
 "Shoulders",
 "19050",
-"Tailoring, pattern from Meilosh at Revered with Timbermaw Hold"
+"Tailoring"
 ],
 [
 "Back",
@@ -5946,7 +7781,7 @@
 [
 "Chest",
 "14153",
-"Tailoring, pattern from Darkmaster Gandling in Scholomance"
+"Tailoring, Warlock only"
 ],
 [
 "Wrists",
@@ -5956,12 +7791,12 @@
 [
 "Hands",
 "226911",
-"Tier 0.5 questline, second turn-in"
+"Tier 0.5 questline"
 ],
 [
 "Waist",
 "18405",
-"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul North"
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
 ],
 [
 "Legs",
@@ -5976,12 +7811,12 @@
 [
 "Ring 1",
 "272406",
-"Pix Xizzix, 75 Tarnished Undermine Real"
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
 ],
 [
 "Ring 2",
 "22339",
-"Lord Valthalak, summoned in Upper Blackrock Spire"
+"Lord Valthalak, Upper Blackrock Spire"
 ],
 [
 "Trinket 1",
@@ -5991,12 +7826,12 @@
 [
 "Trinket 2",
 "18467",
-"Warlock quest Harnessing Shadows, Dire Maul"
+"Quest Harnessing Shadows, Dire Maul"
 ],
 [
 "Main Hand",
 "22383",
-"Blacksmithing, Swordsmith. Plans are a very rare drop from dungeon trash and world bosses"
+"Blacksmithing, Master Swordsmith, binds when equipped"
 ],
 [
 "Off Hand",
@@ -6023,7 +7858,7 @@
 [
 "Shoulders",
 "226912",
-"Tier 0.5 questline, third turn-in"
+"Tier 0.5 questline"
 ],
 [
 "Back",
@@ -6038,17 +7873,17 @@
 [
 "Wrists",
 "226907",
-"Tier 0.5 questline, first turn-in"
+"Tier 0.5 questline"
 ],
 [
 "Hands",
 "226911",
-"Tier 0.5 questline, second turn-in"
+"Tier 0.5 questline"
 ],
 [
 "Waist",
 "226905",
-"Tier 0.5 questline, second turn-in"
+"Tier 0.5 questline"
 ],
 [
 "Legs",
@@ -6078,7 +7913,7 @@
 [
 "Trinket 2",
 "18467",
-"Warlock quest Harnessing Shadows, Dire Maul"
+"Quest Harnessing Shadows, Dire Maul"
 ],
 [
 "Main Hand",
@@ -6192,7 +8027,869 @@
 249385,
 15282
 ]
-}
+},
+"p1": [
+[
+"Head",
+"280887",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"280882",
+""
+],
+[
+"Back",
+"278270",
+""
+],
+[
+"Chest",
+"280883",
+""
+],
+[
+"Wrists",
+"279047",
+""
+],
+[
+"Hands",
+"278971",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"280886",
+""
+],
+[
+"Feet",
+"280889",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"278395",
+""
+],
+[
+"Trinket 1",
+"18467",
+"Quest Harnessing Shadows, Dire Maul"
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
+},
+"arc": {
+"m": "2026-12-27",
+"b": [
+[
+"Head",
+"226935",
+""
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14152",
+""
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"272406",
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"12543/12545",
+"Quest The Princess's Surprise or The Princess Saved?, Blackrock Depths"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Main Hand",
+"22383",
+"Blacksmithing, Master Swordsmith, binds when equipped"
+],
+[
+"Off Hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"r": [
+[
+"Head",
+"226935",
+""
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"226932",
+""
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"226934",
+""
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Ring 2",
+"12543/12545",
+"Quest The Princess's Surprise or The Princess Saved?, Blackrock Depths"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Trinket 2",
+"18468",
+""
+],
+[
+"Two Hand",
+"22335",
+""
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"o": {},
+"p1": [
+[
+"Head",
+"280455",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"280454",
+""
+],
+[
+"Back",
+"278270",
+""
+],
+[
+"Chest",
+"280450",
+""
+],
+[
+"Wrists",
+"280208",
+""
+],
+[
+"Hands",
+"280451",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"278520",
+""
+],
+[
+"Feet",
+"280452",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"278395",
+""
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"278304",
+""
+],
+[
+"Two-hand",
+"278229",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
+},
+"fire": {
+"m": "2026-12-23",
+"b": [
+[
+"Head",
+"226935",
+""
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14152",
+""
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"272406",
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Main hand",
+"22383",
+"Blacksmithing, Master Swordsmith, binds when equipped"
+],
+[
+"Off hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"r": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"280057",
+"Impaan the Imprisoner, Blackmaw Hold"
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"226934",
+""
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"12543/12545",
+"Quest The Princess's Surprise or The Princess Saved?, Blackrock Depths"
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Trinket 2",
+"13213",
+"Mother Smolderweb, Lower Blackrock Spire"
+],
+[
+"Main hand",
+"13964",
+"Darkmaster Gandling, Scholomance"
+],
+[
+"Off hand",
+"18316",
+"Pusillin, Dire Maul"
+],
+[
+"Wand",
+"13938",
+"Darkmaster Gandling, Scholomance"
+]
+],
+"o": {},
+"p1": [
+[
+"Head",
+"280455",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"280454",
+""
+],
+[
+"Back",
+"278270",
+""
+],
+[
+"Chest",
+"280450",
+""
+],
+[
+"Wrists",
+"279047",
+""
+],
+[
+"Hands",
+"280451",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"278389",
+""
+],
+[
+"Feet",
+"280452",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"275982",
+""
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"278304",
+""
+],
+[
+"Two-hand",
+"228166",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
+},
+"frost": {
+"m": "2026-12-23",
+"b": [
+[
+"Head",
+"226935",
+""
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"14152",
+""
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"272406",
+"Pix Xizzix, traded for Blessed Band of Light, which costs 75 Tarnished Undermine Real"
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Trinket 2",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Main Hand",
+"22383",
+"Blacksmithing, Master Swordsmith, binds when equipped"
+],
+[
+"Off Hand",
+"11904",
+"Quest It's Dangerous to Go Alone, Un'Goro Crater"
+],
+[
+"Wand",
+"19108",
+""
+]
+],
+"r": [
+[
+"Head",
+"22267",
+"General Drakkisath, Upper Blackrock Spire"
+],
+[
+"Neck",
+"22403",
+"Cannon Master Willey, Stratholme"
+],
+[
+"Shoulders",
+"226936",
+""
+],
+[
+"Back",
+"272411",
+"Pix Xizzix, 75 Tarnished Undermine Real"
+],
+[
+"Chest",
+"280057",
+"Impaan the Imprisoner, Blackmaw Hold"
+],
+[
+"Wrists",
+"226929",
+""
+],
+[
+"Hands",
+"226930",
+""
+],
+[
+"Waist",
+"226934",
+""
+],
+[
+"Legs",
+"226933",
+""
+],
+[
+"Feet",
+"226931",
+""
+],
+[
+"Ring 1",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Ring 2",
+"12543/12545",
+"Quest The Princess's Surprise or The Princess Saved?, Blackrock Depths"
+],
+[
+"Trinket 1",
+"13968",
+"Quest For The Horde! (Horde) or General Drakkisath's Demise (Alliance)"
+],
+[
+"Trinket 2",
+"12930",
+""
+],
+[
+"Main Hand",
+"13964",
+"Darkmaster Gandling, Scholomance"
+],
+[
+"Off Hand",
+"11904",
+"Quest It's Dangerous to Go Alone, Un'Goro Crater"
+],
+[
+"Wand",
+"19108",
+""
+]
+],
+"o": {},
+"p1": [
+[
+"Head",
+"280455",
+""
+],
+[
+"Neck",
+"278495",
+""
+],
+[
+"Shoulders",
+"280454",
+""
+],
+[
+"Back",
+"278539",
+""
+],
+[
+"Chest",
+"280450",
+""
+],
+[
+"Wrists",
+"280208",
+""
+],
+[
+"Hands",
+"280451",
+""
+],
+[
+"Waist",
+"18405",
+"Tailoring, pattern from Knot Thimblejack's Cache in Dire Maul"
+],
+[
+"Legs",
+"278389",
+""
+],
+[
+"Feet",
+"280452",
+""
+],
+[
+"Ring 1",
+"278981",
+""
+],
+[
+"Ring 2",
+"22339",
+"Lord Valthalak, Upper Blackrock Spire"
+],
+[
+"Trinket 1",
+"278304",
+""
+],
+[
+"Trinket 2",
+"272438",
+"Pix Xizzix, 125 Tarnished Undermine Real"
+],
+[
+"Main Hand",
+"22383",
+"Blacksmithing, Master Swordsmith, binds when equipped"
+],
+[
+"Off Hand",
+"17067",
+""
+],
+[
+"Wand",
+"278226",
+""
+]
+]
 }
 }
 }

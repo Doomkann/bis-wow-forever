@@ -1,7 +1,7 @@
 # Mise à jour des listes
 
 1. `sh tools/fetch_sources.sh` : télécharge les listes wowtbc.gg (dans /tmp/wtbc) et relit Frostyboost (`sources/frostyboost.json`).
-2. ConquestCapped bloque les requêtes hors navigateur : ouvrir une page de conquestcapped.com dans un navigateur, exécuter `tools/cc_extract.js` dans la console et remplacer le champ `specs` de `sources/conquestcapped.json` par le résultat (sans les spés du chaman, gérées à la main). Les onglets sont choisis par leur nom (« Pre-Raid BiS », « Realistic Pre-Raid BiS ») : depuis le 11 décembre, 17 pages ouvrent sur « Phase 1 Raid BiS ». Cette liste de raid est gardée à part dans le champ `p1`, que merge_sources.py n'utilise pas encore.
+2. ConquestCapped bloque les requêtes hors navigateur : ouvrir une page de conquestcapped.com dans un navigateur, exécuter `tools/cc_extract.js` dans la console et remplacer le champ `specs` de `sources/conquestcapped.json` par le résultat (sans les spés du chaman, gérées à la main). Les onglets sont choisis par leur nom (« Pre-Raid BiS », « Realistic Pre-Raid BiS ») : depuis le 11 décembre, 17 pages ouvrent sur « Phase 1 Raid BiS ». Cette liste de raid est gardée dans le champ `p1` et devient la liste p (Phase 1). Le druide farouche est à `wow-forever-feral-druid-bis` depuis décembre.
 3. `python3 tools/merge_sources.py` : relit aussi les noms français manquants, complète les sources inconnues (tools/fill_sources.py, outof.games), relit les recettes des pièces fabriquées (crafts.json, via outof.games) ; ajoute les objets manquants (infobulles Wowhead, icônes) et remet à jour les listes x, t (wowtbc.gg), b, r (ConquestCapped) et f (Frostyboost). Le chaman garde ses listes w, t, b, r relevées à la main ; seule Frostyboost (f) est relue pour lui.
 4. `python3 tools/check_site.py` : vérifie chaque spé et chaque liste.
 5. Changer `BUILD` dans index.html (et le `?v=` d'icons.webp) pour forcer les navigateurs à recharger les données.
@@ -46,7 +46,7 @@
 
 # Mage (ajouté le 19 décembre)
 
-- Spés arc, fire, frost ; sources : wowtbc.gg (pré-raid et phase 1), Frostyboost et Warcraft Logs (relevé du 19 décembre) ; ConquestCapped à relever (pas de liste Wowhead).
+- Spés arc, fire, frost ; sources : wowtbc.gg (pré-raid et phase 1), Frostyboost et Warcraft Logs (relevé du 19 décembre) ; ConquestCapped (relevé du 29 décembre) (pas de liste Wowhead).
 - Talents : `python3 tools/mage_talents.py` (53 talents, via `tools/class_talents.py`, commun au démoniste) refait `talents-mage.webp`.
 - T0 : Tenue de parade de magistère (tools/class_extras.py). Stats de base du mage (CLS_BASE) estimées d'après Classic.
 

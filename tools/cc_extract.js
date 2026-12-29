@@ -2,7 +2,7 @@
 // Résultat : l'objet JSON attendu dans sources/conquestcapped.json (champ "specs").
 (async () => {
   const S = { arms: 'arms-warrior', fury: 'fury-warrior', prot: 'protection-warrior', assa: 'assassination-rogue', combat: 'combat-rogue', sub: 'subtlety-rogue',
-    bal: 'balance-druid', cat: 'feral-dps-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter',
+    bal: 'balance-druid', cat: 'feral-druid', bear: 'feral-tank-druid', rdru: 'restoration-druid', bm: 'beast-mastery-hunter', mm: 'marksmanship-hunter', sv: 'survival-hunter',
     hpal: 'holy-paladin', ppal: 'protection-paladin', ret: 'retribution-paladin', shock: 'shockadin-paladin', disc: 'discipline-priest', hpri: 'holy-priest', spri: 'shadow-priest',
     aff: 'affliction-warlock', demo: 'demonology-warlock', destro: 'destruction-warlock',
     arc: 'arcane-mage', fire: 'fire-mage', frost: 'frost-mage' };
