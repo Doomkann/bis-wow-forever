@@ -18,6 +18,7 @@ local QUALITY = { [0] = "9d9d9d", [1] = "ffffff", [2] = "1eff00", [3] = "3d8cff"
 local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 local TITLE = "Fonts\\MORPHEUS.TTF"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
+local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
 local function solid(tex, h, a) local r, g, b = hex(h); tex:SetColorTexture(r, g, b, a or 1) end
 -- dégradé vertical : haut -> bas
@@ -95,8 +96,10 @@ local function window(name, w, h, title, sub)
   local head = CreateFrame("Frame", nil, f); head:SetPoint("TOPLEFT", 1, -1); head:SetPoint("TOPRIGHT", -1, -1); head:SetHeight(sub and 46 or 34)
   fill(head, C.headTop, C.headBot, "ARTWORK")
   local line = head:CreateTexture(nil, "OVERLAY"); line:SetColorTexture(hex(C.bronze)); line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
-  f.title = text(head, sub and 20 or 16, C.gold, TITLE); f.title:SetPoint("TOPLEFT", 14, sub and -7 or -8); f.title:SetText(title)
-  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", 15, -30); f.sub:SetText(sub) end
+  local lx = 14
+  if sub then local logo = head:CreateTexture(nil, "OVERLAY"); logo:SetTexture(LOGO); logo:SetSize(38, 38); logo:SetPoint("LEFT", 8, 0); lx = 50 end
+  f.title = text(head, sub and 20 or 16, C.gold, TITLE); f.title:SetPoint("TOPLEFT", lx, sub and -7 or -8); f.title:SetText(title)
+  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", lx + 1, -30); f.sub:SetText(sub) end
   local close = CreateFrame("Button", nil, head); close:SetSize(24, 24); close:SetPoint("TOPRIGHT", -6, sub and -10 or -5)
   close.x = text(close, 18, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
   close:SetScript("OnEnter", function(s) s.x:SetTextColor(hex(C.bronzeL)) end)
@@ -492,8 +495,7 @@ function CF.buildMinimap()
   mini:RegisterForClicks("LeftButtonUp", "RightButtonUp"); mini:RegisterForDrag("LeftButton")
   mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
   local bg = mini:CreateTexture(nil, "BACKGROUND"); bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background"); bg:SetSize(20, 20); bg:SetPoint("TOPLEFT", 7, -5)
-  local icon = mini:CreateTexture(nil, "ARTWORK"); icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11"); icon:SetSize(17, 17); icon:SetPoint("TOPLEFT", 7, -6)
-  icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  local icon = mini:CreateTexture(nil, "ARTWORK"); icon:SetTexture(LOGO); icon:SetSize(20, 20); icon:SetPoint("TOPLEFT", 6, -5)
   local ring = mini:CreateTexture(nil, "OVERLAY"); ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder"); ring:SetSize(53, 53); ring:SetPoint("TOPLEFT")
   mini:SetScript("OnClick", function(_, btn) if btn == "RightButton" then CF.showLoot(true) else CF.toggle() end end)
   mini:SetScript("OnDragStart", function(self)

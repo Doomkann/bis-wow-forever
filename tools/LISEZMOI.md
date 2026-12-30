@@ -116,7 +116,7 @@
 
 # Addon Compagnon Forever (ajouté le 30 décembre)
 
-- Dossier `addon/CompagnonForever` (toc, Data.lua, Core.lua, UI.lua), interface 16001, commande `/cf`, sauvegarde `CompagnonForeverDB`. Archive prête : `addon/CompagnonForever.zip`.
+- Dossier `addon/CompagnonForever` (toc, Data.lua, Core.lua, UI.lua), interface 16001, commande `/cf`, sauvegarde `CompagnonForeverDB`. Archive prête : `addon/CompagnonForever.zip`. Logo du site (bouclier et épée) en `media/shield.tga` (bouton de la minicarte, titre) et `media/logo.tga` (icône de la liste des addons), rendus depuis favicon.svg.
 - `node tools/addon_data.js` régénère `Data.lua` à partir des données du site (mêmes listes que le site, consensus compris, pour chaque faction ; noms FR/EN, sources, enchantements, stratégies). À relancer après chaque mise à jour des listes, puis refaire l'archive.
 - Bouton autour de la minicarte (clic gauche : fenêtre, clic droit : butin, glisser pour déplacer ; `/cf minicarte` pour le masquer).
 - Fenêtre : onglets « Ma liste BiS » (spé, Pré-raid / Phase 1, liste, pièces cochées si portées, dans les sacs ou vues à la banque ; clic droit pour cocher à la main), « Guilde » (besoins partagés) et « Stratégies » (liens vers le site).
