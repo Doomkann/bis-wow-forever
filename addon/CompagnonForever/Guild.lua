@@ -301,9 +301,18 @@ end
 -- s'inscrire
 function G.sign(e, status)
   if not e then return end
-  e.sign[CF.playerKey()] = { s = status, spec = CF.spec(), t = now() }
+  e.sign[CF.playerKey()] = { s = status, spec = CF.mainSpec(), t = now() }
   if status == "no" and e.res[CF.playerKey()] then e.res[CF.playerKey()] = {}; sendMine(e) end
   sendSign(e); G.changed()
+end
+-- ma spé 1 a changé : mes inscriptions aux soirées à venir suivent
+function G.respec()
+  local me, sp = CF.me(), CF.mainSpec()
+  for _, e in ipairs(G.events()) do
+    local x = e.sign[me]
+    if x and x.spec ~= sp and (e.t or 0) > now() then x.spec = sp; sendSign(e) end
+  end
+  G.changed()
 end
 function G.myStatus(e) local x = e and e.sign[CF.playerKey()]; return x and x.s end
 function G.signups(e)
@@ -536,7 +545,7 @@ function G.readCalendar()
                   e.raid, e.t, e.title, e.cal = raid, t, ev.title, true
                   e.owner = by or e.owner or ""
                   local mine = CAL_STATUS[ev.inviteStatus or -1]
-                  if mine and not e.sign[CF.playerKey()] then e.sign[CF.playerKey()] = { s = mine, spec = CF.spec(), t = now(), cal = true } end
+                  if mine and not e.sign[CF.playerKey()] then e.sign[CF.playerKey()] = { s = mine, spec = CF.mainSpec(), t = now(), cal = true } end
                   found = found + 1
                 end
               end

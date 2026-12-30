@@ -95,6 +95,18 @@ function CF.guessSpec()
 end
 
 function CF.spec() return char and char.spec end
+-- Spé 1 et spé 2 déclarées à la guilde (liste des membres). Tant que la spé 1 n'est pas choisie, c'est la spé affichée dans « Ma liste ».
+function CF.mainSpec() return char and (char.s1 or char.spec) end
+function CF.offSpec() return char and char.s2 end
+function CF.setGuildSpec(n, spec)
+  local s1, s2 = CF.mainSpec(), char.s2
+  if n == 1 then if spec == s2 then s2 = s1 end; s1 = spec
+  else if spec == s1 then return end; s2 = spec end
+  char.s1, char.s2 = s1, s2
+  if n == 1 then CF.setSpec(spec) else CF.changed() end
+  if CF.guild and CF.guild.respec then CF.guild.respec() end
+  CF.broadcast(true)
+end
 function CF.list() return char and char.list or "k" end
 function CF.tier() return char and char.tier or "pre" end
 -- liste « pour mon personnage » : atteindre le cap de toucher avant tout (réglage par personnage, activé par défaut)
@@ -407,7 +419,8 @@ function CF.roster()
   return db.roster[k]
 end
 
-local function encode()
+-- la guilde voit toujours ma spé 1, même quand je consulte la liste d'une autre spé
+local function encodeNow()
   local sel, ids, mask = CF.mySelection(), {}, 0
   for i, slot in ipairs(CF.SLOT_ORDER) do
     local id = sel[slot]; ids[i] = id or 0
@@ -415,7 +428,18 @@ local function encode()
   end
   -- champ 8 (ajouté en 0.7, ignoré par les versions plus anciennes) : préparation au raid
   local prep = CF.prepInfo and CF.prepInfo() or ""
-  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask), prep }, "|")
+  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask), prep, char.s2 or "" }, "|")
+end
+local function encode()
+  local main = CF.mainSpec()
+  if main == char.spec then return encodeNow() end
+  local spec, list = char.spec, char.list
+  local ls, keep = CF.listsFor(main, CF.tier()), char.lists and char.lists[main .. "|" .. CF.tier()]
+  char.spec, char.list = main, (keep and tContains(ls, keep)) and keep or ls[1] or "k"
+  local ok, msg = pcall(encodeNow)
+  char.spec, char.list = spec, list
+  if not ok then error(msg, 0) end
+  return msg
 end
 
 local function send(msg, chan)
@@ -448,9 +472,9 @@ function CF.request()
 end
 
 function CF.store(who, msg, self)
-  local tag, proto, spec, list, tier, ids, mask, prep = strsplit("|", msg)
+  local tag, proto, spec, list, tier, ids, mask, prep, s2 = strsplit("|", msg)
   if tag ~= "H" or not D.specs[spec] then return end
-  local e = { spec = spec, list = list, tier = tier, ids = {}, own = {}, t = now(), self = self or nil }
+  local e = { spec = spec, list = list, tier = tier, ids = {}, own = {}, t = now(), self = self or nil, s2 = s2 and D.specs[s2] and D.specs[s2].c == D.specs[spec].c and s2 or nil }
   -- préparation : enchantements manquants . toucher x10 . cap . version de l'addon
   if prep and prep ~= "" then
     local en, hit, cap, ver = strsplit(".", prep)
@@ -591,7 +615,7 @@ end
 
 function CF.setSpec(spec) char.spec = spec; local ls = CF.listsFor(spec, CF.tier()); if not tContains(ls, char.list) then char.list = ls[1] or "k" end; CF.changed() end
 function CF.setTier(t) char.tier = t; local ls = CF.listsFor(CF.spec(), t); char.list = ls[1] or (t == "raid" and "K" or "k"); CF.changed() end
-function CF.setList(p) char.list = p; CF.changed() end
+function CF.setList(p) char.list = p; char.lists = char.lists or {}; char.lists[char.spec .. "|" .. CF.tier()] = p; CF.changed() end
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
@@ -609,6 +633,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     if not db.chars[k] and db.chars[old] then db.chars[k] = db.chars[old]; db.chars[old] = nil end
     db.chars[k] = db.chars[k] or {}; char = db.chars[k]; CF.char = char
     if not char.spec or not D.specs[char.spec] or D.specs[char.spec].c ~= CF.classToken() then char.spec = CF.guessSpec() end
+    for _, k2 in ipairs({ "s1", "s2" }) do if char[k2] and (not D.specs[char[k2]] or D.specs[char[k2]].c ~= CF.classToken()) then char[k2] = nil end end
     char.tier = char.tier or "pre"
     -- version 0.6 : la liste calculée pour le personnage (poids des stats, cap de toucher, pièces portées) devient la liste par défaut
     if (char.v or 0) < 6 then char.v = 6; char.list = "m" end

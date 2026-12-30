@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.15.0
+
+- Liste des membres : chacun choisit sa spé 1 et sa spé 2 sur sa propre ligne, visible en premier. La guilde voit toujours votre spé 1, même quand vous consultez la liste d'une autre spé, et vos inscriptions aux soirées à venir suivent.
+- Liste des membres allégée : plus de colonne Liste ni de barre, la progression BiS est un simple chiffre.
+
 ## 0.14.1
 
 - Correction : une ancienne ligne à votre nom (« Prénom- ») restait dans la liste des membres. Elle disparaît à la première connexion.

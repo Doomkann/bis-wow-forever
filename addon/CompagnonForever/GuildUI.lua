@@ -899,7 +899,8 @@ local function buildSR(v)
     r.tip = function(self)
       local e = G.selected()
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name) .. (G.isPug(e, self.x.name) and "  (PU)" or ""))
-      if self.x.spec then GameTooltip:AddLine(CF.specShort(self.x.spec), 1, 1, 1) end
+      local re = CF.roster()[short(self.x.name)]
+      if self.x.spec then GameTooltip:AddLine(CF.specShort(self.x.spec) .. (re and re.s2 and (MUTED .. "  ·  spé 2 : " .. CF.specShort(re.s2) .. "|r") or ""), 1, 1, 1) end
       GameTooltip:AddLine(MUTED .. "Clic : voir sa liste Smart SR.|r", 1, 1, 1, true)
       if G.canLead() then GameTooltip:AddLine(MUTED .. "Clic sur son statut, à droite : retenu, puis remplaçant.|r", 1, 1, 1, true) end
       if G.canLead() and G.isPug(e, self.x.name) then GameTooltip:AddLine(MUTED .. "Maj+clic droit : retirer ce PU de la soirée.|r", 1, 1, 1, true) end

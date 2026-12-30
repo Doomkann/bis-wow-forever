@@ -563,13 +563,13 @@ local GROWS = {}
 -- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
 local GTABS = { { "members", "Membres" }, { "sr", "Calendrier des raids" } }
 local GSUB = {
-  members = "Membres qui ont l'addon : besoins BiS, présence aux 8 dernières soirées, pièces reçues. Survolez un joueur pour voir ses pièces manquantes.",
+  members = "Membres qui ont l'addon : choisissez vos spés sur votre ligne. Survolez un joueur pour voir ses pièces BiS manquantes, cliquez pour ses Smart SR.",
   sr = "Chaque soirée regroupe les inscriptions, la soft réserve, la préparation du raid, le butin et la présence.",
 }
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -10, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
-  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 150 }, { "LISTE", 262 }, { "PROGRESSION BIS", 450 }, { "PRÉSENCE", 598 }, { "PIÈCES", 672 }, { "VU", 730 } }) do
+  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ 1", 226 }, { "SPÉ 2", 376 }, { "BIS", 526 }, { "PRÉSENCE", 596 }, { "PIÈCES", 672 }, { "VU", 730 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
@@ -597,31 +597,55 @@ local function buildGuild(p)
   if CF.guildUI then CF.guildUI.build(p.views) end
   p.view = "members"
 end
+-- choix de ma spé 1 ou 2
+local specMenu
+local function openSpecMenu(anchor, n)
+  if not specMenu then
+    specMenu = CreateFrame("Frame", nil, anchor:GetParent()); specMenu:SetWidth(148); specMenu:SetFrameStrata("FULLSCREEN_DIALOG")
+    fill(specMenu, "#0f2a31", "#08171c"); border(specMenu, C.bronze); specMenu.b = {}; specMenu.st = {}
+    specMenu:Hide()
+  end
+  if specMenu:IsShown() and specMenu.st.n == n then specMenu:Hide(); return end
+  specMenu.st.n = n
+  local ls = {}
+  for _, sp in ipairs((D.classes[CF.classToken()] or {}).specs or {}) do if n == 1 or sp ~= CF.mainSpec() then ls[#ls + 1] = sp end end
+  if n == 2 then ls[#ls + 1] = "" end
+  local cur = n == 1 and CF.mainSpec() or CF.offSpec() or ""
+  for i, sp in ipairs(ls) do
+    local b = specMenu.b[i]
+    if not b then b = skinButton(specMenu, 140, 24, "", function(self) specMenu:Hide(); CF.setGuildSpec(specMenu.st.n, self.sp ~= "" and self.sp or nil) end, 11); b:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 26); specMenu.b[i] = b end
+    b.sp = sp; b:SetLabel(sp == "" and "Aucune" or CF.specShort(sp)); b:Style(sp == cur and "ribbon" or "dark"); b:Show()
+  end
+  for i = #ls + 1, #specMenu.b do specMenu.b[i]:Hide() end
+  specMenu:SetHeight(6 + #ls * 26); specMenu:ClearAllPoints(); specMenu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2); specMenu:Show()
+end
 local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.max(1, math.floor(d / 60)) .. " min" elseif d < 86400 then return math.floor(d / 3600) .. " h" end return math.floor(d / 86400) .. " j" end
 local function refreshMembers(p, m)
   local list = {}
   for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
   local att, nights = {}, 0
   if CF.guild then local l; l, nights = CF.guild.attendance(8); for _, x in ipairs(l) do att[x.name] = x end end
-  table.sort(list, function(a, b) return a.who < b.who end)
+  -- moi en premier, puis par ordre alphabétique
+  table.sort(list, function(a, b) if (a.e.self and 1 or 0) ~= (b.e.self and 1 or 0) then return a.e.self and true or false end return a.who < b.who end)
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
-      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(134)
-      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 150, 0); r.spec:SetWidth(106)
-      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 262, 0); r.list:SetWidth(182)
-      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 450, 0); r.barBg:SetSize(80, 8); r.barBg:SetColorTexture(hex("#061114"))
-      r.bar = r:CreateTexture(nil, "OVERLAY"); r.bar:SetPoint("LEFT", r.barBg, "LEFT"); r.bar:SetHeight(8); gradient(r.bar, C.tealL, C.teal)
-      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 536, 0); r.count:SetWidth(56)
-      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 598, 0); r.att:SetWidth(68)
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(208)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 226, 0); r.spec:SetWidth(142)
+      r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 376, 0); r.spec2:SetWidth(142)
+      r.b1 = skinButton(r, 142, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 220, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
+      r.b2 = skinButton(r, 142, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 370, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 526, 0); r.count:SetWidth(64)
+      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 596, 0); r.att:SetWidth(68)
       r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 672, 0); r.items:SetWidth(52)
       r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 730, 0); r.seen:SetWidth(72)
       r:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(hex(C.tileH))
         local e = self.e; if not e then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who) .. " · " .. CF.specShort(e.spec))
+        GameTooltip:AddLine(MUTED .. "Pièces manquantes, liste " .. CF.listName(e.list) .. (e.tier == "raid" and " · phase 1" or " · pré-raid") .. "|r", 1, 1, 1)
         local any
         for _, slot in ipairs(CF.SLOT_ORDER) do local id = e.ids[slot]; if id and not e.own[slot] then any = true; GameTooltip:AddLine("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r  " .. MUTED .. CF.itemSource(id) .. "|r", 1, 1, 1) end end
         if not any then GameTooltip:AddLine(GREEN .. "Liste complète|r") end
@@ -637,10 +661,13 @@ local function refreshMembers(p, m)
     for slot in pairs(x.e.ids) do n = n + 1; if x.e.own[slot] then have = have + 1 end end
     r.who, r.e = x.who, x.e
     r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. "  (vous)|r") or ""))
-    r.spec:SetText(CF.specShort(x.e.spec))
-    r.list:SetText(CF.listName(x.e.list) .. (x.e.tier == "raid" and " · phase 1" or " · pré-raid"))
-    r.bar:SetWidth(math.max(1, 120 * (n > 0 and have / n or 0)))
-    r.count:SetText(have .. " / " .. n)
+    if x.e.self then
+      r.b1:SetLabel(CF.specShort(CF.mainSpec())); r.b2:SetLabel(CF.offSpec() and CF.specShort(CF.offSpec()) or (MUTED .. "Choisir|r"))
+      r.b1:Show(); r.b2:Show(); r.spec:SetText(""); r.spec2:SetText("")
+    else
+      r.b1:Hide(); r.b2:Hide(); r.spec:SetText(CF.specShort(x.e.spec)); r.spec2:SetText(x.e.s2 and CF.specShort(x.e.s2) or "-")
+    end
+    r.count:SetText((n > 0 and have == n and GREEN or "") .. have .. " / " .. n .. (n > 0 and have == n and "|r" or ""))
     r.seen:SetText(x.e.self and "en ligne" or ago(x.e.t))
     local a = att[CF.short(x.who)]
     r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
