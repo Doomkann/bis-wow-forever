@@ -258,17 +258,15 @@ local function buildMine(p)
   fill(bar, "#061114"); border(bar, C.edge)
   p.barFill = bar:CreateTexture(nil, "ARTWORK"); p.barFill:SetPoint("TOPLEFT", 1, -1); p.barFill:SetHeight(8); gradient(p.barFill, C.tealL, C.teal)
   p.missing = text(mid, 11, C.ink); p.missing:SetPoint("TOPLEFT", 10, -98); p.missing:SetWidth(176); p.missing:SetWordWrap(true)
-  local links = card(doll, "Sur le site"); links:SetPoint("TOP", mid, "BOTTOM", 0, -10); links:SetSize(196, 164)
-  local y = -28
-  for _, L in ipairs({ { "Page de la spé", function() CF.showURL(CF.url("spec", CF.spec()), "Liste BiS : " .. CF.specShort(CF.spec())) end },
-                       { "Guide de classe", function() CF.showURL(CF.url("guide", CF.spec()), "Guide de classe") end },
-                       { "Stratégies de boss", function() CF.showURL(CF.url("strat"), "Stratégies de boss") end },
-                       { "Talents conseillés", function() CF._selectTab(2) end } }) do
-    local b = skinButton(links, 176, 26, L[1], L[2]); b:SetPoint("TOP", 0, y); y = y - 32
+  local todo = card(doll, "À obtenir"); todo:SetPoint("TOP", mid, "BOTTOM", 0, -10); todo:SetSize(196, 206)
+  p.todo = {}
+  for i = 1, 9 do
+    local fs = text(todo, 11, C.ink); fs:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 19); fs:SetWidth(176)
+    p.todo[i] = fs
   end
-  local legend = card(doll); legend:SetPoint("TOP", links, "BOTTOM", 0, -10); legend:SetSize(196, 110)
+  local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 106)
   local lg = text(legend, 10, C.muted); lg:SetPoint("TOPLEFT", 10, -10); lg:SetWidth(176); lg:SetWordWrap(true); lg:SetSpacing(3)
-  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic droit sur une pièce : la marquer obtenue.\nMaj+clic : la lier dans la discussion.")
+  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic droit sur une pièce : la marquer obtenue.\nMaj+clic : la lier dans la discussion.\nDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".")
 end
 
 local function setQuality(s, q)
@@ -285,6 +283,7 @@ local function refreshMine(p)
   local sel = CF.mySelection()
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
   local last = sel.relic and "relic" or "ranged"
+  local left = {}
   for _, s in ipairs(SLOTS) do
     local ok, err = pcall(function()
     local slot = s.slotId == "last" and last or s.slotId
@@ -299,7 +298,7 @@ local function refreshMine(p)
       local e = CF.enchant(spec, slot, two)
       s.ench:SetText(e and ("Enchanté : " .. e[1]) or "")
       local st = CF.ownState(id)
-      if st then s.done:Show() else s.done:Hide() end
+      if st then s.done:Show() else s.done:Hide(); left[#left + 1] = id end
       s.name:SetAlpha(1)
     else
       s.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot"); s.icon:SetAlpha(0.5); s.qedge:color(C.edge)
@@ -308,6 +307,12 @@ local function refreshMine(p)
     end
     end)
     if not ok and not CF.warned then CF.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
+  end
+  for i, fs in ipairs(p.todo) do
+    local id = left[i]
+    if i == 9 and #left > 9 then fs:SetText(MUTED .. "et " .. (#left - 8) .. " autres...|r")
+    elseif id then fs:SetText("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r")
+    elseif i == 1 then fs:SetText(GREEN .. "Rien : liste complète !|r") else fs:SetText("") end
   end
   local have, n = CF.myProgress()
   p.count:SetText(have .. " / " .. n)
@@ -339,10 +344,6 @@ local function buildTal(p)
     p.trees[t] = c
   end
   p.summary = text(p, 12, C.ink); p.summary:SetPoint("BOTTOMLEFT", 16, 18)
-  p.siteBtn = skinButton(p, 170, 26, "Voir sur le site", function() CF.showURL(CF.url("spec", CF.spec()) .. "-talents", "Talents : " .. CF.specShort(CF.spec())) end)
-  p.siteBtn:SetPoint("BOTTOMRIGHT", -14, 12)
-  p.srcBtn = skinButton(p, 170, 26, "Guide de wowtbc.gg", function() local b = p.cur; if b and b.url ~= "" then CF.showURL(b.url, "Guide de classe de wowtbc.gg") end end)
-  p.srcBtn:SetPoint("RIGHT", p.siteBtn, "LEFT", -8, 0)
 end
 local function refreshTal(p)
   local spec = CF.spec(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
@@ -359,7 +360,9 @@ local function refreshTal(p)
   end
   p.sub:SetText(b.n .. " · d'après les guides de classe de wowtbc.gg" .. (D.builds ~= "" and (", relevés le " .. D.builds:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")) or ""))
   p.desc:SetText(b.d or "")
-  local mine, mpts = CF.myTalents()
+  local mine, mpts, byName = CF.myTalents()
+  local readable = false
+  for t = 1, 3 do for _, rk in pairs(byName[t] or {}) do if rk > 0 then readable = true end end end
   local inBuild, diff = {}, 0
   for t = 1, 3 do
     local c = p.trees[t]; c:Show()
@@ -370,11 +373,11 @@ local function refreshTal(p)
       if x[1] == t then
         i = i + 1; local r = c.rows[i]
         if r then
-          local have = (mine[t] and mine[t][x[2]] and mine[t][x[2]][x[3]]) or 0
+          local have = (mine[t] and mine[t][x[2]] and mine[t][x[2]][x[3]]) or (byName[t] and byName[t][x[6]]) or 0
           inBuild[t .. ":" .. x[2] .. ":" .. x[3]] = true
           r.n:SetText(x[6])
-          if have >= x[4] then r.v:SetText(GREEN .. x[4] .. " / " .. x[5] .. "|r " .. CHECK); r.n:SetTextColor(hex(C.ink))
-          else r.v:SetText("|cffff8a57" .. have .. "|r" .. MUTED .. " → " .. x[4] .. " / " .. x[5] .. "|r"); r.n:SetTextColor(hex(C.ink)); diff = diff + (x[4] - have) end
+          if have >= x[4] then r.v:SetText(GREEN .. x[4] .. " sur " .. x[4] .. "|r " .. CHECK); r.n:SetTextColor(hex(C.ink))
+          else r.v:SetText("|cffff8a57" .. have .. "|r" .. MUTED .. " sur " .. x[4] .. "  (max " .. x[5] .. ")|r"); r.n:SetTextColor(hex(C.ink)); diff = diff + (x[4] - have) end
           r:Show()
         end
       end
@@ -395,6 +398,10 @@ local function refreshTal(p)
     for k = i + 1, #c.rows do c.rows[k]:Hide() end
   end
   local tot = (mpts[1] or 0) + (mpts[2] or 0) + (mpts[3] or 0)
+  if tot > 0 and not readable then
+    p.summary:SetText("|cffff8a57Vos talents ne se lisent pas encore sur ce client.|r Tapez /cf talents et envoyez le résultat pour que je corrige.")
+    return
+  end
   p.summary:SetText(tot == 0 and (MUTED .. "Aucun point de talent dépensé pour l'instant.|r") or diff == 0 and (GREEN .. "Vous suivez ce build.|r " .. CHECK) or ("Il manque " .. GOLD .. diff .. "|r point" .. (diff > 1 and "s" or "") .. " pour suivre ce build."))
 end
 
@@ -492,7 +499,22 @@ local function selectTab(i)
 end
 
 local function build()
-  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Listes BiS de WoW Forever · données du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1"))
+  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Pour aller plus loin, guides de classe, stratégies de boss et classement des spés :")
+  -- lien principal vers le site, juste sous le titre ; il ouvre la page qui correspond à l'onglet affiché
+  local link = CreateFrame("Button", nil, main.head); link:SetHeight(14); link:SetPoint("LEFT", main.sub, "RIGHT", 6, 0)
+  link.t = text(link, 11, C.tealL); link.t:SetPoint("LEFT"); link.t:SetText("retrouvez tout sur le site Compagnon Forever  »")
+  link:SetWidth(260)
+  link.u = link:CreateTexture(nil, "OVERLAY"); link.u:SetColorTexture(hex(C.tealL)); link.u:SetHeight(1); link.u:SetPoint("BOTTOMLEFT", link.t, "BOTTOMLEFT", 0, -1); link.u:SetPoint("BOTTOMRIGHT", link.t, "BOTTOMRIGHT", 0, -1); link.u:SetAlpha(0)
+  link:SetScript("OnEnter", function(self) self.t:SetTextColor(hex(C.bronzeL)); self.u:SetColorTexture(hex(C.bronzeL)); self.u:SetAlpha(1) end)
+  link:SetScript("OnLeave", function(self) self.t:SetTextColor(hex(C.tealL)); self.u:SetAlpha(0) end)
+  link:SetScript("OnClick", function()
+    local pg, sp = main.page, CF.spec()
+    if pg == 2 then CF.showURL(CF.url("spec", sp) .. "-talents", "Talents conseillés : " .. CF.specShort(sp))
+    elseif pg == 4 then CF.showURL(CF.url("strat"), "Stratégies de boss")
+    elseif pg == 3 then CF.showURL(CF.url("site"), "Compagnon Forever")
+    else CF.showURL(CF.url("spec", sp), "Liste BiS : " .. CF.specShort(sp)) end
+  end)
+
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   for i, name in ipairs({ "Ma liste BiS", "Talents", "Guilde", "Stratégies" }) do

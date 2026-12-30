@@ -82,18 +82,46 @@ function CF.itemIcon(id)
   return ic or 134400
 end
 
--- Mes talents : rangs[arbre][rangée][colonne]
+-- Mes talents : rangs[arbre][rangée][colonne], rangs par nom, et points par arbre.
+-- Plusieurs formes de l'API existent selon les clients : on lit les valeurs par leur type.
+local function talentInfo(tab, i)
+  local r = { GetTalentInfo(tab, i) }
+  if type(r[1]) == "table" then local t = r[1]; return t.name, t.tier or t.row, t.column, t.rank or t.currentRank, t.maxRank end
+  -- forme classique : nom, icône, rangée, colonne, rang, rang max
+  if type(r[1]) == "string" then return r[1], r[3], r[4], r[5], r[6] end
+  -- forme avec identifiant en premier : id, nom, icône, rangée, colonne, rang, rang max
+  if type(r[1]) == "number" and type(r[2]) == "string" then return r[2], r[4], r[5], r[6], r[7] end
+end
+local function tabPoints(tab)
+  local r = { GetTalentTabInfo(tab) }
+  if type(r[3]) == "number" then return r[3] end
+  if type(r[5]) == "number" then return r[5] end
+  return nil
+end
 function CF.myTalents()
-  local out, pts = {}, {}
+  local out, pts, byName = {}, {}, {}
   local tabs = GetNumTalentTabs and GetNumTalentTabs() or 0
   for tab = 1, tabs do
-    out[tab] = {}; pts[tab] = 0
+    out[tab] = {}; pts[tab] = 0; byName[tab] = {}
     for i = 1, (GetNumTalents and GetNumTalents(tab) or 0) do
-      local name, icon, tier, col, rank = GetTalentInfo(tab, i)
-      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = rank or 0; pts[tab] = pts[tab] + (rank or 0) end
+      local name, tier, col, rank = talentInfo(tab, i)
+      rank = tonumber(rank) or 0
+      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = rank end
+      if name then byName[tab][name] = rank end
+      pts[tab] = pts[tab] + rank
     end
+    local tp = tabPoints(tab)
+    if tp and tp > pts[tab] then pts[tab] = tp; pts.fromTabs = true end
   end
-  return out, pts
+  return out, pts, byName
+end
+function CF.talentDebug()
+  local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; print("|cffe8c26aCF talents|r", table.concat(t, " | ")) end
+  P("GetNumTalentTabs", GetNumTalentTabs and GetNumTalentTabs())
+  if GetTalentTabInfo then P("GetTalentTabInfo(1)", GetTalentTabInfo(1)) end
+  P("GetNumTalents(1)", GetNumTalents and GetNumTalents(1))
+  if GetTalentInfo then P("GetTalentInfo(1,1)", GetTalentInfo(1, 1)); P("GetTalentInfo(1,2)", GetTalentInfo(1, 2)) end
+  P("GetActiveTalentGroup", GetActiveTalentGroup and GetActiveTalentGroup(), "UnitCharacterPoints", UnitCharacterPoints and UnitCharacterPoints("player"))
 end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.
@@ -382,6 +410,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   if msg == "butin" or msg == "loot" then if CF.showLoot then CF.showLoot(true) end
   elseif msg == "sync" then CF.broadcast(true); CF.request(); print("|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
   elseif msg == "site" then if CF.showURL then CF.showURL(CF.url("spec", CF.spec())) end
+  elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
   elseif msg == "aide" or msg == "help" then
