@@ -350,7 +350,7 @@ function UI.fillSmartCard(M, e, lead)
   if lead then M.pu:Show() else M.pu:Hide() end
   if G.canAnnounce() then M.say:Show(); M.say:ClearAllPoints(); if lead then M.say:SetPoint("RIGHT", M.pu, "LEFT", -4, 0) else M.say:SetPoint("TOPRIGHT", -8, -5) end else M.say:Hide() end
   local mine = SM.effective(e.raid, UnitName("player"))
-  M.info:SetText(#mine == 0 and ("Pas encore de liste pour " .. G.raidName(e.raid) .. " : préparez-la une fois, elle sert à chaque soirée.")
+  M.info:SetText(#mine == 0 and ("Dites quelles pièces vous voulez, de la plus importante à la moins importante.")
     or ("Votre liste pour " .. G.raidName(e.raid) .. " : " .. #mine .. " pièce" .. (#mine > 1 and "s" or "") .. "."))
   for i, r in ipairs(M.mine) do
     local x = mine[i]
@@ -360,7 +360,7 @@ function UI.fillSmartCard(M, e, lead)
     elseif i == 1 then r.id = nil; r.k:SetText(""); r.box:Hide(); r.t:SetText(MUTED .. "Aucune pièce.|r"); r:Show()
     else r:Hide() end
   end
-  M.edit:Style("plate"); M.edit:SetLabel(#mine > 0 and "Modifier ma liste Smart SR" or "Préparer ma liste Smart SR")
+  M.edit:Style("plate"); M.edit:SetLabel(#mine > 0 and "Modifier mes pièces voulues" or "Choisir mes pièces")
   -- demandes : inscrits (retenus si la composition est verrouillée), PU compris
   local who = {}
   for name, x in pairs(e.sign) do if x.s ~= "no" and (not e.locked or G.lineState(e, name) == "in") then who[CF.short(name)] = true end end
@@ -434,17 +434,21 @@ function UI.openSmart(raid, pugName)
     smartF.allB = skinButton(smartF.right, 52, 22, "Toutes", function() smartF.st.all = true; UI.fillSmart() end, 10); smartF.allB:SetPoint("LEFT", smartF.mineB, "RIGHT", 2, 0)
     smartF.il = rows(smartF.right, 11, 30, 292, function(r)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 2, 0)
-      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 30, -2); r.t:SetWidth(212)
-      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(212)
+      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 30, -2); r.t:SetWidth(188)
+      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(188)
       r.d = text(r, 10, C.ink); r.d:SetPoint("RIGHT", -6, 0); r.d:SetJustifyH("RIGHT")
-      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : ajouter à la fin de la liste|r", 1, 1, 1); GameTooltip:Show() end
+      r.add = skinButton(r, 66, 20, "+ Ajouter", function() UI.addSmart(r.x.id) end, 10); r.add:SetPoint("RIGHT", -4, 0)
+      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
       r:SetScript("OnClick", function(self) UI.addSmart(self.x.id) end)
     end)
     smartF.il.f:SetPoint("TOPLEFT", 8, -54)
-    smartF.save = skinButton(smartF, 200, 28, "Enregistrer", function() UI.saveSmart(true) end, 12, TITLE7); smartF.save:SetPoint("BOTTOMLEFT", 14, 14)
-    smartF.state = text(smartF, 10, C.muted); smartF.state:SetPoint("LEFT", smartF.save, "RIGHT", 10, 0); smartF.state:SetWidth(400)
+    smartF.auto = skinButton(smartF, 200, 28, "Me proposer une liste", function() UI.proposeSmart() end, 11, TITLE7); smartF.auto:SetPoint("BOTTOMLEFT", 14, 14)
+    smartF.auto.tip = "Ajoute les pièces de ce raid les plus utiles à votre personnage, déjà classées. Ce que vous avez déjà choisi reste en haut."
+    smartF.done = skinButton(smartF, 110, 28, "Terminé", function() smartF:Hide() end, 12, TITLE7); smartF.done:SetPoint("BOTTOMRIGHT", -14, 14)
+    smartF.state = text(smartF, 11, C.muted); smartF.state:SetPoint("LEFT", smartF.auto, "RIGHT", 12, 0); smartF.state:SetWidth(300)
     smartF:SetScript("OnHide", function() UI.saveSmart() end)
   end
+  UI.saveSmart()
   smartF.st = { raid = raid or G.currentRaid() or "hyjal", pug = pugName, all = pugName ~= nil }
   smartF.search:SetText("")
   UI.loadSmart(); UI.fillSmart(); smartF:Show()
@@ -478,8 +482,8 @@ end
 function UI.fillSmart()
   local st = smartF.st; local R = G.RAIDS[st.raid]; if not R then return end
   for _, b in ipairs(smartF.raidB) do b:Style(b.k == st.raid and "ribbon" or "dark") end
-  smartF.title:SetText(up((st.pug and ("Smart SR de " .. CF.short(st.pug)) or "Ma liste Smart SR") .. " · " .. R.n))
-  smartF.sub:SetText("Classez vos pièces par priorité : la première est votre SR1. Au butin, la meilleure SR des joueurs présents gagne, à égalité /rand. La liste sert à chaque soirée de ce raid ; les pièces obtenues en sortent à la soirée suivante.")
+  smartF.title:SetText(up(st.pug and ("Smart SR de " .. CF.short(st.pug)) or "Ma liste Smart SR"))
+  smartF.sub:SetText("1. Ajoutez vos pièces à droite.   2. Mettez en haut celle que vous voulez le plus (SR1).   3. C'est tout : la liste sert à chaque raid.")
   smartF.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. #st.ids)
   -- liste : rangs comme au butin (une pièce obtenue avant la soirée en cours ne compte plus)
   local name = st.pug or UnitName("player")
@@ -496,7 +500,7 @@ function UI.fillSmart()
     r.t:SetText((x.got and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
     r.s:SetText(x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
-  smartF.empty:SetText("Cliquez sur les pièces à droite pour les ajouter, dans l'ordre de vos priorités. Les flèches changent l'ordre ensuite.")
+  smartF.empty:SetText(st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nPas envie de chercher ? Cliquez sur « Me proposer une liste » en bas : elle se remplit toute seule selon votre personnage.")
   if #st.ids == 0 then smartF.empty:Show() else smartF.empty:Hide() end
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
@@ -520,10 +524,31 @@ function UI.fillSmart()
     r.box:SetItem(x.id)
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
     r.s:SetText((x.src:gsub("^[^,]*, ", "")))
-    r.d:SetText(x.inList and (GOLD .. "dans la liste|r") or "")
+    if x.inList then r.add:Hide(); r.d:SetText(GOLD .. "SR" .. x.inList .. "|r") else r.add:Show(); r.d:SetText("") end
   end)
-  smartF.save:Style(st.dirty and "plate" or "dark")
-  smartF.state:SetText(st.dirty and (GOLD .. "Modifications à enregistrer (aussi à la fermeture).|r") or (MUTED .. "Liste enregistrée et partagée avec la guilde.|r"))
+  smartF.done:Style("plate")
+  if st.pug then smartF.auto:Hide() else smartF.auto:Show(); smartF.auto:Style(#st.ids == 0 and "plate" or "dark") end
+  smartF.state:SetText(#st.ids == 0 and "" or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
+  -- sauvegarde automatique, une seconde après le dernier changement
+  if st.dirty and not st.saving then
+    st.saving = true
+    C_Timer.After(1, function() st.saving = false; if smartF.st == st then UI.saveSmart() end end)
+  end
+end
+-- proposition : pièces de ce raid les plus utiles à ma spé (liste calculée pour le personnage), pas encore obtenues, par gain
+function UI.proposeSmart()
+  local st = smartF.st; if st.pug then return end
+  local R, spec = G.RAIDS[st.raid], CF.spec()
+  local sel, info = CF.opt.forMe(spec, "raid", CF.faction())
+  local list, seen = {}, {}
+  for slot, id in pairs(sel) do
+    if R.set[id] and not seen[id] and not CF.ownState(id) then seen[id] = true; list[#list + 1] = { id = id, g = (info[slot] and info[slot].gain) or 0 } end
+  end
+  table.sort(list, function(a, b) if a.g ~= b.g then return a.g > b.g end return a.id < b.id end)
+  if #list == 0 then print(GOLD .. "Compagnon Forever|r : aucune pièce de ce raid ne vous améliore d'après vos stats. Ajoutez-en à la main à droite."); return end
+  local have = {}; for _, id in ipairs(st.ids) do have[id] = true end
+  for _, x in ipairs(list) do if not have[x.id] then st.ids[#st.ids + 1] = x.id; st.dirty = true end end
+  UI.fillSmart()
 end
 
 local comp
