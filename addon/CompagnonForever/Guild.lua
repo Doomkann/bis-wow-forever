@@ -1,11 +1,14 @@
--- Compagnon Forever : outils de guilde. Soft réserve, historique du butin, présence et préparation du raid.
+-- Compagnon Forever : outils de guilde. Calendrier des soirées de raid (inscriptions et soft réserve de chaque soirée),
+-- historique du butin, présence et préparation du raid.
 -- Tout passe par les messages d'addon (préfixe CmpFvr1) entre les membres qui ont l'addon ; rien n'est envoyé ailleurs.
 --
 -- Messages (champs séparés par |) :
---   S|1|session|raid|ouverte(1/0)|réserves par joueur|bonus SR+|meneur|date   ouverture, réglages ou fermeture d'une soft réserve
---   R|1|session|joueur|id.id                                                réserves d'un joueur (0 : aucune)
---   L|1|date|joueur|id|type|raid                                            une pièce attribuée (partage de l'historique)
---   C|1|rang                                                                rang de guilde minimum pour mener (envoyé par le maître de guilde)
+--   E|1|soirée|raid|heure|réserves par joueur|bonus SR+|meneur|verrou|titre   création ou réglages d'une soirée (meneur)
+--   I|1|soirée|joueur|statut|spé                                              inscription d'un joueur (yes, maybe, late, no)
+--   R|1|soirée|joueur|id.id                                                   réserves d'un joueur (0 : aucune)
+--   X|1|soirée                                                                soirée supprimée (meneur)
+--   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
+--   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
 local CF = CompagnonForever
 local D = CompagnonForeverData
 local G = {}
@@ -24,8 +27,9 @@ function G.data()
   local db = CF.db; db.guilds = db.guilds or {}
   local k = CF.guildKey()
   local g = db.guilds[k]
-  if not g then g = { sessions = {}, loot = {}, att = {}, cfg = { rank = 1 } }; db.guilds[k] = g end
-  g.sessions = g.sessions or {}; g.loot = g.loot or {}; g.att = g.att or {}; g.cfg = g.cfg or { rank = 1 }
+  if not g then g = { events = {}, loot = {}, att = {}, cfg = { rank = 1 } }; db.guilds[k] = g end
+  g.events = g.events or {}; g.loot = g.loot or {}; g.att = g.att or {}; g.cfg = g.cfg or { rank = 1 }
+  g.sessions = nil   -- soft réserves de la 0.7, sans soirée : remplacées par les soirées
   return g
 end
 
@@ -102,93 +106,245 @@ local function chansFor(raidToo)
 end
 
 -------------------------------------------------------------------------------
--- Soft réserve
+-- Soirées de raid : date et heure du pull, inscriptions, soft réserve
 -------------------------------------------------------------------------------
-function G.session()
+G.STATUS = { yes = "Présent", maybe = "Peut-être", late = "En retard", no = "Absent" }
+G.STATUS_ORDER = { "yes", "late", "maybe", "no" }
+local function evts() return G.data().events end
+function G.event(id) return id and evts()[id] or nil end
+-- la soft réserve est ouverte jusqu'à l'heure du pull, sauf si le meneur l'a fermée ou rouverte à la main
+function G.isOpen(e)
+  if not e then return false end
+  if e.lock == "open" then return true end
+  if e.lock == "closed" then return false end
+  return now() < (e.t or 0)
+end
+-- soirées à venir (et celles de moins de 6 h), les plus proches d'abord ; puis les passées si demandé
+function G.events(past)
+  local up, old = {}, {}
+  for _, e in pairs(evts()) do if not e.deleted then if (e.t or 0) > now() - 6 * 3600 then up[#up + 1] = e else old[#old + 1] = e end end end
+  table.sort(up, function(a, b) return a.t < b.t end)
+  table.sort(old, function(a, b) return a.t > b.t end)
+  if past then for _, e in ipairs(old) do if #up >= 12 then break end; up[#up + 1] = e end end
+  return up
+end
+-- soirée en cours (le butin et la présence s'y rattachent) : commencée depuis moins de 6 h, ou qui commence dans moins de 2 h
+function G.active(raid)
+  local best, bd
+  for _, e in pairs(evts()) do
+    if not e.deleted and (not raid or e.raid == raid) then
+      local d = now() - (e.t or 0)
+      if d > -2 * 3600 and d < 6 * 3600 and (not bd or math.abs(d) < bd) then best, bd = e, math.abs(d) end
+    end
+  end
+  return best
+end
+-- soirée choisie dans le calendrier (sinon la prochaine)
+function G.selected()
   local g = G.data()
-  return g.current and g.sessions[g.current] or nil
+  local e = G.event(g.sel)
+  if e and not e.deleted then return e end
+  return G.events()[1]
 end
-local function sendSession(s)
-  post(table.concat({ "S", "1", s.sid, s.raid, s.open and "1" or "0", s.max, s.plus, s.owner, s.t }, "|"), chansFor(true))
+function G.select(id) G.data().sel = id; G.changed() end
+
+local function sendEvent(e)
+  post(table.concat({ "E", "1", e.id, e.raid, e.t, e.max or 1, e.plus or 0, e.owner or "", e.lock or "auto", (e.title or ""):gsub("|", "/"):sub(1, 60) }, "|"), chansFor(true))
 end
-local function sendMine(s)
+local function sendSign(e)
+  local me = CF.playerKey(); local x = e.sign[me]; if not x then return end
+  post(table.concat({ "I", "1", e.id, me, x.s, x.spec or "" }, "|"), chansFor(true))
+end
+local function sendMine(e)
   local me = CF.playerKey()
-  local ids = (s.res[me] and #s.res[me] > 0) and table.concat(s.res[me], ".") or "0"
-  post(table.concat({ "R", "1", s.sid, me, ids }, "|"), chansFor(true))
+  local ids = (e.res[me] and #e.res[me] > 0) and table.concat(e.res[me], ".") or "0"
+  post(table.concat({ "R", "1", e.id, me, ids }, "|"), chansFor(true))
 end
--- ouvrir une soft réserve (meneur)
-function G.open(raid, max, plus)
-  if not G.canLead() then return false end
-  local g = G.data()
-  local s = { sid = UnitName("player") .. "-" .. now(), raid = raid, max = max or 1, plus = plus or 0, owner = UnitName("player"), t = now(), open = true, res = {} }
-  g.sessions[s.sid] = s; g.current = s.sid
-  sendSession(s)
-  G.changed()
-  return true
+local function newEvent(id) local e = { id = id, sign = {}, res = {}, lock = "auto", max = 1, plus = 10 }; evts()[id] = e; return e end
+
+-- créer une soirée (meneur)
+function G.create(raid, t, max, plus, title)
+  if not G.canLead() then return nil end
+  local id = UnitName("player") .. "-" .. now()
+  local n = 1; while evts()[id] do n = n + 1; id = UnitName("player") .. "-" .. now() .. "-" .. n end
+  local e = newEvent(id)
+  e.raid, e.t, e.max, e.plus, e.owner, e.title = raid, t, max or 1, plus or 0, UnitName("player"), title or ""
+  G.data().sel = e.id
+  sendEvent(e); G.changed()
+  return e
 end
-function G.update(s, fields)
-  if not s or not G.canLead() then return end
-  for k, v in pairs(fields) do s[k] = v end
-  sendSession(s); G.changed()
+function G.update(e, fields)
+  if not e or not G.canLead() then return end
+  for k, v in pairs(fields) do e[k] = v end
+  sendEvent(e); G.changed()
 end
-function G.close() local s = G.session(); if s then G.update(s, { open = false }) end end
-function G.reopen() local s = G.session(); if s then G.update(s, { open = true }) end end
--- mes réserves (liste d'ids)
-function G.mine() local s = G.session(); return s and s.res[CF.playerKey()] or {} end
-function G.reserve(id)
-  local s = G.session(); if not s or not s.open then return false, "Aucune soft réserve ouverte." end
-  local me = CF.playerKey(); s.res[me] = s.res[me] or {}
-  local l = s.res[me]
-  for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
-  if #l >= s.max then table.remove(l, 1) end
-  l[#l + 1] = id
-  sendMine(s); G.changed()
-  return true
-end
-function G.unreserve(id)
-  local s = G.session(); if not s or not s.open then return end
-  local l = s.res[CF.playerKey()] or {}
-  for i, x in ipairs(l) do if x == id then table.remove(l, i); break end end
-  sendMine(s); G.changed()
+function G.close(e) G.update(e, { lock = "closed" }) end
+function G.reopen(e) G.update(e, { lock = "open" }) end
+function G.remove(e)
+  if not e or not G.canLead() then return end
+  e.deleted = true
+  post("X|1|" .. e.id, chansFor(true)); G.changed()
 end
 
--- bonus SR+ : sessions précédentes du même raid, consécutives, où le joueur réservait déjà la pièce sans l'obtenir
+-- s'inscrire
+function G.sign(e, status)
+  if not e then return end
+  e.sign[CF.playerKey()] = { s = status, spec = CF.spec(), t = now() }
+  if status == "no" and e.res[CF.playerKey()] then e.res[CF.playerKey()] = {}; sendMine(e) end
+  sendSign(e); G.changed()
+end
+function G.myStatus(e) local x = e and e.sign[CF.playerKey()]; return x and x.s end
+function G.signups(e)
+  local out = {}
+  if not e then return out end
+  for who, x in pairs(e.sign) do out[#out + 1] = { name = who, s = x.s, spec = x.spec, t = x.t } end
+  local rank = { yes = 1, late = 2, maybe = 3, no = 4 }
+  table.sort(out, function(a, b) if rank[a.s] ~= rank[b.s] then return (rank[a.s] or 9) < (rank[b.s] or 9) end return a.name < b.name end)
+  return out
+end
+-- composition prévue : rôles des inscrits présents, en retard ou peut-être
+function G.planned(e)
+  local c = { tank = 0, healer = 0, melee = 0, ranged = 0, yes = 0, maybe = 0, no = 0 }
+  for _, x in ipairs(G.signups(e)) do
+    if x.s == "no" then c.no = c.no + 1
+    else
+      if x.s == "maybe" then c.maybe = c.maybe + 1 else c.yes = c.yes + 1 end
+      local role = x.spec and D.specs[x.spec] and D.specs[x.spec].role
+      if role == "tank" then c.tank = c.tank + 1 elseif role == "healer" then c.healer = c.healer + 1
+      elseif role == "melee" then c.melee = c.melee + 1 elseif role then c.ranged = c.ranged + 1 end
+    end
+  end
+  return c
+end
+
+-- soft réserve de la soirée
+function G.mine(e) e = e or G.selected(); return e and e.res[CF.playerKey()] or {} end
+function G.reserve(id, e)
+  e = e or G.selected()
+  if not e then return false, "Aucune soirée choisie." end
+  if not G.isOpen(e) then return false, "La soft réserve de cette soirée est fermée." end
+  local st = G.myStatus(e)
+  if not st or st == "no" then return false, "Inscrivez-vous à la soirée avant de réserver." end
+  local me = CF.playerKey(); e.res[me] = e.res[me] or {}
+  local l = e.res[me]
+  for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
+  if #l >= (e.max or 1) then table.remove(l, 1) end
+  l[#l + 1] = id
+  sendMine(e); G.changed()
+  return true
+end
+function G.unreserve(id, e)
+  e = e or G.selected(); if not e or not G.isOpen(e) then return end
+  local l = e.res[CF.playerKey()] or {}
+  for i, x in ipairs(l) do if x == id then table.remove(l, i); break end end
+  sendMine(e); G.changed()
+end
+
+-- bonus SR+ : soirées précédentes du même raid, consécutives, où le joueur réservait déjà la pièce sans l'obtenir
 local function received(player, id, after)
-  for _, e in ipairs(G.data().loot) do if e.id == id and short(e.p) == short(player) and e.t >= after then return true end end
+  for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(player) and x.t >= after then return true end end
   return false
 end
-function G.bonus(player, id, s)
-  s = s or G.session(); if not s or (s.plus or 0) <= 0 then return 0 end
+function G.bonus(player, id, e)
+  e = e or G.selected(); if not e or (e.plus or 0) <= 0 then return 0 end
   local list = {}
-  for _, x in pairs(G.data().sessions) do if x.raid == s.raid and x.t < s.t then list[#list + 1] = x end end
+  for _, x in pairs(evts()) do if not x.deleted and x.raid == e.raid and (x.t or 0) < (e.t or 0) then list[#list + 1] = x end end
   table.sort(list, function(a, b) return a.t > b.t end)
   local n = 0
   for _, x in ipairs(list) do
     local had = false
     for who, ids in pairs(x.res) do if short(who) == short(player) then for _, i in ipairs(ids) do if i == id then had = true end end end end
-    if not had or received(player, id, x.t) then break end
+    if not had or received(player, id, x.t - 3600) then break end
     n = n + 1
   end
-  return n * s.plus
+  return n * e.plus
 end
--- qui a réservé cette pièce : { {nom, bonus}, ... }, plus gros bonus d'abord
-function G.reservers(id, s)
-  s = s or G.session(); local out = {}
-  if not s then return out end
-  for who, ids in pairs(s.res) do for _, i in ipairs(ids) do if i == id then out[#out + 1] = { name = who, bonus = G.bonus(who, id, s) } end end end
+-- réserves sur cette pièce (soirée en cours par défaut) : { {nom, bonus}, ... }, plus gros bonus d'abord
+function G.reservers(id, e)
+  e = e or G.active(G.raidOfItem(id)) or G.active() or G.selected(); local out = {}
+  if not e then return out end
+  for who, ids in pairs(e.res) do for _, i in ipairs(ids) do if i == id then out[#out + 1] = { name = who, bonus = G.bonus(who, id, e) } end end end
   table.sort(out, function(a, b) if a.bonus ~= b.bonus then return a.bonus > b.bonus end return a.name < b.name end)
   return out
 end
--- toutes les réserves de la session, par pièce
-function G.byItem(s)
-  s = s or G.session(); local m, out = {}, {}
-  if not s then return out end
-  for who, ids in pairs(s.res) do for _, i in ipairs(ids) do m[i] = m[i] or {}; table.insert(m[i], who) end end
-  for id in pairs(m) do out[#out + 1] = { id = id, who = G.reservers(id, s) } end
+function G.byItem(e)
+  e = e or G.selected(); local m, out = {}, {}
+  if not e then return out end
+  for _, ids in pairs(e.res) do for _, i in ipairs(ids) do m[i] = true end end
+  for id in pairs(m) do out[#out + 1] = { id = id, who = G.reservers(id, e) } end
   table.sort(out, function(a, b) if #a.who ~= #b.who then return #a.who > #b.who end return a.id < b.id end)
   return out
 end
 
+-- présence réelle comparée aux inscriptions (soirées passées) : venus, inscrits absents, venus sans inscription
+function G.turnout(e)
+  if not e or (e.t or 0) > now() then return nil end
+  local day = G.data().att[date("%Y-%m-%d", e.t)]
+  if not day then return nil end
+  local out = { came = {}, noshow = {}, unsigned = {} }
+  for name in pairs(day.names) do
+    local signed
+    for who, x in pairs(e.sign) do if short(who) == name and x.s ~= "no" then signed = true end end
+    if signed then out.came[#out.came + 1] = name else out.unsigned[#out.unsigned + 1] = name end
+  end
+  for who, x in pairs(e.sign) do if (x.s == "yes" or x.s == "late") and not day.names[short(who)] then out.noshow[#out.noshow + 1] = short(who) end end
+  return out
+end
+
+-- Calendrier du jeu : les événements de guilde dont le titre nomme un raid deviennent des soirées (lecture seule)
+local CAL_WORDS = { barrow = { "profondeurs", "barrow", "saisons" }, hyjal = { "hyjal" }, ony = { "onyxia", "ony " } }
+local function raidFromTitle(t)
+  t = " " .. string.lower(t or "") .. " "
+  for k, words in pairs(CAL_WORDS) do for _, w in ipairs(words) do if string.find(t, w, 1, true) then return k end end end
+end
+local CAL_STATUS = { [1] = "yes", [3] = "yes", [6] = "yes", [8] = "maybe", [2] = "no", [4] = "no" }
+function G.readCalendar()
+  if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent and C_Calendar.GetMonthInfo) then return 0 end
+  local found = 0
+  local ok = pcall(function()
+    local cur = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
+    for off = 0, 1 do
+      local mi = C_Calendar.GetMonthInfo(off)
+      if mi then
+        for day = 1, mi.numDays or 31 do
+          local past = off == 0 and cur and day < (cur.monthDay or 0) - 1
+          if not past then
+            for i = 1, (C_Calendar.GetNumDayEvents(off, day) or 0) do
+              local ev = C_Calendar.GetDayEvent(off, day, i)
+              local kind = ev and ev.calendarType
+              if ev and (kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT" or kind == "PLAYER") then
+                local raid = raidFromTitle(ev.title)
+                local st = ev.startTime
+                if raid and st then
+                  local t = time({ year = st.year or mi.year, month = st.month or mi.month, day = st.monthDay or day, hour = st.hour or 20, min = st.minute or 0 })
+                  local id = "cal-" .. date("%Y%m%d%H%M", t) .. "-" .. raid
+                  local e = G.event(id) or newEvent(id)
+                  e.raid, e.t, e.title, e.cal = raid, t, ev.title, true
+                  e.owner = e.owner or ev.modStatus or ""
+                  local mine = CAL_STATUS[ev.inviteStatus or -1]
+                  if mine and not e.sign[CF.playerKey()] then e.sign[CF.playerKey()] = { s = mine, spec = CF.spec(), t = now(), cal = true } end
+                  found = found + 1
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end)
+  if ok and found > 0 then G.changed() end
+  return found
+end
+
+-- rappel à la connexion : soirée dans les 48 h sans inscription
+function G.remind()
+  for _, e in ipairs(G.events()) do
+    if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) then
+      print("|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. ", vous n'êtes pas encore inscrit. /cf, onglet Guilde, Calendrier.")
+      return
+    end
+  end
+end
 -------------------------------------------------------------------------------
 -- Historique du butin : relevé dans la discussion (« X reçoit le butin : [pièce] »)
 -------------------------------------------------------------------------------
@@ -231,7 +387,8 @@ local function onLootMsg(msg)
   local raid = G.raidOfItem(id) or G.currentRaid()
   if not raid and (quality(id) or 0) < 4 then return end   -- hors raid connu : les pièces épiques seulement
   if (quality(id) or 0) < 3 then return end
-  G.addLoot({ t = now(), p = short(who), id = id, k = G.kindFor(who, id), r = raid or "" })
+  local ev = G.active(raid)
+  G.addLoot({ t = now(), p = short(who), id = id, k = G.kindFor(who, id), r = raid or "", ev = ev and ev.id or nil })
 end
 -- partager l'historique (meneur) : les 60 dernières lignes
 function G.shareLoot()
@@ -239,7 +396,7 @@ function G.shareLoot()
   local n = 0
   for i = 1, math.min(60, #G.data().loot) do
     local e = G.data().loot[i]
-    post(table.concat({ "L", "1", e.t, e.p, e.id, e.k or "", e.r or "" }, "|"), { "GUILD" }); n = n + 1
+    post(table.concat({ "L", "1", e.t, e.p, e.id, e.k or "", e.r or "", e.ev or "" }, "|"), { "GUILD" }); n = n + 1
   end
   return n
 end
@@ -360,37 +517,49 @@ end
 function CF.onGuildMsg(tag, msg, chan, sender)
   local f = { strsplit("|", msg) }
   local g = G.data()
-  if tag == "S" then
-    local sid, raid, open, max, plus, owner, t = f[3], f[4], f[5], tonumber(f[6]) or 1, tonumber(f[7]) or 0, f[8], tonumber(f[9]) or now()
-    if not sid or not G.RAIDS[raid] then return end
-    if not G.canLead(sender) and not (g.sessions[sid] and short(g.sessions[sid].owner) == short(sender)) then return end
-    local s = g.sessions[sid] or { sid = sid, res = {} }
-    s.raid, s.open, s.max, s.plus, s.owner, s.t = raid, open == "1", max, plus, owner, t
-    g.sessions[sid] = s
-    local cur = G.session()
-    if not cur or cur.t <= s.t then g.current = sid end
+  if tag == "E" then
+    local id, raid, t = f[3], f[4], tonumber(f[5])
+    if not id or not G.RAIDS[raid] or not t then return end
+    local e = G.event(id)
+    if not G.canLead(sender) and not (e and e.owner and short(e.owner) == short(sender)) then return end
+    e = e or newEvent(id)
+    e.raid, e.t, e.max, e.plus, e.owner, e.lock = raid, t, tonumber(f[6]) or 1, tonumber(f[7]) or 0, f[8], f[9] or "auto"
+    if f[10] and f[10] ~= "" then e.title = f[10] end
+    e.deleted = nil
+    G.changed()
+  elseif tag == "I" then
+    local e, who = G.event(f[3]), f[4]
+    if not e or not who or short(who) ~= short(sender) or not G.STATUS[f[5]] then return end
+    e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = now() }
     G.changed()
   elseif tag == "R" then
-    local sid, who, ids = f[3], f[4], f[5]
-    local s = g.sessions[sid]; if not s or not who then return end
-    if short(who) ~= short(sender) then return end   -- chacun ne parle que pour lui
+    local e, who, ids = G.event(f[3]), f[4], f[5]
+    if not e or not who or short(who) ~= short(sender) then return end   -- chacun ne parle que pour lui
     local l = {}
-    for x in string.gmatch(ids or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < s.max then l[#l + 1] = n end end
-    s.res[sender] = l
+    for x in string.gmatch(ids or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
+    e.res[sender] = l
     G.changed()
+  elseif tag == "X" then
+    local e = G.event(f[3])
+    if e and (G.canLead(sender) or short(e.owner or "") == short(sender)) then e.deleted = true; G.changed() end
   elseif tag == "L" then
     if not G.canLead(sender) then return end
     local t, p, id = tonumber(f[3]), f[4], tonumber(f[5])
-    if t and p and id then G.addLoot({ t = t, p = p, id = id, k = f[6] or "", r = f[7] or "" }, true); G.changed() end
+    if t and p and id then G.addLoot({ t = t, p = p, id = id, k = f[6] or "", r = f[7] or "", ev = f[8] ~= "" and f[8] or nil }, true); G.changed() end
   elseif tag == "C" then
     if G.isGM(sender) then g.cfg.rank = tonumber(f[3]) or g.cfg.rank; G.changed() end
   end
 end
--- quelqu'un demande les données (Q) : je renvoie mes réserves, et la session si je la mène
+-- quelqu'un demande les données (Q) : je renvoie les soirées que je mène, mes inscriptions et mes réserves des soirées à venir
 function CF.onQuery()
-  local s = G.session(); if not s then return end
-  if short(s.owner) == UnitName("player") then sendSession(s) end
-  if s.res[CF.playerKey()] then sendMine(s) end
+  local me = CF.playerKey()
+  for i, e in ipairs(G.events()) do
+    if i > 6 then break end
+    if not e.cal and short(e.owner or "") == UnitName("player") then sendEvent(e)
+    elseif e.cal and G.canLead() and (e.lock ~= "auto" or e.max ~= 1 or e.plus ~= 10) then sendEvent(e) end
+    if e.sign[me] then sendSign(e) end
+    if e.res[me] and #e.res[me] > 0 then sendMine(e) end
+  end
 end
 function G.setRank(r)
   if not G.isGM() then return end
@@ -406,13 +575,14 @@ local function say(text)
   if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
   SendChatMessage(text, chan)
 end
-function G.announceSession()
-  local s = G.session(); if not s then return end
-  if s.open then
-    say("Soft réserve ouverte : " .. G.raidName(s.raid) .. ", " .. s.max .. " pièce" .. (s.max > 1 and "s" or "") .. " par joueur" .. ((s.plus or 0) > 0 and (", SR+ +" .. s.plus .. " par semaine") or "") .. ". Réservez avec l'addon Compagnon Forever (/cf, onglet Guilde).")
+function G.announceEvent(e)
+  e = e or G.selected(); if not e then return end
+  local c = G.planned(e)
+  if G.isOpen(e) then
+    say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions et soft réserve ouvertes (" .. (e.max or 1) .. " pièce" .. ((e.max or 1) > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus .. " par soirée") or "") .. "), avec l'addon Compagnon Forever (/cf, onglet Guilde). Inscrits : " .. c.yes .. ".")
   else
-    local n = 0; for _ in pairs(s.res) do n = n + 1 end
-    say("Soft réserve fermée : " .. n .. " joueur" .. (n > 1 and "s ont" or " a") .. " réservé.")
+    local n = 0; for _ in pairs(e.res) do n = n + 1 end
+    say(G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. " : soft réserve fermée, " .. n .. " joueur" .. (n > 1 and "s ont" or " a") .. " réservé. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
   end
 end
 function G.announceItem(id, link)
@@ -433,14 +603,17 @@ end
 -------------------------------------------------------------------------------
 function G.changed() if CF.onGuildChanged then CF.onGuildChanged() end end
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CHAT_MSG_LOOT", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE" }) do f:RegisterEvent(e) end
+for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CHAT_MSG_LOOT", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   if ev == "PLAYER_LOGIN" then
     if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
+    if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
+    C_Timer.After(20, function() G.readCalendar(); G.remind() end)
   elseif ev == "GUILD_ROSTER_UPDATE" then G.scanRoster()
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
   elseif ev == "GROUP_ROSTER_UPDATE" then G.changed()
+  elseif ev == "CALENDAR_UPDATE_EVENT_LIST" then G.readCalendar()
   end
 end)

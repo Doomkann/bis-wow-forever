@@ -561,10 +561,10 @@ end
 -- Onglet Guilde
 local GROWS = {}
 -- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
-local GTABS = { { "members", "Membres" }, { "sr", "Soft réserve" }, { "loot", "Butin et présence" }, { "prep", "Préparation du raid" } }
+local GTABS = { { "members", "Membres" }, { "sr", "Calendrier" }, { "loot", "Butin et présence" }, { "prep", "Préparation du raid" } }
 local GSUB = {
   members = "Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.",
-  sr = "Chacun réserve ses pièces avant le raid ; elles s'affichent en premier quand elles tombent.",
+  sr = "Soirées de raid : inscriptions et soft réserve de chaque soirée. Les réserves s'affichent en premier quand la pièce tombe.",
   loot = "Pièces attribuées en raid (relevées dans la discussion) et présence des dernières soirées.",
   prep = "Composition, buffs disponibles et préparation des joueurs du groupe.",
 }

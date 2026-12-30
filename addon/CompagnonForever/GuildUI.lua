@@ -76,7 +76,7 @@ local function gainFor(id, slots, base, sel, th)
   return best
 end
 local function openChooser()
-  local s = G.session(); if not s then return end
+  local s = G.selected(); if not s then return end
   if not chooser then
     chooser = CreateFrame("Frame", "CompagnonForeverSRChooser", UIParent); chooser:SetSize(440, 500); chooser:SetFrameStrata("DIALOG")
     chooser:SetPoint("CENTER", 0, 20); chooser:EnableMouse(true); chooser:SetMovable(true); chooser:RegisterForDrag("LeftButton")
@@ -108,7 +108,7 @@ local function openChooser()
   UI.fillChooser(); chooser:Show()
 end
 function UI.fillChooser()
-  local s = G.session(); local R = s and G.RAIDS[s.raid]; if not R then return end
+  local s = G.selected(); local R = s and G.RAIDS[s.raid]; if not R then return end
   local spec = CF.spec(); local slots = mySlotsOf(spec)
   local sel = {}; for k, v in pairs(CF.mySelection()) do sel[k] = v end
   local inList = {}; for _, v in pairs(sel) do inList[v] = true end
@@ -127,7 +127,7 @@ function UI.fillChooser()
     return CF.itemName(a.id) < CF.itemName(b.id)
   end)
   chooser.title:SetText(up("Réserver · " .. R.n))
-  chooser.sub:SetText("Vos pièces BiS d'abord, puis le gain pour " .. CF.specShort(spec) .. " selon les poids des stats. " .. s.max .. " réserve" .. (s.max > 1 and "s" or "") .. " par joueur : la plus ancienne est remplacée.")
+  chooser.sub:SetText(date("%d/%m", s.t) .. " · vos pièces BiS d'abord, puis le gain pour " .. CF.specShort(spec) .. " selon les poids des stats. " .. (s.max or 1) .. " réserve" .. ((s.max or 1) > 1 and "s" or "") .. " par joueur : la plus ancienne est remplacée.")
   chooser.mine:Style(chooser.all and "dark" or "ribbon"); chooser.allB:Style(chooser.all and "ribbon" or "dark")
   chooser.list.off = 0
   chooser.list:set(items, function(r, x)
@@ -138,130 +138,244 @@ function UI.fillChooser()
   end)
 end
 
-local function buildSR(v)
-  v.st = {}   -- choix du meneur avant d'ouvrir : raid, réserves par joueur, SR+
-  v.sess = card(v, "Session"); v.sess:SetPoint("TOPLEFT", 10, 0); v.sess:SetSize(330, 236)
-  v.status = text(v.sess, 12, C.ink); v.status:SetPoint("TOPLEFT", 10, -28); v.status:SetWidth(310); v.status:SetWordWrap(true); v.status:SetSpacing(3)
-  v.lead = CreateFrame("Frame", nil, v.sess); v.lead:SetPoint("TOPLEFT", 0, -84); v.lead:SetSize(330, 150)
-  label(v.lead, "Raid", 10, -6)
-  v.raidB = {}
-  for i, k in ipairs(G.RAID_ORDER) do
-    local nm = ({ barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" })[k] or k
-    local b = skinButton(v.lead, 78, 22, nm, function() v.st.raid = k; UI.refresh("sr", v) end, 10); b:SetPoint("TOPLEFT", 82 + (i - 1) * 80, -2); b.k = k; v.raidB[i] = b
-  end
-  label(v.lead, "Par joueur", 10, -36)
-  v.max1 = skinButton(v.lead, 78, 22, "1 pièce", function() v.st.max = 1; UI.applySettings(v) end, 10); v.max1:SetPoint("TOPLEFT", 82, -32)
-  v.max2 = skinButton(v.lead, 78, 22, "2 pièces", function() v.st.max = 2; UI.applySettings(v) end, 10); v.max2:SetPoint("LEFT", v.max1, "RIGHT", 2, 0)
-  label(v.lead, "SR+", 10, -66)
-  v.plus0 = skinButton(v.lead, 78, 22, "Sans", function() v.st.plus = 0; UI.applySettings(v) end, 10); v.plus0:SetPoint("TOPLEFT", 82, -62)
-  v.plus10 = skinButton(v.lead, 78, 22, "+10 / sem.", function() v.st.plus = 10; UI.applySettings(v) end, 10); v.plus10:SetPoint("LEFT", v.plus0, "RIGHT", 2, 0)
-  v.plus10.tip = "SR+ : chaque semaine où un joueur réserve la même pièce sans l'obtenir lui donne +10 au jet."
-  v.openB = skinButton(v.lead, 150, 26, "Ouvrir la réserve", function()
-    local s = G.session()
-    if s and s.open then G.close() elseif s and s.raid == (v.st.raid or s.raid) and (s.t or 0) > time() - 12 * 3600 then G.reopen()
-    else G.open(v.st.raid or G.currentRaid() or "hyjal", v.st.max or 1, v.st.plus or 10) end
-  end, 11, TITLE7)
-  v.openB:SetPoint("TOPLEFT", 10, -100)
-  v.newB = skinButton(v.lead, 70, 26, "Nouvelle", function() G.open(v.st.raid or G.currentRaid() or "hyjal", v.st.max or 1, v.st.plus or 10) end, 10)
-  v.newB:SetPoint("LEFT", v.openB, "RIGHT", 4, 0); v.newB.tip = "Ouvrir une nouvelle soft réserve (la précédente reste dans l'historique pour le SR+)."
-  v.sayB = skinButton(v.lead, 82, 26, "Annoncer", function() G.announceSession() end, 10); v.sayB:SetPoint("LEFT", v.newB, "RIGHT", 4, 0)
-  v.who = text(v.sess, 10, C.muted); v.who:SetPoint("TOPLEFT", 10, -96); v.who:SetWidth(310); v.who:SetWordWrap(true)
+local JOURS = { "dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam." }
+local JOURS_L = { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" }
+local MOIS = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" }
+local function hm(t) return date("%H", t) .. " h " .. date("%M", t) end
+local function dayShort(t) return JOURS[tonumber(date("%w", t)) + 1] .. " " .. date("%d/%m", t) end
+local function dayLong(t) return JOURS_L[tonumber(date("%w", t)) + 1] .. " " .. tonumber(date("%d", t)) .. " " .. MOIS[tonumber(date("%m", t))] end
+local function countdown(t)
+  local d = t - time()
+  if d < -6 * 3600 then return MUTED .. "terminée|r" end
+  if d < 0 then return GREEN .. "en cours|r" end
+  if d < 3600 then return GOLD .. "dans " .. math.floor(d / 60) .. " min|r" end
+  if d < 86400 then return GOLD .. "dans " .. math.floor(d / 3600) .. " h|r" end
+  return MUTED .. "dans " .. math.floor(d / 86400) .. " j " .. math.floor((d % 86400) / 3600) .. " h|r"
+end
+local ST_COL = { yes = GREEN, late = GOLD, maybe = "|cff9db3ae", no = WARN }
+local function stTag(st) if not st then return WARN .. "à inscrire|r" end return (ST_COL[st] or "") .. G.STATUS[st] .. "|r" end
+local RAID_SHORT = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 
-  v.mineC = card(v, "Mes réserves"); v.mineC:SetPoint("TOPLEFT", 10, -246); v.mineC:SetSize(330, 250)
-  v.mineR = {}
+local function buildSR(v)
+  v.st = {}   -- choix du meneur pour une nouvelle soirée
+  -- colonne gauche : les soirées
+  v.listC = card(v, "Soirées"); v.listC:SetPoint("TOPLEFT", 10, 0); v.listC:SetSize(300, 496)
+  v.evl = rows(v.listC, 8, 46, 280, function(r)
+    r.d = text(r, 12, C.ink); r.d:SetPoint("TOPLEFT", 8, -6)
+    r.r = text(r, 11, C.muted); r.r:SetPoint("TOPLEFT", 8, -25); r.r:SetWidth(170)
+    r.s = text(r, 11, C.ink); r.s:SetPoint("TOPRIGHT", -8, -6); r.s:SetJustifyH("RIGHT")
+    r.n = text(r, 10, C.muted); r.n:SetPoint("TOPRIGHT", -8, -25); r.n:SetJustifyH("RIGHT")
+    r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+    r:SetScript("OnClick", function(self) v.mode = nil; G.select(self.x.id) end)
+  end)
+  v.evl.f:SetPoint("TOPLEFT", 10, -28)
+  v.noEv = text(v.listC, 11, C.muted); v.noEv:SetPoint("TOPLEFT", 12, -40); v.noEv:SetWidth(276); v.noEv:SetWordWrap(true); v.noEv:SetSpacing(2)
+  v.newEv = skinButton(v.listC, 280, 28, "Nouvelle soirée", function() v.mode = v.mode == "new" and nil or "new"; UI.refresh("sr", v) end, 12, TITLE7)
+  v.newEv:SetPoint("BOTTOMLEFT", 10, 40)
+  v.calHint = text(v.listC, 10, C.muted); v.calHint:SetPoint("BOTTOMLEFT", 10, 8); v.calHint:SetWidth(280); v.calHint:SetWordWrap(true)
+  v.calHint:SetText("Les événements de guilde du calendrier du jeu qui nomment un raid s'ajoutent tout seuls.")
+
+  -- à droite : la soirée choisie
+  local R = CreateFrame("Frame", nil, v); R:SetPoint("TOPLEFT", 320, 0); R:SetPoint("BOTTOMRIGHT", -10, 10); v.det = R
+  R.head = card(R); R.head:SetPoint("TOPLEFT"); R.head:SetPoint("TOPRIGHT"); R.head:SetHeight(84)
+  R.title = text(R.head, 15, C.gold, TITLE7); R.title:SetPoint("TOPLEFT", 12, -10)
+  R.when = text(R.head, 12, C.ink); R.when:SetPoint("TOPLEFT", 12, -34)
+  R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -56); R.by:SetWidth(300)
+  R.say = skinButton(R.head, 90, 22, "Annoncer", function() G.announceEvent(G.selected()) end, 10); R.say:SetPoint("TOPRIGHT", -10, -10)
+  R.del = skinButton(R.head, 90, 22, "Supprimer", function(self)
+    if self.armed then self.armed = nil; G.remove(G.selected()) else self.armed = true; self:SetLabel("Confirmer ?"); C_Timer.After(4, function() self.armed = nil; self:SetLabel("Supprimer") end) end
+  end, 10)
+  R.del:SetPoint("TOPRIGHT", -10, -36)
+  -- mon inscription
+  label(R, "Mon inscription", 4, -98)
+  R.signB = {}
+  for i, k in ipairs(G.STATUS_ORDER) do
+    local b = skinButton(R, 92, 24, G.STATUS[k], function() G.sign(G.selected(), k) end, 11)
+    b:SetPoint("TOPLEFT", 130 + (i - 1) * 96, -92); b.k = k; R.signB[i] = b
+  end
+  -- inscrits
+  R.who = card(R, "Inscrits"); R.who:SetPoint("TOPLEFT", 0, -126); R.who:SetSize(200, 360)
+  R.comp = text(R.who, 10, C.ink); R.comp:SetPoint("TOPLEFT", 10, -26); R.comp:SetWidth(180); R.comp:SetWordWrap(true); R.comp:SetSpacing(2)
+  R.wl = rows(R.who, 12, 21, 184, function(r)
+    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(110)
+    r.s = text(r, 10, C.ink); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
+  end)
+  R.wl.f:SetPoint("TOPLEFT", 8, -64)
+  -- soft réserve de la soirée
+  R.sr = card(R, "Soft réserve"); R.sr:SetPoint("TOPLEFT", 210, -126); R.sr:SetPoint("TOPRIGHT", 0, -126); R.sr:SetHeight(360)
+  R.srSt = text(R.sr, 11, C.ink); R.srSt:SetPoint("TOPLEFT", 10, -26); R.srSt:SetWidth(296)
+  R.lead = CreateFrame("Frame", nil, R.sr); R.lead:SetPoint("TOPLEFT", 0, -44); R.lead:SetSize(316, 26)
+  R.m1 = skinButton(R.lead, 46, 20, "1 SR", function() G.update(G.selected(), { max = 1 }) end, 10); R.m1:SetPoint("TOPLEFT", 10, 0)
+  R.m2 = skinButton(R.lead, 46, 20, "2 SR", function() G.update(G.selected(), { max = 2 }) end, 10); R.m2:SetPoint("LEFT", R.m1, "RIGHT", 2, 0)
+  R.p0 = skinButton(R.lead, 60, 20, "Sans SR+", function() G.update(G.selected(), { plus = 0 }) end, 10); R.p0:SetPoint("LEFT", R.m2, "RIGHT", 8, 0)
+  R.p10 = skinButton(R.lead, 52, 20, "SR+ 10", function() G.update(G.selected(), { plus = 10 }) end, 10); R.p10:SetPoint("LEFT", R.p0, "RIGHT", 2, 0)
+  R.p10.tip = "SR+ : chaque soirée où un joueur réserve la même pièce sans l'obtenir lui donne +10 au jet."
+  R.lock = skinButton(R.lead, 62, 20, "Fermer", function() local e = G.selected(); if G.isOpen(e) then G.close(e) else G.reopen(e) end end, 10); R.lock:SetPoint("LEFT", R.p10, "RIGHT", 8, 0)
+  R.mineR = {}
   for i = 1, 2 do
-    local r = CreateFrame("Button", nil, v.mineC); r:SetSize(310, 46); r:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 50)
+    local r = CreateFrame("Button", nil, R.sr); r:SetSize(296, 40); r:SetPoint("TOPLEFT", 10, -74 - (i - 1) * 44)
     r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(C.tile))
-    r.box = iconBox(r, 36); r.box:SetPoint("LEFT", 4, 0)
-    r.name = text(r, 12, C.ink); r.name:SetPoint("TOPLEFT", 46, -6); r.name:SetWidth(220)
-    r.src = text(r, 10, C.muted); r.src:SetPoint("TOPLEFT", 46, -24); r.src:SetWidth(220)
-    r.del = skinButton(r, 26, 22, "×", function(self) local id = self:GetParent().id; if id then G.unreserve(id) end end, 14); r.del:SetPoint("RIGHT", -6, 0)
+    r.box = iconBox(r, 32); r.box:SetPoint("LEFT", 4, 0)
+    r.name = text(r, 11, C.ink); r.name:SetPoint("TOPLEFT", 42, -5); r.name:SetWidth(214)
+    r.src = text(r, 10, C.muted); r.src:SetPoint("TOPLEFT", 42, -21); r.src:SetWidth(214)
+    r.del = skinButton(r, 24, 20, "×", function(self) local id = self:GetParent().id; if id then G.unreserve(id) end end, 13); r.del:SetPoint("RIGHT", -6, 0)
     r:SetScript("OnEnter", function(self) if self.id then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.id); GameTooltip:Show() end end)
     r:SetScript("OnLeave", GameTooltip_Hide)
-    v.mineR[i] = r
+    R.mineR[i] = r
   end
-  v.pick = skinButton(v.mineC, 310, 28, "Réserver une pièce", function() openChooser() end, 12, TITLE7); v.pick:SetPoint("TOPLEFT", 10, -134)
-  v.mineHint = text(v.mineC, 10, C.muted); v.mineHint:SetPoint("TOPLEFT", 10, -172); v.mineHint:SetWidth(310); v.mineHint:SetWordWrap(true); v.mineHint:SetSpacing(2)
-
-  v.allC = card(v, "Réserves du raid"); v.allC:SetPoint("TOPLEFT", 350, 0); v.allC:SetPoint("TOPRIGHT", -10, 0); v.allC:SetHeight(496)
-  v.count = text(v.allC, 10, C.muted); v.count:SetPoint("TOPRIGHT", -10, -10); v.count:SetJustifyH("RIGHT")
-  v.list = rows(v.allC, 14, 30, 476, function(r)
-    r.box = iconBox(r, 26); r.box:SetPoint("LEFT", 3, 0)
-    r.name = text(r, 11, C.ink); r.name:SetPoint("TOPLEFT", 34, -2); r.name:SetWidth(300)
-    r.who = text(r, 10, C.ink); r.who:SetPoint("TOPLEFT", 34, -16); r.who:SetWidth(430)
-    r.n = text(r, 12, C.gold); r.n:SetPoint("TOPRIGHT", -6, -3); r.n:SetJustifyH("RIGHT")
-    r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:Show() end
-    r:SetScript("OnClick", function(self) if IsModifiedClick("CHATLINK") then local _, l = CF.GetItemInfo(self.x.id); if l then ChatEdit_InsertLink(l) end elseif G.canLead() then G.announceItem(self.x.id) end end)
+  R.pick = skinButton(R.sr, 296, 26, "Réserver une pièce", function() openChooser() end, 11, TITLE7)
+  R.pickHint = text(R.sr, 10, C.muted); R.pickHint:SetWidth(296); R.pickHint:SetWordWrap(true)
+  R.allT = label(R.sr, "Réserves de la soirée", 10, -200)
+  R.rl = rows(R.sr, 6, 22, 296, function(r)
+    r.box = iconBox(r, 18); r.box:SetPoint("LEFT", 2, 0)
+    r.t = text(r, 10, C.ink); r.t:SetPoint("LEFT", 24, 0); r.t:SetWidth(268)
+    r.tip = function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" ")
+      for _, w in ipairs(self.x.who) do GameTooltip:AddLine(short(w.name) .. (w.bonus > 0 and (" +" .. w.bonus) or ""), 1, 1, 1) end
+      GameTooltip:Show()
+    end
+    r:SetScript("OnClick", function(self) if G.canLead() then G.announceItem(self.x.id) end end)
   end)
-  v.list.f:SetPoint("TOPLEFT", 10, -30)
-  v.empty = text(v.allC, 12, C.muted); v.empty:SetPoint("TOP", 0, -120); v.empty:SetJustifyH("CENTER"); v.empty:SetWidth(440); v.empty:SetWordWrap(true)
+  R.rl.f:SetPoint("TOPLEFT", 10, -216)
+  R.none = text(R, 12, C.muted); R.none:SetPoint("TOP", 0, -160); R.none:SetWidth(460); R.none:SetWordWrap(true); R.none:SetJustifyH("CENTER")
+
+  -- à droite : création d'une soirée (meneur)
+  local N = card(v, "Nouvelle soirée"); N:SetPoint("TOPLEFT", 320, 0); N:SetPoint("TOPRIGHT", -10, 0); N:SetHeight(330); v.newC = N
+  label(N, "Raid", 14, -36)
+  N.raidB = {}
+  for i, k in ipairs(G.RAID_ORDER) do
+    local b = skinButton(N, 110, 24, RAID_SHORT[k] or k, function() v.st.raid = k; UI.refresh("sr", v) end, 11); b:SetPoint("TOPLEFT", 120 + (i - 1) * 114, -32); b.k = k; N.raidB[i] = b
+  end
+  label(N, "Jour", 14, -76)
+  N.dm = skinButton(N, 28, 24, "<", function() v.st.day = math.max(0, (v.st.day or 0) - 1); UI.refresh("sr", v) end, 12); N.dm:SetPoint("TOPLEFT", 120, -72)
+  N.day = text(N, 12, C.ink); N.day:SetPoint("LEFT", N.dm, "RIGHT", 10, 0); N.day:SetWidth(210)
+  N.dp = skinButton(N, 28, 24, ">", function() v.st.day = math.min(30, (v.st.day or 0) + 1); UI.refresh("sr", v) end, 12); N.dp:SetPoint("TOPLEFT", 362, -72)
+  label(N, "Heure du pull", 14, -112)
+  N.hm = skinButton(N, 28, 24, "<", function() v.st.min = ((v.st.min or 1245) - 15) % 1440; UI.refresh("sr", v) end, 12); N.hm:SetPoint("TOPLEFT", 120, -108)
+  N.hour = text(N, 12, C.ink); N.hour:SetPoint("LEFT", N.hm, "RIGHT", 10, 0); N.hour:SetWidth(80)
+  N.hp = skinButton(N, 28, 24, ">", function() v.st.min = ((v.st.min or 1245) + 15) % 1440; UI.refresh("sr", v) end, 12); N.hp:SetPoint("TOPLEFT", 232, -108)
+  label(N, "Réserves", 14, -148)
+  N.m1 = skinButton(N, 110, 24, "1 par joueur", function() v.st.max = 1; UI.refresh("sr", v) end, 11); N.m1:SetPoint("TOPLEFT", 120, -144)
+  N.m2 = skinButton(N, 110, 24, "2 par joueur", function() v.st.max = 2; UI.refresh("sr", v) end, 11); N.m2:SetPoint("LEFT", N.m1, "RIGHT", 4, 0)
+  label(N, "SR+", 14, -184)
+  N.p0 = skinButton(N, 110, 24, "Sans", function() v.st.plus = 0; UI.refresh("sr", v) end, 11); N.p0:SetPoint("TOPLEFT", 120, -180)
+  N.p10 = skinButton(N, 110, 24, "+10 par soirée", function() v.st.plus = 10; UI.refresh("sr", v) end, 11); N.p10:SetPoint("LEFT", N.p0, "RIGHT", 4, 0)
+  N.info = text(N, 10, C.muted); N.info:SetPoint("TOPLEFT", 14, -222); N.info:SetWidth(490); N.info:SetWordWrap(true)
+  N.info:SetText("La soft réserve s'ouvre dès la création et se ferme à l'heure du pull. Les membres qui ont l'addon voient la soirée, s'inscrivent et réservent ; seuls les inscrits peuvent réserver.")
+  N.ok = skinButton(N, 200, 28, "Créer la soirée", function()
+    local d = date("*t", time() + (v.st.day or 0) * 86400)
+    local m = v.st.min or 1245
+    local t = time({ year = d.year, month = d.month, day = d.day, hour = math.floor(m / 60), min = m % 60 })
+    G.create(v.st.raid or G.currentRaid() or "hyjal", t, v.st.max or 1, v.st.plus or 10)
+    v.mode = nil; UI.refresh("sr", v)
+  end, 12, TITLE7)
+  N.ok:SetPoint("BOTTOMLEFT", 14, 14)
+  N.cancel = skinButton(N, 100, 28, "Annuler", function() v.mode = nil; UI.refresh("sr", v) end, 11); N.cancel:SetPoint("LEFT", N.ok, "RIGHT", 8, 0)
 end
-function UI.applySettings(v)
-  local s = G.session()
-  if s and G.canLead() and s.open then G.update(s, { max = v.st.max or s.max, plus = v.st.plus ~= nil and v.st.plus or s.plus }) else UI.refresh("sr", v) end
-end
+
 local function refreshSR(v)
-  local s, lead = G.session(), G.canLead()
-  local recent = s and (s.t or 0) > time() - 12 * 3600
-  if s and s.open then
-    v.status:SetText(GREEN .. "Ouverte|r · " .. G.raidName(s.raid) .. "\n" .. s.max .. " pièce" .. (s.max > 1 and "s" or "") .. " par joueur" .. ((s.plus or 0) > 0 and (" · SR+ +" .. s.plus .. " par semaine") or " · sans SR+") .. "\n" .. MUTED .. "Menée par " .. short(s.owner or "?") .. "|r")
-  elseif s then
-    v.status:SetText(WARN .. "Fermée|r · " .. G.raidName(s.raid) .. "\n" .. MUTED .. "Menée par " .. short(s.owner or "?") .. ", le " .. date("%d/%m à %H:%M", s.t or 0) .. "|r")
-  else
-    v.status:SetText(MUTED .. "Aucune soft réserve pour l'instant.|r")
+  local lead = G.canLead()
+  local list = G.events(true)
+  local sel = G.selected()
+  -- liste des soirées
+  v.evl:set(list, function(r, e)
+    local next = e.t > time() and e == list[1]
+    r.d:SetText((next and GOLD or "") .. dayShort(e.t) .. " · " .. hm(e.t) .. (next and "|r" or ""))
+    r.r:SetText(G.raidName(e.raid) .. (e.cal and "  ·  calendrier" or ""))
+    r.s:SetText((e.t < time() - 6 * 3600) and (MUTED .. "terminée|r") or stTag(G.myStatus(e)))
+    local c = G.planned(e)
+    r.n:SetText(c.yes .. " inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (" · " .. c.maybe .. " ?") or ""))
+    if sel and e.id == sel.id then r.mark:Show() else r.mark:Hide() end
+  end)
+  if #list == 0 then v.noEv:Show() else v.noEv:Hide() end
+  v.noEv:SetText(lead and "Aucune soirée prévue. Créez-en une avec « Nouvelle soirée », ou ajoutez un événement de guilde dans le calendrier du jeu (titre avec le nom du raid)." or "Aucune soirée prévue pour l'instant. Les officiers créent les soirées ; elles apparaîtront ici.")
+  if lead then v.newEv:Show(); v.newEv:Style(v.mode == "new" and "ribbon" or "plate") else v.newEv:Hide() end
+
+  -- création
+  if v.mode == "new" and lead then
+    v.det:Hide(); v.newC:Show()
+    local N = v.newC
+    v.st.raid = v.st.raid or G.currentRaid() or "hyjal"
+    for _, b in ipairs(N.raidB) do b:Style(b.k == v.st.raid and "ribbon" or "dark") end
+    local t = time() + (v.st.day or 0) * 86400
+    N.day:SetText((v.st.day or 0) == 0 and ("aujourd'hui, " .. dayLong(t)) or ((v.st.day == 1 and "demain, " or "") .. dayLong(t)))
+    local m = v.st.min or 1245
+    N.hour:SetText(string.format("%02d h %02d", math.floor(m / 60), m % 60))
+    N.m1:Style((v.st.max or 1) == 1 and "ribbon" or "dark"); N.m2:Style(v.st.max == 2 and "ribbon" or "dark")
+    N.p0:Style(v.st.plus == 0 and "ribbon" or "dark"); N.p10:Style((v.st.plus == nil or v.st.plus > 0) and "ribbon" or "dark")
+    N.ok:Style("plate")
+    return
   end
+  v.newC:Hide(); v.det:Show()
+  local R, e = v.det, sel
+  local parts = { R.head, R.who, R.sr }
+  if not e then
+    for _, x in ipairs(parts) do x:Hide() end
+    for _, b in ipairs(R.signB) do b:Hide() end
+    R.none:SetText("Choisissez une soirée à gauche." ); R.none:Show()
+    return
+  end
+  for _, x in ipairs(parts) do x:Show() end
+  R.none:Hide()
+  R.title:SetText(up(G.raidName(e.raid)))
+  R.when:SetText(dayLong(e.t) .. " à " .. hm(e.t) .. "   " .. countdown(e.t))
+  R.by:SetText(e.cal and "Événement de guilde du calendrier du jeu" or ("Soirée créée par " .. short(e.owner or "?")))
+  if lead then R.say:Show(); R.del:Show() else R.say:Hide(); R.del:Hide() end
+  local past = e.t < time() - 6 * 3600
+  local mine = G.myStatus(e)
+  for _, b in ipairs(R.signB) do b:Show(); b:Style(b.k == mine and "ribbon" or "dark"); if past then b:Hide() end end
+  -- inscrits
+  local c = G.planned(e)
+  R.comp:SetText(GOLD .. c.yes .. "|r inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (", " .. c.maybe .. " peut-être") or "") .. "\n" .. c.tank .. " tank" .. (c.tank > 1 and "s" or "") .. " · " .. c.healer .. " soigneur" .. (c.healer > 1 and "s" or "") .. " · " .. c.melee .. " mêlée · " .. c.ranged .. " distance")
+  local signs, turn = G.signups(e), G.turnout(e)
+  local absent = {}; if turn then for _, n in ipairs(turn.noshow) do absent[n] = true end end
+  R.wl:set(signs, function(r, x)
+    r.n:SetText(nameCol(x.name))
+    r.s:SetText(absent[short(x.name)] and (WARN .. "pas venu|r") or stTag(x.s))
+  end)
+  -- soft réserve
+  local open = G.isOpen(e)
+  R.srSt:SetText(open and (GREEN .. "Ouverte|r" .. MUTED .. (e.lock == "open" and " (rouverte à la main)" or (" jusqu'au pull, " .. hm(e.t))) .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r") or (WARN .. "Fermée|r" .. MUTED .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r"))
+  local y0 = -74
   if lead then
-    v.lead:Show(); v.who:Hide()
-    v.st.raid = v.st.raid or (s and s.raid) or G.currentRaid() or "hyjal"
-    v.st.max = v.st.max or (s and s.max) or 1
-    if v.st.plus == nil then v.st.plus = s and s.plus or 10 end
-    for _, b in ipairs(v.raidB) do b:Style(b.k == v.st.raid and "ribbon" or "dark") end
-    v.max1:Style(v.st.max == 1 and "ribbon" or "dark"); v.max2:Style(v.st.max == 2 and "ribbon" or "dark")
-    v.plus0:Style(v.st.plus == 0 and "ribbon" or "dark"); v.plus10:Style(v.st.plus > 0 and "ribbon" or "dark")
-    v.openB:SetLabel(s and s.open and "Fermer la réserve" or (s and recent and s.raid == v.st.raid and "Rouvrir" or "Ouvrir la réserve"))
-    v.openB:Style(s and s.open and "dark" or "plate")
-  else
-    v.lead:Hide(); v.who:Show()
-    v.who:SetText("Les officiers (rang " .. (G.data().cfg.rank or 1) .. " ou plus haut) et le chef du raid ouvrent les réserves. Vous réservez ici dès qu'elles sont ouvertes.")
-  end
-  -- mes réserves
-  local mine = G.mine()
-  for i, r in ipairs(v.mineR) do
-    local id = mine[i]
-    if s and i <= (s.max or 1) then
-      r:Show(); r.id = id
-      if id then
-        r.box:SetItem(id); r.box:Show(); r.del:Show()
-        local b = G.bonus(CF.playerKey(), id, s)
+    R.lead:Show()
+    R.m1:Style((e.max or 1) == 1 and "ribbon" or "dark"); R.m2:Style(e.max == 2 and "ribbon" or "dark")
+    R.p0:Style((e.plus or 0) == 0 and "ribbon" or "dark"); R.p10:Style((e.plus or 0) > 0 and "ribbon" or "dark")
+    R.lock:SetLabel(open and "Fermer" or "Rouvrir")
+  else R.lead:Hide(); y0 = -48 end
+  local res = G.mine(e)
+  local max = e.max or 1
+  for i, r in ipairs(R.mineR) do
+    r:SetPoint("TOPLEFT", 10, y0 - (i - 1) * 44)
+    if i <= max then
+      r:Show(); r.id = res[i]
+      if res[i] then
+        local id = res[i]; r.box:SetItem(id); r.box:Show()
+        local b = G.bonus(CF.playerKey(), id, e)
         r.name:SetText(qcol(id) .. CF.itemName(id) .. "|r" .. (b > 0 and (GOLD .. "  +" .. b .. "|r") or ""))
         r.src:SetText(CF.itemSource(id))
-      else
-        r.box:Hide(); r.del:Hide(); r.name:SetText(MUTED .. "Réserve " .. i .. " libre|r"); r.src:SetText("")
-      end
-      if not s.open then r.del:Hide() end
+        if open then r.del:Show() else r.del:Hide() end
+      else r.box:Hide(); r.del:Hide(); r.name:SetText(MUTED .. "Réserve " .. i .. " libre|r"); r.src:SetText("") end
     else r:Hide() end
   end
-  local max = s and s.max or 1
-  v.pick:SetPoint("TOPLEFT", 10, -28 - max * 50 - 6)
-  v.mineHint:SetPoint("TOPLEFT", 10, -28 - max * 50 - 42)
-  if s and s.open then v.pick:Show(); v.pick:Style("plate")
-  else v.pick:Hide() end
-  v.mineHint:SetText(not s and "Une fois la réserve ouverte, choisissez ici vos pièces : vos BiS sont proposées en premier." or
-    (s.open and "Vos réserves sont envoyées au raid et à la guilde. Elles comptent en premier quand la pièce tombe ; à réserve égale, le jet départage (SR+ ajouté)." or "Réserve fermée : vos choix restent valables pour ce raid."))
-  -- réserves du raid
-  local items = G.byItem(s)
-  local players = 0; if s then for _ in pairs(s.res) do players = players + 1 end end
-  v.count:SetText(s and (players .. " joueur" .. (players > 1 and "s" or "") .. " · " .. #items .. " pièce" .. (#items > 1 and "s" or "")) or "")
-  v.list:set(items, function(r, x)
+  local yb = y0 - max * 44 - 2
+  R.pick:SetPoint("TOPLEFT", 10, yb)
+  local canRes = open and mine and mine ~= "no"
+  if canRes then R.pick:Show(); R.pick:Style("plate"); R.pickHint:Hide()
+  else
+    R.pick:Hide(); R.pickHint:Show(); R.pickHint:SetPoint("TOPLEFT", 10, yb - 4)
+    R.pickHint:SetText(not open and "Soft réserve fermée pour cette soirée." or (mine == "no" and "Vous êtes noté absent : pas de réserve." or "Inscrivez-vous à la soirée pour réserver vos pièces."))
+  end
+  local items = G.byItem(e)
+  R.allT:SetPoint("TOPLEFT", 10, yb - 40)
+  R.allT:SetText(up("Réserves de la soirée") .. "  " .. #items)
+  R.rl.f:SetPoint("TOPLEFT", 10, yb - 56)
+  R.rl:set(items, function(r, x)
     r.box:SetItem(x.id)
-    r.name:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r  " .. MUTED .. (CF.itemSource(x.id):gsub("^[^,]*, ", "")) .. "|r")
     local p = {}
-    for _, w in ipairs(x.who) do p[#p + 1] = nameCol(w.name) .. (w.bonus > 0 and (GOLD .. " +" .. w.bonus .. "|r") or "") .. (CF.inGroup(w.name) and "" or (MUTED .. " (absent)|r")) end
-    r.who:SetText(table.concat(p, MUTED .. " · |r"))
-    r.n:SetText(#x.who > 1 and (#x.who .. " SR") or "")
+    for _, w in ipairs(x.who) do p[#p + 1] = short(w.name) .. (w.bonus > 0 and (" +" .. w.bonus) or "") end
+    r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r  " .. MUTED .. table.concat(p, ", ") .. "|r")
   end)
-  v.empty:SetText(not s and "Pas encore de réserve." or (#items == 0 and "Personne n'a encore réservé." or ""))
-  if #items == 0 then v.empty:Show() else v.empty:Hide() end
 end
 
 -------------------------------------------------------------------------------
