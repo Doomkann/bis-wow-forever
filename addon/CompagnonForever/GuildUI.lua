@@ -362,7 +362,7 @@ function UI.fillSmartCard(M, e, lead)
     elseif i == 1 then r.id = nil; r.k:SetText(""); r.box:Hide(); r.t:SetText(MUTED .. "Aucune pièce.|r"); r:Show()
     else r:Hide() end
   end
-  M.edit:Style("plate"); M.edit:SetLabel(#mine > 0 and "Modifier mes pièces voulues" or "Choisir mes pièces")
+  M.edit:Style("plate"); M.edit:SetLabel("Ouvrir l'onglet Mes Smart SR")
   -- une ligne par inscrit (retenus si la composition est verrouillée) : clic = sa liste complète dans une fenêtre
   local list, filled = UI.boardPlayers(e.raid, e)
   for _, x in ipairs(list) do if x.n > 0 then filled = filled + 1 end end
@@ -439,7 +439,7 @@ function UI.openBoard(o)
     board.rE = text(board.right, 11, C.muted); board.rE:SetPoint("TOP", 0, -120); board.rE:SetWidth(290); board.rE:SetWordWrap(true); board.rE:SetJustifyH("CENTER")
     board.hint = text(board, 10, C.muted); board.hint:SetPoint("BOTTOMLEFT", 14, 16)
     board.edit = skinButton(board, 150, 24, "Modifier", function()
-      local st = board.st; UI.openSmart(st.raid, st.player ~= CF.me() and st.player or nil)
+      local st = board.st; UI.openSmart(st.raid, st.player)
     end, 11); board.edit:SetPoint("BOTTOMRIGHT", -12, 10)
   end
   local e = o.event
@@ -482,7 +482,7 @@ function UI.fillBoard()
     if #l == 0 then board.rE:Show() else board.rE:Hide() end
     local mine = st.player == CF.me()
     local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
-    if mine or (pug and G.canLead()) then board.edit:Show(); board.edit:SetLabel(mine and "Modifier ma liste" or "Modifier sa liste") end
+    if not mine and pug and G.canLead() then board.edit:Show(); board.edit:SetLabel("Modifier sa liste") end
     board.hint:SetText(#l > 0 and "Clic sur une pièce : voir qui d'autre la veut." or "")
   else
     local items = {}
@@ -597,8 +597,8 @@ function CF.showLoot(force)
   loot:Show()
 end
 
--- Éditeur d'une liste Smart SR : la mienne, ou celle d'un PU (officier)
-local smartF
+-- Éditeur d'une liste Smart SR : la mienne (onglet « Mes Smart SR »), ou celle d'un PU (fenêtre, officier)
+local smartF, mineF   -- fenêtre d'un PU ; page de l'onglet
 local RAID_SHORT2 = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 local function arrowButton(parent, up_, onClick)
   local b = CreateFrame("Button", nil, parent); b:SetSize(20, 20)
@@ -608,103 +608,128 @@ local function arrowButton(parent, up_, onClick)
   b:SetScript("OnClick", onClick)
   return b
 end
-function UI.openSmart(raid, pugName)
-  if pugName and not G.canLead() then return end
-  if not smartF then
-    smartF = CreateFrame("Frame", "CompagnonForeverSmart", UIParent); smartF:SetSize(660, 540); smartF:SetFrameStrata("DIALOG"); smartF:SetPoint("CENTER", 0, 10)
-    smartF:EnableMouse(true); smartF:SetMovable(true); smartF:RegisterForDrag("LeftButton"); smartF:SetClampedToScreen(true)
-    smartF:SetScript("OnDragStart", smartF.StartMoving); smartF:SetScript("OnDragStop", smartF.StopMovingOrSizing)
-    fill(smartF, C.bgTop, C.bgBot); border(smartF, C.bronze); border(smartF, "#000000", 0.6, 1)
-    smartF.st = {}
-    smartF.title = text(smartF, 14, C.gold, TITLE7); smartF.title:SetPoint("TOPLEFT", 14, -12)
-    smartF.sub = text(smartF, 10, C.muted); smartF.sub:SetPoint("TOPLEFT", 14, -32); smartF.sub:SetWidth(440); smartF.sub:SetWordWrap(true)
-    local close = CreateFrame("Button", nil, smartF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
-    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() smartF:Hide() end)
-    smartF.raidB = {}
+local function buildSmart(page)
+  local F
+  -- largeur des colonnes et nombre de lignes : l'onglet a plus de place que la fenêtre
+  local K = page and { lw = 412, rw = 416, h = 512, ml = 15, il = 14, tx = 256, ty = -56, dx = 320 } or { lw = 312, rw = 316, h = 420, ml = 12, il = 11, tx = 156, ty = -66, dx = 188 }
+  if page then
+    F = CreateFrame("Frame", "CompagnonForeverMySmart", page); F:SetAllPoints()
+  else
+    F = CreateFrame("Frame", "CompagnonForeverSmart", UIParent); F:SetSize(660, 540); F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10)
+    F:EnableMouse(true); F:SetMovable(true); F:RegisterForDrag("LeftButton"); F:SetClampedToScreen(true)
+    F:SetScript("OnDragStart", F.StartMoving); F:SetScript("OnDragStop", F.StopMovingOrSizing)
+    fill(F, C.bgTop, C.bgBot); border(F, C.bronze); border(F, "#000000", 0.6, 1)
+  end
+    F.st = {}
+    F.title = text(F, 14, C.gold, TITLE7); F.title:SetPoint("TOPLEFT", 14, -12)
+    F.sub = text(F, 10, C.muted); F.sub:SetPoint("TOPLEFT", 14, -32); F.sub:SetWidth(page and 540 or 330); F.sub:SetWordWrap(true)
+    local close = CreateFrame("Button", nil, F); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() F:Hide() end)
+    if page then close:Hide() end
+    F.raidB = {}
     for i, k in ipairs(G.RAID_ORDER) do
-      local b = skinButton(smartF, 92, 22, RAID_SHORT2[k] or k, function() UI.saveSmart(); smartF.st.raid = k; UI.loadSmart(); UI.fillSmart() end, 10)
-      b:SetPoint("TOPRIGHT", -34 - (3 - i) * 94, -10); b.k = k; smartF.raidB[i] = b
+      local b = skinButton(F, 92, 22, RAID_SHORT2[k] or k, function() UI.saveSmart(F); F.st.raid = k; F.st.note = nil; UI.loadSmart(F); UI.fillSmart(F) end, 10)
+      b:SetPoint("TOPRIGHT", (page and -12 or -34) - (3 - i) * 94, -10); b.k = k; F.raidB[i] = b
     end
     -- à gauche : la liste classée
-    smartF.left = card(smartF, "Ma liste"); smartF.left:SetPoint("TOPLEFT", 12, -66); smartF.left:SetSize(312, 420)
-    smartF.ml = rows(smartF.left, 12, 30, 296, function(r)
+    F.left = card(F, "Ma liste"); F.left:SetPoint("TOPLEFT", page and 10 or 12, K.ty); F.left:SetSize(K.lw, K.h)
+    F.ml = rows(F.left, K.ml, 30, K.lw - 16, function(r)
       r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       r.k = text(r, 12, C.gold, TITLE7); r.k:SetPoint("LEFT", 6, 0); r.k:SetWidth(36)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 42, 0)
-      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 72, -2); r.t:SetWidth(156)
-      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 72, -16); r.s:SetWidth(156)
-      r.upB = arrowButton(r, true, function() UI.moveSmart(r.x.i, -1) end); r.upB:SetPoint("RIGHT", -46, 0)
-      r.dnB = arrowButton(r, false, function() UI.moveSmart(r.x.i, 1) end); r.dnB:SetPoint("RIGHT", -24, 0)
-      r.del = skinButton(r, 20, 20, "×", function() UI.removeSmart(r.x.i) end, 12); r.del:SetPoint("RIGHT", -2, 0)
+      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 72, -2); r.t:SetWidth(K.tx)
+      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 72, -16); r.s:SetWidth(K.tx)
+      r.upB = arrowButton(r, true, function() UI.moveSmart(F, r.x.i, -1) end); r.upB:SetPoint("RIGHT", -46, 0)
+      r.dnB = arrowButton(r, false, function() UI.moveSmart(F, r.x.i, 1) end); r.dnB:SetPoint("RIGHT", -24, 0)
+      r.del = skinButton(r, 20, 20, "×", function() UI.removeSmart(F, r.x.i) end, 12); r.del:SetPoint("RIGHT", -2, 0)
       r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Flèches : monter ou descendre · Maj+clic sur la flèche du haut : passer en SR1|r", 1, 1, 1, true); GameTooltip:Show() end
     end)
-    smartF.ml.f:SetPoint("TOPLEFT", 8, -28)
-    smartF.empty = text(smartF.left, 11, C.muted); smartF.empty:SetPoint("TOP", 0, -120); smartF.empty:SetWidth(270); smartF.empty:SetWordWrap(true); smartF.empty:SetJustifyH("CENTER")
+    F.ml.f:SetPoint("TOPLEFT", 8, -28)
+    F.empty = text(F.left, 11, C.muted); F.empty:SetPoint("TOP", 0, -120); F.empty:SetWidth(270); F.empty:SetWordWrap(true); F.empty:SetJustifyH("CENTER")
     -- à droite : les pièces du raid, avec recherche
-    smartF.right = card(smartF, "Pièces du raid"); smartF.right:SetPoint("TOPLEFT", 332, -66); smartF.right:SetPoint("TOPRIGHT", -12, -66); smartF.right:SetHeight(420)
-    local sb = CreateFrame("Frame", nil, smartF.right); sb:SetPoint("TOPLEFT", 8, -26); sb:SetSize(190, 22); fill(sb, "#061114"); border(sb, C.bronze)
+    F.right = card(F, "Pièces du raid"); F.right:SetPoint("TOPLEFT", F.left, "TOPRIGHT", 8, 0); F.right:SetSize(K.rw, K.h)
+    local sb = CreateFrame("Frame", nil, F.right); sb:SetPoint("TOPLEFT", 8, -26); sb:SetSize(K.rw - 126, 22); fill(sb, "#061114"); border(sb, C.bronze)
     local eb = CreateFrame("EditBox", nil, sb); eb:SetPoint("TOPLEFT", 6, -1); eb:SetPoint("BOTTOMRIGHT", -6, 1)
     eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 11, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
     eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText("Rechercher : pièce ou boss")
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; smartF.il.off = 0; UI.fillSmart() end)
-    smartF.search = eb
-    smartF.mineB = skinButton(smartF.right, 52, 22, "Ma spé", function() smartF.st.all = false; UI.fillSmart() end, 10); smartF.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
-    smartF.allB = skinButton(smartF.right, 52, 22, "Toutes", function() smartF.st.all = true; UI.fillSmart() end, 10); smartF.allB:SetPoint("LEFT", smartF.mineB, "RIGHT", 2, 0)
-    smartF.il = rows(smartF.right, 11, 30, 292, function(r)
+    eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; F.il.off = 0; UI.fillSmart(F) end)
+    F.search = eb
+    F.mineB = skinButton(F.right, 52, 22, "Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
+    F.allB = skinButton(F.right, 52, 22, "Toutes", function() F.st.all = true; UI.fillSmart(F) end, 10); F.allB:SetPoint("LEFT", F.mineB, "RIGHT", 2, 0)
+    F.il = rows(F.right, K.il, 30, K.rw - 16, function(r)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 2, 0)
-      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 30, -2); r.t:SetWidth(188)
-      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(188)
+      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 30, -2); r.t:SetWidth(K.dx)
+      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(K.dx)
       r.d = text(r, 10, C.ink); r.d:SetPoint("RIGHT", -6, 0); r.d:SetJustifyH("RIGHT")
-      r.add = skinButton(r, 66, 20, "+ Ajouter", function() UI.addSmart(r.x.id) end, 10); r.add:SetPoint("RIGHT", -4, 0)
+      r.add = skinButton(r, 66, 20, "+ Ajouter", function() UI.addSmart(F, r.x.id) end, 10); r.add:SetPoint("RIGHT", -4, 0)
       r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
-      r:SetScript("OnClick", function(self) UI.addSmart(self.x.id) end)
+      r:SetScript("OnClick", function(self) UI.addSmart(F, self.x.id) end)
     end)
-    smartF.il.f:SetPoint("TOPLEFT", 8, -54)
-    smartF.auto = skinButton(smartF, 200, 28, "Me proposer une liste", function() UI.proposeSmart() end, 11, TITLE7); smartF.auto:SetPoint("BOTTOMLEFT", 14, 14)
-    smartF.auto.tip = "Ajoute les pièces de ce raid les plus utiles à votre personnage, déjà classées. Ce que vous avez déjà choisi reste en haut."
-    smartF.done = skinButton(smartF, 110, 28, "Terminé", function() smartF:Hide() end, 12, TITLE7); smartF.done:SetPoint("BOTTOMRIGHT", -14, 14)
-    smartF.state = text(smartF, 11, C.muted); smartF.state:SetPoint("LEFT", smartF.auto, "RIGHT", 12, 0); smartF.state:SetWidth(300)
-    smartF:SetScript("OnHide", function() UI.saveSmart() end)
-  end
-  UI.saveSmart()
-  smartF.st = { raid = raid or G.currentRaid() or "hyjal", pug = pugName, all = pugName ~= nil }
-  smartF.search:SetText("")
-  UI.loadSmart(); UI.fillSmart(); smartF:Show()
+    F.il.f:SetPoint("TOPLEFT", 8, -54)
+    F.auto = skinButton(F, 230, 28, "Me proposer une liste", function() UI.proposeSmart(F) end, 11, TITLE7); F.auto:SetPoint("BOTTOMLEFT", page and 10 or 14, page and 12 or 14)
+    F.auto.tip = "Remplit votre liste jusqu'à la limite fixée par les officiers : vos pièces BiS de ce raid, puis la meilleure pièce pour chaque emplacement, puis les suivantes. Ce que vous avez déjà choisi reste en haut."
+    F.done = skinButton(F, 110, 28, "Terminé", function() F:Hide() end, 12, TITLE7); F.done:SetPoint("BOTTOMRIGHT", -14, 14)
+    if page then F.done:Hide() end
+    F.state = text(F, 11, C.muted); F.state:SetPoint("LEFT", F.auto, "RIGHT", 12, 0); F.state:SetWidth(page and 580 or 270)
+    F:SetScript("OnHide", function() UI.saveSmart(F) end)
+  return F
 end
-function UI.loadSmart()
-  local st = smartF.st
+-- la mienne : l'onglet « Mes Smart SR » ; celle d'un PU : une fenêtre
+function UI.openSmart(raid, pugName)
+  if not pugName then
+    CF.showTab(5)
+    if raid and mineF.st.raid ~= raid then UI.saveSmart(mineF); mineF.st.raid = raid; UI.loadSmart(mineF); UI.fillSmart(mineF) end
+    return
+  end
+  if not G.canLead() then return end
+  if not smartF then smartF = buildSmart() end
+  local F = smartF
+  UI.saveSmart(F)
+  F.st = { raid = raid or G.currentRaid() or "hyjal", pug = pugName, all = true }
+  F.search:SetText("")
+  UI.loadSmart(F); UI.fillSmart(F); F:Show()
+end
+function UI.buildMySmart(page) mineF = buildSmart(page) end
+function UI.refreshMySmart()
+  local F = mineF
+  if not F.st.raid then F.search:SetText(""); local e = G.selected(); F.st.raid = G.currentRaid() or (e and e.raid) or "hyjal" end
+  if not F.st.dirty then UI.loadSmart(F) end
+  UI.fillSmart(F)
+end
+function UI.loadSmart(F)
+  local st = F.st
   local src = st.pug and (CF.smart.listOf(st.raid, st.pug) or {}) or CF.smart.mine(st.raid).ids
   st.ids = {}; for _, id in ipairs(src) do st.ids[#st.ids + 1] = id end
   st.dirty = false
 end
-function UI.saveSmart(force)
-  local st = smartF and smartF.st; if not st or not st.ids then return end
+function UI.saveSmart(F, force)
+  local st = F and F.st; if not st or not st.ids then return end
   if not st.dirty and not force then return end
   local ids = {}; for _, id in ipairs(st.ids) do ids[#ids + 1] = id end
   if st.pug then CF.smart.setPug(st.raid, st.pug, ids) else CF.smart.setMine(st.raid, ids) end
   st.dirty = false
-  if smartF:IsShown() then UI.fillSmart() end
+  if F:IsShown() then UI.fillSmart(F) end
 end
-function UI.addSmart(id)
-  local st = smartF.st
+function UI.addSmart(F, id)
+  local st = F.st
   for _, x in ipairs(st.ids) do if x == id then return end end
   if st.full then print(GOLD .. "Compagnon Forever|r : " .. CF.smart.limit(st.raid) .. " pièces au maximum pour ce raid. Retirez-en une avant d'en ajouter."); return end
-  st.ids[#st.ids + 1] = id; st.dirty = true; UI.fillSmart()
+  st.ids[#st.ids + 1] = id; st.dirty = true; UI.fillSmart(F)
 end
-function UI.removeSmart(i) table.remove(smartF.st.ids, i); smartF.st.dirty = true; UI.fillSmart() end
-function UI.moveSmart(i, d)
-  local l = smartF.st.ids
+function UI.removeSmart(F, i) F.st.note = nil; table.remove(F.st.ids, i); F.st.dirty = true; UI.fillSmart(F) end
+function UI.moveSmart(F, i, d)
+  local l = F.st.ids
   if d < 0 and IsShiftKeyDown() then local id = table.remove(l, i); table.insert(l, 1, id)
   else local j = i + d; if j < 1 or j > #l then return end; l[i], l[j] = l[j], l[i] end
-  smartF.st.dirty = true; UI.fillSmart()
+  F.st.dirty = true; UI.fillSmart(F)
 end
-function UI.fillSmart()
-  local st = smartF.st; local R = G.RAIDS[st.raid]; if not R then return end
-  for _, b in ipairs(smartF.raidB) do b:Style(b.k == st.raid and "ribbon" or "dark") end
-  smartF.title:SetText(up(st.pug and ("Smart SR de " .. CF.short(st.pug)) or "Ma liste Smart SR"))
-  smartF.sub:SetText("1. Ajoutez vos pièces à droite.   2. Mettez en haut celle que vous voulez le plus (SR1).   3. C'est tout : la liste sert à chaque raid.")
-  smartF.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. #st.ids)
+function UI.fillSmart(F)
+  local st = F.st; local R = G.RAIDS[st.raid]; if not R then return end
+  for _, b in ipairs(F.raidB) do b:Style(b.k == st.raid and "ribbon" or "dark") end
+  F.title:SetText(up(st.pug and ("Smart SR de " .. CF.short(st.pug)) or "Ma liste Smart SR"))
+  F.sub:SetText("1. Ajoutez vos pièces à droite.   2. Mettez en haut celle que vous voulez le plus (SR1).   3. C'est tout : la liste sert à chaque raid.")
+  F.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. #st.ids)
   -- liste : rangs comme au butin (une pièce obtenue avant la soirée en cours ne compte plus)
   local name = st.pug or CF.me()
   local rows_, rank, rankOf = {}, 0, {}
@@ -718,19 +743,19 @@ function UI.fillSmart()
     rows_[#rows_ + 1] = { i = i, id = id, rank = (not old and not over) and rank or nil, over = over, got = got }
   end
   st.full = rank >= max
-  smartF.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. rank .. " / " .. max)
-  smartF.ml:set(rows_, function(r, x)
+  F.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. rank .. " / " .. max)
+  F.ml:set(rows_, function(r, x)
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
     r.box:SetItem(x.id)
     r.t:SetText(((x.got or x.over) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
     r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
-  smartF.empty:SetText(st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nPas envie de chercher ? Cliquez sur « Me proposer une liste » en bas : elle se remplit toute seule selon votre personnage.")
-  if #st.ids == 0 then smartF.empty:Show() else smartF.empty:Hide() end
+  F.empty:SetText(st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nPas envie de chercher ? Cliquez sur « Me proposer " .. max .. " pièces » en bas : la liste se remplit toute seule selon votre personnage.")
+  if #st.ids == 0 then F.empty:Show() else F.empty:Hide() end
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
-  local q = UI.norm(smartF.search:GetText() or "")
-  local spec = CF.spec(); local slots = (not st.pug) and mySlotsOf(spec) or {}
+  local q = UI.norm(F.search:GetText() or "")
+  local spec = CF.mainSpec(); local slots = (not st.pug) and mySlotsOf(spec) or {}
   local items = {}
   for _, id in ipairs(R.ids) do
     local keep = st.all or st.pug or slots[id] ~= nil
@@ -742,40 +767,77 @@ function UI.fillSmart()
     if keep then items[#items + 1] = { id = id, src = CF.itemSource(id), inList = inList[id] } end
   end
   table.sort(items, function(a, b) if a.src ~= b.src then return a.src < b.src end return CF.itemName(a.id) < CF.itemName(b.id) end)
-  smartF.mineB:Style((st.all or st.pug) and "dark" or "ribbon"); smartF.allB:Style((st.all or st.pug) and "ribbon" or "dark")
-  if st.pug then smartF.mineB:Hide() else smartF.mineB:Show() end
-  smartF.right.title:SetText(up("Pièces du raid") .. "  " .. #items)
-  smartF.il:set(items, function(r, x)
+  F.mineB:Style((st.all or st.pug) and "dark" or "ribbon"); F.allB:Style((st.all or st.pug) and "ribbon" or "dark")
+  if st.pug then F.mineB:Hide() else F.mineB:Show() end
+  F.right.title:SetText(up("Pièces du raid") .. "  " .. #items)
+  F.il:set(items, function(r, x)
     r.box:SetItem(x.id)
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
     r.s:SetText((x.src:gsub("^[^,]*, ", "")))
     if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
   end)
-  smartF.done:Style("plate")
-  if st.pug then smartF.auto:Hide() else smartF.auto:Show(); smartF.auto:Style(#st.ids == 0 and "plate" or "dark") end
-  smartF.state:SetText(#st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
+  F.done:Style("plate")
+  if st.pug then F.auto:Hide() else F.auto:Show(); F.auto:Style(#st.ids == 0 and "plate" or "dark"); F.auto:SetLabel(rank == 0 and ("Me proposer " .. max .. " pièces") or ("Compléter jusqu'à " .. max .. " pièces")); F.auto:SetAlpha(st.full and 0.4 or 1) end
+  F.state:SetText(#st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
   -- sauvegarde automatique, une seconde après le dernier changement
   if st.dirty and not st.saving then
     st.saving = true
-    C_Timer.After(1, function() st.saving = false; if smartF.st == st then UI.saveSmart() end end)
+    C_Timer.After(1, function() st.saving = false; if F.st == st then UI.saveSmart(F) end end)
   end
 end
--- proposition : pièces de ce raid les plus utiles à ma spé (liste calculée pour le personnage), pas encore obtenues, par gain
-function UI.proposeSmart()
-  local st = smartF.st; if st.pug then return end
-  local R, spec = G.RAIDS[st.raid], CF.spec()
-  local sel, info = CF.opt.forMe(spec, "raid", CF.faction())
-  local list, seen = {}, {}
-  for slot, id in pairs(sel) do
-    if R.set[id] and not seen[id] and not CF.ownState(id) then seen[id] = true; list[#list + 1] = { id = id, g = (info[slot] and info[slot].gain) or 0 } end
+-- Pièces de ce raid utiles à ma spé 1, de la plus à la moins utile, sans celles que j'ai déjà :
+-- d'abord celles de ma liste calculée, puis la meilleure du raid pour chaque emplacement, puis la deuxième, etc.
+-- Une pièce qui n'améliore pas ce que je porte n'est jamais proposée.
+function UI.smartRanking(raid)
+  local O, R, spec = CF.opt, G.RAIDS[raid], CF.mainSpec()
+  if not D.opt[spec] then return {} end
+  local sel, info = O.forMe(spec, "raid", CF.faction())
+  local slots, worn, th = mySlotsOf(spec), O.worn(spec), (O.talentHit(spec))
+  local base = O.score(spec, worn, th)
+  local pick = {}; for slot, id in pairs(sel) do pick[id] = math.max(pick[id] or 0, info[slot] and info[slot].gain or 0) end
+  local by, list = {}, {}
+  for _, id in ipairs(R.ids) do
+    if slots[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
+      local best, group
+      for _, slot in ipairs(slots[id]) do
+        if not (slot == "offhand" and O.isTwo(worn.weapon)) then
+          local keep = worn[slot]; worn[slot] = id
+          local g = O.score(spec, worn, th) - base; worn[slot] = keep
+          if not best or g > best then best, group = g, (slot:gsub("%d$", "")) end
+        end
+      end
+      if pick[id] or (best and best > 1e-6) then
+        local x = { id = id, g = best or 0, pick = pick[id], group = group or slots[id][1]:gsub("%d$", "") }
+        list[#list + 1] = x; by[x.group] = by[x.group] or {}; table.insert(by[x.group], x)
+      end
+    end
   end
-  table.sort(list, function(a, b) if a.g ~= b.g then return a.g > b.g end return a.id < b.id end)
-  if #list == 0 then print(GOLD .. "Compagnon Forever|r : aucune pièce de ce raid ne vous améliore d'après vos stats. Ajoutez-en à la main à droite."); return end
+  local function better(a, b)
+    if (a.pick and 1 or 0) ~= (b.pick and 1 or 0) then return a.pick ~= nil end
+    if a.pick and a.pick ~= b.pick then return a.pick > b.pick end
+    if a.g ~= b.g then return a.g > b.g end
+    return a.id < b.id
+  end
+  for grp, l in pairs(by) do
+    table.sort(l, better)
+    local per = (grp == "ring" or grp == "trinket") and 2 or 1
+    for i, x in ipairs(l) do x.round = x.pick and 0 or math.ceil(i / per) end
+  end
+  table.sort(list, function(a, b) if a.round ~= b.round then return a.round < b.round end return better(a, b) end)
+  return list
+end
+-- remplit la liste jusqu'à la limite des officiers
+function UI.proposeSmart(F)
+  local st = F.st; if st.pug or st.full then return end
   local have = {}; for _, id in ipairs(st.ids) do have[id] = true end
-  local name, n, max = CF.me(), 0, CF.smart.limit(st.raid)
+  local name, n, max, added = CF.me(), 0, CF.smart.limit(st.raid), 0
   for _, id in ipairs(st.ids) do local t = CF.smart.gotAt(name, id); if not t or t >= time() - 12 * 3600 then n = n + 1 end end
-  for _, x in ipairs(list) do if not have[x.id] and n < max then n = n + 1; st.ids[#st.ids + 1] = x.id; st.dirty = true end end
-  UI.fillSmart()
+  for _, x in ipairs(UI.smartRanking(st.raid)) do
+    if n >= max then break end
+    if not have[x.id] then n = n + 1; added = added + 1; st.ids[#st.ids + 1] = x.id; st.dirty = true end
+  end
+  st.note = n < max and (n .. " pièces : les autres de ce raid n'améliorent pas ce que vous portez.") or nil
+  UI.fillSmart(F)
 end
 
 local comp
@@ -1039,6 +1101,9 @@ local optF
 function UI.changed()
   if board and board:IsShown() then UI.fillBoard() end
   if optF and optF:IsShown() then UI.fillOptions() end
+  for _, F in ipairs({ smartF or false, mineF or false }) do
+    if F and F:IsVisible() and F.st.raid and not F.st.dirty then UI.loadSmart(F); UI.fillSmart(F) end
+  end
 end
 
 -------------------------------------------------------------------------------
@@ -1105,7 +1170,6 @@ end
 
 local function refreshSR(v)
   local lead = G.canLead()
-  if smartF and smartF:IsShown() and not smartF.st.dirty then UI.loadSmart(); UI.fillSmart() end
   if histF and histF:IsShown() then UI.fillHistory() end
   if comp and comp:IsShown() then UI.fillComp() end
   local list = G.events(true)

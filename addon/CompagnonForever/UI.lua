@@ -855,12 +855,15 @@ local function build()
 
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
-  for i, name in ipairs({ "Ma liste BiS", "Talents", "Guilde", "Stratégies" }) do
+  -- { page, nom } dans l'ordre d'affichage
+  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 5, "Mes Smart SR" }, { 2, "Talents" }, { 3, "Guilde" }, { 4, "Stratégies" } }) do
+    local i, name = t0[1], t0[2]
     local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12, TITLE7)
-    t:SetPoint("TOPLEFT", 12 + (i - 1) * 146, -54); tabs[i] = t
+    t:SetPoint("TOPLEFT", 12 + (pos - 1) * 146, -54); tabs[i] = t
     local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -86); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
+  if CF.guildUI then CF.guildUI.buildMySmart(pages[5]) end
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
@@ -871,7 +874,7 @@ CF._selectTab = function(i) selectTab(i) end
 function CF.refresh()
   if not main or not main:IsShown() then return end
   refreshStats()
-  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) end
+  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() end
 end
 function CF.onRoster() if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end end
 function CF.onGuildChanged()
@@ -879,6 +882,7 @@ function CF.onGuildChanged()
   if CF.lootShown and CF.lootShown() then CF.showLoot() end
   if CF.guildUI and CF.guildUI.changed then CF.guildUI.changed() end
 end
+function CF.showTab(i) if not main then build() end; if not main:IsShown() then main:Show() end; selectTab(i) end
 function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show() end end
 
 function CF.onLogin()

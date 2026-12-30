@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.17.0
+
+- Nouvel onglet « Mes Smart SR » : votre liste pour chaque raid, à côté de « Ma liste BiS ». La carte Smart SR d'une soirée y mène directement.
+- « Me proposer une liste » remplit maintenant la liste jusqu'à la limite fixée par les officiers : d'abord vos pièces BiS de ce raid, puis la meilleure pièce du raid pour chaque emplacement, puis les suivantes. Vos choix restent en haut, et une pièce qui n'améliore pas ce que vous portez n'est jamais proposée.
+- Le bouton suit la limite : si elle passe à 20, il propose de compléter jusqu'à 20.
+
 ## 0.16.0
 
 - Nouveau bouton Options dans l'onglet Guilde, avec tous les réglages au même endroit : vos préférences (fenêtre du butin, infobulles, minicarte), la limite de Smart SR de chaque raid (officiers) et les grades qui gèrent la guilde (maître de guilde).
