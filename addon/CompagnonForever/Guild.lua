@@ -588,7 +588,7 @@ end
 function G.remind()
   for _, e in ipairs(G.events()) do
     if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) then
-      print("|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. ", vous n'êtes pas encore inscrit. /cf, onglet Guilde, Calendrier.")
+      print("|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. ": vous n'avez pas encore répondu. Tapez /cf, onglet Raids.")
       return
     end
   end
@@ -1002,7 +1002,7 @@ function G.announceEvent(e)
     if line ~= "" then say(line) end
     return
   end
-  say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Guilde), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
+  say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Raids), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
 end
 function G.announceItem(id, link)
   if CF.smart then say(CF.smart.announceText(id, link)); return end

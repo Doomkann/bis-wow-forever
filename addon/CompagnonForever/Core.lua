@@ -679,9 +679,9 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     local G = CF.guild; if not G then return end
     local n, P = tonumber(msg:match("(%d+)")), function(t) print("|cffe3c27dCompagnon Forever|r : " .. t) end
     if G.gradeFromInfo() then P("grades 1 à " .. G.maxGrade() .. " (réglé par « CF:" .. G.maxGrade() .. " » dans les informations de guilde).")
-    elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les soirées, la composition et les limites.")
-    else P("les grades 1 à " .. G.maxGrade() .. " gèrent les soirées. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
+    elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids, la composition et les limites.")
+    else P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf sr (annoncer au raid la commande !sr), /cf grade N (maître de guilde : les grades 1 à N gèrent les soirées).")
+    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf sr (annoncer au raid la commande !sr), /cf grade N (maître de guilde : les grades 1 à N gèrent les raids).")
   elseif CF.toggle then CF.toggle() end
 end

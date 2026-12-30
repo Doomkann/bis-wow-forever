@@ -2,6 +2,18 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.18.0
+
+Interface simplifiée.
+
+- Nouvel onglet « Raids », au premier niveau. En haut : votre réponse (Présent, En retard, Peut-être, Absent) en grands boutons de couleur, puis vos Smart SR. En dessous : une seule liste des inscrits, avec spé, réponse, place et Smart SR.
+- Les onglets signalent ce qui vous attend : nombre de raids sans réponse, liste Smart SR vide.
+- Officiers : toutes les actions sont dans un bouton « Gérer ». Création d'un raid en trois étapes : raid, jour, heure.
+- Mes Smart SR : quand la liste est vide, un grand bouton la remplit pour vous.
+- Bouton Options accessible depuis tous les onglets ; la synchronisation y est rangée.
+- Boutons plus visibles partout, et titre du site en en-tête.
+- Corrigé : la liste Smart SR d'un PU pouvait ne pas s'ouvrir après une recherche.
+
 ## 0.17.0
 
 - Nouvel onglet « Mes Smart SR » : votre liste pour chaque raid, à côté de « Ma liste BiS ». La carte Smart SR d'une soirée y mène directement.

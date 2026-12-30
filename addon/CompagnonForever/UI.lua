@@ -8,8 +8,8 @@ local D = CompagnonForeverData
 local function hex(h) h = h:gsub("#", ""); return tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 end
 local C = {
   bgTop = "#0f2a31", bgBot = "#08171c", headTop = "#0f4652", headBot = "#0b2d35",
-  frame = "#0d2026", edge = "#2c4a4e", navedge = "#2b5a5f", bronze = "#b08447", bronzeL = "#e3c27d",
-  gold = "#e8c26a", ink = "#f2e8d2", muted = "#9db3ae", plA = "#11303a", plB = "#0b1f25", plHA = "#154250", plHB = "#0d2830",
+  frame = "#0d2026", edge = "#2c4a4e", navedge = "#4d8f95", bronze = "#b08447", bronzeL = "#e3c27d",
+  gold = "#e8c26a", ink = "#f2e8d2", muted = "#9db3ae", plA = "#1d4a56", plB = "#12313a", plHA = "#2a6473", plHB = "#1a4551",
   plateA = "#ecd093", plateB = "#b88a4c", plateInk = "#2a1a0c", ribA = "#1f9ab0", ribB = "#0e5664", ribInk = "#f6eedb",
   tile = "#0b2228", tileH = "#10313a", teal = "#1d8ea2", tealL = "#5cc8d6", green = "#1eff00", warn = "#ff8a57",
 }
@@ -19,6 +19,7 @@ local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 local MEDIA = "Interface\\AddOns\\CompagnonForever\\media\\"
 local TITLE = MEDIA .. "Cinzel-800.ttf"   -- police des titres du site (Cinzel, licence OFL)
 local TITLE7 = MEDIA .. "Cinzel-700.ttf"
+local DOWN = " |TInterface\\Buttons\\Arrow-Down-Up:14|t"   -- flèche des menus déroulants
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
 local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
@@ -80,6 +81,8 @@ local function skinButton(parent, w, h, label, onClick, size, font)
     self.kind = kind
     if kind == "plate" then gradient(self.bg, C.plateA, C.plateB); self.edge:color(C.bronzeL); self.label:SetTextColor(hex(C.plateInk))
     elseif kind == "ribbon" then gradient(self.bg, C.ribA, C.ribB); self.edge:color(C.bronzeL); self.label:SetTextColor(hex(C.ribInk))
+    elseif kind == "green" then gradient(self.bg, "#3c9a4b", "#1e5c2a"); self.edge:color("#8fe39c"); self.label:SetTextColor(hex("#ffffff"))
+    elseif kind == "red" then gradient(self.bg, "#a8472f", "#642213"); self.edge:color("#f0a48c"); self.label:SetTextColor(hex("#ffffff"))
     else gradient(self.bg, C.plA, C.plB); self.edge:color(C.navedge); self.label:SetTextColor(hex(C.ink)) end
   end
   b:SetScript("OnEnter", function(self) if self.kind == "dark" then gradient(self.bg, C.plHA, C.plHB); self.edge:color(C.bronze) end; if self.tip then GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(self.tip, 1, 1, 1, true); GameTooltip:Show() end end)
@@ -97,19 +100,18 @@ local function window(name, w, h, title, sub)
   f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
   fill(f, C.bgTop, C.bgBot)
   border(f, C.bronze); border(f, "#000000", 0.6, 1)
-  local head = CreateFrame("Frame", nil, f); head:SetPoint("TOPLEFT", 1, -1); head:SetPoint("TOPRIGHT", -1, -1); head:SetHeight(sub and 46 or 34)
+  local head = CreateFrame("Frame", nil, f); head:SetPoint("TOPLEFT", 1, -1); head:SetPoint("TOPRIGHT", -1, -1); head:SetHeight(sub and 74 or 34)
   fill(head, C.headTop, C.headBot, "ARTWORK")
   local line = head:CreateTexture(nil, "OVERLAY"); line:SetColorTexture(hex(C.bronze)); line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
   local lx = 14
-  if sub then local logo = head:CreateTexture(nil, "OVERLAY"); logo:SetTexture(LOGO); logo:SetSize(38, 38); logo:SetPoint("LEFT", 8, 0); lx = 50 end
   if sub then
-    -- titre principal : le même rendu que le titre du site (Cinzel, dégradé doré, ombre), en image
-    f.title = head:CreateTexture(nil, "OVERLAY"); f.title:SetTexture(MEDIA .. "title"); f.title:SetSize(512, 32); f.title:SetPoint("TOPLEFT", lx - 1, -1)
+    -- titre principal : celui du site, avec son ornement (texture faite par tools/addon_title.py)
+    f.title = head:CreateTexture(nil, "OVERLAY"); f.title:SetTexture(MEDIA .. "title"); f.title:SetTexCoord(0, 1, 0.2, 0.8); f.title:SetSize(216, 65); f.title:SetPoint("CENTER", 0, 0)
   else
     f.title = text(head, 15, C.gold, TITLE7); f.title:SetPoint("TOPLEFT", lx, -9); f.title:SetText(up(title)); f.title:SetShadowOffset(0, -1)
   end
-  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", lx + 1, -31); f.sub:SetText(sub) end
-  local close = CreateFrame("Button", nil, head); close:SetSize(24, 24); close:SetPoint("TOPRIGHT", -6, sub and -10 or -5)
+  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("LEFT", lx, 10); f.sub:SetText(sub) end
+  local close = CreateFrame("Button", nil, head); close:SetSize(24, 24); close:SetPoint("TOPRIGHT", -6, sub and -25 or -5)
   close.x = text(close, 18, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
   close:SetScript("OnEnter", function(s) s.x:SetTextColor(hex(C.bronzeL)) end)
   close:SetScript("OnLeave", function(s) s.x:SetTextColor(hex(C.muted)) end)
@@ -177,7 +179,7 @@ end
 -- Fenêtre principale
 -------------------------------------------------------------------------------
 local main, tabs, pages = nil, {}, {}
-local W, H = 860, 712
+local W, H = 860, 742
 
 -- Disposition de la feuille, comme sur le site : colonne gauche et colonne droite.
 local LEFT = { "head", "neck", "shoulder", "back", "chest", "wrist", "weapon", "offhand", "last" }
@@ -373,7 +375,7 @@ local function buildMine(p)
   fill(p.listBtn, C.plA, C.plB); p.listBtn.edge = border(p.listBtn, C.navedge)
   p.listBtn.k = text(p.listBtn, 10, C.muted); p.listBtn.k:SetPoint("LEFT", 10, 0); p.listBtn.k:SetText("LISTE")
   p.listBtn.v = text(p.listBtn, 12, C.ink); p.listBtn.v:SetPoint("LEFT", 54, 0); p.listBtn.v:SetWidth(300)
-  p.listBtn.arrow = text(p.listBtn, 12, C.bronzeL); p.listBtn.arrow:SetPoint("RIGHT", -10, 0); p.listBtn.arrow:SetText("v")
+  p.listBtn.arrow = text(p.listBtn, 12, C.bronzeL); p.listBtn.arrow:SetPoint("RIGHT", -10, 0); p.listBtn.arrow:SetText(DOWN)
   p.listBtn:SetScript("OnEnter", function(self) self.edge:color(C.bronze) end)
   p.listBtn:SetScript("OnLeave", function(self) self.edge:color(C.navedge) end)
   p.listBtn:SetScript("OnClick", function(self) openListMenu(self) end)
@@ -415,7 +417,7 @@ local function refreshMine(p)
   p.pre:Style(tier == "pre" and "ribbon" or "dark"); p.raid:Style(tier == "raid" and "ribbon" or "dark")
   p.statsBtn:Style(CF.db.statsHidden and "dark" or "ribbon")
   p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Profondeurs des Saisons, Onyxia" or "Donjons, artisanat, quêtes, réputations")
-  p.listBtn.v:SetText(CF.listName(list) .. MUTED .. "  ·  " .. (D.lists[list] and D.lists[list].s or "") .. "|r")
+  p.listBtn.v:SetText(CF.listName(list))
   local sel = CF.mySelection()
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
   local last = sel.relic and "relic" or "ranged"
@@ -560,14 +562,8 @@ end
 
 -- Onglet Guilde
 local GROWS = {}
--- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
-local GTABS = { { "members", "Membres" }, { "sr", "Calendrier des raids" } }
-local GSUB = {
-  members = "Membres qui ont l'addon : choisissez vos spés sur votre ligne. Survolez un joueur pour voir ses pièces BiS manquantes, cliquez pour ses Smart SR.",
-  sr = "Chaque soirée regroupe les inscriptions, la soft réserve, la préparation du raid, le butin et la présence.",
-}
 local function buildMembers(p)
-  local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -10, 0); head:SetHeight(24)
+  local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -38, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
   for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ 1", 226 }, { "SPÉ 2", 376 }, { "BIS", 526 }, { "PRÉSENCE", 596 }, { "PIÈCES", 672 }, { "VU", 730 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
@@ -579,25 +575,12 @@ local function buildMembers(p)
   p.empty:SetText("Personne d'autre pour l'instant : les membres apparaissent quand ils se connectent avec l'addon.")
 end
 local function buildGuild(p)
-  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetWidth(W - 40)
-  p.sync = skinButton(p, 120, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end, 11); p.sync:SetPoint("TOPRIGHT", -12, -54)
-  p.sync.tip = "Envoie vos données aux membres qui ont l'addon et demande les leurs."
-  p.only = skinButton(p, 160, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end, 11); p.opt = skinButton(p, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); p.opt:SetPoint("RIGHT", p.sync, "LEFT", -6, 0)
-  p.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
-  p.only:SetPoint("RIGHT", p.opt, "LEFT", -6, 0)
-  -- volets, en segment comme le sélecteur de phase du site
-  p.nav, p.views = {}, {}
-  for i, t in ipairs(GTABS) do
-    local b = skinButton(p, 200, 26, up(t[2]), function() p.view = t[1]; CF.refresh() end, 11, TITLE7)
-    b:SetPoint("TOPLEFT", 10 + (i - 1) * 202, -54); p.nav[i] = b; b.key = t[1]
-    local v = CreateFrame("Frame", nil, p); v:SetPoint("TOPLEFT", 0, -88); v:SetPoint("BOTTOMRIGHT", 0, 0); p.views[t[1]] = v
-  end
-  local line = p:CreateTexture(nil, "ARTWORK"); line:SetColorTexture(hex(C.bronze)); line:SetAlpha(0.6); line:SetHeight(1)
-  line:SetPoint("TOPLEFT", 10, -82); line:SetPoint("TOPRIGHT", -10, -82)
-  buildMembers(p.views.members)
-  if CF.guildUI then CF.guildUI.build(p.views) end
-  p.view = "members"
+  p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -12); p.title:SetWidth(560)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -36); p.sub:SetWidth(W - 230)
+  p.sub:SetText("Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.")
+  p.only = skinButton(p, 180, 28, "Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -12, -14)
+  p.members = CreateFrame("Frame", nil, p); p.members:SetPoint("TOPLEFT", 0, -58); p.members:SetPoint("BOTTOMRIGHT", 0, 0)
+  buildMembers(p.members)
 end
 -- choix de ma spé 1 ou 2
 local specMenu
@@ -664,7 +647,7 @@ local function refreshMembers(p, m)
     r.who, r.e = x.who, x.e
     r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. "  (vous)|r") or ""))
     if x.e.self then
-      r.b1:SetLabel(CF.specShort(CF.mainSpec())); r.b2:SetLabel(CF.offSpec() and CF.specShort(CF.offSpec()) or (MUTED .. "Choisir|r"))
+      r.b1:SetLabel(CF.specShort(CF.mainSpec()) .. DOWN); r.b2:SetLabel((CF.offSpec() and CF.specShort(CF.offSpec()) or "Choisir") .. DOWN)
       r.b1:Show(); r.b2:Show(); r.spec:SetText(""); r.spec2:SetText("")
     else
       r.b1:Hide(); r.b2:Hide(); r.spec:SetText(CF.specShort(x.e.spec)); r.spec2:SetText(x.e.s2 and CF.specShort(x.e.s2) or "-")
@@ -684,11 +667,9 @@ local function refreshMembers(p, m)
 end
 local function refreshGuild(p)
   p.title:SetText(GetGuildInfo("player") or "Sans guilde")
-  p.sub:SetText(GSUB[p.view] or "")
-  for _, b in ipairs(p.nav) do b:Style(b.key == p.view and "ribbon" or "dark") end
-  for k, v in pairs(p.views) do if k == p.view then v:Show() else v:Hide() end end
-  if p.view == "members" then p.only:Show(); p.only:Style(p.onlyGroup and "ribbon" or "dark"); refreshMembers(p, p.views.members)
-  else p.only:Hide(); if CF.guildUI then CF.guildUI.refresh(p.view, p.views[p.view]) end end
+  if IsInGroup() or p.onlyGroup then p.only:Show() else p.only:Hide() end
+  p.only:Style(p.onlyGroup and "ribbon" or "dark")
+  refreshMembers(p, p.members)
 end
 
 -- Onglet Stratégies : tuiles de boss qui renvoient vers le site
@@ -837,11 +818,11 @@ local function selectTab(i)
 end
 
 local function build()
-  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Pour aller plus loin, guides de classe, stratégies de boss et classement des spés :")
+  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Guides, stratégies et classements :")
   -- lien principal vers le site, juste sous le titre ; il ouvre la page qui correspond à l'onglet affiché
-  local link = CreateFrame("Button", nil, main.head); link:SetHeight(14); link:SetPoint("LEFT", main.sub, "RIGHT", 6, 0)
-  link.t = text(link, 11, C.tealL); link.t:SetPoint("LEFT"); link.t:SetText("retrouvez tout sur le site Compagnon Forever  »")
-  link:SetWidth(260)
+  local link = CreateFrame("Button", nil, main.head); link:SetHeight(14); link:SetPoint("TOPLEFT", main.sub, "BOTTOMLEFT", 0, -5)
+  link.t = text(link, 11, C.tealL); link.t:SetPoint("LEFT"); link.t:SetText("le site Compagnon Forever  »")
+  link:SetWidth(170)
   link.u = link:CreateTexture(nil, "OVERLAY"); link.u:SetColorTexture(hex(C.tealL)); link.u:SetHeight(1); link.u:SetPoint("BOTTOMLEFT", link.t, "BOTTOMLEFT", 0, -1); link.u:SetPoint("BOTTOMRIGHT", link.t, "BOTTOMRIGHT", 0, -1); link.u:SetAlpha(0)
   link:SetScript("OnEnter", function(self) self.t:SetTextColor(hex(C.bronzeL)); self.u:SetColorTexture(hex(C.bronzeL)); self.u:SetAlpha(1) end)
   link:SetScript("OnLeave", function(self) self.t:SetTextColor(hex(C.tealL)); self.u:SetAlpha(0) end)
@@ -849,21 +830,26 @@ local function build()
     local pg, sp = main.page, CF.spec()
     if pg == 2 then CF.showURL(CF.url("spec", sp) .. "-talents", "Talents conseillés : " .. CF.specShort(sp))
     elseif pg == 4 then CF.showURL(CF.url("strat"), "Stratégies de boss")
-    elseif pg == 3 then CF.showURL(CF.url("site"), "Compagnon Forever")
+    elseif pg == 3 or pg == 5 or pg == 6 then CF.showURL(CF.url("site"), "Compagnon Forever")
     else CF.showURL(CF.url("spec", sp), "Liste BiS : " .. CF.specShort(sp)) end
   end)
 
   main:SetPoint("CENTER")
+  -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir en hauteur
+  local room = UIParent:GetHeight() or 768
+  if room > 100 and room < H + 24 then main:SetScale((room - 24) / H) end
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
-  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 5, "Mes Smart SR" }, { 2, "Talents" }, { 3, "Guilde" }, { 4, "Stratégies" } }) do
+  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 5, "Mes Smart SR" }, { 6, "Raids" }, { 3, "Guilde" }, { 2, "Talents" }, { 4, "Stratégies" } }) do
     local i, name = t0[1], t0[2]
-    local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12, TITLE7)
-    t:SetPoint("TOPLEFT", 12 + (pos - 1) * 146, -54); tabs[i] = t
-    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -86); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
+    local t = skinButton(main, 136, 30, up(name), function() selectTab(i) end, 12, TITLE7)
+    t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)
+    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -116); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
-  if CF.guildUI then CF.guildUI.buildMySmart(pages[5]) end
+  if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
+  main.opt = skinButton(main.head, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
+  main.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
@@ -871,14 +857,22 @@ local function build()
 end
 
 CF._selectTab = function(i) selectTab(i) end
+-- ce qui attend une action se voit sur l'onglet : « RAIDS (2) » en orange, liste Smart SR vide
+local function tabBadges()
+  if not CF.guildUI or not tabs[6] then return end
+  local ask, empty = CF.guildUI.badges()
+  tabs[6]:SetLabel(tabs[6].name .. (ask > 0 and (main.page == 6 and " (" .. ask .. ")" or " |cffff8a57(" .. ask .. ")|r") or ""))
+  tabs[5]:SetLabel(tabs[5].name .. (empty and (main.page == 5 and " !" or " |cffff8a57!|r") or ""))
+end
 function CF.refresh()
   if not main or not main:IsShown() then return end
   refreshStats()
-  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() end
+  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end
+  tabBadges()
 end
-function CF.onRoster() if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end end
+function CF.onRoster() if main and main:IsShown() and (main.page == 3 or main.page == 6) then CF.refresh() end end
 function CF.onGuildChanged()
-  if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end
+  if main and main:IsShown() and (main.page == 3 or main.page == 6) then CF.refresh() elseif main and main:IsShown() then tabBadges() end
   if CF.lootShown and CF.lootShown() then CF.showLoot() end
   if CF.guildUI and CF.guildUI.changed then CF.guildUI.changed() end
 end
@@ -938,5 +932,5 @@ function CF.toggleMinimap()
 end
 
 -- Outils de dessin partagés avec GuildUI.lua
-CF._ui = { window = window, hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
+CF._ui = { DOWN = DOWN, window = window, hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
   QUALITY = QUALITY, GOLD = GOLD, GREEN = GREEN, MUTED = MUTED, CHECK = CHECK, TITLE = TITLE, TITLE7 = TITLE7, W = W, fmt = fmt, pct = pct }
