@@ -1,0 +1,70 @@
+# Publie l'addon Compagnon Forever sur CurseForge quand sa version (## Version du .toc) change.
+# Secret à créer dans le dépôt : CF_API_TOKEN (clé d'envoi CurseForge, Paramètres > API Tokens).
+# Une version déjà publiée porte l'étiquette git addon-v<version> : elle n'est pas renvoyée.
+name: Addon sur CurseForge
+
+on:
+  push:
+    branches: [main]
+    paths: ["addon/CompagnonForever/**", "addon/CHANGELOG.md", ".github/workflows/curseforge.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CF_PROJECT_ID: "1921088"
+  CF_GAME_VERSIONS: "1.60.1,1.60.2"   # versions du client WoW Forever, telles que CurseForge les nomme
+  CF_RELEASE_TYPE: "beta"            # alpha, beta ou release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Version de l'addon
+        id: v
+        run: |
+          V=$(sed -n 's/^## Version: *//p' addon/CompagnonForever/CompagnonForever.toc | tr -d '\r')
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/addon-v$V" >/dev/null; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Version $V déjà publiée."; else echo "deja=0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Archive
+        if: steps.v.outputs.deja == '0'
+        run: |
+          cd addon && zip -qr "CompagnonForever-${{ steps.v.outputs.version }}.zip" CompagnonForever -x '*.DS_Store'
+
+      - name: Envoi sur CurseForge
+        if: steps.v.outputs.deja == '0'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -e
+          if [ -z "$CF_API_TOKEN" ]; then echo "::error::Secret CF_API_TOKEN absent (Paramètres du dépôt > Secrets and variables > Actions)."; exit 1; fi
+          # identifiants CurseForge des versions de jeu
+          curl -sf -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/versions > versions.json
+          IDS=$(python3 -c "import json,os; w=os.environ['CF_GAME_VERSIONS'].split(','); v=json.load(open('versions.json')); print(json.dumps(sorted({x['id'] for x in v if x['name'] in w})))")
+          echo "Versions de jeu : $IDS"
+          [ "$IDS" != "[]" ] || { echo "::error::Versions $CF_GAME_VERSIONS introuvables sur CurseForge."; exit 1; }
+          # notes de version : la section « ## <version> » de addon/CHANGELOG.md
+          python3 - <<'PY' > changelog.md
+          import os, re
+          v = os.environ["VERSION"]; t = open("addon/CHANGELOG.md", encoding="utf-8").read() if os.path.exists("addon/CHANGELOG.md") else ""
+          m = re.search(r"^## " + re.escape(v) + r"\b.*?\n(.*?)(?=^## |\Z)", t, re.S | re.M)
+          print(m.group(1).strip() if m else "Version " + v + ".")
+          PY
+          python3 -c "import json,os; print(json.dumps({'changelog': open('changelog.md', encoding='utf-8').read(), 'changelogType': 'markdown', 'displayName': 'Compagnon Forever ' + os.environ['VERSION'], 'gameVersions': json.loads('$IDS'), 'releaseType': os.environ['CF_RELEASE_TYPE']}))" > metadata.json
+          curl -sf -H "X-Api-Token: $CF_API_TOKEN" \
+            -F "metadata=<metadata.json;type=application/json" \
+            -F "file=@addon/CompagnonForever-$VERSION.zip" \
+            "https://wow.curseforge.com/api/projects/$CF_PROJECT_ID/upload-file"
+          echo
+
+      - name: Étiquette de la version publiée
+        if: steps.v.outputs.deja == '0'
+        run: |
+          git tag "addon-v${{ steps.v.outputs.version }}"
+          git push origin "addon-v${{ steps.v.outputs.version }}"
