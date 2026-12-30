@@ -78,7 +78,7 @@ end
 local function openChooser(cb, forName)
   local s = G.selected(); if not s then return end
   if not chooser then
-    chooser = CreateFrame("Frame", "CompagnonForeverSRChooser", UIParent); chooser:SetSize(440, 500); chooser:SetFrameStrata("DIALOG")
+    chooser = CreateFrame("Frame", "CompagnonForeverSRChooser", UIParent); chooser:SetSize(440, 512); chooser:SetFrameStrata("DIALOG")
     chooser:SetPoint("CENTER", 0, 20); chooser:EnableMouse(true); chooser:SetMovable(true); chooser:RegisterForDrag("LeftButton")
     chooser:SetScript("OnDragStart", chooser.StartMoving); chooser:SetScript("OnDragStop", chooser.StopMovingOrSizing); chooser:SetClampedToScreen(true)
     fill(chooser, C.bgTop, C.bgBot); border(chooser, C.bronze); border(chooser, "#000000", 0.6, 1)
@@ -86,10 +86,29 @@ local function openChooser(cb, forName)
     chooser.sub = text(chooser, 10, C.muted); chooser.sub:SetPoint("TOPLEFT", 12, -30); chooser.sub:SetWidth(400); chooser.sub:SetWordWrap(true)
     local close = CreateFrame("Button", nil, chooser); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
     close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() chooser:Hide() end)
-    chooser.mine = skinButton(chooser, 140, 22, "Pour ma spé", function() chooser.all = false; UI.fillChooser() end, 10)
-    chooser.mine:SetPoint("TOPLEFT", 12, -60)
-    chooser.allB = skinButton(chooser, 140, 22, "Toutes les pièces", function() chooser.all = true; UI.fillChooser() end, 10)
-    chooser.allB:SetPoint("LEFT", chooser.mine, "RIGHT", 6, 0)
+    -- recherche : nom de la pièce (français ou anglais) ou du boss ; Maj+clic sur un lien de pièce pour la choisir directement
+    local sb = CreateFrame("Frame", nil, chooser); sb:SetPoint("TOPLEFT", 12, -60); sb:SetSize(220, 22); fill(sb, "#061114"); sb.edge = border(sb, C.bronze)
+    local eb = CreateFrame("EditBox", nil, sb); eb:SetPoint("TOPLEFT", 6, -1); eb:SetPoint("BOTTOMRIGHT", -20, 1)
+    eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 11, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
+    eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText("Rechercher : pièce ou boss")
+    eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    eb:SetScript("OnEditFocusGained", function() sb.edge:color(C.bronzeL) end)
+    eb:SetScript("OnEditFocusLost", function() sb.edge:color(C.bronze) end)
+    eb:SetScript("OnTextChanged", function(self, user)
+      if user then chooser.st.only = nil end
+      if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end
+      chooser.list.off = 0; UI.fillChooser()
+    end)
+    local clr = CreateFrame("Button", nil, sb); clr:SetSize(18, 18); clr:SetPoint("RIGHT", -2, 0)
+    clr.x = text(clr, 13, C.muted); clr.x:SetPoint("CENTER"); clr.x:SetText("×")
+    clr:SetScript("OnClick", function() chooser.st.only = nil; eb:SetText(""); eb:ClearFocus() end)
+    chooser.search = eb
+    chooser.mine = skinButton(chooser, 90, 22, "Pour ma spé", function() chooser.all = false; UI.fillChooser() end, 10)
+    chooser.allB = skinButton(chooser, 100, 22, "Toutes", function() chooser.all = true; UI.fillChooser() end, 10)
+    chooser.allB:SetPoint("TOPRIGHT", -12, -60)
+    chooser.mine:SetPoint("RIGHT", chooser.allB, "LEFT", -4, 0)
+    chooser.count = text(chooser, 10, C.muted); chooser.count:SetPoint("TOPLEFT", 12, -86)
     chooser.list = rows(chooser, 11, 34, 416, function(r)
       r.box = iconBox(r, 28); r.box:SetPoint("LEFT", 4, 0)
       r.name = text(r, 12, C.ink); r.name:SetPoint("TOPLEFT", 38, -3); r.name:SetWidth(280)
@@ -103,10 +122,12 @@ local function openChooser(cb, forName)
         chooser:Hide()
       end)
     end)
-    chooser.list.f:SetPoint("TOPLEFT", 12, -90)
+    chooser.list.f:SetPoint("TOPLEFT", 12, -100)
   end
   chooser.all = cb ~= nil; chooser.st = { cb = cb, name = forName }
+  chooser.search:SetText(""); chooser.search.ph:Show()
   UI.fillChooser(); chooser:Show()
+  if cb then chooser.search:SetFocus() end
 end
 function UI.fillChooser()
   local s = G.selected(); local R = s and G.RAIDS[s.raid]; if not R then return end
@@ -115,27 +136,61 @@ function UI.fillChooser()
   local inList = {}; for _, v in pairs(sel) do inList[v] = true end
   local th = CF.opt.talentHit(spec); local base = CF.opt.score(spec, sel, th)
   local mine = {}; for _, x in ipairs(G.mine()) do mine[x] = true end
+  local pu = chooser.st.cb ~= nil   -- réserve d'un PU : pas de BiS ni de gain (ceux de l'officier n'ont pas de sens)
+  local q = UI.norm(chooser.search:GetText() or "")
   local items = {}
   for _, id in ipairs(R.ids) do
     local usable = slots[id] ~= nil
-    if chooser.all or usable then
-      items[#items + 1] = { id = id, bis = inList[id], gain = usable and gainFor(id, slots[id], base, sel, th) or nil, mine = mine[id] }
+    local keep = chooser.all or usable
+    if chooser.st.only then keep = id == chooser.st.only
+    elseif keep and q ~= "" then
+      local it = D.items[id]
+      local src = CF.itemSource(id)
+      local enc = ""; for npc, name in pairs(UI.ENCOUNTER) do if string.find(src, npc, 1, true) then enc = name end end
+      keep = string.find(UI.norm(CF.itemName(id)), q, 1, true) or string.find(UI.norm(it and it[2] or ""), q, 1, true) or string.find(UI.norm(src), q, 1, true) or string.find(UI.norm(enc), q, 1, true)
+    end
+    if keep then
+      items[#items + 1] = { id = id, bis = not pu and inList[id], gain = (not pu and usable) and gainFor(id, slots[id], base, sel, th) or nil, mine = not pu and mine[id], src = CF.itemSource(id) }
     end
   end
   table.sort(items, function(a, b)
+    if pu then if a.src ~= b.src then return a.src < b.src end return CF.itemName(a.id) < CF.itemName(b.id) end
     if (a.bis and 1 or 0) ~= (b.bis and 1 or 0) then return a.bis and true or false end
     if (a.gain or -999) ~= (b.gain or -999) then return (a.gain or -999) > (b.gain or -999) end
     return CF.itemName(a.id) < CF.itemName(b.id)
   end)
+  chooser.count:SetText(#items .. " pièce" .. (#items > 1 and "s" or "") .. (pu and ", rangées par boss" or "") .. (q ~= "" and " pour « " .. (chooser.search:GetText() or "") .. " »" or "") .. (#items == 0 and " · essayez un autre mot, ou « Toutes »" or ""))
   chooser.title:SetText(up((chooser.st.name and ("Réserve de " .. short(chooser.st.name)) or "Réserver") .. " · " .. R.n))
-  chooser.sub:SetText(date("%d/%m", s.t) .. " · vos pièces BiS d'abord, puis le gain pour " .. CF.specShort(spec) .. " selon les poids des stats. " .. (s.max or 1) .. " réserve" .. ((s.max or 1) > 1 and "s" or "") .. " par joueur : la plus ancienne est remplacée.")
+  chooser.sub:SetText(pu and ("Tapez le nom de la pièce ou du boss, ou Maj+clic sur le lien que le joueur a posté. " .. (s.max or 1) .. " réserve" .. ((s.max or 1) > 1 and "s" or "") .. " par joueur.")
+    or (date("%d/%m", s.t) .. " · vos pièces BiS d'abord, puis le gain pour " .. CF.specShort(spec) .. " selon les poids des stats. " .. (s.max or 1) .. " réserve" .. ((s.max or 1) > 1 and "s" or "") .. " par joueur : la plus ancienne est remplacée."))
   chooser.mine:Style(chooser.all and "dark" or "ribbon"); chooser.allB:Style(chooser.all and "ribbon" or "dark")
   chooser.list.off = 0
   chooser.list:set(items, function(r, x)
     r.box:SetItem(x.id)
     r.name:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r" .. (x.mine and (" " .. CHECK) or ""))
     r.src:SetText(CF.itemSource(x.id))
-    r.d:SetText(x.bis and (GOLD .. "BiS|r" .. (x.gain and ("  " .. GREEN .. pct(x.gain) .. "|r") or "")) or (x.gain and ((x.gain >= 0.05 and GREEN or MUTED) .. pct(x.gain) .. "|r") or (MUTED .. "autre spé|r")))
+    r.d:SetText(pu and "" or (x.bis and (GOLD .. "BiS|r" .. (x.gain and ("  " .. GREEN .. pct(x.gain) .. "|r") or "")) or (x.gain and ((x.gain >= 0.05 and GREEN or MUTED) .. pct(x.gain) .. "|r") or (MUTED .. "autre spé|r"))))
+  end)
+end
+
+local ACC = { ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e", ["î"] = "i", ["ï"] = "i", ["ô"] = "o", ["ö"] = "o",
+  ["ù"] = "u", ["û"] = "u", ["ü"] = "u", ["ç"] = "c", ["œ"] = "oe", ["À"] = "a", ["É"] = "e", ["È"] = "e", ["Ê"] = "e", ["Î"] = "i", ["Ô"] = "o", ["Ç"] = "c" }
+-- rencontres dont le butin porte le nom d'un autre personnage : la recherche trouve aussi le nom de la rencontre
+UI.ENCOUNTER = { ["Valdrus Noirépine"] = "Le Roi sauvage", ["Mave Whisperwind"] = "Conseil des Épines", ["Lady Starsong"] = "Conseil des Épines",
+  ["Vaelorian"] = "Bataillon perdu dans le temps", ["Kathris"] = "Kathris la Hantée", ["Darlissa"] = "Ravus et Darlissa", ["Khalith"] = "Khalith la Tisseffroi et Arrax" }
+function UI.norm(t)
+  t = string.lower(t or "")
+  for k, v in pairs(ACC) do t = t:gsub(k, v) end
+  return (t:gsub("’", "'"):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+-- Maj+clic sur une pièce (discussion, sacs) pendant que la recherche a le curseur : la pièce est choisie directement
+if hooksecurefunc and ChatEdit_InsertLink then
+  hooksecurefunc("ChatEdit_InsertLink", function(link)
+    if not chooser or not chooser:IsShown() or not chooser.search:HasFocus() then return end
+    local id = link and tonumber(string.match(link, "item:(%d+)")); if not id then return end
+    chooser.st.only = id; chooser.all = true
+    chooser.search:SetText(CF.itemName(id)); chooser.search.ph:Hide()
+    UI.fillChooser()
   end)
 end
 
