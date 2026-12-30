@@ -100,27 +100,72 @@ local function groupIndex()
   if not g and GetActiveTalentGroup then pcall(function() g = GetActiveTalentGroup(false, false) end) end
   return g or 1
 end
-local function talentReads(tab, i, grp)
-  local out = {}
-  if GetTalentInfo then
-    local ok, r = pcall(function() return { GetTalentInfo(tab, i, false, false, grp) } end)
-    if ok and r then
-      if type(r[1]) == "table" then out[#out + 1] = { fromTable(r[1]) }
-      elseif type(r[1]) == "string" then out[#out + 1] = { r[1], r[3], r[4], r[5], r[6] }   -- nom, icône, rangée, colonne, rang, max
-      elseif type(r[1]) == "number" and type(r[2]) == "string" then out[#out + 1] = { r[2], r[4], r[5], r[6], r[7] } end
-    end
-  end
-  if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
-    local ok, t = pcall(C_SpecializationInfo.GetTalentInfo, { specializationIndex = tab, tabIndex = tab, talentIndex = i, isInspect = false, isPet = false, groupIndex = grp })
-    if ok and type(t) == "table" then out[#out + 1] = { fromTable(t) } end
-  end
-  return out
+local function legacyRead(tab, i, grp)
+  if not GetTalentInfo then return nil end
+  local ok, r = pcall(function() return { GetTalentInfo(tab, i, false, false, grp) } end)
+  if not ok or not r then return nil end
+  if type(r[1]) == "table" then return { fromTable(r[1]) } end
+  if type(r[1]) == "string" then return { r[1], r[3], r[4], r[5], r[6] } end   -- nom, icône, rangée, colonne, rang, max
+  if type(r[1]) == "number" and type(r[2]) == "string" then return { r[2], r[4], r[5], r[6], r[7] } end
 end
 local function numTalents(tab)
   local n = 0
   if GetNumTalents then pcall(function() n = GetNumTalents(tab) or 0 end) end
   if n == 0 then n = 40 end   -- on essaie jusqu'au premier vide
   return n
+end
+local function spellName(id)
+  if not id then return nil end
+  if C_Spell and C_Spell.GetSpellName then local ok, n = pcall(C_Spell.GetSpellName, id); if ok and n then return n end end
+  if GetSpellInfo then local ok, n = pcall(GetSpellInfo, id); if ok and n then return n end end
+end
+-- Méthode « traits » (clients récents) : configuration active, nœuds de l'arbre, rang et nom de chaque talent.
+local broken = {}   -- méthodes qui ont renvoyé une erreur : on ne les rappelle plus pendant la session
+local function traitsRead(push)
+  if broken.traits or not (C_ClassTalents and C_Traits and C_Traits.GetConfigInfo and C_Traits.GetTreeNodes and C_Traits.GetNodeInfo) then return 0 end
+  local found = 0
+  local ok, err = pcall(function()
+    local cfg = C_ClassTalents.GetActiveConfigID and C_ClassTalents.GetActiveConfigID()
+    if not cfg and C_ClassTalents.GetConfigIDsBySpecID and C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo then
+      local spec = C_SpecializationInfo.GetSpecializationInfo(1)
+      local ids = spec and C_ClassTalents.GetConfigIDsBySpecID(spec); cfg = ids and ids[1]
+    end
+    if not cfg then return end
+    local info = C_Traits.GetConfigInfo(cfg)
+    for _, tree in ipairs(info and info.treeIDs or {}) do
+      for _, node in ipairs(C_Traits.GetTreeNodes(tree) or {}) do
+        local n = C_Traits.GetNodeInfo(cfg, node)
+        if n and (n.isVisible ~= false) then
+          local rank = n.currentRank or n.activeRank or n.ranksPurchased or 0
+          local entry = (n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
+          local name
+          if entry and C_Traits.GetEntryInfo then
+            local e = C_Traits.GetEntryInfo(cfg, entry)
+            local d = e and e.definitionID and C_Traits.GetDefinitionInfo and C_Traits.GetDefinitionInfo(e.definitionID)
+            name = d and (d.overrideName ~= "" and d.overrideName or nil) or (d and spellName(d.spellID))
+          end
+          if name then push(name, nil, nil, nil, rank); found = found + 1 end
+        end
+      end
+    end
+  end)
+  if not ok then broken.traits = tostring(err) end
+  return found
+end
+-- Méthode C_SpecializationInfo.GetTalentInfo({ tier, column, ... }) : la requête exige la rangée et la colonne.
+local function specRead(push, grp)
+  if broken.spec or not (C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo) then return 0 end
+  local found = 0
+  for tab = 1, 3 do
+    for tier = 1, 11 do
+      for col = 1, 4 do
+        local ok, t = pcall(C_SpecializationInfo.GetTalentInfo, { tier = tier, column = col, specializationIndex = tab, tabIndex = tab, groupIndex = grp, isInspect = false })
+        if not ok then broken.spec = tostring(t); return found end
+        if type(t) == "table" and t.name then push(t.name, tab, tier, col, t.rank or t.currentRank or (t.selected and 1) or 0); found = found + 1 end
+      end
+    end
+  end
+  return found
 end
 local function tabPoints(tab)
   local best
@@ -132,45 +177,47 @@ local function tabPoints(tab)
       elseif type(r[5]) == "number" then best = r[5] end
     end
   end
-  -- clients récents : id, nom, description, icône, rôle, stat, points dépensés, ...
-  if C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo then
-    local ok, r = pcall(function() return { C_SpecializationInfo.GetSpecializationInfo(tab) } end)
-    if ok and r then
-      local v = type(r[1]) == "table" and tonumber(r[1].pointsSpent) or (type(r[7]) == "number" and r[7]) or nil
-      if v and (not best or v > best) then best = v end
-    end
-  end
   return best
 end
 function CF.myTalents()
-  local out, pts, byName = {}, {}, {}
-  local tabs = 3
-  if GetNumTalentTabs then pcall(function() tabs = GetNumTalentTabs() or 3 end) end
-  if tabs == 0 then tabs = 3 end
+  local out, pts, byName = { {}, {}, {} }, { 0, 0, 0 }, { {}, {}, {} }
+  local names = D.talNames and D.talNames[CF.classToken()] or {}
+  local seen = {}
+  local function push(name, tab, tier, col, rank)
+    rank = tonumber(rank) or 0
+    local pos = names[name]
+    if pos then tab, tier, col = pos[1], pos[2], pos[3] end
+    tier, col = tonumber(tier), tonumber(col)
+    if not tab or not out[tab] then return end
+    local key = tab .. ":" .. (tier or name) .. ":" .. (col or "")
+    local prev = seen[key] or 0
+    if rank <= prev then return end
+    seen[key] = rank
+    if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = rank end
+    if name then byName[tab][name] = rank end
+    pts[tab] = pts[tab] + rank - prev
+  end
   local grp = groupIndex()
-  for tab = 1, tabs do
-    out[tab] = {}; pts[tab] = 0; byName[tab] = {}
-    for i = 1, numTalents(tab) do
-      local reads = talentReads(tab, i, grp)
-      if #reads == 0 then break end
-      local name, tier, col, rank
-      for _, x in ipairs(reads) do
-        local r = tonumber(x[4]) or 0
-        if x[1] and not name then name = x[1] end
-        if tonumber(x[2]) and tonumber(x[3]) then tier, col = tonumber(x[2]), tonumber(x[3]) end
-        if not rank or r > rank then rank = r end
+  -- 1) anciennes fonctions (GetTalentInfo, GetNumTalents)
+  if GetTalentInfo and not broken.legacy then
+    for tab = 1, 3 do
+      for i = 1, numTalents(tab) do
+        local x = legacyRead(tab, i, grp)
+        if not x or (not x[1] and not x[2]) then break end
+        push(x[1], tab, x[2], x[3], x[4])
       end
-      if not name and not tier then break end
-      rank = rank or 0
-      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = math.max(rank, out[tab][tier][col] or 0) end
-      if name then byName[tab][name] = math.max(rank, byName[tab][name] or 0) end
-      pts[tab] = pts[tab] + rank
     end
+  end
+  -- 2) clients récents : arbre de traits, puis C_SpecializationInfo par rangée et colonne
+  if pts[1] + pts[2] + pts[3] == 0 then traitsRead(push) end
+  if pts[1] + pts[2] + pts[3] == 0 then specRead(push, grp) end
+  for tab = 1, 3 do
     local tp = tabPoints(tab)
     if tp and tp > pts[tab] then pts[tab] = tp; pts.fromTabs = true end
   end
   return out, pts, byName
 end
+CF.talentBroken = broken
 -- /cf talents : tout ce que le client renvoie, dans une fenêtre où l'on peut copier le texte
 function CF.talentDebug()
   local L = {}
@@ -184,15 +231,31 @@ function CF.talentDebug()
   P("NumTalents(1)", GetNumTalents and ok(GetNumTalents, 1) or "absent")
   for i = 1, 2 do P("TalentInfo(1," .. i .. ")", GetTalentInfo and ok(GetTalentInfo, 1, i) or "absent") end
   if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
-    for i = 1, 2 do P("C_Spec.GetTalentInfo(1," .. i .. ")", ok(C_SpecializationInfo.GetTalentInfo, { specializationIndex = 1, tabIndex = 1, talentIndex = i })) end
+    for _, q in ipairs({ { 1, 1, 1 }, { 1, 1, 2 }, { 2, 1, 1 }, { 3, 1, 1 } }) do
+      P("C_Spec.GetTalentInfo(arbre " .. q[1] .. ", rangée " .. q[2] .. ", col " .. q[3] .. ")", ok(C_SpecializationInfo.GetTalentInfo, { tier = q[2], column = q[3], specializationIndex = q[1], tabIndex = q[1], groupIndex = 1, isInspect = false }))
+    end
+  end
+  if C_ClassTalents and C_ClassTalents.GetActiveConfigID then
+    local cfgOk, cfg = pcall(C_ClassTalents.GetActiveConfigID)
+    P("Config active", cfgOk and tostring(cfg) or ("erreur: " .. tostring(cfg)), "C_Traits", tostring(C_Traits ~= nil))
+    if cfgOk and cfg and C_Traits and C_Traits.GetConfigInfo then
+      local info = select(2, pcall(C_Traits.GetConfigInfo, cfg))
+      P("ConfigInfo", dump(info))
+      local tree = type(info) == "table" and info.treeIDs and info.treeIDs[1]
+      if tree and C_Traits.GetTreeNodes then
+        local nodes = select(2, pcall(C_Traits.GetTreeNodes, tree))
+        P("Nœuds de l'arbre " .. tree, type(nodes) == "table" and #nodes or tostring(nodes))
+        for k = 1, math.min(3, type(nodes) == "table" and #nodes or 0) do P("Nœud " .. nodes[k], ok(C_Traits.GetNodeInfo, cfg, nodes[k])) end
+      end
+    end
   end
   local fns = {}
-  for _, ns in ipairs({ "C_SpecializationInfo", "C_ClassTalents", "C_Talent", "C_TalentInfo" }) do
+  for _, ns in ipairs({ "C_Traits", "C_Talent", "C_TalentInfo" }) do
     local t = _G[ns]; if type(t) == "table" then local n = {}; for k in pairs(t) do n[#n + 1] = k end; table.sort(n); fns[#fns + 1] = ns .. ": " .. table.concat(n, " ") end
   end
   P("APIs", #fns > 0 and table.concat(fns, " ; ") or "aucune")
   local _, pts = CF.myTalents()
-  P("lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0))
+  P("lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0), "méthodes en échec", dump(CF.talentBroken))
   local txt = table.concat(L, "\n")
   for _, l in ipairs(L) do print("|cffe8c26aCF|r " .. l) end
   if CF.showText then CF.showText("Diagnostic des talents", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.", txt) end

@@ -166,7 +166,12 @@ for (const it of items) {
   itemOut[it.i] = [it.f || it.n || '', it.n || '', it.q || 1, src, it.s === 'Two-Hand' ? 1 : 0, st, dps ? +dps : 0, it.s === 'Ranged' ? 1 : /^(Thrown|Relic)$/.test(it.s) ? 2 : 0];
 }
 // talents qui donnent du toucher : [arbre, rangée, colonne, toucher par rang] (positions du jeu, à partir de 1)
+const CLASS_TOKEN_OF = { shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' };
 const hitTal = { SHAMAN: [[3, 1, 3, [1, 2, 3, 4, 5]]] };
+// nom français de chaque talent -> [arbre, rangée, colonne, rang max] (positions du jeu, à partir de 1), pour les clients
+// qui ne donnent que le nom et le rang (talents lus par C_Traits ou C_SpecializationInfo)
+const talNames = {};
+for (const [c, T] of Object.entries(TAL)) { const k = CLASS_TOKEN_OF[c]; talNames[k] = {}; for (const t of T.talents) talNames[k][t.n] = [t.t + 1, t.r + 1, t.c + 1, t.m]; }
 for (const [c, v] of Object.entries(tal2)) for (const t of v.talents) if (t.hit) (hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] = hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] || []).push([t.t + 1, t.r + 1, t.c + 1, t.hit]);
 
 // --- écriture Lua ---
@@ -190,7 +195,7 @@ if (OPT) listsOut.m = { n: 'Pour mon personnage', s: 'selon vos pièces portées
 const slotsOut = SLOTS.map(s => [s.id, s.label]);
 const stratOut = strats.raids.map(R => ({ id: R.id, n: R.n, b: R.b.map(B => [B.id, B.n]) }));
 const out = `-- Fichier généré par tools/addon_data.js à partir du site Compagnon Forever (build ${BUILD}). Ne pas modifier à la main.
-CompagnonForeverData = ${lua({ version: BUILD, builds: builds.read || '', site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut, opt: optOut, pools: poolStr, hitTal })}
+CompagnonForeverData = ${lua({ version: BUILD, builds: builds.read || '', site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut, opt: optOut, pools: poolStr, hitTal, talNames })}
 `;
 const dir = path.join(ROOT, 'addon', 'CompagnonForever');
 fs.mkdirSync(dir, { recursive: true });
