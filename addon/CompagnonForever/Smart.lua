@@ -1,0 +1,189 @@
+-- Compagnon Forever : « Smart SR ». Chaque joueur prépare, pour chaque raid, une liste de pièces classées SR1, SR2, SR3…
+-- Quand une pièce tombe, la meilleure priorité l'emporte parmi les joueurs présents : un seul SR1 gagne, plusieurs SR1 font un /rand,
+-- sans SR1 on regarde les SR2, et ainsi de suite. Les PU (sans l'addon) ont la même liste, saisie par un officier ou par « !sr ».
+--
+-- Les rangs sont figés pendant la soirée : une pièce obtenue dans les 12 dernières heures garde sa place, donc la pièce suivante
+-- de la liste reste SR2 (on « passe son tour »). Une pièce obtenue avant ne compte plus et les suivantes remontent.
+--
+-- Messages (champs séparés par |), envoyés en plusieurs parties si la liste est longue :
+--   W|1|raid|joueur|version|partie|parties|id.id.id     liste d'un joueur, envoyée par lui-même
+--   V|1|raid|joueur|version|partie|parties|id.id.id     liste d'un PU, envoyée par un officier (canal de guilde)
+local CF = CompagnonForever
+local D = CompagnonForeverData
+local G = CF.guild
+local S = {}
+CF.smart = S
+
+local function short(n) return CF.short(n) end
+local function now() return time() end
+local function full(name)
+  if not name then return "" end
+  if string.find(name, "-", 1, true) then return (name:gsub("%s", "")) end
+  return name .. "-" .. ((GetRealmName() or ""):gsub("%s", ""))
+end
+local FRESH = 12 * 3600   -- une pièce obtenue depuis moins de 12 h garde son rang (soirée en cours)
+
+-------------------------------------------------------------------------------
+-- Listes
+-------------------------------------------------------------------------------
+local function store()
+  local g = G.data(); g.smart = g.smart or {}
+  return g.smart
+end
+local function bucket(raid) local s = store(); s[raid] = s[raid] or {}; return s[raid] end
+-- ma liste pour un raid : { ids = { … }, ver = n }
+function S.mine(raid)
+  local c = CF.char; if not c then return { ids = {}, ver = 0 } end
+  c.smart = c.smart or {}
+  c.smart[raid] = c.smart[raid] or { ids = {}, ver = 0 }
+  return c.smart[raid]
+end
+local function isMe(name) return short(name) == UnitName("player") and full(name) == full(UnitName("player")) end
+-- liste d'un joueur (moi, un membre, un PU)
+function S.listOf(raid, name)
+  if isMe(name) then return S.mine(raid).ids end
+  local e = bucket(raid)[full(name)]
+  return e and e.ids or nil
+end
+function S.isPug(raid, name) local e = bucket(raid)[full(name)]; return e and e.pug or false end
+-- joueurs connus qui ont une liste pour ce raid
+function S.players(raid)
+  local out = {}
+  if #S.mine(raid).ids > 0 then out[#out + 1] = full(UnitName("player")) end
+  for name, e in pairs(bucket(raid)) do if e.ids and #e.ids > 0 and not isMe(name) then out[#out + 1] = name end end
+  table.sort(out)
+  return out
+end
+
+-- date à laquelle le joueur a reçu la pièce (historique du butin), la plus récente
+function S.gotAt(name, id)
+  local best
+  for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(name) and (not best or x.t > best) then best = x.t end end
+  return best
+end
+-- liste effective : les pièces obtenues avant la soirée en cours sont retirées ; celles obtenues pendant gardent leur rang
+function S.effective(raid, name)
+  local l = S.listOf(raid, name) or {}
+  local out = {}
+  for _, id in ipairs(l) do
+    local got = S.gotAt(name, id)
+    if not got or got >= now() - FRESH then out[#out + 1] = { id = id, rank = #out + 1, got = got } end
+  end
+  return out
+end
+-- rang d'une pièce pour un joueur (nil si absente ou déjà obtenue)
+function S.rank(name, id, raid)
+  raid = raid or G.raidOfItem(id); if not raid then return nil end
+  for _, x in ipairs(S.effective(raid, name)) do if x.id == id then return (not x.got) and x.rank or nil end end
+  return nil
+end
+
+-- Qui veut cette pièce ? { {name, rank, pug}, … } triés par rang ; filter(nom) limite aux joueurs présents
+function S.candidates(id, filter)
+  local raid = G.raidOfItem(id); local out = {}
+  if not raid then return out end
+  for _, name in ipairs(S.players(raid)) do
+    if not filter or filter(name) then
+      local r = S.rank(name, id, raid)
+      if r then out[#out + 1] = { name = name, rank = r, pug = S.isPug(raid, name) } end
+    end
+  end
+  table.sort(out, function(a, b) if a.rank ~= b.rank then return a.rank < b.rank end return a.name < b.name end)
+  return out
+end
+-- verdict : meilleure priorité, gagnants (un seul : il gagne ; plusieurs : /rand)
+function S.verdict(id, filter)
+  local c = S.candidates(id, filter)
+  if #c == 0 then return nil, {}, c end
+  local best, win = c[1].rank, {}
+  for _, x in ipairs(c) do if x.rank == best then win[#win + 1] = x end end
+  return best, win, c
+end
+function S.inRaidFilter() return function(name) return G.inRaid(name) or CF.inGroup(name) end end
+
+-------------------------------------------------------------------------------
+-- Envoi et réception
+-------------------------------------------------------------------------------
+local function send(tag, raid, name, entry)
+  local parts, cur = {}, {}
+  for _, id in ipairs(entry.ids or {}) do cur[#cur + 1] = id; if #cur == 26 then parts[#parts + 1] = table.concat(cur, "."); cur = {} end end
+  if #cur > 0 or #parts == 0 then parts[#parts + 1] = (#cur > 0) and table.concat(cur, ".") or "0" end
+  local chans = tag == "V" and { "GUILD" } or G.chansFor(true)
+  for i, p in ipairs(parts) do G.post(table.concat({ tag, "1", raid, name, entry.ver or 0, i, #parts, p }, "|"), chans) end
+end
+function S.setMine(raid, ids)
+  local m = S.mine(raid)
+  m.ids = ids; m.ver = now()
+  send("W", raid, CF.playerKey(), m); G.changed()
+end
+-- liste d'un PU (officier)
+function S.setPug(raid, name, ids)
+  if not G.canLead() then return false, "Seuls les officiers saisissent la liste d'un PU." end
+  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  name = full(name)
+  local e = { ids = ids, ver = now(), pug = true, editor = UnitName("player") }
+  bucket(raid)[name] = e
+  send("V", raid, name, e); G.changed()
+  return true
+end
+local pending = {}
+function S.onMsg(tag, f, chan, sender)
+  if tag ~= "W" and tag ~= "V" then return false end
+  local raid, name, ver, part, total = f[3], f[4], tonumber(f[5]) or 0, tonumber(f[6]) or 1, tonumber(f[7]) or 1
+  if not G.RAIDS[raid] or not name then return true end
+  if tag == "W" and short(name) ~= short(sender) then return true end              -- chacun ne parle que pour lui
+  if tag == "V" and (chan ~= "GUILD" or not G.canLead(sender)) then return true end -- PU : un officier, par la guilde
+  name = full(name)
+  local cur = bucket(raid)[name]
+  if cur and (cur.ver or 0) > ver then return true end                            -- plus ancien que ce que j'ai
+  local k = tag .. raid .. name .. ver
+  local p = pending[k] or { n = 0, parts = {} }; pending[k] = p
+  if not p.parts[part] then p.parts[part] = f[8] or "0"; p.n = p.n + 1 end
+  if p.n >= total then
+    local ids = {}
+    for i = 1, total do for x in string.gmatch(p.parts[i] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 then ids[#ids + 1] = n end end end
+    bucket(raid)[name] = { ids = ids, ver = ver, pug = tag == "V" or nil, editor = tag == "V" and short(sender) or nil }
+    pending[k] = nil
+    G.changed()
+  end
+  return true
+end
+-- renvoi à la demande (Q) : mes listes, et celles des PU que j'ai saisies
+function S.onQuery()
+  for raid in pairs(G.RAIDS) do
+    local m = S.mine(raid); if #m.ids > 0 then send("W", raid, CF.playerKey(), m) end
+    for name, e in pairs(bucket(raid)) do if e.pug and e.editor and short(e.editor) == UnitName("player") then send("V", raid, name, e) end end
+  end
+end
+
+-------------------------------------------------------------------------------
+-- PU par la discussion : « !sr [pièce] [pièce]… » dans l'ordre de priorité, en raid
+-------------------------------------------------------------------------------
+-- remplace la liste du PU par les pièces données (dans l'ordre) ; renvoie le texte de la réponse
+function S.chatSet(raid, name, ids)
+  local R = G.RAIDS[raid]; local ok, bad = {}, {}
+  for _, id in ipairs(ids) do if R.set[id] then ok[#ok + 1] = id else bad[#bad + 1] = id end end
+  if #ok > 0 then S.setPug(raid, name, ok) end
+  return ok, bad
+end
+
+-------------------------------------------------------------------------------
+-- Annonce d'une pièce au raid
+-------------------------------------------------------------------------------
+function S.announceText(id, link)
+  link = link or select(2, CF.GetItemInfo(id)) or CF.itemName(id)
+  local best, win, all = S.verdict(id, S.inRaidFilter())
+  if not best then
+    local bis = {}
+    for _, n in ipairs(CF.needers(id)) do if not n.has and CF.inGroup(n.name) then bis[#bis + 1] = short(n.name) end end
+    return link .. " : aucune Smart SR, jet libre" .. (#bis > 0 and (" (BiS pour " .. table.concat(bis, ", ") .. ")") or "") .. "."
+  end
+  local names = {}; for _, x in ipairs(win) do names[#names + 1] = short(x.name) end
+  local txt = link .. " : SR" .. best .. " " .. table.concat(names, ", ")
+  if #win == 1 then txt = txt .. " remporte la pièce."
+  else txt = txt .. ", /rand entre " .. (#win == 2 and "les deux" or ("les " .. #win)) .. "." end
+  local others = {}
+  for _, x in ipairs(all) do if x.rank > best and #others < 4 then others[#others + 1] = short(x.name) .. " SR" .. x.rank end end
+  if #others > 0 then txt = txt .. " Ensuite : " .. table.concat(others, ", ") .. "." end
+  return txt
+end

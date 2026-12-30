@@ -3,7 +3,7 @@
 ## Notes: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
 ## Notes-frFR: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
 ## Author: Doomkann
-## Version: 0.12.0
+## Version: 0.13.0
 ## SavedVariables: CompagnonForeverDB
 ## IconTexture: Interface\AddOns\CompagnonForever\media\logo
 ## X-Website: https://doomkann.github.io/bis-wow-forever/
@@ -12,5 +12,6 @@ Data.lua
 Core.lua
 Opt.lua
 Guild.lua
+Smart.lua
 UI.lua
 GuildUI.lua

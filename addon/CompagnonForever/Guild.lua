@@ -103,12 +103,15 @@ local function post(msg, chans)
   for _, c in ipairs(chans) do queue[#queue + 1] = { msg, c } end
   if not busy then busy = true; C_Timer.After(0.05, pump) end
 end
+G.post = function(m, c) return post(m, c) end
 local function chansFor(raidToo)
   local out = {}
   if IsInGuild() then out[#out + 1] = "GUILD" end
   if raidToo then if IsInRaid() then out[#out + 1] = "RAID" elseif IsInGroup() then out[#out + 1] = "PARTY" end end
   return out
 end
+
+G.chansFor = function(r) return chansFor(r) end
 
 -------------------------------------------------------------------------------
 -- Soirées de raid : date et heure du pull, inscriptions, soft réserve
@@ -535,6 +538,7 @@ local function quality(id)
 end
 
 function G.kindFor(player, id)
+  if CF.smart then local r = CF.smart.rank(player, id); if r then return "sr", r end end
   for _, r in ipairs(G.reservers(id)) do if short(r.name) == short(player) then return "sr" end end
   for _, n in ipairs(CF.needers(id)) do if short(n.name) == short(player) and not n.has then return "bis" end end
   return ""
@@ -692,6 +696,7 @@ function CF.onGuildMsg(tag, msg, chan, sender)
   local f = { strsplit("|", msg) }
   local g = G.data()
   -- gestion (soirées, composition, historique, rang) : seulement par le canal de guilde, donc d'un membre de la guilde
+  if (tag == "W" or tag == "V") and CF.smart then CF.smart.onMsg(tag, f, chan, sender); return end
   if MANAGE[tag] and chan ~= "GUILD" then return end
   if tag == "E" then
     local id, raid, t = f[3], f[4], tonumber(f[5])
@@ -755,6 +760,7 @@ end
 -- quelqu'un demande les données (Q) : je renvoie les soirées que je mène, mes inscriptions et mes réserves des soirées à venir
 function CF.onQuery()
   local me = CF.playerKey()
+  if CF.smart then CF.smart.onQuery() end
   if G.isGM() then post("C|1|" .. (G.data().cfg.rank or 1), { "GUILD" }) end
   for i, e in ipairs(G.events()) do
     if i > 6 then break end
@@ -827,36 +833,35 @@ function G.onChatSR(msg, sender)
   -- seulement les joueurs présents dans le raid : un chuchotement de n'importe qui d'autre est ignoré, sans réponse
   if not G.inRaid(sender) then return end
   local e = G.chatEvent()
-  if not e or not handlesChat(e) then return end
+  local raid = (e and e.raid) or G.currentRaid()
+  if not raid or not handlesChat(e or {}) then return end
+  local S = CF.smart
   local name = full(sender)
+  local function listText()
+    local t = {}
+    for _, x in ipairs(S.effective(raid, name)) do if #t < 6 then t[#t + 1] = "SR" .. x.rank .. " " .. linkOf(x.id) end end
+    return #t > 0 and table.concat(t, ", ") or nil
+  end
   if string.lower(body):match("^annul") then
-    G.proxyReserve(e, name, nil, true)
-    whisper(sender, "réserves annulées pour " .. G.raidName(e.raid) .. ".")
+    S.setPug(raid, name, {})
+    whisper(sender, "liste Smart SR effacée pour " .. G.raidName(raid) .. ".")
     return
   end
   local ids = {}
   for id in string.gmatch(body, "item:(%d+)") do ids[#ids + 1] = tonumber(id) end
   if #ids == 0 then
-    local mine = e.res[name] or {}
-    local t = {}; for _, id in ipairs(mine) do t[#t + 1] = linkOf(id) end
-    whisper(sender, (#t > 0 and ("vos réserves : " .. table.concat(t, ", ") .. ". ") or "aucune réserve. ") ..
-      "Pour réserver : !sr puis le lien de la pièce (Maj+clic), " .. (e.max or 1) .. " par joueur. !sr annuler pour tout retirer.")
+    local t = listText()
+    whisper(sender, (t and ("votre liste : " .. t .. ". ") or "aucune liste. ") ..
+      "Pour la donner : !sr puis les liens de vos pièces (Maj+clic) dans l'ordre, la première est votre SR1. La liste remplace la précédente ; !sr annuler pour l'effacer.")
     return
   end
-  if not G.isOpen(e) then whisper(sender, "la soft réserve de " .. G.raidName(e.raid) .. " est fermée."); return end
-  if e.locked and G.lineState(e, name) ~= "in" and not (e.res[name] and #e.res[name] > 0) then
-    whisper(sender, "composition verrouillée : demandez à un officier de vous retenir avant de réserver."); return
+  if e and e.locked and G.lineState(e, name) ~= "in" then
+    whisper(sender, "composition verrouillée : demandez à un officier de vous retenir."); return
   end
-  local R = G.RAIDS[e.raid]
-  local done = {}
-  for _, id in ipairs(ids) do
-    if R and not R.set[id] then whisper(sender, linkOf(id) .. " ne tombe pas dans " .. G.raidName(e.raid) .. ".")
-    else local ok = G.proxyReserve(e, name, id); if ok then done[#done + 1] = linkOf(id) end end
-  end
-  if #done > 0 then
-    local t = {}; for _, id in ipairs(e.res[name] or {}) do t[#t + 1] = linkOf(id) end
-    whisper(sender, "réserve enregistrée pour " .. G.raidName(e.raid) .. " : " .. table.concat(t, ", ") .. ".")
-  end
+  local ok, bad = S.chatSet(raid, name, ids)
+  if e and #ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
+  for _, id in ipairs(bad) do whisper(sender, linkOf(id) .. " ne tombe pas dans " .. G.raidName(raid) .. ".") end
+  if #ok > 0 then whisper(sender, "Smart SR enregistrées pour " .. G.raidName(raid) .. " : " .. (listText() or "") .. ".") end
 end
 
 local function say(text)
@@ -868,12 +873,11 @@ function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeade
 function G.announcePug()
   if not G.canAnnounce() then return false, "Réservé au chef du raid et aux officiers, en raid." end
   local e = G.chatEvent()
-  if not e then say("Pas de soft réserve en cours pour ce raid."); return true end
-  if not G.isOpen(e) then say("Soft réserve de " .. G.raidName(e.raid) .. " fermée."); return true end
-  local who = G.handlerName(e)
-  local max = e.max or 1
-  say("Soft réserve " .. G.raidName(e.raid) .. " ouverte, " .. max .. " pièce" .. (max > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") ..
-    " : écrivez !sr puis le lien de la pièce (Maj+clic), ici dans le raid" .. (who and (" ou en chuchotement à " .. who) or "") .. ". !sr seul pour vérifier, !sr annuler pour retirer.")
+  local raid = (e and e.raid) or G.currentRaid()
+  if not raid then say("Pas de raid en cours pour les Smart SR."); return true end
+  local who = G.handlerName(e or {})
+  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, la première est votre SR1, ici dans le raid" ..
+    (who and (" ou en chuchotement à " .. who) or "") .. ". !sr seul pour vérifier. Au butin : la meilleure SR gagne, à égalité /rand.")
   if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
   return true
 end
@@ -903,14 +907,10 @@ function G.announceEvent(e)
     if line ~= "" then say(line) end
     return
   end
-  if G.isOpen(e) then
-    say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions et soft réserve ouvertes (" .. (e.max or 1) .. " pièce" .. ((e.max or 1) > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus .. " par soirée") or "") .. "), avec l'addon Compagnon Forever (/cf, onglet Guilde). Inscrits : " .. c.yes .. ".")
-  else
-    local n = 0; for _ in pairs(e.res) do n = n + 1 end
-    say(G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. " : soft réserve fermée, " .. n .. " joueur" .. (n > 1 and "s ont" or " a") .. " réservé. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
-  end
+  say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Guilde), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
 end
 function G.announceItem(id, link)
+  if CF.smart then say(CF.smart.announceText(id, link)); return end
   link = link or select(2, CF.GetItemInfo(id)) or CF.itemName(id)
   local sr, bis = {}, {}
   for _, r in ipairs(G.reservers(id)) do if CF.inGroup(r.name) then sr[#sr + 1] = short(r.name) .. (r.bonus > 0 and (" (+" .. r.bonus .. ")") or "") end end

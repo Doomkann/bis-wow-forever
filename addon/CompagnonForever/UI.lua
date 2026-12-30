@@ -855,10 +855,10 @@ function CF.toggle() if not main then build() end; if main:IsShown() then main:H
 local loot, LROWS = nil, {}
 function CF.lootShown() return loot and loot:IsShown() end
 local function buildLoot()
-  loot = window("CompagnonForeverLoot", 440, 100, "Butin : réserves et BiS")
+  loot = window("CompagnonForeverLoot", 460, 100, "Butin : Smart SR et BiS")
   loot:SetPoint("RIGHT", -140, 80); loot:SetFrameStrata("DIALOG")
   loot.clear = skinButton(loot, 80, 22, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMRIGHT", -10, 10)
-  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText("SR : soft réserve (+ bonus SR+) · " .. CHECK .. " déjà obtenue · présents d'abord")
+  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText("Smart SR des joueurs présents : la meilleure gagne, à égalité /rand · " .. CHECK .. " BiS déjà obtenue")
 end
 function CF.showLoot(force)
   if not loot then buildLoot() end
@@ -867,13 +867,13 @@ function CF.showLoot(force)
   for i, x in ipairs(CF.lootItems) do
     local r = LROWS[i]
     if not r then
-      r = CreateFrame("Button", nil, loot); r:SetSize(416, 44)
+      r = CreateFrame("Button", nil, loot); r:SetSize(436, 44)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(C.tile))
       r.iconBox = CreateFrame("Frame", nil, r); r.iconBox:SetSize(36, 36); r.iconBox:SetPoint("LEFT", 4, 0)
       fill(r.iconBox, "#000000"); r.qedge = border(r.iconBox, "#555555")
       r.icon = r.iconBox:CreateTexture(nil, "ARTWORK"); r.icon:SetPoint("TOPLEFT", 2, -2); r.icon:SetPoint("BOTTOMRIGHT", -2, 2); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
       r.item = text(r, 12, C.ink); r.item:SetPoint("TOPLEFT", 48, -5); r.item:SetWidth(280)
-      r.who = text(r, 11, C.ink); r.who:SetPoint("TOPLEFT", 48, -23); r.who:SetWidth(360)
+      r.who = text(r, 11, C.ink); r.who:SetPoint("TOPLEFT", 48, -23); r.who:SetWidth(384)
       r.say = skinButton(r, 74, 18, "Annoncer", function(self) if CF.guild then CF.guild.announceItem(self:GetParent().id, self:GetParent().link) end end, 10)
       r.say:SetPoint("TOPRIGHT", -4, -4)
       r:SetScript("OnEnter", function(self) self.bg:SetColorTexture(hex(C.tileH)); if self.link then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
@@ -892,17 +892,30 @@ function CF.showLoot(force)
       if ga ~= gb then return ga end
       return a.name < b.name
     end)
+    -- Smart SR : meilleure priorité parmi les présents ; un seul gagne, plusieurs font un /rand
     local sr, seen = {}, {}
-    for _, x2 in ipairs(CF.guild and CF.guild.reservers(x.id) or {}) do
-      seen[CF.short(x2.name)] = true
-      sr[#sr + 1] = CF.short(x2.name) .. (x2.bonus > 0 and (" +" .. x2.bonus) or "") .. (CF.inGroup(x2.name) and "" or (MUTED .. " (absent)|r" .. GOLD))
+    local verdict = ""
+    if CF.smart then
+      local best, win, all = CF.smart.verdict(x.id, CF.smart.inRaidFilter())
+      if best then
+        local names = {}; for _, w in ipairs(win) do names[#names + 1] = CF.short(w.name) end
+        verdict = GREEN .. "SR" .. best .. " " .. table.concat(names, ", ") .. (#win == 1 and " gagne" or " : /rand") .. "|r"
+      end
+      for _, c in ipairs(all) do
+        seen[CF.short(c.name)] = true
+        if not best or c.rank > best then sr[#sr + 1] = CF.short(c.name) .. " SR" .. c.rank end
+      end
     end
     for _, n in ipairs(needs) do
       if not seen[CF.short(n.name)] then
         parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r" .. (n.has and (" " .. CHECK) or "") .. (CF.inGroup(n.name) and "" or (MUTED .. " (absent)|r"))
       end
     end
-    r.who:SetText((#sr > 0 and (GOLD .. "SR : " .. table.concat(sr, ", ") .. "|r" .. (#parts > 0 and (MUTED .. "  ·  |r") or "")) or "") .. (#parts > 0 and ("BiS : " .. table.concat(parts, MUTED .. " · |r")) or ""))
+    local seg = {}
+    if verdict ~= "" then seg[#seg + 1] = verdict end
+    if #sr > 0 then seg[#seg + 1] = GOLD .. "puis " .. table.concat(sr, ", ") .. "|r" end
+    if #parts > 0 then seg[#seg + 1] = "BiS : " .. table.concat(parts, MUTED .. " · |r") end
+    r.who:SetText(#seg > 0 and table.concat(seg, MUTED .. "  ·  |r") or (MUTED .. "aucune Smart SR : jet libre|r"))
     r:Show()
   end
   for i = #CF.lootItems + 1, #LROWS do LROWS[i]:Hide() end

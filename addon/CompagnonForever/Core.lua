@@ -514,7 +514,7 @@ local function addLoot(link)
   local needs = CF.needers(id)
   local missing = 0
   for _, n in ipairs(needs) do if not n.has then missing = missing + 1 end end
-  if CF.guild and #CF.guild.reservers(id) > 0 then missing = missing + 1 end
+  if CF.smart and #CF.smart.candidates(id) > 0 then missing = missing + 1 end
   if missing == 0 then return end
   table.insert(CF.lootItems, 1, { id = id, link = link, t = GetTime() })
   while #CF.lootItems > 12 do table.remove(CF.lootItems) end
