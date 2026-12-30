@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.14.1
+
+- Correction : une ancienne ligne à votre nom (« Prénom- ») restait dans la liste des membres. Elle disparaît à la première connexion.
+
 ## 0.14.0
 
 - Noms : l'addon utilise maintenant le prénom et le nom des personnages. Vous n'apparaissez plus deux fois dans la liste des membres, et deux joueurs qui ont le même prénom ne sont plus confondus (listes, butin, présence, droits des officiers). Les données déjà enregistrées sont converties toutes seules.

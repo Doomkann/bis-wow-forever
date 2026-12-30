@@ -31,7 +31,7 @@ CF.nameVer = 0
 local function glue(n) return string.lower((n:gsub("%s", ""))) end
 -- écriture ramenée à « Prénom Nom », sans compléter un prénom seul
 function CF.bareName(name)
-  local n = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+  local n = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " "):gsub("%-+$", "")   -- « Prénom- » : royaume vide (cas de WoW Forever)
   local a, b = string.match(n, "^(.-)%-(.+)$")
   if a and a ~= "" then
     if string.find(a, " ", 1, true) or string.find(b, " ", 1, true) or glue(b) == glue(GetRealmName() or "") then n = a else n = a .. " " .. b end

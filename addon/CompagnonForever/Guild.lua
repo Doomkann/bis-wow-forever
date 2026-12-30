@@ -90,7 +90,7 @@ local rekeyed
 function G.rekey(force)
   if not CF.char or (rekeyed == CF.nameVer and not force) then return end
   rekeyed = CF.nameVer
-  local g, me = G.data(), CF.me()
+  local me = CF.me()
   local first = string.match(me, "^(%S+)")
   -- « monPrénom-Royaume » : c'est l'ancienne clé de mon personnage, même si un autre membre a le même prénom
   local function key(k) if string.find(k, "-", 1, true) and CF.bareName(k) == first then return me end return full(k) end
@@ -105,19 +105,24 @@ function G.rekey(force)
       end
     end
   end
-  move(CF.roster(), "t")
-  for who, e in pairs(CF.roster()) do e.self = who == me or nil end
-  for _, e in pairs(g.events) do
-    move(e.sign, "t"); move(e.res); move(e.pug); move(e.lineup)
-    if e.owner and e.owner ~= "" then e.owner = full(e.owner) end
-    if e.editor then e.editor = full(e.editor) end
+  -- toutes les guildes enregistrées : à la connexion, le jeu ne donne pas encore le nom de la guilde
+  for _, r in pairs(CF.db.roster or {}) do
+    move(r, "t")
+    for who, e in pairs(r) do e.self = who == me or nil end
   end
-  for _, b in pairs(g.smart or {}) do
-    move(b, "ver"); b[me] = nil
-    for _, e in pairs(b) do if e.editor then e.editor = full(e.editor) end end
+  for _, g in pairs(CF.db.guilds or {}) do
+    for _, e in pairs(g.events or {}) do
+      move(e.sign, "t"); move(e.res); move(e.pug); move(e.lineup)
+      if e.owner and e.owner ~= "" then e.owner = key(e.owner) end
+      if e.editor then e.editor = key(e.editor) end
+    end
+    for _, b in pairs(g.smart or {}) do
+      move(b, "ver"); b[me] = nil
+      for _, e in pairs(b) do if e.editor then e.editor = key(e.editor) end end
+    end
+    for _, x in ipairs(g.loot or {}) do x.p = key(x.p) end
+    for _, d in pairs(g.att or {}) do move(d.names) end
   end
-  for _, x in ipairs(g.loot) do x.p = full(x.p) end
-  for _, d in pairs(g.att) do move(d.names) end
   G.lootVer = (G.lootVer or 0) + 1
 end
 -- officiers et maître de guilde seulement (rang de guilde 0 à cfg.rank, réglable par le maître de guilde : /cf rang N)
