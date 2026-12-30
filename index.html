@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-31-1); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-31-2); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -853,8 +853,21 @@ details.fold > summary::after { display: none; }
 .patchbtn:hover, .patchbtn:focus-visible { border-color: #148eff; color: #fff; background: #122033; }
 .patchbtn svg { color: #148eff; flex: none; }
 .toolstack { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.toolstack .patchbtn { justify-content: flex-start; text-decoration: none; }
-.patchbtn small { font: 600 11px/1 var(--font); letter-spacing: .02em; opacity: .75; text-transform: none; }
+.toolstack .patchbtn { justify-content: flex-start; }
+/* Fenêtre de l'addon */
+.patchdlg.addondlg { width: min(860px, calc(100vw - 24px)); }
+.addondlg header h2#addon-h { margin: 0; font: 700 19px/1.2 var(--font-title); letter-spacing: .05em; color: var(--gold); }
+.addondlg .ad-lede { margin: 4px 0 14px; line-height: 1.55; }
+.addondlg .ad-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.addondlg figure { margin: 0; } .addondlg figure img { display: block; width: 100%; height: auto; border: 1px solid var(--bronze); border-radius: 4px; }
+.addondlg figcaption { margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+.addondlg h3 { margin: 0 0 6px; font: 700 15px/1.3 var(--font-title); letter-spacing: .04em; color: var(--gold); }
+.addondlg ul, .addondlg ol { margin: 0; padding-left: 19px; } .addondlg ul { list-style: disc; } .addondlg ol { list-style: decimal; }
+.addondlg li { line-height: 1.5; margin-top: 6px; }
+.addondlg .ad-inst { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--edge); }
+.addondlg .ad-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.addondlg .ad-dl .btn { padding: 10px 18px; font: 700 14.5px/1.2 var(--font-title); letter-spacing: .04em; text-decoration: none; }
+@media (max-width: 720px) { .addondlg .ad-top { grid-template-columns: minmax(0, 1fr); } }
 .rankbtn svg { color: var(--gold); }
 .patchbtn .pdot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8000; box-shadow: 0 0 0 2px #0b0e13; }
 @media (max-width: 720px) { .toolstack { flex-direction: row; flex-wrap: wrap; min-width: 0; } .toptools { flex: 1 1 100%; min-width: 0; justify-content: flex-start; flex-wrap: wrap; margin: 0; } .toptools .account { margin: 0; } }
@@ -1153,7 +1166,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-31-1); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-31-2); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1904,7 +1917,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
   <div class="wrap">
     <div class="headrow"><div class="headtxt"><div class="title-wrap"><h1><span class="tw-sm">Compagnon</span> <span class="tw-big">Forever</span></h1></div>
     <p class="lede">Un compagnon pour le contenu haut niveau de WoW Forever : équipement, talents, poids des stats et stratégies de raid.</p></div>
-    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button><button type="button" class="patchbtn rankbtn" id="strat-btn" data-sact="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stratégies de boss</span></button><a class="patchbtn rankbtn" id="addon-btn" href="addon/CompagnonForever.zip" download="CompagnonForever.zip" title="Télécharger la dernière version de l'addon. Décompressez le zip dans World of Warcraft, dossier Interface\AddOns de WoW Forever."><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Télécharger l'addon</span></a></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
+    <div class="toptools"><div class="toolstack"><button type="button" class="patchbtn" id="patch-btn" data-pact="open" hidden></button><button type="button" class="patchbtn rankbtn" id="rank-btn" data-ract="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Classement des spés</span></button><button type="button" class="patchbtn rankbtn" id="strat-btn" data-sact="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stratégies de boss</span></button><button type="button" class="patchbtn rankbtn" id="addon-btn" data-aact="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h5V6.5a2.2 2.2 0 1 1 4.4 0V8H19v5h-1.6a2.2 2.2 0 1 0 0 4.4H19V21H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Addon en jeu</span></button></div><button type="button" class="patchbtn themebtn" id="theme-btn" data-theme-toggle></button><div class="account" id="account"></div></div></div>
     <nav class="classes" aria-label="Classe" id="classes"></nav>
     <div class="bar">
       <nav class="specs" aria-label="Spécialisation" id="specs">
@@ -5414,11 +5427,39 @@ document.addEventListener('click', e => {
   if (el.dataset.ract === 'open') rankOpen(); else d.close();
 });
 
-/* ---------- addon : numéro de la dernière version, lu dans le .toc publié avec le site ---------- */
+/* ---------- addon : présentation, puis téléchargement de la dernière version (numéro lu dans le .toc publié avec le site) ---------- */
+let ADDONV = '';
+function addonHtml() {
+  const v = ADDONV;
+  return `<header><h2 id="addon-h">L'addon Compagnon Forever</h2><button type="button" class="btn quiet" data-aact="close" aria-label="Fermer">Fermer</button></header>
+  <p class="ad-lede">Le site, directement dans WoW Forever. L'addon affiche vos listes BiS en jeu et aide votre guilde à organiser ses raids et à répartir le butin.</p>
+  <div class="ad-top">
+    <figure><img src="addon/apercu-raids.webp" width="1075" height="928" alt="Onglet Raids de l'addon : réponse au raid, Smart SR et liste des inscrits" loading="lazy"><figcaption>L'onglet Raids (aperçu, joueurs fictifs).</figcaption></figure>
+    <div><h3>À quoi il sert</h3><ul>
+      <li><b>Ma liste BiS</b> : calculée pour votre personnage selon ses pièces, ses talents et le cap de toucher.</li>
+      <li><b>Raids de guilde</b> : les officiers créent les raids, les membres répondent en un clic.</li>
+      <li><b>Smart SR</b> : chacun classe les pièces qu'il veut (SR1, SR2…). Au butin, la meilleure priorité gagne ; à égalité, /rand.</li>
+      <li><b>Butin</b> : une fenêtre montre qui gagne chaque pièce et lit les /rand.</li>
+      <li><b>Préparation</b> : enchantements manquants, toucher, buffs, présence et historique du butin.</li>
+      <li><b>Joueurs sans l'addon</b> : ils donnent leurs SR dans la discussion avec !sr.</li>
+    </ul></div>
+  </div>
+  <div class="ad-inst"><h3>Installation</h3><ol>
+    <li>Téléchargez le zip et ouvrez-le.</li>
+    <li>Copiez le dossier <b>CompagnonForever</b> dans <b>Interface\\AddOns</b>, dans le dossier de WoW Forever.</li>
+    <li>Relancez le jeu, puis tapez <b>/cf</b> ou cliquez sur le bouton de la minicarte.</li>
+  </ol></div>
+  <div class="ad-dl"><a class="btn primary" href="addon/CompagnonForever.zip${v ? '?v=' + v : ''}" download="CompagnonForever${v ? '-' + v : ''}.zip">Télécharger l'addon</a><span class="hint">${v ? 'Version ' + v + ' (bêta). ' : ''}Gratuit. Interface en français.</span></div>`;
+}
+document.addEventListener('click', e => {
+  const d = document.getElementById('addon-dlg'), el = e.target.closest('[data-aact]');
+  if (!el) { if (d && d.open && e.target === d) d.close(); return; }
+  if (el.dataset.aact === 'close') return d.close();
+  d.innerHTML = addonHtml(); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+});
 fetch('addon/CompagnonForever/CompagnonForever.toc', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
-  const v = (/^## Version:\s*(\d[\d.]*)/m.exec(t) || [])[1], a = document.getElementById('addon-btn'); if (!v || !a) return;
-  a.href = 'addon/CompagnonForever.zip?v=' + v; a.download = `CompagnonForever-${v}.zip`;
-  a.lastElementChild.insertAdjacentHTML('beforeend', ` <small>${v}</small>`);
+  ADDONV = (/^## Version:\s*(\d[\d.]*)/m.exec(t) || [])[1] || '';
+  const d = document.getElementById('addon-dlg'); if (d && d.open) d.innerHTML = addonHtml();
 }).catch(() => {});
 
 /* ---------- stratégies de boss (strats.json : résumés en français relevés sur Method, Warcraft Tavern, Icy Veins… et vidéos YouTube) ---------- */
@@ -5524,7 +5565,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-31-1';
+const BUILD = '2026-12-31-2';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -5569,6 +5610,7 @@ start();
 </script>
 <dialog id="patch-dlg" class="patchdlg" aria-labelledby="patch-h"></dialog>
 <dialog id="rank-dlg" class="patchdlg rankdlg" aria-labelledby="rank-h"></dialog>
+<dialog id="addon-dlg" class="patchdlg addondlg" aria-labelledby="addon-h"></dialog>
 <dialog id="strat-dlg" class="patchdlg stratdlg" aria-labelledby="strat-h"></dialog>
 </body>
 </html>
