@@ -11,6 +11,7 @@
 --   A|1|soirée|joueur|in/bench/-                                              un joueur retenu, remplaçant, ou rien (meneur)
 --   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
 --   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
+--   P|1|soirée|joueur|id.id                                                   réserves d'un joueur sans l'addon (PU), saisies par un officier
 local CF = CompagnonForever
 local D = CompagnonForeverData
 local G = {}
@@ -305,6 +306,32 @@ function G.unreserve(id, e)
   sendMine(e); G.changed()
 end
 
+-- Joueurs sans l'addon (PU) : un officier enregistre leurs réserves, à la main ou sur un « !sr [pièce] » en chuchotement ou en raid.
+-- Le PU est compté inscrit (Présent) et marqué PU ; ses réserves passent au butin comme les autres.
+function G.isPug(e, name) return e and e.pug and e.pug[full(name)] or false end
+local function sendProxy(e, name)
+  local l = e.res[name] or {}
+  post(table.concat({ "P", "1", e.id, name, #l > 0 and table.concat(l, ".") or "0" }, "|"), { "GUILD" })
+end
+function G.proxyReserve(e, name, id, remove)
+  if not e or not G.canLead() then return false, "Seuls les officiers enregistrent les réserves des PU." end
+  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  name = full(name)
+  e.pug = e.pug or {}; e.pug[name] = true
+  e.sign[name] = e.sign[name] or { s = "yes", t = now(), pug = true }
+  e.res[name] = e.res[name] or {}
+  local l = e.res[name]
+  if remove then
+    if id then for i, x in ipairs(l) do if x == id then table.remove(l, i); break end end else wipe(l) end
+  elseif id then
+    for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
+    if #l >= (e.max or 1) then table.remove(l, 1) end
+    l[#l + 1] = id
+  end
+  sendProxy(e, name); G.changed()
+  return true
+end
+
 -- bonus SR+ : soirées précédentes du même raid, consécutives, où le joueur réservait déjà la pièce sans l'obtenir
 local function received(player, id, after)
   for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(player) and x.t >= after then return true end end
@@ -594,7 +621,7 @@ end
 -------------------------------------------------------------------------------
 -- Messages reçus
 -------------------------------------------------------------------------------
-local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true }
+local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true, P = true }
 function CF.onGuildMsg(tag, msg, chan, sender)
   local f = { strsplit("|", msg) }
   local g = G.data()
@@ -631,6 +658,16 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     local e = G.event(f[3]); if not e or not f[4] or not G.canLead(sender) then return end
     fix(e).lineup[short(f[4])] = (f[5] == "in" or f[5] == "bench") and f[5] or nil
     e.editor = short(sender); G.changed()
+  elseif tag == "P" then
+    local e, who = G.event(f[3]), f[4]
+    if not e or not who or not G.canLead(sender) then return end
+    who = full(who)
+    e.pug = e.pug or {}; e.pug[who] = true
+    e.sign[who] = e.sign[who] or { s = "yes", t = now(), pug = true }
+    local l = {}
+    for x in string.gmatch(f[5] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
+    e.res[who] = l
+    G.changed()
   elseif tag == "X" then
     local e = G.event(f[3])
     if e and G.canLead(sender) then e.deleted = true; G.changed() end
@@ -665,6 +702,78 @@ end
 -------------------------------------------------------------------------------
 -- Annonces dans la discussion du raid
 -------------------------------------------------------------------------------
+-- « !sr [pièce] » en chuchotement ou dans le canal de raid : pris en charge par un seul officier,
+-- le chef du raid s'il est officier, sinon l'officier qui a créé la soirée.
+local function handlesChat(e)
+  if not e or not G.canLead() then return false end
+  if UnitIsGroupLeader and UnitIsGroupLeader("player") then return true end
+  if IsInRaid() then
+    for i = 1, GetNumGroupMembers() do local n, rank = GetRaidRosterInfo(i); if rank == 2 and n and G.canLead(n) then return false end end
+  end
+  return short(e.owner or "") == UnitName("player")
+end
+local function whisper(to, text) if SendChatMessage then SendChatMessage("[Compagnon Forever] " .. text, "WHISPER", nil, to) end end
+local function linkOf(id) local _, l = CF.GetItemInfo(id); return l or CF.itemName(id) end
+-- le joueur est-il dans mon groupe de raid ? (nom complet, royaume compris)
+function G.inRaid(name)
+  if not name or not IsInRaid() then return false end
+  local want = full(name)
+  for i = 1, GetNumGroupMembers() do
+    local n = GetRaidRosterInfo(i)
+    if n and full(n) == want then return true end
+  end
+  return false
+end
+-- soirée concernée par un « !sr » : celle du raid où l'on se trouve, ouverte de préférence, la plus proche de l'heure
+local function chatEvent()
+  local here, best, bs = G.currentRaid(), nil, nil
+  for _, e in pairs(evts()) do
+    local d = now() - (e.t or 0)
+    if not e.deleted and d > -2 * 3600 and d < 6 * 3600 then
+      local sc = math.abs(d) - (here and e.raid == here and 1e6 or 0) - (G.isOpen(e) and 1e5 or 0)
+      if not bs or sc < bs then best, bs = e, sc end
+    end
+  end
+  return best
+end
+function G.onChatSR(msg, sender)
+  local body = string.match(msg or "", "^%s*![sS][rR]%s*(.-)%s*$")
+  if not body or not sender then return end
+  -- seulement les joueurs présents dans le raid : un chuchotement de n'importe qui d'autre est ignoré, sans réponse
+  if not G.inRaid(sender) then return end
+  local e = chatEvent()
+  if not e or not handlesChat(e) then return end
+  local name = full(sender)
+  if string.lower(body):match("^annul") then
+    G.proxyReserve(e, name, nil, true)
+    whisper(sender, "réserves annulées pour " .. G.raidName(e.raid) .. ".")
+    return
+  end
+  local ids = {}
+  for id in string.gmatch(body, "item:(%d+)") do ids[#ids + 1] = tonumber(id) end
+  if #ids == 0 then
+    local mine = e.res[name] or {}
+    local t = {}; for _, id in ipairs(mine) do t[#t + 1] = linkOf(id) end
+    whisper(sender, (#t > 0 and ("vos réserves : " .. table.concat(t, ", ") .. ". ") or "aucune réserve. ") ..
+      "Pour réserver : !sr puis le lien de la pièce (Maj+clic), " .. (e.max or 1) .. " par joueur. !sr annuler pour tout retirer.")
+    return
+  end
+  if not G.isOpen(e) then whisper(sender, "la soft réserve de " .. G.raidName(e.raid) .. " est fermée."); return end
+  if e.locked and G.lineState(e, name) ~= "in" and not (e.res[name] and #e.res[name] > 0) then
+    whisper(sender, "composition verrouillée : demandez à un officier de vous retenir avant de réserver."); return
+  end
+  local R = G.RAIDS[e.raid]
+  local done = {}
+  for _, id in ipairs(ids) do
+    if R and not R.set[id] then whisper(sender, linkOf(id) .. " ne tombe pas dans " .. G.raidName(e.raid) .. ".")
+    else local ok = G.proxyReserve(e, name, id); if ok then done[#done + 1] = linkOf(id) end end
+  end
+  if #done > 0 then
+    local t = {}; for _, id in ipairs(e.res[name] or {}) do t[#t + 1] = linkOf(id) end
+    whisper(sender, "réserve enregistrée pour " .. G.raidName(e.raid) .. " : " .. table.concat(t, ", ") .. ".")
+  end
+end
+
 local function say(text)
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
@@ -697,6 +806,7 @@ function G.announceEvent(e)
   end
   if G.isOpen(e) then
     say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions et soft réserve ouvertes (" .. (e.max or 1) .. " pièce" .. ((e.max or 1) > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus .. " par soirée") or "") .. "), avec l'addon Compagnon Forever (/cf, onglet Guilde). Inscrits : " .. c.yes .. ".")
+    if IsInRaid() and G.active() == e then say("Sans l'addon : écrivez !sr suivi du lien de la pièce (Maj+clic) ici ou en chuchotement à " .. UnitName("player") .. ". !sr seul pour voir votre réserve.") end
   else
     local n = 0; for _ in pairs(e.res) do n = n + 1 end
     say(G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. " : soft réserve fermée, " .. n .. " joueur" .. (n > 1 and "s ont" or " a") .. " réservé. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
@@ -720,7 +830,8 @@ end
 -------------------------------------------------------------------------------
 function G.changed() if CF.onGuildChanged then CF.onGuildChanged() end end
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CHAT_MSG_LOOT", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST" }) do pcall(f.RegisterEvent, f, e) end
+for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CHAT_MSG_LOOT", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST",
+  "CHAT_MSG_WHISPER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   if ev == "PLAYER_LOGIN" then
     if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
@@ -728,6 +839,8 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     C_Timer.After(20, function() G.readCalendar(); G.remind() end)
   elseif ev == "GUILD_ROSTER_UPDATE" then local was = G.rosterLoaded; G.scanRoster(); if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
+  elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
+    if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2) end
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
   elseif ev == "GROUP_ROSTER_UPDATE" then G.changed()

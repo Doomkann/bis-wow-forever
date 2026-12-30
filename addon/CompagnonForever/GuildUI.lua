@@ -75,7 +75,7 @@ local function gainFor(id, slots, base, sel, th)
   end
   return best
 end
-local function openChooser()
+local function openChooser(cb, forName)
   local s = G.selected(); if not s then return end
   if not chooser then
     chooser = CreateFrame("Frame", "CompagnonForeverSRChooser", UIParent); chooser:SetSize(440, 500); chooser:SetFrameStrata("DIALOG")
@@ -97,14 +97,15 @@ local function openChooser()
       r.d = text(r, 11, C.ink); r.d:SetPoint("RIGHT", -8, 0); r.d:SetJustifyH("RIGHT")
       r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:Show() end
       r:SetScript("OnClick", function(self)
-        local ok, err = G.reserve(self.x.id)
-        if not ok then print(GOLD .. "Compagnon Forever|r : " .. err) end
+        local ok, err
+        if chooser.st.cb then ok, err = chooser.st.cb(self.x.id) else ok, err = G.reserve(self.x.id) end
+        if not ok and err then print(GOLD .. "Compagnon Forever|r : " .. err) end
         chooser:Hide()
       end)
     end)
     chooser.list.f:SetPoint("TOPLEFT", 12, -90)
   end
-  chooser.all = false
+  chooser.all = cb ~= nil; chooser.st = { cb = cb, name = forName }
   UI.fillChooser(); chooser:Show()
 end
 function UI.fillChooser()
@@ -126,7 +127,7 @@ function UI.fillChooser()
     if (a.gain or -999) ~= (b.gain or -999) then return (a.gain or -999) > (b.gain or -999) end
     return CF.itemName(a.id) < CF.itemName(b.id)
   end)
-  chooser.title:SetText(up("Réserver · " .. R.n))
+  chooser.title:SetText(up((chooser.st.name and ("Réserve de " .. short(chooser.st.name)) or "Réserver") .. " · " .. R.n))
   chooser.sub:SetText(date("%d/%m", s.t) .. " · vos pièces BiS d'abord, puis le gain pour " .. CF.specShort(spec) .. " selon les poids des stats. " .. (s.max or 1) .. " réserve" .. ((s.max or 1) > 1 and "s" or "") .. " par joueur : la plus ancienne est remplacée.")
   chooser.mine:Style(chooser.all and "dark" or "ribbon"); chooser.allB:Style(chooser.all and "ribbon" or "dark")
   chooser.list.off = 0
@@ -155,6 +156,39 @@ end
 local ST_COL = { yes = GREEN, late = GOLD, maybe = "|cff9db3ae", no = WARN }
 local function stTag(st) if not st then return WARN .. "à inscrire|r" end return (ST_COL[st] or "") .. G.STATUS[st] .. "|r" end
 local RAID_SHORT = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
+
+-- Réserve d'un PU saisie par un officier : nom (cible proposée), puis la pièce dans le sélecteur
+local pugF
+function UI.openPug()
+  local e = G.selected(); if not e or not G.canLead() then return end
+  if not pugF then
+    pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); pugF:SetSize(340, 150); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
+    pugF:EnableMouse(true); pugF:SetMovable(true); pugF:RegisterForDrag("LeftButton"); pugF:SetClampedToScreen(true)
+    pugF:SetScript("OnDragStart", pugF.StartMoving); pugF:SetScript("OnDragStop", pugF.StopMovingOrSizing)
+    fill(pugF, C.bgTop, C.bgBot); border(pugF, C.bronze); border(pugF, "#000000", 0.6, 1)
+    pugF.title = text(pugF, 13, C.gold, TITLE7); pugF.title:SetPoint("TOPLEFT", 12, -12); pugF.title:SetText(up("Réserve d'un PU"))
+    pugF.sub = text(pugF, 10, C.muted); pugF.sub:SetPoint("TOPLEFT", 12, -30); pugF.sub:SetWidth(316); pugF.sub:SetWordWrap(true)
+    pugF.sub:SetText("Joueur sans l'addon : il est compté inscrit. Il peut aussi réserver seul en écrivant !sr et le lien de la pièce.")
+    local close = CreateFrame("Button", nil, pugF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() pugF:Hide() end)
+    label(pugF, "Joueur", 12, -70)
+    local box = CreateFrame("Frame", nil, pugF); box:SetPoint("TOPLEFT", 70, -64); box:SetSize(256, 24); fill(box, "#061114"); border(box, C.bronze)
+    local eb = CreateFrame("EditBox", nil, box); eb:SetPoint("TOPLEFT", 6, -2); eb:SetPoint("BOTTOMRIGHT", -6, 2)
+    eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 12, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
+    eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    pugF.eb = eb
+    pugF.go = skinButton(pugF, 200, 26, "Choisir la pièce", function()
+      local name = strtrim(pugF.eb:GetText() or "")
+      if name == "" then print(GOLD .. "Compagnon Forever|r : indiquez le nom du joueur.") return end
+      pugF:Hide()
+      openChooser(function(id) return G.proxyReserve(G.selected(), name, id) end, name)
+    end, 11, TITLE7)
+    pugF.go:SetPoint("BOTTOMLEFT", 12, 14)
+  end
+  local t = UnitName and UnitName("target")
+  pugF.eb:SetText((t and UnitIsPlayer and UnitIsPlayer("target")) and t or "")
+  pugF.go:Style("plate"); pugF:Show(); pugF.eb:SetFocus()
+end
 
 local comp
 function UI.openComp()
@@ -279,6 +313,8 @@ local function buildSR(v)
   R.wl.f:SetPoint("TOPLEFT", 8, -64)
   -- soft réserve de la soirée
   R.sr = card(S, "Soft réserve"); R.sr:SetPoint("TOPLEFT", 210, -32); R.sr:SetPoint("TOPRIGHT", 0, -32); R.sr:SetHeight(356)
+  R.pugB = skinButton(R.sr, 100, 18, "Ajouter un PU", function() UI.openPug() end, 9); R.pugB:SetPoint("TOPRIGHT", -8, -5)
+  R.pugB.tip = "Enregistrer la réserve d'un joueur sans l'addon. Les PU peuvent aussi réserver eux-mêmes : !sr et le lien de la pièce, en chuchotement ou en raid."
   R.srSt = text(R.sr, 11, C.ink); R.srSt:SetPoint("TOPLEFT", 10, -26); R.srSt:SetWidth(296)
   R.lead = CreateFrame("Frame", nil, R.sr); R.lead:SetPoint("TOPLEFT", 0, -44); R.lead:SetSize(316, 26)
   R.m1 = skinButton(R.lead, 46, 20, "1 SR", function() G.update(G.selected(), { max = 1 }) end, 10); R.m1:SetPoint("TOPLEFT", 10, 0)
@@ -426,13 +462,14 @@ local function refreshSR(v)
   end)
   R.wl:set(signs, function(r, x)
     local st = G.lineState(e, x.name)
-    r.n:SetText((st == "in" and (CHECK .. " ") or "") .. nameCol(x.name))
+    r.n:SetText((st == "in" and (CHECK .. " ") or "") .. nameCol(x.name) .. (G.isPug(e, x.name) and (MUTED .. " PU|r") or ""))
     r.s:SetText(absent[short(x.name)] and (WARN .. "pas venu|r") or (st == "bench" and (GOLD .. "remplaçant|r") or stTag(x.s)))
   end)
   -- soft réserve
   local open = G.isOpen(e)
   R.srSt:SetText(open and (GREEN .. "Ouverte|r" .. MUTED .. (e.lock == "open" and " (rouverte à la main)" or (" jusqu'au pull, " .. hm(e.t))) .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r") or (WARN .. "Fermée|r" .. MUTED .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r"))
   local y0 = -74
+  if lead then R.pugB:Show() else R.pugB:Hide() end
   if lead then
     R.lead:Show()
     R.m1:Style((e.max or 1) == 1 and "ribbon" or "dark"); R.m2:Style(e.max == 2 and "ribbon" or "dark")
@@ -470,7 +507,7 @@ local function refreshSR(v)
   R.rl:set(items, function(r, x)
     r.box:SetItem(x.id)
     local p = {}
-    for _, w in ipairs(x.who) do p[#p + 1] = short(w.name) .. (w.bonus > 0 and (" +" .. w.bonus) or "") end
+    for _, w in ipairs(x.who) do p[#p + 1] = short(w.name) .. (G.isPug(e, w.name) and " (PU)" or "") .. (w.bonus > 0 and (" +" .. w.bonus) or "") end
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r  " .. MUTED .. table.concat(p, ", ") .. "|r")
   end)
 end
