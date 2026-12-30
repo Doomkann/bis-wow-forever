@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.20.2
+
+- Corrigé : les raids créés par un officier pouvaient rester invisibles chez certains membres, qui ne reconnaissaient pas son grade (plusieurs personnages de même prénom dans la guilde, ou liste de guilde incomplète). Chaque addon annonce maintenant son grade à la guilde.
+- Le numéro de version est affiché en haut de la fenêtre, et pour chaque membre dans l'onglet Guilde : vert à jour, orange en retard.
+
 ## 0.20.1
 
 - Corrigé : un raid créé par un officier pouvait ne jamais apparaître chez un autre joueur.

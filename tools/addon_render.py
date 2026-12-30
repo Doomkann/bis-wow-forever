@@ -159,7 +159,7 @@ def populate(L, signed=True):
       local sel = CF.selection(sp, D.sel[sp].c and "c" or "k", "H", "pre")
       for slot, id in pairs(sel) do ids[slot] = id; own[slot] = rnd(3) > 1 end
       if n ~= ME then
-        CF.roster()[n] = { spec = sp, list = "k", tier = "pre", ids = ids, own = own, t = time() - rnd(300) * 60, s2 = i % 3 == 0 and D.classes[x[2]].specs[1] ~= sp and D.classes[x[2]].specs[1] or nil, prep = { ench = rnd(4) - 1, hit = rnd(9), cap = 9, ver = VERSION } }
+        CF.roster()[n] = { spec = sp, list = "k", tier = "pre", ids = ids, own = own, t = time() - rnd(300) * 60, s2 = i % 3 == 0 and D.classes[x[2]].specs[1] ~= sp and D.classes[x[2]].specs[1] or nil, prep = { ench = rnd(4) - 1, hit = rnd(9), cap = 9, ver = i % 4 == 0 and "0.19.0" or VERSION } }
         if i < 17 then EV.sign[n] = { s = ({ "yes", "yes", "yes", "late", "maybe", "no" })[rnd(6)], spec = sp, t = i } end
         if i % 5 ~= 0 then local l, seen = {}, {}; for _ = 1, 6 + rnd(8) do local id = R[rnd(30)]; if not seen[id] then seen[id] = true; l[#l + 1] = id end end; g.smart.hyjal[n] = { ids = l, ver = 1 } end
       end

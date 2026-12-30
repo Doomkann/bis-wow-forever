@@ -565,7 +565,7 @@ local GROWS = {}
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -38, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
-  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ 1", 226 }, { "SPÉ 2", 376 }, { "BIS", 526 }, { "PRÉSENCE", 596 }, { "PIÈCES", 672 }, { "VU", 730 } }) do
+  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ 1", 206 }, { "SPÉ 2", 352 }, { "BIS", 498 }, { "PRÉSENCE", 558 }, { "PIÈCES", 628 }, { "VERSION", 684 }, { "VU", 748 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
@@ -617,15 +617,16 @@ local function refreshMembers(p, m)
     if not r then
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
-      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(208)
-      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 226, 0); r.spec:SetWidth(142)
-      r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 376, 0); r.spec2:SetWidth(142)
-      r.b1 = skinButton(r, 142, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 220, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
-      r.b2 = skinButton(r, 142, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 370, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
-      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 526, 0); r.count:SetWidth(64)
-      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 596, 0); r.att:SetWidth(68)
-      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 672, 0); r.items:SetWidth(52)
-      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 730, 0); r.seen:SetWidth(72)
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(188)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 206, 0); r.spec:SetWidth(138)
+      r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 352, 0); r.spec2:SetWidth(138)
+      r.b1 = skinButton(r, 138, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 202, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
+      r.b2 = skinButton(r, 138, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 346, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 498, 0); r.count:SetWidth(58)
+      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 558, 0); r.att:SetWidth(64)
+      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 628, 0); r.items:SetWidth(50)
+      r.ver = text(r, 11, C.ink); r.ver:SetPoint("LEFT", 684, 0); r.ver:SetWidth(60)
+      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 748, 0); r.seen:SetWidth(60)
       r:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(hex(C.tileH))
         local e = self.e; if not e then return end
@@ -653,6 +654,9 @@ local function refreshMembers(p, m)
       r.b1:Hide(); r.b2:Hide(); r.spec:SetText(CF.specShort(x.e.spec)); r.spec2:SetText(x.e.s2 and CF.specShort(x.e.s2) or "-")
     end
     r.count:SetText((n > 0 and have == n and GREEN or "") .. have .. " / " .. n .. (n > 0 and have == n and "|r" or ""))
+    -- version de l'addon : orange si elle est plus ancienne que la plus récente connue
+    local v = x.e.self and CF.VERSION or (x.e.prep and x.e.prep.ver)
+    r.ver:SetText(not v and (MUTED .. "?|r") or ((CF.newer(CF.update() or CF.VERSION, v) and "|cffff8a57" or GREEN) .. v .. "|r"))
     r.seen:SetText(x.e.self and "en ligne" or ago(x.e.t))
     local a = att[CF.short(x.who)]
     r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
@@ -834,6 +838,7 @@ local function build()
     else CF.showURL(CF.url("spec", sp), "Liste BiS : " .. CF.specShort(sp)) end
   end)
 
+  main.ver = text(main.head, 12, C.gold); main.ver:SetPoint("BOTTOMRIGHT", -42, 7); main.ver:SetWidth(90); main.ver:SetJustifyH("CENTER")
   -- nouvelle version vue dans la guilde : bouton doré à gauche du titre
   main.upd = skinButton(main.head, 124, 40, "", function() CF.showURL(CF.CURSE, "Nouvelle version sur CurseForge") end, 11, TITLE7); main.upd:SetPoint("LEFT", 192, 0)
   main.upd.tip = "Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis tapez /reload. Cliquez pour l'adresse."
@@ -871,6 +876,7 @@ end
 function CF.refresh()
   if not main or not main:IsShown() then return end
   local upd = CF.update()
+  main.ver:SetText((upd and "|cffff8a57" or GREEN) .. "v" .. CF.VERSION .. "|r")
   if upd then main.upd:SetLabel("Mise à jour\n" .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
   refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end

@@ -428,7 +428,7 @@ local function encodeNow()
   end
   -- champ 8 (ajouté en 0.7, ignoré par les versions plus anciennes) : préparation au raid
   local prep = CF.prepInfo and CF.prepInfo() or ""
-  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask), prep, char.s2 or "" }, "|")
+  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask), prep, char.s2 or "", CF.guild and CF.guild.myRank() or "" }, "|")
 end
 local function encode()
   local main = CF.mainSpec()
@@ -540,6 +540,7 @@ local function newer(a, b)
   for i = 1, 3 do local p, q = x[i] or 0, y[i] or 0; if p ~= q then return p > q end end
   return false
 end
+CF.newer = newer
 -- version plus récente que la mienne vue dans la guilde, ou nil
 function CF.update() return db and db.latest and newer(db.latest, CF.VERSION) and db.latest or nil end
 local told
@@ -571,6 +572,7 @@ local function onAddonMsg(prefix, msg, chan, sender)
   elseif tag == "H" then
     CF.store(sender, msg)
     local e = CF.roster()[sender]
+    if chan == "GUILD" and CF.guild then CF.guild.claim(sender, tonumber((select(10, strsplit("|", msg))))) end
     if chan == "GUILD" and e and e.prep then CF.seenVersion(e.prep.ver) end
   elseif CF.onGuildMsg then CF.onGuildMsg(tag, msg, chan, sender)
   end
