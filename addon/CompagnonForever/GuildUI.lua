@@ -227,8 +227,8 @@ local function buildSR(v)
   -- à droite : la soirée choisie
   local R = CreateFrame("Frame", nil, v); R:SetPoint("TOPLEFT", 320, 0); R:SetPoint("BOTTOMRIGHT", -10, 10); v.det = R
   R.head = card(R); R.head:SetPoint("TOPLEFT"); R.head:SetPoint("TOPRIGHT"); R.head:SetHeight(84)
-  R.title = text(R.head, 15, C.gold, TITLE7); R.title:SetPoint("TOPLEFT", 12, -10)
-  R.when = text(R.head, 12, C.ink); R.when:SetPoint("TOPLEFT", 12, -34)
+  R.title = text(R.head, 15, C.gold, TITLE7); R.title:SetPoint("TOPLEFT", 12, -10); R.title:SetWidth(296)
+  R.when = text(R.head, 12, C.ink); R.when:SetPoint("TOPLEFT", 12, -34); R.when:SetWidth(296)
   R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -62); R.by:SetWidth(296)
   R.say = skinButton(R.head, 90, 22, "Annoncer", function() G.announceEvent(G.selected()) end, 10); R.say:SetPoint("TOPRIGHT", -10, -10)
   R.del = skinButton(R.head, 90, 22, "Supprimer", function(self)

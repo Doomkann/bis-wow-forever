@@ -563,26 +563,27 @@ local GROWS = {}
 -- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
 local GTABS = { { "members", "Membres" }, { "sr", "Calendrier des raids" } }
 local GSUB = {
-  members = "Membres qui ont l'addon : besoins BiS, présence aux 8 dernières soirées et pièces reçues. Survolez un joueur pour voir ce qui lui manque.",
+  members = "Membres qui ont l'addon : besoins BiS, présence aux 8 dernières soirées, pièces reçues. Survolez un joueur pour voir ses pièces manquantes.",
   sr = "Chaque soirée regroupe les inscriptions, la soft réserve, la préparation du raid, le butin et la présence.",
 }
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -10, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
-  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 160 }, { "LISTE", 280 }, { "PROGRESSION BIS", 470 }, { "PRÉSENCE", 630 }, { "PIÈCES", 705 }, { "VU", 765 } }) do
+  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 150 }, { "LISTE", 262 }, { "PROGRESSION BIS", 450 }, { "PRÉSENCE", 598 }, { "PIÈCES", 672 }, { "VU", 730 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
-  sf:SetPoint("TOPLEFT", 10, -26); sf:SetPoint("BOTTOMRIGHT", -30, 12)
+  sf:SetPoint("TOPLEFT", 10, -26); sf:SetPoint("BOTTOMRIGHT", -30, 12); p.sf = sf
   local c = CreateFrame("Frame", nil, sf); c:SetSize(W - 50, 10); sf:SetScrollChild(c); p.content = c
   p.empty = text(p, 12, C.muted); p.empty:SetPoint("TOP", 0, -70); p.empty:SetJustifyH("CENTER")
   p.empty:SetText("Personne d'autre pour l'instant : les membres apparaissent quand ils se connectent avec l'addon.")
 end
 local function buildGuild(p)
   p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34)
-  p.sync = skinButton(p, 130, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -14, -12)
-  p.only = skinButton(p, 170, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end); p.only:SetPoint("RIGHT", p.sync, "LEFT", -8, 0)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetWidth(W - 40)
+  p.sync = skinButton(p, 120, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end, 11); p.sync:SetPoint("TOPRIGHT", -12, -54)
+  p.sync.tip = "Envoie vos données aux membres qui ont l'addon et demande les leurs."
+  p.only = skinButton(p, 160, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end, 11); p.only:SetPoint("RIGHT", p.sync, "LEFT", -6, 0)
   -- volets, en segment comme le sélecteur de phase du site
   p.nav, p.views = {}, {}
   for i, t in ipairs(GTABS) do
@@ -608,15 +609,15 @@ local function refreshMembers(p, m)
     if not r then
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
-      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(145)
-      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 160, 0); r.spec:SetWidth(115)
-      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 280, 0); r.list:SetWidth(185)
-      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 470, 0); r.barBg:SetSize(90, 8); r.barBg:SetColorTexture(hex("#061114"))
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(134)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 150, 0); r.spec:SetWidth(106)
+      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 262, 0); r.list:SetWidth(182)
+      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 450, 0); r.barBg:SetSize(80, 8); r.barBg:SetColorTexture(hex("#061114"))
       r.bar = r:CreateTexture(nil, "OVERLAY"); r.bar:SetPoint("LEFT", r.barBg, "LEFT"); r.bar:SetHeight(8); gradient(r.bar, C.tealL, C.teal)
-      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 566, 0)
-      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 630, 0)
-      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 705, 0)
-      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 765, 0)
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 536, 0); r.count:SetWidth(56)
+      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 598, 0); r.att:SetWidth(68)
+      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 672, 0); r.items:SetWidth(52)
+      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 730, 0); r.seen:SetWidth(72)
       r:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(hex(C.tileH))
         local e = self.e; if not e then return end
@@ -638,7 +639,7 @@ local function refreshMembers(p, m)
     r.list:SetText(CF.listName(x.e.list) .. (x.e.tier == "raid" and " · phase 1" or " · pré-raid"))
     r.bar:SetWidth(math.max(1, 120 * (n > 0 and have / n or 0)))
     r.count:SetText(have .. " / " .. n)
-    r.seen:SetText(x.e.self and "maintenant" or ago(x.e.t))
+    r.seen:SetText(x.e.self and "en ligne" or ago(x.e.t))
     local a = att[CF.short(x.who)]
     r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
     r.items:SetText(a and (((a.items == 0 and a.n >= 3) and GOLD or "") .. a.items .. ((a.items == 0 and a.n >= 3) and "|r" or "")) or (MUTED .. "0|r"))
@@ -646,6 +647,8 @@ local function refreshMembers(p, m)
   end
   for i = #list + 1, #GROWS do GROWS[i]:Hide() end
   m.content:SetHeight(math.max(10, #list * 27))
+  local bar = m.sf and (m.sf.ScrollBar or (m.sf.GetName and m.sf:GetName() and _G[m.sf:GetName() .. "ScrollBar"]))
+  if bar and bar.SetShown then bar:SetShown(#list * 27 > 480) end
   if #list <= 1 then m.empty:Show() else m.empty:Hide() end
 end
 local function refreshGuild(p)
