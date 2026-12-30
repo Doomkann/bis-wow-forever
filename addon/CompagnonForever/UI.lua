@@ -236,15 +236,17 @@ local function buildMine(p)
   p.pre = skinButton(p, 104, 26, "Pré-raid", function() CF.setTier("pre") end, 12, TITLE7); p.pre:SetPoint("TOPRIGHT", -119, -8)
   p.raid = skinButton(p, 104, 26, "Phase 1", function() CF.setTier("raid") end, 12, TITLE7); p.raid:SetPoint("TOPRIGHT", -14, -8)
   -- ligne 2 : liste (menu déroulant)
-  p.listBtn = CreateFrame("Button", nil, p); p.listBtn:SetSize(440, 28); p.listBtn:SetPoint("TOPLEFT", 14, -44)
+  p.listBtn = CreateFrame("Button", nil, p); p.listBtn:SetSize(380, 28); p.listBtn:SetPoint("TOPLEFT", 14, -44)
   fill(p.listBtn, C.plA, C.plB); p.listBtn.edge = border(p.listBtn, C.navedge)
   p.listBtn.k = text(p.listBtn, 10, C.muted); p.listBtn.k:SetPoint("LEFT", 10, 0); p.listBtn.k:SetText("LISTE")
-  p.listBtn.v = text(p.listBtn, 12, C.ink); p.listBtn.v:SetPoint("LEFT", 54, 0); p.listBtn.v:SetWidth(360)
+  p.listBtn.v = text(p.listBtn, 12, C.ink); p.listBtn.v:SetPoint("LEFT", 54, 0); p.listBtn.v:SetWidth(300)
   p.listBtn.arrow = text(p.listBtn, 12, C.bronzeL); p.listBtn.arrow:SetPoint("RIGHT", -10, 0); p.listBtn.arrow:SetText("v")
   p.listBtn:SetScript("OnEnter", function(self) self.edge:color(C.bronze) end)
   p.listBtn:SetScript("OnLeave", function(self) self.edge:color(C.navedge) end)
   p.listBtn:SetScript("OnClick", function(self) openListMenu(self) end)
   p.phaseSub = text(p, 11, C.muted); p.phaseSub:SetPoint("TOPRIGHT", -16, -53); p.phaseSub:SetJustifyH("RIGHT")
+  p.statsBtn = skinButton(p, 150, 28, "Stats de la liste", function() CF.db.statsHidden = not CF.db.statsHidden; CF.refresh() end, 11, TITLE7)
+  p.statsBtn:SetPoint("LEFT", p.listBtn, "RIGHT", 10, 0)
   -- la feuille : deux colonnes de pièces et une colonne centrale
   local doll = CreateFrame("Frame", nil, p); doll:SetPoint("TOPLEFT", 10, -80); doll:SetPoint("BOTTOMRIGHT", -10, 10)
   fill(doll, "#0f282f", "#09191e"); border(doll, C.bronze, 0.8)
@@ -278,6 +280,7 @@ local function refreshMine(p)
   local spec, tier, list = CF.spec(), CF.tier(), CF.list()
   for _, b in ipairs(p.specBtns) do b:Style(b.spec == spec and "ribbon" or "dark"); b:SetLabel((b.spec == spec and CHECK .. " " or "") .. D.specs[b.spec].n) end
   p.pre:Style(tier == "pre" and "ribbon" or "dark"); p.raid:Style(tier == "raid" and "ribbon" or "dark")
+  p.statsBtn:Style(CF.db.statsHidden and "dark" or "ribbon")
   p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Barrow Deeps, Onyxia" or "Donjons, artisanat, quêtes, réputations")
   p.listBtn.v:SetText(CF.listName(list) .. MUTED .. "  ·  " .. (D.lists[list] and D.lists[list].s or "") .. "|r")
   local sel = CF.mySelection()
@@ -492,6 +495,104 @@ local function buildStrat(p)
   end
 end
 
+-------------------------------------------------------------------------------
+-- Panneau « Stats de la liste », accolé à droite de la fenêtre : total des pièces et caps
+-------------------------------------------------------------------------------
+local stats
+local function fmt(v) local t = string.format("%.1f", v or 0):gsub("%.0$", ""); return (t:gsub("%.", ",")) end
+local function listStats()
+  local t = setmetatable({}, { __index = function() return 0 end })
+  for _, id in pairs(CF.mySelection()) do
+    local it = D.items[id]; local st = it and it[6]
+    if st then for k, v in pairs(st) do t[k] = t[k] + v end end
+  end
+  return t
+end
+local function buildStats()
+  stats = CreateFrame("Frame", "CompagnonForeverStats", main)
+  stats:SetSize(250, 440); stats:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, -86)
+  fill(stats, C.bgTop, C.bgBot); border(stats, C.bronze); border(stats, "#000000", 0.6, 1)
+  stats.title = text(stats, 13, C.gold, TITLE7); stats.title:SetPoint("TOPLEFT", 12, -12); stats.title:SetText("STATS DE LA LISTE")
+  stats.sub = text(stats, 10, C.muted); stats.sub:SetPoint("TOPLEFT", 12, -30)
+  local close = CreateFrame("Button", nil, stats); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+  close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
+  close:SetScript("OnClick", function() CF.db.statsHidden = true; stats:Hide(); if CF.refresh then CF.refresh() end end)
+  -- caps
+  stats.capCard = card(stats, "Caps"); stats.capCard:SetPoint("TOPLEFT", 8, -48); stats.capCard:SetPoint("TOPRIGHT", -8, -48); stats.capCard:SetHeight(118)
+  stats.caps = {}
+  for i = 1, 2 do
+    local l = text(stats.capCard, 12, C.ink); l:SetPoint("TOPLEFT", 10, -26 - (i - 1) * 46); l:SetWidth(214)
+    local d = text(stats.capCard, 10, C.muted); d:SetPoint("TOPLEFT", 10, -42 - (i - 1) * 46); d:SetWidth(214); d:SetWordWrap(true)
+    stats.caps[i] = { l, d }
+  end
+  -- lignes de stats
+  stats.lines = {}
+  for i = 1, 10 do
+    local r = CreateFrame("Frame", nil, stats); r:SetSize(230, 20); r:SetPoint("TOPLEFT", 10, -176 - (i - 1) * 22)
+    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
+    r.k = text(r, 11, C.muted); r.k:SetPoint("LEFT", 6, 0)
+    r.v = text(r, 12, C.ink); r.v:SetPoint("RIGHT", -6, 0); r.v:SetJustifyH("RIGHT")
+    stats.lines[i] = r
+  end
+  stats.note = text(stats, 10, C.muted); stats.note:SetPoint("BOTTOMLEFT", 12, 10); stats.note:SetWidth(226); stats.note:SetWordWrap(true)
+  stats.note:SetText("Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. Le toucher des talents suppose le build conseillé.")
+end
+local function capLine(slot, label, have, items, tal, cap, unit, extra)
+  local l, d = slot[1], slot[2]
+  local ok = have >= cap
+  l:SetText(label .. " : " .. (ok and GREEN or "|cffff8a57") .. fmt(have) .. unit .. "|r" .. MUTED .. " / " .. fmt(cap) .. unit .. "|r  " .. (ok and CHECK or ""))
+  d:SetText((ok and (GREEN .. "Cap atteint|r") or ("|cffff8a57Il manque " .. fmt(cap - have) .. unit .. "|r")) .. MUTED .. " · objets " .. fmt(items) .. unit .. (tal > 0 and (" + talents " .. fmt(tal) .. unit) or "") .. (extra or "") .. "|r")
+end
+local function refreshStats()
+  if not stats then buildStats() end
+  if CF.db.statsHidden or not main:IsShown() or main.page ~= 1 then stats:Hide(); return end
+  stats:Show()
+  local sp = D.specs[CF.spec()]; if not sp then return end
+  local t, role = listStats(), sp.role
+  stats.sub:SetText(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. (CF.tier() == "raid" and " · phase 1" or " · pré-raid"))
+  -- caps
+  local caps = 0
+  if role ~= "healer" then
+    caps = caps + 1
+    local hit = t.hit + t.shit
+    capLine(stats.caps[caps], role == "caster" and "Toucher des sorts" or "Toucher", hit + sp.thit, hit, sp.thit, sp.cap, " %",
+      role == "caster" and " · cap des sorts contre un boss de raid" or " · cap contre un boss de raid")
+  end
+  if role == "tank" then
+    caps = caps + 1
+    local def = 300 + t.def + (sp.tdef or 0)
+    capLine(stats.caps[caps], "Défense", def, 300 + t.def, sp.tdef or 0, 440, "", " · plus de coup critique d'un boss à 440")
+  end
+  if caps == 0 then
+    stats.caps[1][1]:SetText(GREEN .. "Pas de cap de toucher|r " .. CHECK); stats.caps[1][2]:SetText(MUTED .. "Un soin ne rate jamais : le toucher ne sert pas à un soigneur.|r"); caps = 1
+  end
+  for i = 1, 2 do local on = i <= caps; if on then stats.caps[i][1]:Show(); stats.caps[i][2]:Show() else stats.caps[i][1]:Hide(); stats.caps[i][2]:Hide() end end
+  local capH = caps == 1 and 76 or 118
+  stats.capCard:SetHeight(capH)
+  -- lignes selon le rôle
+  local L
+  if role == "caster" then
+    L = { { "Puissance des sorts", fmt(t.sp + t.sd + t.dmag) }, { "Dégâts de Feu / Nature / Arcanes", fmt(t.dfir) .. " / " .. fmt(t.dnat) .. " / " .. fmt(t.darc) },
+      { "Critique des sorts", fmt(t.crit + t.scrit) .. " %" }, { "Intelligence", fmt(t.int) }, { "Esprit", fmt(t.spi) }, { "Mana toutes les 5 s", fmt(t.mp5) },
+      { "Endurance", fmt(t.sta) }, { "Pénétration des sorts", fmt(t.spen) }, { "Hâte", fmt(t.haste) .. " %" } }
+  elseif role == "healer" then
+    L = { { "Soins", fmt(t.sp + t.heal) }, { "Intelligence", fmt(t.int) }, { "Esprit", fmt(t.spi) }, { "Mana toutes les 5 s", fmt(t.mp5) },
+      { "Critique des sorts", fmt(t.crit + t.scrit) .. " %" }, { "Endurance", fmt(t.sta) }, { "Hâte", fmt(t.haste) .. " %" }, { "Armure", fmt(t.arm) } }
+  elseif role == "tank" then
+    L = { { "Endurance", fmt(t.sta) }, { "Armure", fmt(t.arm) }, { "Défense (objets)", "+" .. fmt(t.def) }, { "Esquive", fmt(t.dodge) .. " %" }, { "Parade", fmt(t.parry) .. " %" },
+      { "Blocage", fmt(t.blkp) .. " %  ·  valeur " .. fmt(t.blk) }, { "Force", fmt(t.str) }, { "Agilité", fmt(t.agi) }, { "Expertise", fmt(t.exp) .. " %" }, { "Puissance des sorts", fmt(t.sp + t.sd) } }
+  else
+    L = { { "Force", fmt(t.str) }, { "Agilité", fmt(t.agi) }, { role == "ranged" and "Puissance d'attaque (distance)" or "Puissance d'attaque", fmt(t.ap + (role == "ranged" and t.rap or 0)) },
+      { "Critique", fmt(t.crit + t.mcrit) .. " %" }, { "Expertise", fmt(t.exp) .. " %" }, { "Hâte", fmt(t.haste) .. " %" }, { "Endurance", fmt(t.sta) },
+      { "Intelligence", fmt(t.int) }, { "Puissance des sorts", fmt(t.sp + t.sd) } }
+  end
+  local y = -48 - capH - 10
+  for i, r in ipairs(stats.lines) do
+    local x = L[i]
+    if x then r.k:SetText(x[1]); r.v:SetText(x[2]); r:SetPoint("TOPLEFT", 10, y - (i - 1) * 22); r:Show() else r:Hide() end
+  end
+end
+
 local function selectTab(i)
   for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark") end
   if menu then menu:Hide() end
@@ -525,13 +626,14 @@ local function build()
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
-  main:SetScript("OnHide", function() if menu then menu:Hide() end end)
+  main:SetScript("OnHide", function() if menu then menu:Hide() end; if stats then stats:Hide() end end)
   selectTab(1)
 end
 
 CF._selectTab = function(i) selectTab(i) end
 function CF.refresh()
   if not main or not main:IsShown() then return end
+  refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) end
 end
 function CF.onRoster() if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end end

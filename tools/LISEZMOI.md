@@ -121,6 +121,7 @@
 - Bouton autour de la minicarte (clic gauche : fenêtre, clic droit : butin, glisser pour déplacer ; `/cf minicarte` pour le masquer).
 - Onglet « Talents » : builds de raid de builds.json (wowtbc.gg) comparés aux talents du joueur (GetTalentInfo), points manquants en orange, points hors build en gris.
 - Compatibilité : les fonctions d'objet passent par C_Item quand GetItemIcon / GetItemInfo n'existent pas (client Forever : GetItemIcon absent, cause des pièces invisibles en 0.3).
+- Panneau « Stats de la liste » (à droite de la fenêtre, bouton pour l'afficher ou le masquer) : total des stats des pièces de la liste et caps (toucher : objets + toucher des talents de W_DEF contre le cap de la spé ; défense des tanks contre 440). Les rôles, caps et toucher des talents viennent de ROLE et W_DEF du site (enh 2 %, elem 5 % ajoutés à la main).
 - Fenêtre : onglets « Ma liste BiS » (spé, Pré-raid / Phase 1, liste, pièces cochées si portées, dans les sacs ou vues à la banque ; clic droit pour cocher à la main), « Guilde » (besoins partagés) et « Stratégies » (liens vers le site).
 - Synchro : préfixe `CmpFvr1`, canaux GUILD et RAID/PARTY. Message `H|1|spé|liste|palier|ids séparés par des points|masque hexadécimal des pièces obtenues` ; `Q|1` demande aux autres de renvoyer le leur.
 - Butin : infobulles (« BiS dans la guilde : … ») et fenêtre « Butin : à qui c'est BiS » à l'ouverture du butin ou d'un jet.

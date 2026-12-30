@@ -23,7 +23,7 @@ function literal(name) {
 }
 const SPECS = literal('SPECS'), HASH = literal('HASH'), CLASSES = literal('CLASSES'), CFG = literal('CFG'), LISTS = literal('LISTS');
 const TIER_SRC = literal('TIER_SRC'), TIER_LISTS = literal('TIER_LISTS'), SLOTS = literal('SLOTS'), GROUPS = literal('GROUPS');
-const ENCH = literal('ENCH'), ENCH_INFO = literal('ENCH_INFO'), CRAFT = new Set(['lw', 'tailor', 'bs', 'ench', 'craft']);
+const ENCH = literal('ENCH'), ENCH_INFO = literal('ENCH_INFO'), ROLE = literal('ROLE'), W_DEF = literal('W_DEF'), CRAFT = new Set(['lw', 'tailor', 'bs', 'ench', 'craft']);
 const BUILD = /const BUILD = '([^']+)'/.exec(html)[1];
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const items = read('items.json'), catalog = read('catalog.json'), cdata = read('classes.json'), strats = read('strats.json');
@@ -119,11 +119,26 @@ for (const [spec, arr] of Object.entries(builds.builds || {})) {
     t: Object.entries(b.tal).map(([id, rk]) => { const t = byId[id]; return t ? [t.t + 1, t.r + 1, t.c + 1, rk, t.m, t.n] : null; })
       .filter(Boolean).sort((a, b2) => a[0] - b2[0] || a[1] - b2[1] || a[2] - b2[2]) }));
 }
+// stats d'un objet (champ st d'items.json), sans les dégâts d'arme
+function statsOf(st) {
+  const o = {};
+  for (const tok of String(st || '').split(' ')) { const m = /^([a-z]+)(-?[\d.]+)$/.exec(tok); if (m && !['dmg', 'spd', 'dps'].includes(m[1])) o[{ mpf: 'mp5', hpf: 'hp5' }[m[1]] || m[1]] = +m[2]; }
+  return o;
+}
+// rôle, plafond de toucher et toucher des talents de chaque spé (ROLE et W_DEF du site)
+const DEF_TAL = { ppal: 20, prot: 20 };  // Anticipation : +20 en défense
+for (const spec of Object.keys(specOut)) {
+  const w = W_DEF[spec] || {}, role = ROLE[spec] || 'melee';
+  specOut[spec].role = role;
+  specOut[spec].cap = w.cap || (role === 'caster' ? 17 : 8);
+  specOut[spec].thit = w.thit != null ? w.thit : ({ enh: 2, elem: 5 }[spec] || 0);
+  if (role === 'tank') specOut[spec].tdef = DEF_TAL[spec] || 0;
+}
 // infos des objets : nom FR, nom EN, qualité, source (première liste qui la cite)
 const itemOut = {};
 for (const { r, fac } of Object.values(used)) {
   const it = ITEMS[r.i] || {}, id = fac === 'A' && r.ia ? r.ia : r.i, it2 = ITEMS[id] || it;
-  if (!itemOut[id]) itemOut[id] = [it2.f || it.f || it2.n || it.n || '', it2.n || it.n || '', it2.q || it.q || 1, srcText(r, fac), (it2.s || it.s) === 'Two-Hand' ? 1 : 0];
+  if (!itemOut[id]) itemOut[id] = [it2.f || it.f || it2.n || it.n || '', it2.n || it.n || '', it2.q || it.q || 1, srcText(r, fac), (it2.s || it.s) === 'Two-Hand' ? 1 : 0, statsOf(it2.st || it.st)];
 }
 
 // --- écriture Lua ---
