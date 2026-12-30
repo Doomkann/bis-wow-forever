@@ -46,17 +46,22 @@ end
 function CF.spec() return char and char.spec end
 function CF.list() return char and char.list or "k" end
 function CF.tier() return char and char.tier or "pre" end
+-- liste « pour mon personnage » : atteindre le cap de toucher avant tout (réglage par personnage, activé par défaut)
+function CF.capFirst() return not (char and char.capFree) end
+function CF.setCapFirst(on) char.capFree = (not on) or nil; CF.changed() end
 
 -- Listes possibles pour une spé et un palier (pré-raid ou phase 1).
 function CF.listsFor(spec, tier)
   local out, s = {}, D.specs[spec]; if not s then return out end
-  local order = tier == "raid" and { "K", "y", "p", "l" } or { "k", "w", "x", "t", "b", "r", "f", "l" }
+  local order = tier == "raid" and { "m", "C", "K", "y", "p", "l" } or { "m", "c", "k", "w", "x", "t", "b", "r", "f", "l" }
   for _, p in ipairs(order) do if tContains(s.lists, p) and D.lists[p] then out[#out + 1] = p end end
   return out
 end
 
 -- Sélection d'une liste : { emplacement = id d'objet }.
-function CF.selection(spec, list, fac)
+-- « m » : calculée en jeu à partir des pièces portées (Opt.lua).
+function CF.selection(spec, list, fac, tier)
+  if list == "m" and CF.opt and D.opt[spec] then return (CF.opt.forMe(spec, tier or CF.tier(), fac or CF.faction())) end
   local s = D.sel[spec] and D.sel[spec][list]; if not s then return {} end
   return s.B or s[fac or CF.faction()] or s.H or {}
 end
@@ -178,7 +183,34 @@ end
 -------------------------------------------------------------------------------
 -- Ma liste
 -------------------------------------------------------------------------------
-function CF.mySelection() return CF.selection(CF.spec(), CF.list(), CF.faction()) end
+-- Choix faits à la main sur une liste (comme sur le site) : { emplacement = id }, par spé, palier et liste.
+local function pickKey() return (CF.spec() or "") .. "|" .. CF.tier() .. "|" .. CF.list() end
+function CF.picks(create)
+  if not char then return {} end
+  char.picks = char.picks or {}
+  local k = pickKey()
+  if create and not char.picks[k] then char.picks[k] = {} end
+  return char.picks[k] or {}
+end
+function CF.listSelection() return CF.selection(CF.spec(), CF.list(), CF.faction(), CF.tier()) end
+function CF.mySelection()
+  local base, p = CF.listSelection(), CF.picks()
+  if not next(p) then return base end
+  local out = {}
+  for k, v in pairs(base) do out[k] = v end
+  for k, v in pairs(p) do out[k] = v end
+  if out.weapon and CF.isTwoHand(out.weapon) and not p.offhand then out.offhand = nil end
+  if p.weapon and not CF.isTwoHand(p.weapon) and not out.offhand then out.offhand = base.offhand end
+  return out
+end
+function CF.pick(slot, id)
+  local p = CF.picks(true)
+  local base = CF.listSelection()
+  p[slot] = (id ~= base[slot]) and id or nil
+  if not next(p) then char.picks[pickKey()] = nil end
+  CF.changed()
+end
+function CF.clearPicks() if char and char.picks then char.picks[pickKey()] = nil end; CF.changed() end
 function CF.myProgress()
   local sel, n, have = CF.mySelection(), 0, 0
   for _, slot in ipairs(CF.SLOT_ORDER) do local id = sel[slot]; if id then n = n + 1; if CF.ownState(id) then have = have + 1 end end end
@@ -381,6 +413,8 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     local k = playerKey(); db.chars[k] = db.chars[k] or {}; char = db.chars[k]; CF.char = char
     if not char.spec or not D.specs[char.spec] or D.specs[char.spec].c ~= CF.classToken() then char.spec = CF.guessSpec() end
     char.tier = char.tier or "pre"
+    -- version 0.6 : la liste calculée pour le personnage (poids des stats, cap de toucher, pièces portées) devient la liste par défaut
+    if (char.v or 0) < 6 then char.v = 6; char.list = "m" end
     if not tContains(CF.listsFor(char.spec, char.tier), char.list or "") then char.list = CF.listsFor(char.spec, char.tier)[1] or "k" end
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(CF.PREFIX) elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(CF.PREFIX) end
     hookTooltips()

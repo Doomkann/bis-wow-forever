@@ -134,12 +134,40 @@ for (const spec of Object.keys(specOut)) {
   specOut[spec].thit = w.thit != null ? w.thit : ({ enh: 2, elem: 5 }[spec] || 0);
   if (role === 'tank') specOut[spec].tdef = DEF_TAL[spec] || 0;
 }
-// infos des objets : nom FR, nom EN, qualité, source (première liste qui la cite)
-const itemOut = {};
-for (const { r, fac } of Object.values(used)) {
-  const it = ITEMS[r.i] || {}, id = fac === 'A' && r.ia ? r.ia : r.i, it2 = ITEMS[id] || it;
-  if (!itemOut[id]) itemOut[id] = [it2.f || it.f || it2.n || it.n || '', it2.n || it.n || '', it2.q || it.q || 1, srcText(r, fac), (it2.s || it.s) === 'Two-Hand' ? 1 : 0, statsOf(it2.st || it.st)];
+// Calcul selon les poids (relevé sur le site par tools/addon_opt.js) : listes c et C, et de quoi refaire le calcul en jeu
+// à partir des pièces que porte le joueur (liste « m »).
+const OPT = fs.existsSync(path.join(__dirname, 'addon_opt.json')) ? read('tools/addon_opt.json') : null;
+if (!OPT) console.warn('tools/addon_opt.json absent : lancez d\'abord node tools/addon_opt.js');
+const optOut = {}, poolStr = [], poolIx = {};
+const poolRef = l => { const k = l.slice().sort((a, b) => Math.abs(a) - Math.abs(b)).join(' '); if (poolIx[k] == null) { poolIx[k] = poolStr.length + 1; poolStr.push(k); } return poolIx[k]; };
+const optIds = new Set();
+if (OPT) for (const [spec, o] of Object.entries(OPT.specs)) {
+  if (!specOut[spec]) continue;
+  for (const p of ['c', 'C']) { sel[spec][p] = o[p]; if (!specOut[spec].lists.includes(p)) specOut[spec].lists.push(p); }
+  const pool = {};
+  for (const [f, P] of Object.entries(o.pool)) { pool[f] = {}; for (const [slot, l] of Object.entries(P)) { pool[f][slot] = poolRef(l); for (const i of l) optIds.add(Math.abs(i)); } }
+  const raid = {}; for (const i of o.raid) raid[i] = 1;
+  optOut[spec] = { w: o.w, th: o.th, slots: o.slots.map(([a, b]) => b ? [a, b] : [a]), fx: o.fx, raid, pool,
+    sets: o.sets.map(st => ({ n: st.n, ids: st.ids, b: st.b })) };
+  specOut[spec].lists.push('m');
 }
+// recette du catalogue (pour la source) de chaque objet
+const recOf = {};
+for (const r of catalog) { if (!recOf[r.i]) recOf[r.i] = { r, fac: 'H' }; if (r.ia && !recOf[r.ia]) recOf[r.ia] = { r, fac: 'A' }; }
+for (const { r, fac } of Object.values(used)) { const id = fac === 'A' && r.ia ? r.ia : r.i; recOf[id] = { r, fac }; }
+// infos des objets : nom FR, nom EN, qualité, source, deux mains, stats (avec les stats d'appoint « ua » comme le site),
+// DPS de l'arme, type (1 arme à distance, 2 arme de jet ou relique)
+const itemOut = {};
+for (const it of items) {
+  const x = recOf[it.i], src = x ? srcText(x.r, x.fac) : (it.d ? it.d[1] : '');
+  const st = statsOf(it.st);
+  for (const tok of String(it.ua || '').split(' ')) { const m = /^([a-z]+)([\d.]+)$/.exec(tok); if (m) st[m[1]] = (st[m[1]] || 0) + parseFloat(m[2]); }
+  const dps = (/(?:^| )dps([\d.]+)/.exec(it.st || '') || [])[1];
+  itemOut[it.i] = [it.f || it.n || '', it.n || '', it.q || 1, src, it.s === 'Two-Hand' ? 1 : 0, st, dps ? +dps : 0, it.s === 'Ranged' ? 1 : /^(Thrown|Relic)$/.test(it.s) ? 2 : 0];
+}
+// talents qui donnent du toucher : [arbre, rangée, colonne, toucher par rang] (positions du jeu, à partir de 1)
+const hitTal = { SHAMAN: [[3, 1, 3, [1, 2, 3, 4, 5]]] };
+for (const [c, v] of Object.entries(tal2)) for (const t of v.talents) if (t.hit) (hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] = hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] || []).push([t.t + 1, t.r + 1, t.c + 1, t.hit]);
 
 // --- écriture Lua ---
 const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
@@ -157,11 +185,12 @@ const TREES = { SHAMAN: ['elem', 'enh', 'resto'], WARRIOR: ['arms', 'fury', 'pro
   PALADIN: ['hpal', 'ppal', 'ret'], PRIEST: ['disc', 'hpri', 'spri'], WARLOCK: ['aff', 'demo', 'destro'], MAGE: ['arc', 'fire', 'frost'] };
 const classes = {}; for (const [c, x] of Object.entries(CLASSES)) classes[CLASS_TOKEN[c]] = { n: x.n, specs: x.specs, trees: treesOut[c] || (TAL[c] && TAL[c].trees) || [] };
 for (const s of Object.values(specOut)) s.c = CLASS_TOKEN[s.c];
-const listsOut = {}; for (const [k, v] of Object.entries(LISTS)) if (!['c', 'C'].includes(k)) listsOut[k] = { n: v.name, s: v.sub, raid: TIER_LISTS.raid.includes(k) && !TIER_LISTS.pre.includes(k) };
+const listsOut = {}; for (const [k, v] of Object.entries(LISTS)) if (OPT || !['c', 'C'].includes(k)) listsOut[k] = { n: k === 'c' || k === 'C' ? 'Calcul selon les poids' : v.name, s: v.sub, raid: TIER_LISTS.raid.includes(k) && !TIER_LISTS.pre.includes(k) };
+if (OPT) listsOut.m = { n: 'Pour mon personnage', s: 'selon vos pièces portées, vos talents et le cap de toucher' };
 const slotsOut = SLOTS.map(s => [s.id, s.label]);
 const stratOut = strats.raids.map(R => ({ id: R.id, n: R.n, b: R.b.map(B => [B.id, B.n]) }));
 const out = `-- Fichier généré par tools/addon_data.js à partir du site Compagnon Forever (build ${BUILD}). Ne pas modifier à la main.
-CompagnonForeverData = ${lua({ version: BUILD, builds: builds.read || '', site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut })}
+CompagnonForeverData = ${lua({ version: BUILD, builds: builds.read || '', site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut, opt: optOut, pools: poolStr, hitTal })}
 `;
 const dir = path.join(ROOT, 'addon', 'CompagnonForever');
 fs.mkdirSync(dir, { recursive: true });

@@ -22,6 +22,8 @@ local TITLE7 = MEDIA .. "Cinzel-700.ttf"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
 local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
+local function fmt(v) local t = string.format("%.1f", v or 0):gsub("%.0$", ""); return (t:gsub("%.", ",")) end
+local function pct(v) return (v >= 0.05 and "+" or (v <= -0.05 and "-" or "")) .. fmt(math.abs(v)) .. " %" end
 local function solid(tex, h, a) local r, g, b = hex(h); tex:SetColorTexture(r, g, b, a or 1) end
 -- dégradé vertical : haut -> bas
 local function gradient(tex, top, bot, a)
@@ -183,14 +185,16 @@ local function slotCard(parent, right)
     self.hl:SetAlpha(0.9)
     if self.itemId then
       GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.itemId)
-      GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
+      GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
+    elseif self.slotReal then
+      GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:AddLine(MUTED .. "Clic : choisir une pièce|r"); GameTooltip:Show()
     end
   end)
   s:SetScript("OnLeave", function(self) self.hl:SetAlpha(0); GameTooltip_Hide() end)
   s:SetScript("OnClick", function(self, btn)
-    if not self.itemId then return end
-    if btn == "RightButton" then CF.toggleManual(self.itemId)
-    elseif IsModifiedClick("CHATLINK") then local _, link = CF.GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
+    if btn == "RightButton" then if self.itemId then CF.toggleManual(self.itemId) end
+    elseif IsModifiedClick("CHATLINK") then if self.itemId then local _, link = CF.GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
+    elseif CF.openPicker then CF.openPicker(self, right) end
   end)
   return s
 end
@@ -221,6 +225,113 @@ local function openListMenu(anchor)
   end
   for i = #ls + 1, #menu.items do menu.items[i]:Hide() end
   menu:SetHeight(8 + #ls * 35); menu:ClearAllPoints(); menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2); menu:Show()
+end
+
+-- Choix d'une autre pièce pour un emplacement, comme sur le site : toutes les pièces proposées à la spé,
+-- classées selon les poids des stats et le cap de toucher, avec ce que chacune change par rapport à la liste affichée.
+local picker
+local PROWS = 10
+local function pickerFill()
+  local P = picker
+  for i, r in ipairs(P.rows) do
+    local x = P.items[i + P.off]
+    if x then
+      r.id, r.reset = x.id, x.reset == true
+      if x.reset then
+        r.icon:SetTexture("Interface\\Buttons\\UI-RefreshButton"); r.name:SetText(GOLD .. "Revenir au choix de la liste|r")
+        r.src:SetText(MUTED .. (x.id and CF.itemName(x.id) or "") .. "|r"); r.d:SetText("")
+      else
+        r.icon:SetTexture(CF.itemIcon(x.id))
+        local q = CF.itemQuality(x.id)
+        local own = CF.ownState(x.id)
+        r.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(x.id) .. "|r" .. (own and (" " .. CHECK) or ""))
+        r.src:SetText(MUTED .. (x.worn and "Portée · " or "") .. CF.itemSource(x.id) .. "|r")
+        if x.cur then r.d:SetText(GOLD .. "choisie|r")
+        else r.d:SetText((x.d >= 0.05 and GREEN or (x.d <= -0.05 and "|cffff8a57" or MUTED)) .. pct(x.d) .. "|r") end
+      end
+      r.hl:SetAlpha(x.cur and 0.6 or 0); r.cur = x.cur == true
+      r:Show()
+    else r:Hide() end
+  end
+  local n = #P.items
+  P.more:SetText(n > PROWS and (MUTED .. (P.off + 1) .. "-" .. math.min(n, P.off + PROWS) .. " sur " .. n .. " · molette pour faire défiler|r") or "")
+end
+function CF.openPicker(card, right)
+  local slot = card.slotReal; if not slot then return end
+  if menu then menu:Hide() end
+  if not picker then
+    picker = CreateFrame("Frame", "CompagnonForeverPicker", main); picker:SetFrameStrata("FULLSCREEN_DIALOG"); picker:SetWidth(380)
+    picker:SetClampedToScreen(true); picker:EnableMouse(true); picker:EnableMouseWheel(true)
+    fill(picker, "#0f2a31", "#08171c"); border(picker, C.bronze)
+    picker.title = text(picker, 12, C.gold, TITLE7); picker.title:SetPoint("TOPLEFT", 10, -9)
+    picker.sub = text(picker, 10, C.muted); picker.sub:SetPoint("TOPLEFT", 10, -26); picker.sub:SetWidth(330); picker.sub:SetJustifyH("LEFT")
+    local close = CreateFrame("Button", nil, picker); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
+    close:SetScript("OnClick", function() picker:Hide() end)
+    picker.rows = {}
+    for i = 1, PROWS do
+      local r = CreateFrame("Button", nil, picker); r:SetSize(368, 32); r:SetPoint("TOPLEFT", 6, -44 - (i - 1) * 33)
+      r.hl = r:CreateTexture(nil, "BACKGROUND"); r.hl:SetAllPoints(); r.hl:SetColorTexture(hex(C.tileH)); r.hl:SetAlpha(0)
+      r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(26, 26); r.icon:SetPoint("LEFT", 4, 0); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+      r.name = text(r, 12, C.ink); r.name:SetPoint("TOPLEFT", 36, -3); r.name:SetWidth(250); r.name:SetWordWrap(false)
+      r.src = text(r, 10, C.muted); r.src:SetPoint("TOPLEFT", 36, -18); r.src:SetWidth(250); r.src:SetWordWrap(false)
+      r.d = text(r, 12, C.ink); r.d:SetPoint("RIGHT", -8, 0); r.d:SetJustifyH("RIGHT")
+      r:SetScript("OnEnter", function(self)
+        self.hl:SetAlpha(1)
+        if self.id and self.reset ~= true then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.id); GameTooltip:Show() end
+      end)
+      r:SetScript("OnLeave", function(self) self.hl:SetAlpha(self.cur == true and 0.6 or 0); GameTooltip_Hide() end)
+      r:SetScript("OnClick", function(self)
+        picker:Hide()
+        if self.reset == true then CF.pick(picker.slot, CF.listSelection()[picker.slot])
+        elseif self.id then CF.pick(picker.slot, self.id) end
+      end)
+      picker.rows[i] = r
+    end
+    picker.more = text(picker, 10, C.muted); picker.more:SetPoint("BOTTOMLEFT", 10, 8)
+    picker:SetScript("OnMouseWheel", function(self, delta)
+      self.off = math.max(0, math.min(#self.items - PROWS, self.off - delta * 3)); pickerFill()
+    end)
+  end
+  if picker:IsShown() and picker.slot == slot then picker:Hide(); return end
+  local spec, tier, fac = CF.spec(), CF.tier(), CF.faction()
+  local O, o = CF.opt, D.opt[spec]
+  local sel = {}; for k, v in pairs(CF.mySelection()) do sel[k] = v end
+  local items, seen = {}, {}
+  local pairSlot
+  for _, s in ipairs(o and o.slots or {}) do if s[1] == slot then pairSlot = s[2] end end
+  local worn = O.worn(spec)
+  local cand = O.options(spec, slot, tier, fac)
+  if worn[slot] then table.insert(cand, 1, worn[slot]) end
+  if sel[slot] then table.insert(cand, 1, sel[slot]) end
+  local th = O.talentHit(spec)
+  local cur = O.score(spec, sel, th)
+  local ref = math.abs(cur) > 1 and math.abs(cur) or 1
+  local curId, offOpts = sel[slot], O.options(spec, "offhand", tier, fac)
+  for _, id in ipairs(cand) do
+    if not seen[id] and (not pairSlot or id ~= sel[pairSlot] or id == curId) then
+      seen[id] = true
+      local keep, keepOff = sel[slot], sel.offhand
+      sel[slot] = id
+      local v
+      if slot == "weapon" and o.pool and #offOpts > 0 and not O.isTwo(id) and (not keepOff or O.isTwo(keep)) then
+        v = -math.huge
+        for _, oh in ipairs(offOpts) do sel.offhand = oh; v = math.max(v, (O.score(spec, sel, th))) end
+      else v = O.score(spec, sel, th) end
+      sel[slot] = keep; sel.offhand = keepOff
+      items[#items + 1] = { id = id, d = (v - cur) / ref * 100, cur = id == curId, worn = id == worn[slot] }
+    end
+  end
+  table.sort(items, function(a, b) if a.cur ~= b.cur then return a.cur end return a.d > b.d end)
+  if CF.picks()[slot] then table.insert(items, 1, { reset = true, id = CF.listSelection()[slot] }) end
+  picker.items, picker.off, picker.slot = items, 0, slot
+  picker.title:SetText(up("Choisir : " .. (LABEL[slot] or slot)))
+  picker.sub:SetText("Classées selon les poids des stats de " .. CF.specShort(spec) .. " et le cap de toucher. L'écart compare chaque pièce à celle de la liste.")
+  local n = math.min(PROWS, #items)
+  picker:SetHeight(44 + n * 33 + 24)
+  picker:ClearAllPoints()
+  if right then picker:SetPoint("TOPRIGHT", card, "TOPLEFT", -4, 0) else picker:SetPoint("TOPLEFT", card, "TOPRIGHT", 4, 0) end
+  pickerFill(); picker:Show()
 end
 
 local function buildMine(p)
@@ -266,9 +377,9 @@ local function buildMine(p)
     local fs = text(todo, 11, C.ink); fs:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 19); fs:SetWidth(176)
     p.todo[i] = fs
   end
-  local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 106)
+  local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 114)
   local lg = text(legend, 10, C.muted); lg:SetPoint("TOPLEFT", 10, -10); lg:SetWidth(176); lg:SetWordWrap(true); lg:SetSpacing(3)
-  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic droit sur une pièce : la marquer obtenue.\nMaj+clic : la lier dans la discussion.\nDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".")
+  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic sur une pièce : en choisir une autre.\nClic droit : la marquer obtenue.\nMaj+clic : la lier dans la discussion.\nDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".")
 end
 
 local function setQuality(s, q)
@@ -286,13 +397,21 @@ local function refreshMine(p)
   local sel = CF.mySelection()
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
   local last = sel.relic and "relic" or "ranged"
+  for _, x in ipairs(D.opt[spec] and D.opt[spec].slots or {}) do if x[1] == "relic" or x[1] == "ranged" then last = x[1] end end
   local left = {}
+  local picks = CF.picks()
+  local info = list == "m" and select(2, CF.opt.forMe(spec, tier, CF.faction())) or {}
+  local worn = list == "m" and CF.opt.worn(spec) or {}
   for _, s in ipairs(SLOTS) do
     local ok, err = pcall(function()
     local slot = s.slotId == "last" and last or s.slotId
     local id = sel[slot]
-    s.itemId = id
-    s.lbl:SetText(up(LABEL[slot] or slot))
+    s.itemId = id; s.slotReal = slot
+    local tag = ""
+    if picks[slot] then tag = GOLD .. "  ·  choix perso|r"
+    elseif info[slot] then tag = GOLD .. "  ·  n°" .. info[slot].rank .. "  " .. pct(info[slot].gain) .. "|r"
+    elseif list == "m" and id and worn[slot] == id then tag = GREEN .. "  ·  portée, à garder|r" end
+    s.lbl:SetText(up(LABEL[slot] or slot) .. tag)
     if id then
       s.icon:SetTexture(CF.itemIcon(id)); s.icon:SetDesaturated(false); s.icon:SetAlpha(1)
       local q = CF.itemQuality(id); setQuality(s, q)
@@ -311,10 +430,15 @@ local function refreshMine(p)
     end)
     if not ok and not CF.warned then CF.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
   end
+  -- liste « pour mon personnage » : les pièces qui rapportent le plus d'abord
+  local gainOf = {}
+  for slot, x in pairs(info) do if type(x) == "table" and x.rank and sel[slot] then gainOf[sel[slot]] = x end end
+  if list == "m" then table.sort(left, function(a, b) return (gainOf[a] and gainOf[a].rank or 99) < (gainOf[b] and gainOf[b].rank or 99) end) end
   for i, fs in ipairs(p.todo) do
     local id = left[i]
+    fs:SetWordWrap(false)
     if i == 9 and #left > 9 then fs:SetText(MUTED .. "et " .. (#left - 8) .. " autres...|r")
-    elseif id then fs:SetText("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r")
+    elseif id then fs:SetText((gainOf[id] and (GOLD .. pct(gainOf[id].gain) .. "|r ") or "") .. "|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r")
     elseif i == 1 then fs:SetText(GREEN .. "Rien : liste complète !|r") else fs:SetText("") end
   end
   local have, n = CF.myProgress()
@@ -499,7 +623,6 @@ end
 -- Panneau « Stats de la liste », accolé à droite de la fenêtre : total des pièces et caps
 -------------------------------------------------------------------------------
 local stats
-local function fmt(v) local t = string.format("%.1f", v or 0):gsub("%.0$", ""); return (t:gsub("%.", ",")) end
 local function listStats()
   local t = setmetatable({}, { __index = function() return 0 end })
   for _, id in pairs(CF.mySelection()) do
@@ -510,7 +633,7 @@ local function listStats()
 end
 local function buildStats()
   stats = CreateFrame("Frame", "CompagnonForeverStats", main)
-  stats:SetSize(250, 440); stats:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, -86)
+  stats:SetSize(250, 520); stats:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, -86)
   fill(stats, C.bgTop, C.bgBot); border(stats, C.bronze); border(stats, "#000000", 0.6, 1)
   stats.title = text(stats, 13, C.gold, TITLE7); stats.title:SetPoint("TOPLEFT", 12, -12); stats.title:SetText("STATS DE LA LISTE")
   stats.sub = text(stats, 10, C.muted); stats.sub:SetPoint("TOPLEFT", 12, -30)
@@ -535,7 +658,11 @@ local function buildStats()
     stats.lines[i] = r
   end
   stats.note = text(stats, 10, C.muted); stats.note:SetPoint("BOTTOMLEFT", 12, 10); stats.note:SetWidth(226); stats.note:SetWordWrap(true)
-  stats.note:SetText("Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. Le toucher des talents suppose le build conseillé.")
+  -- réglage de la liste « pour mon personnage » : cap de toucher d'abord, ou poids des stats seuls
+  stats.capBtn = skinButton(stats, 230, 24, "", function() CF.setCapFirst(not CF.capFirst()) end, 11, TITLE7)
+  stats.capBtn:SetPoint("BOTTOMLEFT", 10, 58)
+  stats.capInfo = text(stats, 10, C.muted); stats.capInfo:SetPoint("BOTTOMLEFT", stats.capBtn, "TOPLEFT", 2, 4); stats.capInfo:SetWidth(226); stats.capInfo:SetWordWrap(true)
+
 end
 local function capLine(slot, label, have, items, tal, cap, unit, extra)
   local l, d = slot[1], slot[2]
@@ -549,14 +676,30 @@ local function refreshStats()
   stats:Show()
   local sp = D.specs[CF.spec()]; if not sp then return end
   local t, role = listStats(), sp.role
+  local _, realTal = CF.opt.talentHit(CF.spec())
+  if CF.list() == "m" and sp.cap and role ~= "healer" and role ~= "tank" then
+    local _, info = CF.opt.forMe(CF.spec(), CF.tier(), CF.faction())
+    stats.capBtn:SetLabel(CF.capFirst() and "Cap de toucher prioritaire : oui" or "Cap de toucher prioritaire : non")
+    stats.capBtn:Style(CF.capFirst() and "ribbon" or "dark"); stats.capBtn:Show()
+    local c = info.capCost
+    stats.capInfo:SetText(not CF.capFirst() and "Toucher compté selon son poids seulement : il peut rester sous le cap."
+      or (c and ("Pour atteindre le cap, la liste perd environ " .. fmt(c) .. " % de valeur selon les poids des stats.")
+      or (c == false and "Le cap n'est pas atteignable avec les pièces de ce palier." or "Le calcul atteint déjà le cap sans rien sacrifier.")))
+    stats.capInfo:Show()
+  else stats.capBtn:Hide(); stats.capInfo:Hide() end
+  stats.note:SetText("Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. " .. (realTal and "Toucher des talents lu sur votre personnage." or "Toucher des talents : celui du build conseillé (vos talents n'ont pas pu être lus)."))
   stats.sub:SetText(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. (CF.tier() == "raid" and " · phase 1" or " · pré-raid"))
   -- caps
   local caps = 0
   if role ~= "healer" then
     caps = caps + 1
-    local hit = t.hit + t.shit
-    capLine(stats.caps[caps], role == "caster" and "Toucher des sorts" or "Toucher", hit + sp.thit, hit, sp.thit, sp.cap, " %",
-      role == "caster" and " · cap des sorts contre un boss de raid" or " · cap contre un boss de raid")
+    local O, spec = CF.opt, CF.spec()
+    local th = O.talentHit(spec)
+    local _, tot = O.score(spec, CF.mySelection(), th)
+    local _, totW = O.score(spec, O.worn(spec), th)
+    local hit, worn = tot.hit or 0, (totW.hit or 0) + th
+    capLine(stats.caps[caps], role == "caster" and "Toucher des sorts" or "Toucher", hit + th, hit, th, sp.cap, " %",
+      " · porté maintenant : " .. (worn >= sp.cap and GREEN or "|cffff8a57") .. fmt(worn) .. " %|r" .. MUTED)
   end
   if role == "tank" then
     caps = caps + 1
@@ -596,6 +739,7 @@ end
 local function selectTab(i)
   for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark") end
   if menu then menu:Hide() end
+  if picker then picker:Hide() end
   main.page = i; CF.refresh()
 end
 
@@ -626,7 +770,7 @@ local function build()
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
-  main:SetScript("OnHide", function() if menu then menu:Hide() end; if stats then stats:Hide() end end)
+  main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
   selectTab(1)
 end
 

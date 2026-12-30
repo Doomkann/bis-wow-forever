@@ -1,0 +1,318 @@
+-- Compagnon Forever : calcul selon les poids des stats, repris du site (mapStats, itemVec, scoreSel).
+-- Le toucher ne compte au plein poids que jusqu'au cap (talents compris), puis au poids « hitover ».
+-- La liste « m » part des pièces que porte le joueur et applique, une à une, les améliorations qui rapportent le plus.
+local CF = CompagnonForever
+local D = CompagnonForeverData
+local O = {}
+CF.opt = O
+
+local max, min = math.max, math.min
+local GetItemInfoInstant = GetItemInfoInstant or (C_Item and C_Item.GetItemInfoInstant)
+local GetItemStats = GetItemStats or (C_Item and C_Item.GetItemStats)
+
+-------------------------------------------------------------------------------
+-- Stats d'un objet ramenées aux clés de poids de la spé (copie de mapStats et itemVec du site)
+-------------------------------------------------------------------------------
+local BASE = { "str", "agi", "int", "sta", "spi", "mp5", "spen", "exp", "haste", "hp5", "def", "dodge", "parry", "blkp", "blk" }
+local RES = { "rfi", "rna", "rfr", "rsh", "rar" }
+local function mapStats(spec, raw)
+  local role, v = D.specs[spec].role, {}
+  local function n(k) return tonumber(raw[k]) or 0 end
+  local function add(k, x) if x and x ~= 0 then v[k] = (v[k] or 0) + x end end
+  for _, k in ipairs(BASE) do add(k, n(k)) end
+  if role == "tank" then add("arm", n("arm")) end
+  if role == "melee" or role == "tank" or role == "ranged" then
+    add("ap", n("ap") + ((spec == "cat" or spec == "bear") and n("fap") or 0) + (role == "ranged" and n("rap") or 0))
+    add("crit", n("crit") + n("mcrit")); add("hit", n("hit"))
+    if spec == "enh" or spec == "ret" then add("sd", n("sp") + n("sd") + n("dmag")) end
+  else
+    add("crit", n("crit") + n("scrit")); add("hit", n("hit") + n("shit"))
+    if role == "healer" then add("heal", n("sp") + n("heal"))
+    else add("sd", n("sp") + n("sd") + n("dmag")); add("dnat", n("dnat")); add("dfir", n("dfir")); add("darc", n("darc")) end
+  end
+  if raw.res and n("res") ~= 0 then for _, k in ipairs(RES) do add(k, n("res")) end end
+  return v
+end
+O.mapStats = mapStats
+
+-- Stats lues dans le jeu pour une pièce absente des données du site
+local STAT_KEY = {
+  STRENGTH = "str", AGILITY = "agi", STAMINA = "sta", INTELLECT = "int", SPIRIT = "spi",
+  ATTACK_POWER = "ap", RANGED_ATTACK_POWER = "rap", SPELL_POWER = "sp", SPELL_DAMAGE_DONE = "sd", SPELL_HEALING_DONE = "heal",
+  HIT_RATING = "hit", HIT_MELEE_RATING = "hit", HIT_RANGED_RATING = "hit", HIT_SPELL_RATING = "shit",
+  CRIT_RATING = "crit", CRIT_MELEE_RATING = "crit", CRIT_RANGED_RATING = "crit", CRIT_SPELL_RATING = "scrit",
+  MANA_REGENERATION = "mp5", POWER_REGEN0 = "mp5", HEALTH_REGEN = "hp5", DEFENSE_SKILL_RATING = "def", DODGE_RATING = "dodge",
+  PARRY_RATING = "parry", BLOCK_RATING = "blkp", BLOCK_VALUE = "blk", HASTE_RATING = "haste", EXPERTISE_RATING = "exp",
+  SPELL_PENETRATION = "spen", DAMAGE_PER_SECOND = "dps",
+}
+local liveRaw = {}
+local function rawOf(id)
+  local it = D.items[id]
+  if it then return it[6] or {}, it[7] or 0, it[8] or 0 end
+  if liveRaw[id] then return liveRaw[id][1], liveRaw[id][2], liveRaw[id][3] end
+  local raw, dps, z = {}, 0, 0
+  local link = "item:" .. id
+  local ok, st = pcall(function() return GetItemStats and GetItemStats(link) end)
+  if ok and type(st) == "table" then
+    for k, x in pairs(st) do
+      if k == "RESISTANCE0_NAME" then raw.arm = (raw.arm or 0) + x
+      else
+        local key = STAT_KEY[(k:gsub("^ITEM_MOD_", ""):gsub("_SHORT$", ""))]
+        if key == "dps" then dps = x elseif key then raw[key] = (raw[key] or 0) + x end
+      end
+    end
+  end
+  if GetItemInfoInstant then
+    local loc = select(4, GetItemInfoInstant(id))
+    if loc == "INVTYPE_RANGED" or loc == "INVTYPE_RANGEDRIGHT" then z = 1 elseif loc == "INVTYPE_THROWN" or loc == "INVTYPE_RELIC" then z = 2 end
+  end
+  if ok and type(st) == "table" then liveRaw[id] = { raw, dps, z } end
+  return raw, dps, z
+end
+
+local vecCache = {}
+local function vecOf(spec, id)
+  local c = vecCache[spec]; if not c then c = {}; vecCache[spec] = c end
+  if c[id] then return c[id] end
+  local raw, dps, z = rawOf(id)
+  local v = mapStats(spec, raw)
+  local role = D.specs[spec].role
+  if (role == "melee" or role == "tank") and dps > 0 and z == 0 then v.dps = dps end
+  if role == "ranged" and dps > 0 then if z == 1 then v.dps = dps elseif z == 0 then v.mdps = dps end end
+  if D.items[id] or liveRaw[id] then c[id] = v end
+  return v
+end
+O.vecOf = vecOf
+
+function O.isTwo(id)
+  if not id then return false end
+  local it = D.items[id]; if it then return it[5] == 1 end
+  if GetItemInfoInstant then return select(4, GetItemInfoInstant(id)) == "INVTYPE_2HWEAPON" end
+  return false
+end
+
+-------------------------------------------------------------------------------
+-- Pièces proposées à la spé, bonus de set
+-------------------------------------------------------------------------------
+local poolCache = {}
+local function poolList(ix)
+  if poolCache[ix] then return poolCache[ix] end
+  local l = {}
+  for x in string.gmatch(D.pools[ix] or "", "%S+") do l[#l + 1] = tonumber(x) end
+  poolCache[ix] = l
+  return l
+end
+-- options d'un emplacement : { id, ... } (les armes à deux mains sont repérées par O.isTwo)
+function O.options(spec, slot, tier, fac)
+  local o = D.opt[spec]; if not o then return {} end
+  local P = o.pool.B or o.pool[fac] or o.pool.H
+  local l, out = poolList(P[slot] or 0), {}
+  for _, x in ipairs(l) do
+    local id = math.abs(x)
+    if tier == "raid" or not o.raid[id] then out[#out + 1] = id end
+  end
+  return out
+end
+
+local setIndex = {}
+local function setsOf(spec)
+  if setIndex[spec] then return setIndex[spec] end
+  local m = {}
+  for si, st in ipairs(D.opt[spec].sets or {}) do for _, id in ipairs(st.ids) do m[id] = m[id] or {}; table.insert(m[id], si) end end
+  setIndex[spec] = m
+  return m
+end
+
+-------------------------------------------------------------------------------
+-- Toucher des talents : lu dans le jeu, sinon celui du build conseillé
+-------------------------------------------------------------------------------
+function O.talentHit(spec)
+  local o = D.opt[spec]; local def = o and o.th or 0
+  -- chaman nain : +1 % de toucher (comme sur le site)
+  local dwarf = (CF.classToken() == "SHAMAN" and UnitRace and select(2, UnitRace("player")) == "Dwarf") and 1 or 0
+  def = def + dwarf
+  if not CF.myTalents then return def, false end
+  local ok, out, pts = pcall(CF.myTalents)
+  if not ok or not out then return def, false end
+  local total = 0
+  for t = 1, 3 do total = total + ((pts and pts[t]) or 0) end
+  if total == 0 then return def, false end
+  local hit = 0
+  for _, h in ipairs(D.hitTal[CF.classToken()] or {}) do
+    local r = out[h[1]] and out[h[1]][h[2]] and out[h[1]][h[2]][h[3]] or 0
+    if r > 0 then hit = hit + (h[4][r] or 0) end
+  end
+  return hit + dwarf, true
+end
+
+-------------------------------------------------------------------------------
+-- Score d'une sélection { emplacement = id } (scoreSel du site)
+-------------------------------------------------------------------------------
+-- multiplicateur du poids du toucher sous le cap (mode « cap prioritaire » de la liste m)
+local hitMul = 1
+function O.score(spec, sel, th)
+  local o = D.opt[spec]; local w = o.w
+  local tot, fx, counts = {}, 0, {}
+  local two = O.isTwo(sel.weapon)
+  local sets = setsOf(spec)
+  for _, s in ipairs(o.slots) do
+    local slot = s[1]; local id = sel[slot]
+    if id and not (slot == "offhand" and two) then
+      local v = vecOf(spec, id)
+      for k, x in pairs(v) do tot[k] = (tot[k] or 0) + x end
+      fx = fx + (o.fx[id] or 0)
+      if slot == "offhand" then fx = fx - (1 - (w.ohf or 1)) * (w.dps or 0) * (v.dps or 0) end
+      local ss = sets[id]; if ss then for _, si in ipairs(ss) do counts[si] = (counts[si] or 0) + 1 end end
+    end
+  end
+  for si, n in pairs(counts) do
+    for _, b in ipairs(o.sets[si].b) do if n >= b[1] then for k, x in pairs(b[2]) do tot[k] = (tot[k] or 0) + x end end end
+  end
+  local score = fx
+  for k, x in pairs(tot) do if k ~= "hit" then score = score + (w[k] or 0) * x end end
+  local g = tot.hit or 0
+  if w.cap then
+    local under = max(0, min(g + th, w.cap) - min(th, w.cap))
+    score = score + (w.hit or 0) * hitMul * under + (w.hitover or 0) * (g - under)
+  else score = score + (w.hit or 0) * g end
+  return score, tot, g + th
+end
+
+-------------------------------------------------------------------------------
+-- Pièces portées, par emplacement du site
+-------------------------------------------------------------------------------
+function O.worn(spec)
+  local out = {}
+  for _, s in ipairs(D.opt[spec] and D.opt[spec].slots or {}) do
+    local inv = CF.INV[s[1]]
+    local id = inv and GetInventoryItemID("player", inv)
+    if id then out[s[1]] = id end
+  end
+  return out
+end
+
+-------------------------------------------------------------------------------
+-- Liste « pour mon personnage » : améliorations successives à partir des pièces portées
+-------------------------------------------------------------------------------
+local meCache = {}
+function O.forMe(spec, tier, fac)
+  local o = D.opt[spec]; if not o then return {}, {} end
+  local worn = O.worn(spec)
+  local th, real = O.talentHit(spec)
+  local role = D.specs[spec].role
+  local capFirst = CF.capFirst() and o.w.cap and (role == "melee" or role == "ranged" or role == "caster")
+  local sig = { spec, tier, fac, th, capFirst and 1 or 0 }
+  for _, s in ipairs(o.slots) do sig[#sig + 1] = worn[s[1]] or 0 end
+  local key = table.concat(sig, ":")
+  if meCache.key == key then return meCache.sel, meCache.info end
+
+  local opts, pair = {}, {}
+  for _, s in ipairs(o.slots) do
+    local l = O.options(spec, s[1], tier, fac)
+    local w0 = worn[s[1]]
+    if w0 and not tContains(l, w0) then l[#l + 1] = w0 end
+    opts[s[1]] = l; pair[s[1]] = s[2]
+  end
+  local hasOff = opts.offhand ~= nil
+  local sel = {}; for k, v in pairs(worn) do sel[k] = v end
+  local base = O.score(spec, sel, th)
+  local cur
+
+  local function bestOff()
+    local bestId, bv = sel.offhand, -math.huge
+    for _, id in ipairs(opts.offhand) do
+      sel.offhand = id; local v = O.score(spec, sel, th)
+      if v > bv then bv = v; bestId = id end
+    end
+    sel.offhand = bestId
+    return bv
+  end
+
+  local function climb()
+  for _ = 1, 40 do
+    local gain, bs, bid, boh = 1e-6, nil, nil, nil
+    local two = O.isTwo(sel.weapon)
+    for _, s in ipairs(o.slots) do
+      local slot = s[1]
+      if not (slot == "offhand" and two) then
+        local old, oldOff = sel[slot], sel.offhand
+        for _, id in ipairs(opts[slot]) do
+          if id ~= old and id ~= sel[pair[slot] or ""] then
+            sel[slot] = id
+            local v
+            if slot == "weapon" and hasOff and not O.isTwo(id) then v = bestOff() else v = O.score(spec, sel, th) end
+            if v - cur > gain then gain = v - cur; bs = slot; bid = id; boh = sel.offhand end
+            sel.offhand = oldOff
+          end
+        end
+        sel[slot] = old
+      end
+    end
+    if not bs then break end
+    sel[bs] = bid
+    if bs == "weapon" then sel.offhand = boh end
+    cur = cur + gain
+  end
+  end
+  -- deux départs : les pièces portées, et la liste calculée par le site complétée par les pièces portées
+  -- (un seul changement à la fois ne suffit pas toujours pour réunir les pièces d'un bonus de set)
+  local best, bestScore
+  local lp = D.sel[spec] and D.sel[spec][tier == "raid" and "C" or "c"]
+  local listSel = lp and (lp.B or lp[fac] or lp.H) or {}
+  for start = 1, 2 do
+    sel = {}
+    for k, v in pairs(worn) do sel[k] = v end
+    if start == 2 then
+      for k, v in pairs(listSel) do sel[k] = v end
+      if O.isTwo(sel.weapon) then sel.offhand = nil elseif not listSel.weapon and O.isTwo(worn.weapon) then sel.offhand = nil end
+    end
+    cur = O.score(spec, sel, th)
+    climb()
+    if not bestScore or cur > bestScore + 1e-9 then best, bestScore = sel, cur end
+  end
+  sel, cur = best, bestScore
+  -- Cap prioritaire : si le calcul s'arrête sous le cap, on donne plus de poids au toucher manquant, par paliers,
+  -- jusqu'à ce que le cap soit atteint ; on garde la première sélection qui l'atteint (celle qui coûte le moins).
+  local capCost
+  local _, _, hit = O.score(spec, sel, th)
+  if capFirst and hit < o.w.cap - 0.05 then
+    local keep, keepScore = {}, cur
+    for k, v in pairs(sel) do keep[k] = v end
+    local reached
+    for _, m in ipairs({ 2, 3, 5, 8, 13, 21 }) do
+      hitMul = m
+      cur = O.score(spec, sel, th)
+      climb()
+      hitMul = 1
+      local _, _, h = O.score(spec, sel, th)
+      if h >= o.w.cap - 0.05 then reached = true; break end
+    end
+    hitMul = 1
+    if reached then
+      cur = O.score(spec, sel, th)
+      capCost = keepScore > 0 and (keepScore - cur) / keepScore * 100 or 0
+    else sel, cur = keep, keepScore; capCost = false end
+  end
+  if O.isTwo(sel.weapon) then sel.offhand = nil end
+
+  -- part de chaque pièce dans le gain : ce que l'on perd en la remplaçant par la pièce portée
+  local info, ranked = { real = real, th = th, base = base, final = cur, capCost = capCost }, {}
+  local ref = base > 0 and base or cur
+  for _, s in ipairs(o.slots) do
+    local slot = s[1]
+    if sel[slot] and sel[slot] ~= worn[slot] then
+      local keep, keepOff = sel[slot], sel.offhand
+      sel[slot] = worn[slot]
+      if slot == "weapon" then sel.offhand = worn.offhand end
+      local loss = cur - O.score(spec, sel, th)
+      sel[slot] = keep; sel.offhand = keepOff
+      ranked[#ranked + 1] = { slot = slot, gain = ref > 0 and loss / ref * 100 or 0 }
+    end
+  end
+  table.sort(ranked, function(a, b) return a.gain > b.gain end)
+  for i, r in ipairs(ranked) do info[r.slot] = { rank = i, gain = r.gain } end
+  info.order = ranked
+  meCache = { key = key, sel = sel, info = info }
+  return sel, info
+end
+function O.reset() meCache = {} end
