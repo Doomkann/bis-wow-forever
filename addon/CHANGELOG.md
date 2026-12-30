@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.20.3
+
+- Smart SR du raid : la vue « Par pièce » est retirée, on voit simplement la liste de chaque joueur. Qui veut une pièce s'affiche dans la fenêtre du butin quand elle tombe.
+
 ## 0.20.2
 
 - Corrigé : les raids créés par un officier pouvaient rester invisibles chez certains membres, qui ne reconnaissaient pas son grade (plusieurs personnages de même prénom dans la guilde, ou liste de guilde incomplète). Chaque addon annonce maintenant son grade à la guilde.

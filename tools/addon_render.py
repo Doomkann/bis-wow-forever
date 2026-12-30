@@ -273,7 +273,7 @@ VIEWS = {
   'soiree': 'CF.showTab(6)', 'prep': 'CF.showTab(6); CF._raids.sub = "prep"; CF.refresh()', 'butin': 'CF.showTab(6); CF._raids.sub = "loot"; CF.refresh()',
   'creer': 'CF.showTab(6); CF._raids.mode = "new"; CF.refresh()', 'gerer': 'CF.showTab(6); CF._raids.det.manage:Click()',
   'fenetre_butin': 'RAID = {}; for i, x in ipairs(NAMES) do RAID[i] = x[1] end; fire("GROUP_ROSTER_UPDATE"); LOOT = {}; for i, id in ipairs({ 5, 9, 60 }) do LOOT[i] = "|cffa335ee|Hitem:" .. CF.guild.RAIDS.hyjal.ids[id] .. "::|h[x]|h|r" end; fire("LOOT_OPENED")',
-  'options': 'CF.showTab(3); CF.guildUI.openOptions()', 'fenetre_sr': 'CF.guildUI.openBoard({ event = EV })', 'pieces': 'CF.guildUI.openBoard({ event = EV, byItem = true })', 'pu': 'CF.showTab(3); CF.guildUI.openPug()',
+  'options': 'CF.showTab(3); CF.guildUI.openOptions()', 'fenetre_sr': 'CF.guildUI.openBoard({ event = EV })', 'pu': 'CF.showTab(3); CF.guildUI.openPug()',
 }
 def shot(out, view, who='Sajang Nim', rank=2, raid=False, signed=True, name=None, pre=''):
     L = client(who, rank, raid); populate(L, signed); L.execute('CF.db.statsHidden = true; ' + pre); L.execute(VIEWS.get(view, view)); L.execute('runTimers()')

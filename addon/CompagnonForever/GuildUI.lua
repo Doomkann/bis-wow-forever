@@ -178,62 +178,48 @@ function UI.boardPlayers(raid, e)
   return out, 0
 end
 -------------------------------------------------------------------------------
--- Fenêtre des Smart SR : à gauche les joueurs (ou les pièces), à droite la liste complète de celui qu'on a choisi
+-- Fenêtre des Smart SR : à gauche les joueurs, à droite la liste complète de celui qu'on a choisi
+-- (qui veut une pièce donnée se voit dans la fenêtre du butin, quand elle tombe)
 -------------------------------------------------------------------------------
 local board
 local RAID_SHORT3 = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 function UI.openBoard(o)
   o = o or {}
   if not board then
-    board = U.window("CompagnonForeverBoard", 640, 500, "Smart SR du raid")
+    board = U.window("CompagnonForeverBoard", 640, 614, "Smart SR du raid")
     board:SetFrameStrata("DIALOG"); board:SetPoint("CENTER", 0, 10); board.st = {}
     board.raidB = {}
     for i, k in ipairs(G.RAID_ORDER) do
-      local b = skinButton(board, 92, 22, RAID_SHORT3[k] or k, function() board.st.raid = k; board.st.item = nil; UI.fillBoard() end, 10)
+      local b = skinButton(board, 92, 22, RAID_SHORT3[k] or k, function() board.st.raid = k; UI.fillBoard() end, 10)
       b:SetPoint("TOPRIGHT", -12 - (3 - i) * 94, -44); b.k = k; board.raidB[i] = b
     end
-    board.byP = skinButton(board, 100, 22, "Par joueur", function() board.st.mode = "player"; UI.fillBoard() end, 11); board.byP:SetPoint("TOPLEFT", 12, -44)
-    board.byI = skinButton(board, 100, 22, "Par pièce", function() board.st.mode = "item"; UI.fillBoard() end, 11); board.byI:SetPoint("LEFT", board.byP, "RIGHT", 2, 0)
-    board.left = card(board, "Joueurs"); board.left:SetPoint("TOPLEFT", 12, -74); board.left:SetSize(272, 384)
-    board.ll = rows(board.left, 13, 25, 256, function(r)
+    board.sub = text(board, 11, C.muted); board.sub:SetPoint("TOPLEFT", 14, -50); board.sub:SetText("Choisissez un joueur pour voir sa liste.")
+    board.left = card(board, "Joueurs"); board.left:SetPoint("TOPLEFT", 12, -74); board.left:SetSize(272, 498)
+    board.ll = rows(board.left, 17, 25, 256, function(r)
       r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
-      r.box = iconBox(r, 20); r.box:SetPoint("LEFT", 6, 0)
-      r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 32, 0); r.n:SetWidth(150)
-      r.c = text(r, 10, C.ink); r.c:SetPoint("RIGHT", -6, 0); r.c:SetJustifyH("RIGHT")
-      r:SetScript("OnClick", function(self)
-        local st = board.st
-        if st.mode == "item" then st.item = self.x.id else st.player = self.x.name end
-        board.rl.off = 0; UI.fillBoard()
-      end)
-      r.tip = function(self) if self.x.id then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:Show() end end
+      r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 12, 0); r.n:SetWidth(160)
+      r.c = text(r, 11, C.ink); r.c:SetPoint("RIGHT", -6, 0); r.c:SetJustifyH("RIGHT")
+      r:SetScript("OnClick", function(self) board.st.player = self.x.name; board.rl.off = 0; UI.fillBoard() end)
     end)
     board.ll.f:SetPoint("TOPLEFT", 8, -28)
     board.lE = text(board.left, 11, C.muted); board.lE:SetPoint("TOP", 0, -120); board.lE:SetWidth(230); board.lE:SetWordWrap(true); board.lE:SetJustifyH("CENTER")
-    board.right = card(board, " "); board.right:SetPoint("TOPLEFT", 292, -74); board.right:SetSize(336, 384)
-    board.rl = rows(board.right, 11, 29, 320, function(r)
+    board.right = card(board, " "); board.right:SetPoint("TOPLEFT", 292, -74); board.right:SetSize(336, 498)
+    board.rl = rows(board.right, 15, 29, 320, function(r)
       r.k = text(r, 12, C.gold, TITLE7); r.k:SetPoint("LEFT", 6, 0); r.k:SetWidth(42)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 50, 0)
       r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 80, -2); r.t:SetWidth(236)
       r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 80, -16); r.s:SetWidth(236)
       r.tip = function(self) local id = self.x.id; if id then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. id); GameTooltip:Show() end end
-      -- une pièce : qui d'autre la veut ; un joueur : toute sa liste
-      r:SetScript("OnClick", function(self)
-        local st = board.st
-        if st.mode == "item" then st.mode, st.player = "player", self.x.name else st.mode, st.item = "item", self.x.id end
-        board.rl.off = 0; UI.fillBoard()
-      end)
     end)
     board.rl.f:SetPoint("TOPLEFT", 8, -28)
     board.rE = text(board.right, 11, C.muted); board.rE:SetPoint("TOP", 0, -120); board.rE:SetWidth(290); board.rE:SetWordWrap(true); board.rE:SetJustifyH("CENTER")
-    board.hint = text(board, 10, C.muted); board.hint:SetPoint("BOTTOMLEFT", 14, 16)
     board.edit = skinButton(board, 150, 24, "Modifier", function()
       local st = board.st; UI.openSmart(st.raid, st.player)
     end, 11); board.edit:SetPoint("BOTTOMRIGHT", -12, 10)
   end
   local e = o.event
   local ev = G.active(G.currentRaid()) or G.selected()
-  board.st = { raid = e and e.raid or G.currentRaid() or (ev and ev.raid) or "hyjal", ev = e and e.id, mode = (o.item or o.byItem) and "item" or "player",
-    player = o.player and short(o.player) or nil, item = o.item }
+  board.st = { raid = e and e.raid or G.currentRaid() or (ev and ev.raid) or "hyjal", ev = e and e.id, player = o.player and short(o.player) or nil }
   board.ll.off, board.rl.off = 0, 0
   UI.fillBoard(); board:Show(); board:Raise()
 end
@@ -241,73 +227,32 @@ function UI.fillBoard()
   local st, SM = board.st, CF.smart
   local e = G.event(st.ev); if e and (e.deleted or e.raid ~= st.raid) then e = nil end
   for _, b in ipairs(board.raidB) do b:Style(b.k == st.raid and "ribbon" or "dark") end
-  board.byP:Style(st.mode == "player" and "ribbon" or "dark"); board.byI:Style(st.mode == "item" and "ribbon" or "dark")
   local players = UI.boardPlayers(st.raid, e)
   local who = {}; for _, x in ipairs(players) do who[x.name] = true end
   board.edit:Hide()
-  if st.mode == "player" then
-    if st.player and not who[st.player] then
-      table.insert(players, 1, { name = st.player, n = #SM.effective(st.raid, st.player), pug = SM.isPug(st.raid, st.player) })
-    end
-    st.player = st.player or (players[1] and players[1].name)
-    board.left.title:SetText(up(e and "Inscrits" or "Joueurs") .. "  " .. #players)
-    board.ll:set(players, function(r, x)
-      r.box:Hide(); r.n:SetPoint("LEFT", 12, 0); r.n:SetText(nameCol(x.name) .. (x.pug and (MUTED .. " PU|r") or ""))
-      r.c:SetText(x.n > 0 and (GOLD .. x.n .. " SR|r") or (WARN .. "pas de liste|r"))
-      if x.name == st.player then r.mark:Show() else r.mark:Hide() end
-    end)
-    board.lE:SetText("Aucune liste pour ce raid.")
-    if #players == 0 then board.lE:Show() else board.lE:Hide() end
-    local l = st.player and SM.effective(st.raid, st.player) or {}
-    board.right.title:SetText(st.player and up(st.player) or "")
-    board.rl:set(l, function(r, x)
-      r.k:SetText("SR" .. x.rank); r.box:SetItem(x.id); r.box:Show()
-      r.t:SetPoint("TOPLEFT", 80, -2); r.s:SetPoint("TOPLEFT", 80, -16)
-      r.t:SetText((x.got and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
-      r.s:SetText(x.got and (GREEN .. "obtenue ce soir|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
-    end)
-    board.rE:SetText(st.player and "Pas encore de liste pour ce raid." or "")
-    if #l == 0 then board.rE:Show() else board.rE:Hide() end
-    local mine = st.player == CF.me()
-    local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
-    if not mine and pug and G.canLead() then board.edit:Show(); board.edit:SetLabel("Modifier sa liste") end
-    board.hint:SetText(#l > 0 and "Clic sur une pièce : voir qui d'autre la veut." or "")
-  else
-    local items = {}
-    for _, id in ipairs(G.RAIDS[st.raid].ids) do
-      local c = SM.candidates(id, function(n) return who[short(n)] end)
-      if #c > 0 then items[#items + 1] = { id = id, c = c } end
-    end
-    table.sort(items, function(a, b)
-      if a.c[1].rank ~= b.c[1].rank then return a.c[1].rank < b.c[1].rank end
-      if #a.c ~= #b.c then return #a.c > #b.c end
-      return a.id < b.id
-    end)
-    st.item = st.item or (items[1] and items[1].id)
-    local sel; for _, x in ipairs(items) do if x.id == st.item then sel = x end end
-    board.left.title:SetText(up("Pièces demandées") .. "  " .. #items)
-    board.ll:set(items, function(r, x)
-      r.box:SetItem(x.id); r.box:Show(); r.n:SetPoint("LEFT", 32, 0); r.n:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
-      r.c:SetText(GOLD .. "SR" .. x.c[1].rank .. "|r" .. MUTED .. " · " .. #x.c .. "|r")
-      if x.id == st.item then r.mark:Show() else r.mark:Hide() end
-    end)
-    board.lE:SetText("Aucune pièce demandée pour ce raid.")
-    if #items == 0 then board.lE:Show() else board.lE:Hide() end
-    board.right.title:SetText(st.item and up(CF.itemName(st.item)) or "")
-    local c = sel and sel.c or {}
-    board.rl:set(c, function(r, x) UI.fillRankRow(r, x, c) end)
-    board.rE:SetText(st.item and "Personne ne la demande." or "")
-    if #c == 0 then board.rE:Show() else board.rE:Hide() end
-    board.hint:SetText(#c > 0 and "Clic sur un joueur : voir toute sa liste." or "")
+  if st.player and not who[st.player] then
+    table.insert(players, 1, { name = st.player, n = #SM.effective(st.raid, st.player), pug = SM.isPug(st.raid, st.player) })
   end
-end
--- un joueur dans le classement d'une pièce
-function UI.fillRankRow(r, x, c)
-  local top = 0; for _, y in ipairs(c) do if y.rank == c[1].rank then top = top + 1 end end
-  r.k:SetText("SR" .. x.rank); r.box:Hide()
-  r.t:SetPoint("TOPLEFT", 50, -2); r.s:SetPoint("TOPLEFT", 50, -16)
-  r.t:SetText(nameCol(x.name) .. (x.pug and (MUTED .. "  PU|r") or ""))
-  r.s:SetText(x.rank == c[1].rank and (top == 1 and (GREEN .. "prioritaire|r") or (GOLD .. "à égalité : /rand|r")) or "ensuite")
+  st.player = st.player or (players[1] and players[1].name)
+  board.left.title:SetText(up(e and "Inscrits" or "Joueurs") .. "  " .. #players)
+  board.ll:set(players, function(r, x)
+    r.n:SetText(nameCol(x.name) .. (x.pug and (MUTED .. " PU|r") or ""))
+    r.c:SetText(x.n > 0 and (GOLD .. x.n .. " SR|r") or (WARN .. "pas de liste|r"))
+    if x.name == st.player then r.mark:Show() else r.mark:Hide() end
+  end)
+  board.lE:SetText("Aucune liste pour ce raid.")
+  if #players == 0 then board.lE:Show() else board.lE:Hide() end
+  local l = st.player and SM.effective(st.raid, st.player) or {}
+  board.right.title:SetText(st.player and up(st.player) or "")
+  board.rl:set(l, function(r, x)
+    r.k:SetText("SR" .. x.rank); r.box:SetItem(x.id)
+    r.t:SetText((x.got and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
+    r.s:SetText(x.got and (GREEN .. "obtenue ce soir|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
+  end)
+  board.rE:SetText(st.player and "Pas encore de liste pour ce raid." or "")
+  if #l == 0 then board.rE:Show() else board.rE:Hide() end
+  local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
+  if st.player ~= CF.me() and pug and G.canLead() then board.edit:Show(); board.edit:SetLabel("Modifier sa liste") end
 end
 
 -------------------------------------------------------------------------------
@@ -822,8 +767,8 @@ local function buildSR(v)
   -- inscrits : une seule liste, avec la réponse, la place dans le raid et les Smart SR de chacun
   local S = card(R.subs.soiree); S:SetPoint("TOPLEFT"); S:SetPoint("BOTTOMRIGHT"); R.who = S
   R.comp = text(S, 11, C.ink); R.comp:SetPoint("TOPLEFT", 10, -10); R.comp:SetWidth(380)
-  R.byItem = skinButton(S, 124, 22, "Smart SR par pièce", function() local e = G.selected(); if e then UI.openBoard({ event = e, byItem = true }) end end, 10); R.byItem:SetPoint("TOPRIGHT", -8, -6)
-  R.byItem.tip = "Toutes les pièces demandées pour ce raid, et qui les veut."
+  R.byItem = skinButton(S, 124, 22, "Voir les Smart SR", function() local e = G.selected(); if e then UI.openBoard({ event = e }) end end, 10); R.byItem:SetPoint("TOPRIGHT", -8, -6)
+  R.byItem.tip = "La liste de chaque joueur. Vous pouvez aussi cliquer sur un nom ci-dessous."
   local head = CreateFrame("Frame", nil, S); head:SetPoint("TOPLEFT", 8, -34); head:SetSize(510, 20); fill(head, C.plateA, C.plateB)
   R.th = {}
   for i, h in ipairs({ { "JOUEUR", 8 }, { "SPÉ", 156 }, { "RÉPONSE", 262 }, { "PLACE", 336 }, { "SMART SR", 432 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]); R.th[i] = fs end
