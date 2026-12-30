@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-30-5); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-30-6); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1151,7 +1151,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-5); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-6); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -5146,6 +5146,7 @@ document.addEventListener('submit', e => {
 });
 addEventListener('resize', () => { if (ui.open) placePicker(); });
 window.addEventListener('hashchange', () => {
+  if (stratFromHash(location.hash.replace('#', ''))) return;
   const { sp, view } = parseHash(location.hash.replace('#', ''));
   if (sp && state && (sp !== ui.spec || view !== ui.view)) { ui.spec = sp; ui.view = view; ui.open = null; ui.pending = null; render(); }
 });
@@ -5413,6 +5414,14 @@ document.addEventListener('click', e => {
 
 /* ---------- stratégies de boss (strats.json : résumés en français relevés sur Method, Warcraft Tavern, Icy Veins… et vidéos YouTube) ---------- */
 let STRATS = null, stratLoading = false;
+// Lien direct vers les stratégies (#strategies ou #strategies-<boss>), utilisé par l'addon Compagnon Forever.
+const STRAT_BOSS = {"chillhowl":"bd","khalith":"bd","tangleclaw":"bd","well-of-sorrow":"bd","amethrax":"bd","dellynar":"bd","ravus-darlissa":"bd","sonya":"bd","umbrinoth":"bd","bandalar":"hs","ancient-of-decay":"hs","time-lost-battalion":"hs","sylvestris-dusksong":"hs","old-gloomlurker":"hs","gharalis-the-abyssal":"hs","kathris":"hs","minderel":"hs","anara":"hs","stillwind":"hs","council":"hs","wildking":"hs","nythus":"hs","onyxia":"ony"};
+function stratFromHash(h) {
+  const m = /^strategies(?:-(.+))?$/.exec(h || ''); if (!m) return false;
+  if (m[1] && STRAT_BOSS[m[1]]) ui.st = Object.assign({}, ui.st || {}, { r: STRAT_BOSS[m[1]], b: m[1], vi: 0 });
+  else if (STRAT_BOSS[m[1]] === undefined && ['bd', 'hs', 'ony'].includes(m[1])) ui.st = Object.assign({}, ui.st || {}, { r: m[1], b: '', vi: 0 });
+  setTimeout(stratOpen, 0); return true;
+}
 function stSel() {
   let saved = null; try { saved = JSON.parse(localStorage.getItem('bis-strat') || 'null'); } catch (e) {}
   const r = Object.assign({ r: 'hs', b: '', mode: 'txt', vi: 0 }, saved || {}, ui.st || {});
@@ -5506,7 +5515,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-30-5';
+const BUILD = '2026-12-30-6';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
@@ -5542,6 +5551,7 @@ async function start() {
   const h0 = parseHash(location.hash.replace('#', ''));
   if (h0.sp) { ui.spec = h0.sp; ui.view = h0.view; }
   render();
+  stratFromHash(location.hash.replace('#', ''));
   connect();
 }
 start();

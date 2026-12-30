@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Compagnon Forever
+## Notes: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
+## Notes-frFR: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
+## Author: Doomkann
+## Version: 0.1.0
+## SavedVariables: CompagnonForeverDB
+## X-Website: https://doomkann.github.io/bis-wow-forever/
+
+Data.lua
+Core.lua
+UI.lua

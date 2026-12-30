@@ -113,3 +113,13 @@
 
 - À la demande de Doomkann, le site n'affiche plus rien sur l'addon BisChamanExport : boutons « Importer depuis le jeu » et « Récupérer l'addon », sections « Dans mes sacs » et « L'addon », tuiles correspondantes. Les fonctions JavaScript (readImport, applyImport, bagHtml, downloadAddon…) restent dans index.html sans être appelées ; les pièces déjà importées par un visiteur restent proposées comme options. Le code de sauvegarde du pied de page (« Importer un code ») n'a rien à voir avec l'addon et reste.
 - Le bloc « Liste visée / Porté aujourd'hui » et le mode porté ont aussi été retirés (23 décembre) : `ui.mode` reste toujours 'goal', l'onglet Poids des stats compare toujours à la liste visée. Les fonctions du mode porté (modebarHtml, wornbarHtml, state.sp[spec].worn) restent dans le code sans être affichées.
+
+# Addon Compagnon Forever (ajouté le 30 décembre)
+
+- Dossier `addon/CompagnonForever` (toc, Data.lua, Core.lua, UI.lua), interface 16001, commande `/cf`, sauvegarde `CompagnonForeverDB`. Archive prête : `addon/CompagnonForever.zip`.
+- `node tools/addon_data.js` régénère `Data.lua` à partir des données du site (mêmes listes que le site, consensus compris, pour chaque faction ; noms FR/EN, sources, enchantements, stratégies). À relancer après chaque mise à jour des listes, puis refaire l'archive.
+- Fenêtre : onglets « Ma liste BiS » (spé, Pré-raid / Phase 1, liste, pièces cochées si portées, dans les sacs ou vues à la banque ; clic droit pour cocher à la main), « Guilde » (besoins partagés) et « Stratégies » (liens vers le site).
+- Synchro : préfixe `CmpFvr1`, canaux GUILD et RAID/PARTY. Message `H|1|spé|liste|palier|ids séparés par des points|masque hexadécimal des pièces obtenues` ; `Q|1` demande aux autres de renvoyer le leur.
+- Butin : infobulles (« BiS dans la guilde : … ») et fenêtre « Butin : à qui c'est BiS » à l'ouverture du butin ou d'un jet.
+- Le site accepte `#strategies`, `#strategies-<raid>` et `#strategies-<boss>` (ids de strats.json) pour ouvrir les stratégies directement.
+- Pas encore testé en jeu (testé hors jeu avec deux clients simulés).
