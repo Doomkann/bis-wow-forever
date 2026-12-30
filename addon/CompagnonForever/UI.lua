@@ -177,7 +177,7 @@ end
 -- Fenêtre principale
 -------------------------------------------------------------------------------
 local main, tabs, pages = nil, {}, {}
-local W, H = 860, 680
+local W, H = 860, 712
 
 -- Disposition de la feuille, comme sur le site : colonne gauche et colonne droite.
 local LEFT = { "head", "neck", "shoulder", "back", "chest", "wrist", "weapon", "offhand", "last" }
@@ -383,25 +383,25 @@ local function buildMine(p)
   -- la feuille : deux colonnes de pièces et une colonne centrale
   local doll = CreateFrame("Frame", nil, p); doll:SetPoint("TOPLEFT", 10, -80); doll:SetPoint("BOTTOMRIGHT", -10, 10)
   fill(doll, "#0f282f", "#09191e"); border(doll, C.bronze, 0.8)
-  for i, id in ipairs(LEFT) do local s = slotCard(doll, false); s:SetPoint("TOPLEFT", 8, -8 - (i - 1) * 54); s.slotId = id; SLOTS[#SLOTS + 1] = s end
-  for i, id in ipairs(RIGHT) do local s = slotCard(doll, true); s:SetPoint("TOPRIGHT", -8, -8 - (i - 1) * 54); s.slotId = id; SLOTS[#SLOTS + 1] = s end
+  for i, id in ipairs(LEFT) do local s = slotCard(doll, false); s:SetPoint("TOPLEFT", 8, -18 - (i - 1) * 56); s.slotId = id; SLOTS[#SLOTS + 1] = s end
+  for i, id in ipairs(RIGHT) do local s = slotCard(doll, true); s:SetPoint("TOPRIGHT", -8, -18 - (i - 1) * 56); s.slotId = id; SLOTS[#SLOTS + 1] = s end
   -- colonne centrale : progression et liens
-  local mid = card(doll, "Progression"); mid:SetPoint("TOP", 0, -12); mid:SetSize(196, 150)
+  local mid = card(doll, "Progression"); mid:SetPoint("TOP", 0, -18); mid:SetSize(196, 150)
   p.count = text(mid, 26, C.ink, TITLE); p.count:SetPoint("TOPLEFT", 10, -26)
   p.countSub = text(mid, 11, C.muted); p.countSub:SetPoint("TOPLEFT", 10, -58)
   local bar = CreateFrame("Frame", nil, mid); bar:SetPoint("TOPLEFT", 10, -78); bar:SetSize(176, 10)
   fill(bar, "#061114"); border(bar, C.edge)
   p.barFill = bar:CreateTexture(nil, "ARTWORK"); p.barFill:SetPoint("TOPLEFT", 1, -1); p.barFill:SetHeight(8); gradient(p.barFill, C.tealL, C.teal)
   p.missing = text(mid, 11, C.ink); p.missing:SetPoint("TOPLEFT", 10, -98); p.missing:SetWidth(176); p.missing:SetWordWrap(true)
-  local todo = card(doll, "À obtenir"); todo:SetPoint("TOP", mid, "BOTTOM", 0, -10); todo:SetSize(196, 206)
+  local todo = card(doll, "À obtenir"); todo:SetPoint("TOP", mid, "BOTTOM", 0, -10); todo:SetSize(196, 204)
   p.todo = {}
   for i = 1, 9 do
     local fs = text(todo, 11, C.ink); fs:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 19); fs:SetWidth(176)
     p.todo[i] = fs
   end
-  local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 114)
+  local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 124)
   local lg = text(legend, 10, C.muted); lg:SetPoint("TOPLEFT", 10, -10); lg:SetWidth(176); lg:SetWordWrap(true); lg:SetSpacing(3)
-  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic sur une pièce : en choisir une autre.\nClic droit : la marquer obtenue.\nMaj+clic : la lier dans la discussion.\nDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".")
+  lg:SetText(CHECK .. " portée, dans vos sacs ou à la banque. |cff1eff00Vert|r : enchantement conseillé.\nClic : choisir une autre pièce.\nClic droit : marquer obtenue.\nMaj+clic : lier dans la discussion.\n|cff9db3aeDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".|r")
 end
 
 local function setQuality(s, q)
@@ -561,17 +561,15 @@ end
 -- Onglet Guilde
 local GROWS = {}
 -- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
-local GTABS = { { "members", "Membres" }, { "sr", "Calendrier" }, { "loot", "Butin et présence" }, { "prep", "Préparation du raid" } }
+local GTABS = { { "members", "Membres" }, { "sr", "Calendrier des raids" } }
 local GSUB = {
-  members = "Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.",
-  sr = "Soirées de raid : inscriptions et soft réserve de chaque soirée. Les réserves s'affichent en premier quand la pièce tombe.",
-  loot = "Pièces attribuées en raid (relevées dans la discussion) et présence des dernières soirées.",
-  prep = "Composition, buffs disponibles et préparation des joueurs du groupe.",
+  members = "Membres qui ont l'addon : besoins BiS, présence aux 8 dernières soirées et pièces reçues. Survolez un joueur pour voir ce qui lui manque.",
+  sr = "Chaque soirée regroupe les inscriptions, la soft réserve, la préparation du raid, le butin et la présence.",
 }
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -10, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
-  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 190 }, { "LISTE", 330 }, { "PROGRESSION", 560 }, { "VU", 760 } }) do
+  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 160 }, { "LISTE", 280 }, { "PROGRESSION BIS", 470 }, { "PRÉSENCE", 630 }, { "PIÈCES", 705 }, { "VU", 765 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
@@ -588,8 +586,8 @@ local function buildGuild(p)
   -- volets, en segment comme le sélecteur de phase du site
   p.nav, p.views = {}, {}
   for i, t in ipairs(GTABS) do
-    local b = skinButton(p, 168, 26, up(t[2]), function() p.view = t[1]; CF.refresh() end, 11, TITLE7)
-    b:SetPoint("TOPLEFT", 10 + (i - 1) * 170, -54); p.nav[i] = b; b.key = t[1]
+    local b = skinButton(p, 200, 26, up(t[2]), function() p.view = t[1]; CF.refresh() end, 11, TITLE7)
+    b:SetPoint("TOPLEFT", 10 + (i - 1) * 202, -54); p.nav[i] = b; b.key = t[1]
     local v = CreateFrame("Frame", nil, p); v:SetPoint("TOPLEFT", 0, -88); v:SetPoint("BOTTOMRIGHT", 0, 0); p.views[t[1]] = v
   end
   local line = p:CreateTexture(nil, "ARTWORK"); line:SetColorTexture(hex(C.bronze)); line:SetAlpha(0.6); line:SetHeight(1)
@@ -602,19 +600,23 @@ local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.
 local function refreshMembers(p, m)
   local list = {}
   for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
+  local att, nights = {}, 0
+  if CF.guild then local l; l, nights = CF.guild.attendance(8); for _, x in ipairs(l) do att[x.name] = x end end
   table.sort(list, function(a, b) return a.who < b.who end)
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
-      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(170)
-      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 190, 0); r.spec:SetWidth(130)
-      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 330, 0); r.list:SetWidth(220)
-      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 560, 0); r.barBg:SetSize(120, 8); r.barBg:SetColorTexture(hex("#061114"))
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(145)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 160, 0); r.spec:SetWidth(115)
+      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 280, 0); r.list:SetWidth(185)
+      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 470, 0); r.barBg:SetSize(90, 8); r.barBg:SetColorTexture(hex("#061114"))
       r.bar = r:CreateTexture(nil, "OVERLAY"); r.bar:SetPoint("LEFT", r.barBg, "LEFT"); r.bar:SetHeight(8); gradient(r.bar, C.tealL, C.teal)
-      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 688, 0)
-      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 760, 0)
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 566, 0)
+      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 630, 0)
+      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 705, 0)
+      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 765, 0)
       r:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(hex(C.tileH))
         local e = self.e; if not e then return end
@@ -637,6 +639,9 @@ local function refreshMembers(p, m)
     r.bar:SetWidth(math.max(1, 120 * (n > 0 and have / n or 0)))
     r.count:SetText(have .. " / " .. n)
     r.seen:SetText(x.e.self and "maintenant" or ago(x.e.t))
+    local a = att[CF.short(x.who)]
+    r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
+    r.items:SetText(a and (((a.items == 0 and a.n >= 3) and GOLD or "") .. a.items .. ((a.items == 0 and a.n >= 3) and "|r" or "")) or (MUTED .. "0|r"))
     r:Show()
   end
   for i = #list + 1, #GROWS do GROWS[i]:Hide() end

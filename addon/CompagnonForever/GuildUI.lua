@@ -208,7 +208,7 @@ end
 local function buildSR(v)
   v.st = {}   -- choix du meneur pour une nouvelle soirée
   -- colonne gauche : les soirées
-  v.listC = card(v, "Soirées"); v.listC:SetPoint("TOPLEFT", 10, 0); v.listC:SetSize(300, 496)
+  v.listC = card(v, "Soirées"); v.listC:SetPoint("TOPLEFT", 10, 0); v.listC:SetSize(300, 522)
   v.evl = rows(v.listC, 8, 46, 280, function(r)
     r.d = text(r, 12, C.ink); r.d:SetPoint("TOPLEFT", 8, -6)
     r.r = text(r, 11, C.muted); r.r:SetPoint("TOPLEFT", 8, -25); r.r:SetWidth(170)
@@ -239,15 +239,28 @@ local function buildSR(v)
   R.lockB.tip = "Composition verrouillée : seuls les joueurs retenus réservent, et leurs réserves seules comptent au butin."
   R.clsB = skinButton(R.head, 110, 22, "Composition", function() UI.openComp() end, 10); R.clsB:SetPoint("TOPRIGHT", -104, -36)
   R.clsB.tip = "Places par classe, retenir automatiquement les inscrits."
+  -- onglets de la soirée
+  R.tabsF = CreateFrame("Frame", nil, R); R.tabsF:SetPoint("TOPLEFT", 0, -92); R.tabsF:SetSize(526, 26)
+  R.tabB = {}
+  for i, t in ipairs({ { "soiree", "Soirée" }, { "prep", "Préparation" }, { "loot", "Butin et présence" } }) do
+    local b = skinButton(R.tabsF, 124, 24, up(t[2]), function() v.sub = t[1]; UI.refresh("sr", v) end, 10, TITLE7)
+    b:SetPoint("TOPLEFT", (i - 1) * 126, 0); b.k = t[1]; R.tabB[i] = b
+  end
+  R.action = skinButton(R.tabsF, 140, 24, "", function(self) if self.fn then self.fn() end end, 10); R.action:SetPoint("TOPRIGHT", 0, 0)
+  R.subs = {}
+  for _, k in ipairs({ "soiree", "prep", "loot" }) do
+    local f = CreateFrame("Frame", nil, R); f:SetPoint("TOPLEFT", 0, -124); f:SetPoint("BOTTOMRIGHT", 0, 0); R.subs[k] = f
+  end
+  local S = R.subs.soiree
   -- mon inscription
-  label(R, "Mon inscription", 4, -98)
+  label(S, "Mon inscription", 4, -6)
   R.signB = {}
   for i, k in ipairs(G.STATUS_ORDER) do
-    local b = skinButton(R, 92, 24, G.STATUS[k], function() G.sign(G.selected(), k) end, 11)
-    b:SetPoint("TOPLEFT", 130 + (i - 1) * 96, -92); b.k = k; R.signB[i] = b
+    local b = skinButton(S, 92, 24, G.STATUS[k], function() G.sign(G.selected(), k) end, 11)
+    b:SetPoint("TOPLEFT", 130 + (i - 1) * 96, 0); b.k = k; R.signB[i] = b
   end
   -- inscrits
-  R.who = card(R, "Inscrits"); R.who:SetPoint("TOPLEFT", 0, -126); R.who:SetSize(200, 360)
+  R.who = card(S, "Inscrits"); R.who:SetPoint("TOPLEFT", 0, -32); R.who:SetSize(200, 356)
   R.comp = text(R.who, 10, C.ink); R.comp:SetPoint("TOPLEFT", 10, -26); R.comp:SetWidth(180); R.comp:SetWordWrap(true); R.comp:SetSpacing(2)
   R.wl = rows(R.who, 12, 21, 184, function(r)
     r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(100)
@@ -265,7 +278,7 @@ local function buildSR(v)
   end)
   R.wl.f:SetPoint("TOPLEFT", 8, -64)
   -- soft réserve de la soirée
-  R.sr = card(R, "Soft réserve"); R.sr:SetPoint("TOPLEFT", 210, -126); R.sr:SetPoint("TOPRIGHT", 0, -126); R.sr:SetHeight(360)
+  R.sr = card(S, "Soft réserve"); R.sr:SetPoint("TOPLEFT", 210, -32); R.sr:SetPoint("TOPRIGHT", 0, -32); R.sr:SetHeight(356)
   R.srSt = text(R.sr, 11, C.ink); R.srSt:SetPoint("TOPLEFT", 10, -26); R.srSt:SetWidth(296)
   R.lead = CreateFrame("Frame", nil, R.sr); R.lead:SetPoint("TOPLEFT", 0, -44); R.lead:SetSize(316, 26)
   R.m1 = skinButton(R.lead, 46, 20, "1 SR", function() G.update(G.selected(), { max = 1 }) end, 10); R.m1:SetPoint("TOPLEFT", 10, 0)
@@ -289,7 +302,7 @@ local function buildSR(v)
   R.pick = skinButton(R.sr, 296, 26, "Réserver une pièce", function() openChooser() end, 11, TITLE7)
   R.pickHint = text(R.sr, 10, C.muted); R.pickHint:SetWidth(296); R.pickHint:SetWordWrap(true)
   R.allT = label(R.sr, "Réserves de la soirée", 10, -200)
-  R.rl = rows(R.sr, 6, 22, 296, function(r)
+  R.rl = rows(R.sr, 5, 22, 296, function(r)
     r.box = iconBox(r, 18); r.box:SetPoint("LEFT", 2, 0)
     r.t = text(r, 10, C.ink); r.t:SetPoint("LEFT", 24, 0); r.t:SetWidth(268)
     r.tip = function(self)
@@ -301,6 +314,7 @@ local function buildSR(v)
   end)
   R.rl.f:SetPoint("TOPLEFT", 10, -216)
   R.none = text(R, 12, C.muted); R.none:SetPoint("TOP", 0, -160); R.none:SetWidth(460); R.none:SetWordWrap(true); R.none:SetJustifyH("CENTER")
+  UI.buildPrep(R.subs.prep); UI.buildLoot(R.subs.loot)
 
   -- à droite : création d'une soirée (meneur)
   local N = card(v, "Nouvelle soirée"); N:SetPoint("TOPLEFT", 320, 0); N:SetPoint("TOPRIGHT", -10, 0); N:SetHeight(330); v.newC = N
@@ -372,7 +386,7 @@ local function refreshSR(v)
   end
   v.newC:Hide(); v.det:Show()
   local R, e = v.det, sel
-  local parts = { R.head, R.who, R.sr }
+  local parts = { R.head, R.tabsF, R.subs.soiree, R.subs.prep, R.subs.loot }
   if not e then
     for _, x in ipairs(parts) do x:Hide() end
     for _, b in ipairs(R.signB) do b:Hide() end
@@ -381,6 +395,10 @@ local function refreshSR(v)
   end
   for _, x in ipairs(parts) do x:Show() end
   R.none:Hide()
+  v.sub = v.sub or "soiree"
+  for _, b in ipairs(R.tabB) do b:Style(b.k == v.sub and "ribbon" or "dark") end
+  for k, f in pairs(R.subs) do if k == v.sub then f:Show() else f:Hide() end end
+  R.action:Hide(); R.action.fn = nil
   R.title:SetText(up(G.raidName(e.raid)))
   R.when:SetText(dayLong(e.t) .. " à " .. hm(e.t) .. "   " .. countdown(e.t))
   local myLine = G.lineState(e, UnitName("player"))
@@ -391,6 +409,8 @@ local function refreshSR(v)
   local past = e.t < time() - 6 * 3600
   local mine = G.myStatus(e)
   for _, b in ipairs(R.signB) do b:Show(); b:Style(b.k == mine and "ribbon" or "dark"); if past then b:Hide() end end
+  if v.sub == "prep" then UI.refreshPrep(R.subs.prep, e, R.action); return end
+  if v.sub == "loot" then UI.refreshLoot(R.subs.loot, e, R.action); return end
   -- inscrits
   local c, lc = G.planned(e), G.lineCounts(e)
   R.comp:SetText(GOLD .. c.yes .. "|r inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (", " .. c.maybe .. " peut-être") or "") ..
@@ -456,28 +476,36 @@ local function refreshSR(v)
 end
 
 -------------------------------------------------------------------------------
--- Butin et présence
+-- Onglet « Butin et présence » d'une soirée
 -------------------------------------------------------------------------------
 local KIND = { [""] = MUTED .. "-|r", sr = GOLD .. "SR|r", bis = GREEN .. "BiS|r", os = MUTED .. "hors spé|r" }
 local NEXT = { [""] = "sr", sr = "bis", bis = "os", os = "" }
-local function buildLoot(v)
-  v.hist = card(v, "Historique du butin"); v.hist:SetPoint("TOPLEFT", 10, 0); v.hist:SetSize(546, 496)
-  v.share = skinButton(v.hist, 150, 22, "Partager à la guilde", function()
+-- pièces de la soirée : rattachées à la soirée, ou du même raid le même jour
+local function lootOf(e)
+  local out, day = {}, date("%Y-%m-%d", e.t)
+  for _, x in ipairs(G.data().loot) do
+    if x.ev == e.id or (not x.ev and x.r == e.raid and date("%Y-%m-%d", x.t) == day) then out[#out + 1] = x end
+  end
+  return out
+end
+function UI.buildLoot(S)
+  S.hist = card(S, "Pièces attribuées"); S.hist:SetPoint("TOPLEFT"); S.hist:SetSize(330, 388)
+  S.share = skinButton(S.hist, 120, 20, "Partager l'historique", function()
     local n = G.shareLoot(); print(GOLD .. "Compagnon Forever|r : " .. n .. " attribution" .. (n > 1 and "s envoyées" or " envoyée") .. " à la guilde.")
-  end, 10)
-  v.share:SetPoint("TOPRIGHT", -8, -5); v.share.tip = "Envoie les 60 dernières attributions aux membres qui ont l'addon (fusionnées avec les leurs)."
-  local head = CreateFrame("Frame", nil, v.hist); head:SetPoint("TOPLEFT", 8, -30); head:SetSize(530, 20); fill(head, C.plateA, C.plateB)
-  for _, h in ipairs({ { "DATE", 6 }, { "JOUEUR", 58 }, { "PIÈCE", 170 }, { "TYPE", 470 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
-  v.hl = rows(v.hist, 16, 25, 530, function(r)
+  end, 9)
+  S.share:SetPoint("TOPRIGHT", -6, -5); S.share.tip = "Envoie les 60 dernières attributions aux membres qui ont l'addon (fusionnées avec les leurs)."
+  local head = CreateFrame("Frame", nil, S.hist); head:SetPoint("TOPLEFT", 8, -30); head:SetSize(314, 20); fill(head, C.plateA, C.plateB)
+  for _, h in ipairs({ { "JOUEUR", 6 }, { "PIÈCE", 100 }, { "TYPE", 268 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
+  S.hl = rows(S.hist, 12, 24, 314, function(r)
     r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    r.d = text(r, 10, C.muted); r.d:SetPoint("LEFT", 6, 0)
-    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 58, 0); r.p:SetWidth(108)
-    r.box = iconBox(r, 20); r.box:SetPoint("LEFT", 168, 0)
-    r.it = text(r, 11, C.ink); r.it:SetPoint("LEFT", 194, 0); r.it:SetWidth(270)
-    r.k = text(r, 11, C.ink); r.k:SetPoint("LEFT", 470, 0)
+    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(90)
+    r.box = iconBox(r, 20); r.box:SetPoint("LEFT", 98, 0)
+    r.it = text(r, 11, C.ink); r.it:SetPoint("LEFT", 122, 0); r.it:SetWidth(142)
+    r.k = text(r, 11, C.ink); r.k:SetPoint("LEFT", 268, 0)
     r.tip = function(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id)
-      if G.canLead() then GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : changer le type (SR, BiS, hors spé) · Maj+clic droit : retirer la ligne|r", 1, 1, 1, true) end
+      GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Reçue le " .. date("%d/%m à %H:%M", self.x.t) .. "|r", 1, 1, 1)
+      if G.canLead() then GameTooltip:AddLine(MUTED .. "Clic : changer le type (SR, BiS, hors spé) · Maj+clic droit : retirer la ligne|r", 1, 1, 1, true) end
       GameTooltip:Show()
     end
     r:SetScript("OnClick", function(self, btn)
@@ -485,132 +513,131 @@ local function buildLoot(v)
       if btn == "RightButton" and IsShiftKeyDown() then G.removeLoot(self.x) elseif btn == "LeftButton" then G.setKind(self.x, NEXT[self.x.k or ""] or "") end
     end)
   end)
-  v.hl.f:SetPoint("TOPLEFT", 8, -52)
-  v.hEmpty = text(v.hist, 12, C.muted); v.hEmpty:SetPoint("TOP", 0, -140); v.hEmpty:SetWidth(480); v.hEmpty:SetWordWrap(true); v.hEmpty:SetJustifyH("CENTER")
-  v.hEmpty:SetText("Rien pour l'instant. En raid, chaque pièce rare ou épique reçue (« X reçoit le butin ») s'inscrit ici, avec SR ou BiS quand c'est le cas.")
-
-  v.att = card(v, "Présence"); v.att:SetPoint("TOPLEFT", 566, 0); v.att:SetPoint("TOPRIGHT", -10, 0); v.att:SetHeight(496)
-  v.attSub = text(v.att, 10, C.muted); v.attSub:SetPoint("TOPLEFT", 10, -26); v.attSub:SetWidth(260); v.attSub:SetWordWrap(true)
-  v.snap = skinButton(v.att, 260, 24, "Relever la présence maintenant", function()
-    local n = G.snapshot(G.currentRaid()); print(GOLD .. "Compagnon Forever|r : présence relevée (" .. n .. " joueurs).")
-  end, 10)
-  v.snap:SetPoint("TOPLEFT", 10, -54)
-  local head2 = CreateFrame("Frame", nil, v.att); head2:SetPoint("TOPLEFT", 8, -86); head2:SetSize(264, 20); fill(head2, C.plateA, C.plateB)
-  for _, h in ipairs({ { "JOUEUR", 6 }, { "SOIRÉES", 130 }, { "PIÈCES", 205 } }) do local fs = text(head2, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
-  v.al = rows(v.att, 14, 25, 264, function(r)
-    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(120)
-    r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 130, -6); r.barBg:SetSize(60, 4); r.barBg:SetColorTexture(hex("#061114"))
-    r.bar = r:CreateTexture(nil, "OVERLAY"); r.bar:SetPoint("LEFT", r.barBg, "LEFT"); r.bar:SetHeight(4); U.gradient(r.bar, C.tealL, C.teal)
-    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 130, 3)
-    r.it = text(r, 11, C.ink); r.it:SetPoint("LEFT", 205, 0)
-    r.tip = function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:AddLine(self.x.name)
-      GameTooltip:AddLine("Présent " .. self.x.n .. " soirée" .. (self.x.n > 1 and "s" or "") .. " sur " .. self.x.total, 1, 1, 1)
-      GameTooltip:AddLine(self.x.items .. " pièce" .. (self.x.items > 1 and "s" or "") .. " reçue" .. (self.x.items > 1 and "s" or "") .. (self.x.last and (", la dernière le " .. date("%d/%m", self.x.last)) or ""), 1, 1, 1)
-      GameTooltip:Show()
-    end
+  S.hl.f:SetPoint("TOPLEFT", 8, -52)
+  S.hEmpty = text(S.hist, 11, C.muted); S.hEmpty:SetPoint("TOP", 0, -110); S.hEmpty:SetWidth(290); S.hEmpty:SetWordWrap(true); S.hEmpty:SetJustifyH("CENTER")
+  S.att = card(S, "Présence"); S.att:SetPoint("TOPLEFT", 338, 0); S.att:SetPoint("TOPRIGHT"); S.att:SetHeight(388)
+  S.attSub = text(S.att, 10, C.ink); S.attSub:SetPoint("TOPLEFT", 10, -26); S.attSub:SetWidth(168); S.attSub:SetWordWrap(true); S.attSub:SetSpacing(2)
+  S.al = rows(S.att, 12, 22, 172, function(r)
+    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(90)
+    r.s = text(r, 10, C.ink); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
   end)
-  v.al.f:SetPoint("TOPLEFT", 8, -108)
+  S.al.f:SetPoint("TOPLEFT", 8, -86)
 end
-local function refreshLoot(v)
+function UI.refreshLoot(S, e, action)
   local lead = G.canLead()
-  if lead then v.share:Show(); v.snap:Show() else v.share:Hide(); v.snap:Hide() end
-  local loot = G.data().loot
-  v.hl:set(loot, function(r, e)
-    r.d:SetText(date("%d/%m", e.t)); r.p:SetText(nameCol(e.p))
-    r.box:SetItem(e.id); r.it:SetText(qcol(e.id) .. CF.itemName(e.id) .. "|r")
-    r.k:SetText(KIND[e.k or ""] or (e.k or ""))
+  if lead then S.share:Show() else S.share:Hide() end
+  if lead and IsInRaid() then
+    action:Show(); action:SetLabel("Relever la présence"); action:Style("dark")
+    action.fn = function() local n = G.snapshot(e.raid); print(GOLD .. "Compagnon Forever|r : présence relevée (" .. n .. " joueurs).") end
+  end
+  local list = lootOf(e)
+  S.hl:set(list, function(r, x)
+    r.p:SetText(nameCol(x.p)); r.box:SetItem(x.id); r.it:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
+    r.k:SetText(KIND[x.k or ""] or (x.k or ""))
   end)
-  if #loot == 0 then v.hEmpty:Show() else v.hEmpty:Hide() end
-  local list, nights = G.attendance(8)
-  v.attSub:SetText(nights == 0 and "Aucune soirée relevée : la présence se note à chaque boss vaincu en raid." or (nights .. " dernière" .. (nights > 1 and "s" or "") .. " soirée" .. (nights > 1 and "s" or "") .. " relevée" .. (nights > 1 and "s" or "") .. ". Peu de pièces pour beaucoup de présence : à servir en priorité."))
-  v.al:set(list, function(r, x)
-    r.p:SetText(nameCol(x.name))
-    r.n:SetText(x.n .. " / " .. x.total); r.bar:SetWidth(math.max(1, 60 * x.n / math.max(1, x.total)))
-    r.it:SetText((x.items == 0 and x.n >= 3) and (GOLD .. "0|r") or tostring(x.items))
-  end)
+  S.hEmpty:SetText(e.t > time() and "La soirée n'a pas encore eu lieu. Pendant le raid, chaque pièce reçue (« X reçoit le butin ») s'inscrit ici, avec SR ou BiS quand c'est le cas." or "Aucune pièce relevée pour cette soirée.")
+  if #list == 0 then S.hEmpty:Show() else S.hEmpty:Hide() end
+  -- présence : venus, inscrits non venus, venus sans inscription
+  local t = G.turnout(e)
+  local rowsA = {}
+  if t then
+    for _, n in ipairs(t.came) do rowsA[#rowsA + 1] = { name = n, s = GREEN .. "venu|r" } end
+    for _, n in ipairs(t.noshow) do rowsA[#rowsA + 1] = { name = n, s = WARN .. "pas venu|r" } end
+    for _, n in ipairs(t.unsigned) do rowsA[#rowsA + 1] = { name = n, s = GOLD .. "non inscrit|r" } end
+    S.attSub:SetText(GREEN .. #t.came .. "|r venus · " .. WARN .. #t.noshow .. "|r inscrits absents · " .. GOLD .. #t.unsigned .. "|r sans inscription")
+  else
+    S.attSub:SetText(MUTED .. (e.t > time() and "Relevée à chaque boss vaincu pendant la soirée." or "Pas de présence relevée ce jour-là.") .. "|r")
+  end
+  S.al:set(rowsA, function(r, x) r.p:SetText(nameCol(x.name)); r.s:SetText(x.s) end)
 end
 
 -------------------------------------------------------------------------------
--- Préparation du raid
+-- Onglet « Préparation » d'une soirée : groupe de raid pendant la soirée, sinon les inscrits
 -------------------------------------------------------------------------------
 local ENCH_FR = { head = "tête", shoulder = "épaules", back = "dos", chest = "torse", wrist = "poignets", hands = "mains", legs = "jambes", feet = "pieds", weapon = "arme" }
-local function buildPrep(v)
-  v.comp = card(v, "Composition"); v.comp:SetPoint("TOPLEFT", 10, 0); v.comp:SetSize(250, 156)
-  v.compL = {}
-  for i = 1, 5 do local l = text(v.comp, 12, C.ink); l:SetPoint("TOPLEFT", 12, -28 - (i - 1) * 22); l:SetWidth(228); v.compL[i] = l end
-  v.buffs = card(v, "Buffs du groupe"); v.buffs:SetPoint("TOPLEFT", 270, 0); v.buffs:SetSize(306, 156)
-  v.buffL = {}
-  for i = 1, 8 do local l = text(v.buffs, 11, C.ink); l:SetPoint("TOPLEFT", 12 + ((i - 1) % 2) * 148, -28 - math.floor((i - 1) / 2) * 28); l:SetWidth(146); v.buffL[i] = l end
-  v.act = card(v, "Avant le pull"); v.act:SetPoint("TOPLEFT", 586, 0); v.act:SetPoint("TOPRIGHT", -10, 0); v.act:SetHeight(156)
-  v.actT = text(v.act, 11, C.ink); v.actT:SetPoint("TOPLEFT", 12, -28); v.actT:SetWidth(236); v.actT:SetWordWrap(true); v.actT:SetSpacing(3)
-  v.sayB = skinButton(v.act, 236, 24, "Annoncer les manques au raid", function() UI.announcePrep() end, 10); v.sayB:SetPoint("BOTTOMLEFT", 12, 10)
-  v.tab = card(v); v.tab:SetPoint("TOPLEFT", 10, -166); v.tab:SetPoint("TOPRIGHT", -10, -166); v.tab:SetHeight(330)
-  local head = CreateFrame("Frame", nil, v.tab); head:SetPoint("TOPLEFT", 8, -8); head:SetSize(820, 20); fill(head, C.plateA, C.plateB)
-  for _, h in ipairs({ { "JOUEUR", 6 }, { "GR.", 150 }, { "SPÉ", 188 }, { "ADDON", 330 }, { "ENCHANTEMENTS", 420 }, { "TOUCHER", 600 }, { "BIS", 720 } }) do
-    local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
+local function prepRows(e)
+  local byShort = {}; for who, x in pairs(CF.roster()) do byShort[short(who)] = x end
+  local list, fromGroup = {}, IsInRaid() and e and G.active(e.raid) == e
+  if fromGroup then
+    for _, x in ipairs(G.group()) do list[#list + 1] = { name = x.name, cls = x.cls, group = x.group, online = x.online, e = x.e } end
+  elseif e then
+    for _, x in ipairs(G.signups(e)) do
+      local st = G.lineState(e, x.name)
+      if x.s ~= "no" and st ~= "bench" then
+        local re = byShort[short(x.name)] or { spec = x.spec }
+        list[#list + 1] = { name = short(x.name), cls = G.classOfSpec(x.spec), group = st == "in" and "R" or "", e = re, retenu = st == "in" }
+      end
+    end
+    table.sort(list, function(a, b) if (a.retenu and 1 or 0) ~= (b.retenu and 1 or 0) then return a.retenu and true or false end return a.name < b.name end)
   end
-  v.pl = rows(v.tab, 11, 24, 820, function(r)
-    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(140)
-    r.g = text(r, 11, C.muted); r.g:SetPoint("LEFT", 150, 0)
-    r.s = text(r, 11, C.ink); r.s:SetPoint("LEFT", 188, 0); r.s:SetWidth(136)
-    r.a = text(r, 11, C.ink); r.a:SetPoint("LEFT", 330, 0)
-    r.e = text(r, 11, C.ink); r.e:SetPoint("LEFT", 420, 0); r.e:SetWidth(176)
-    r.h = text(r, 11, C.ink); r.h:SetPoint("LEFT", 600, 0)
-    r.b = text(r, 11, C.ink); r.b:SetPoint("LEFT", 720, 0)
-  end)
-  v.pl.f:SetPoint("TOPLEFT", 8, -30)
-end
-local function prepRows()
   local out = {}
-  for _, x in ipairs(G.group()) do
-    local e, p = x.e, x.e and x.e.prep
+  for _, x in ipairs(list) do
+    local p = x.e and x.e.prep
     if x.name == UnitName("player") then
-      e = e or {}; local en = G.missingEnchants()
-      local spec = CF.spec(); local th = CF.opt.talentHit(spec); local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
+      local en = G.missingEnchants(); local spec = CF.spec()
+      local th = CF.opt.talentHit(spec); local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
       p = { ench = #en, encl = en, hit = (tot.hit or 0) + th, cap = D.specs[spec].role == "healer" and 0 or D.specs[spec].cap, ver = CF.VERSION }
     end
-    out[#out + 1] = { x = x, e = e, p = p }
+    out[#out + 1] = { x = x, e = x.e, p = p }
   end
-  return out
+  return out, fromGroup
 end
-function UI.announcePrep()
-  local ench, hit, noaddon = {}, {}, 0
-  for _, r in ipairs(prepRows()) do
-    if not r.p then noaddon = noaddon + 1
-    else
+function UI.announcePrep(e)
+  local ench, hit = {}, {}
+  for _, r in ipairs((prepRows(e or G.selected()))) do
+    if r.p then
       if (r.p.ench or 0) > 0 then ench[#ench + 1] = r.x.name .. " (" .. r.p.ench .. ")" end
       if (r.p.cap or 0) > 0 and r.p.hit and r.p.hit < r.p.cap - 0.05 then hit[#hit + 1] = r.x.name .. " (" .. fmt(r.p.hit) .. "/" .. r.p.cap .. " %)" end
     end
   end
-  local msg = {}
-  msg[#msg + 1] = #ench > 0 and ("Enchantements manquants : " .. table.concat(ench, ", ")) or "Enchantements : tout est bon"
+  local msg = { #ench > 0 and ("Enchantements manquants : " .. table.concat(ench, ", ")) or "Enchantements : tout est bon" }
   if #hit > 0 then msg[#msg + 1] = "Sous le cap de toucher : " .. table.concat(hit, ", ") end
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   for _, m in ipairs(msg) do if chan then SendChatMessage(m, chan) else print(GOLD .. "Compagnon Forever|r : " .. m) end end
 end
-local function refreshPrep(v)
-  local list = G.group()
+function UI.buildPrep(S)
+  S.comp = card(S, "Composition"); S.comp:SetPoint("TOPLEFT"); S.comp:SetSize(190, 128)
+  S.compL = {}
+  for i = 1, 5 do local l = text(S.comp, 11, C.ink); l:SetPoint("TOPLEFT", 10, -26 - (i - 1) * 19); l:SetWidth(172); S.compL[i] = l end
+  S.buffs = card(S, "Buffs disponibles"); S.buffs:SetPoint("TOPLEFT", 198, 0); S.buffs:SetPoint("TOPRIGHT"); S.buffs:SetHeight(128)
+  S.buffL = {}
+  for i = 1, 8 do local l = text(S.buffs, 11, C.ink); l:SetPoint("TOPLEFT", 10 + ((i - 1) % 2) * 160, -26 - math.floor((i - 1) / 2) * 23); l:SetWidth(156); S.buffL[i] = l end
+  S.tab = card(S); S.tab:SetPoint("TOPLEFT", 0, -136); S.tab:SetPoint("TOPRIGHT", 0, -136); S.tab:SetHeight(252)
+  local head = CreateFrame("Frame", nil, S.tab); head:SetPoint("TOPLEFT", 8, -8); head:SetSize(510, 20); fill(head, C.plateA, C.plateB)
+  for _, h in ipairs({ { "JOUEUR", 6 }, { "SPÉ", 118 }, { "ADDON", 222 }, { "ENCHANTEMENTS", 272 }, { "TOUCHER", 404 }, { "BIS", 470 } }) do
+    local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
+  end
+  S.pl = rows(S.tab, 8, 24, 510, function(r)
+    r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(108)
+    r.s = text(r, 11, C.ink); r.s:SetPoint("LEFT", 118, 0); r.s:SetWidth(100)
+    r.a = text(r, 11, C.ink); r.a:SetPoint("LEFT", 222, 0)
+    r.e = text(r, 11, C.ink); r.e:SetPoint("LEFT", 272, 0); r.e:SetWidth(128)
+    r.h = text(r, 11, C.ink); r.h:SetPoint("LEFT", 404, 0)
+    r.b = text(r, 11, C.ink); r.b:SetPoint("LEFT", 470, 0)
+  end)
+  S.pl.f:SetPoint("TOPLEFT", 8, -30)
+end
+function UI.refreshPrep(S, e, action)
+  local rowsP, fromGroup = prepRows(e)
+  if #rowsP > 0 and (IsInGroup() or G.canLead()) then
+    action:Show(); action:SetLabel("Annoncer les manques"); action:Style("dark"); action.fn = function() UI.announcePrep(e) end
+  end
+  local list = {}
+  for _, r in ipairs(rowsP) do list[#list + 1] = { cls = r.x.cls, e = r.e } end
   local c = G.composition(list)
-  v.compL[1]:SetText("Tanks : " .. GOLD .. c.tank .. "|r")
-  v.compL[2]:SetText("Soigneurs : " .. GOLD .. c.healer .. "|r")
-  v.compL[3]:SetText("Mêlée : " .. GOLD .. c.melee .. "|r")
-  v.compL[4]:SetText("Distance et lanceurs : " .. GOLD .. c.ranged .. "|r")
-  v.compL[5]:SetText(MUTED .. #list .. " joueur" .. (#list > 1 and "s" or "") .. (c.unknown > 0 and (" · " .. c.unknown .. " sans l'addon") or "") .. "|r")
+  S.compL[1]:SetText("Tanks : " .. GOLD .. c.tank .. "|r · soigneurs : " .. GOLD .. c.healer .. "|r")
+  S.compL[2]:SetText("Mêlée : " .. GOLD .. c.melee .. "|r · distance : " .. GOLD .. c.ranged .. "|r")
+  local ench, under, addon = 0, 0, 0
+  for _, r in ipairs(rowsP) do if r.p then addon = addon + 1; if (r.p.ench or 0) > 0 then ench = ench + 1 end; if (r.p.cap or 0) > 0 and r.p.hit and r.p.hit < r.p.cap - 0.05 then under = under + 1 end end end
+  S.compL[3]:SetText((ench > 0 and WARN or GREEN) .. ench .. "|r sans tous leurs enchantements")
+  S.compL[4]:SetText((under > 0 and WARN or GREEN) .. under .. "|r sous le cap de toucher")
+  S.compL[5]:SetText(MUTED .. (fromGroup and "Groupe de raid actuel" or ((e.locked and "Retenus" or "Inscrits") .. " de la soirée")) .. " : " .. #rowsP .. (addon < #rowsP and (", " .. (#rowsP - addon) .. " sans l'addon") or "") .. "|r")
   for i, b in ipairs(G.BUFFS) do
     local have = c.classes[b[1]]
-    v.buffL[i]:SetText((have and (GREEN .. CHECK .. " ") or (WARN .. "× ")) .. b[2] .. "|r")
+    S.buffL[i]:SetText((have and (GREEN .. CHECK .. " ") or (WARN .. "× ")) .. b[2] .. "|r")
   end
-  local rowsP = prepRows()
-  local ench, under, addon = 0, 0, 0
-  for _, r in ipairs(rowsP) do
-    if r.p then addon = addon + 1; if (r.p.ench or 0) > 0 then ench = ench + 1 end; if (r.p.cap or 0) > 0 and r.p.hit and r.p.hit < r.p.cap - 0.05 then under = under + 1 end end
-  end
-  v.actT:SetText("Addon : " .. GOLD .. addon .. "|r / " .. #rowsP .. " joueurs\n" .. (ench > 0 and WARN or GREEN) .. ench .. "|r joueur" .. (ench > 1 and "s" or "") .. " avec un enchantement manquant\n" .. (under > 0 and WARN or GREEN) .. under .. "|r sous le cap de toucher")
-  if IsInGroup() then v.sayB:Show() else v.sayB:Hide() end
-  v.pl:set(rowsP, function(r, x)
+  S.pl:set(rowsP, function(r, x)
     r.p:SetText(classCol(x.x.cls) .. x.x.name .. "|r" .. (x.x.online == false and (MUTED .. " (hors ligne)|r") or ""))
-    r.g:SetText(tostring(x.x.group or ""))
     r.s:SetText(x.e and x.e.spec and CF.specShort(x.e.spec) or (MUTED .. "?|r"))
     local p = x.p
     if not p then
@@ -618,26 +645,26 @@ local function refreshPrep(v)
     else
       r.a:SetText(GREEN .. (p.ver or "oui") .. "|r")
       if (p.ench or 0) == 0 then r.e:SetText(GREEN .. CHECK .. " complets|r")
-      elseif p.encl then local t = {}; for _, s in ipairs(p.encl) do t[#t + 1] = ENCH_FR[s] or s end; r.e:SetText(WARN .. table.concat(t, ", ") .. "|r")
+      elseif p.encl then local t = {}; for _, s2 in ipairs(p.encl) do t[#t + 1] = ENCH_FR[s2] or s2 end; r.e:SetText(WARN .. table.concat(t, ", ") .. "|r")
       else r.e:SetText(WARN .. p.ench .. " manquant" .. (p.ench > 1 and "s" or "") .. "|r") end
       if (p.cap or 0) == 0 then r.h:SetText(MUTED .. "sans cap|r")
-      else r.h:SetText((p.hit >= p.cap - 0.05 and GREEN or WARN) .. fmt(p.hit) .. "|r" .. MUTED .. " / " .. p.cap .. " %|r") end
+      else r.h:SetText((p.hit >= p.cap - 0.05 and GREEN or WARN) .. fmt(p.hit) .. "|r" .. MUTED .. "/" .. p.cap .. "|r") end
     end
     if x.e and x.e.ids then
       local have, n = 0, 0
       for slot in pairs(x.e.ids) do n = n + 1; if x.e.own and x.e.own[slot] then have = have + 1 end end
-      r.b:SetText(n > 0 and (have .. " / " .. n) or (MUTED .. "-|r"))
+      r.b:SetText(n > 0 and (have .. "/" .. n) or (MUTED .. "-|r"))
     else r.b:SetText(MUTED .. "-|r") end
   end)
 end
 
 -------------------------------------------------------------------------------
 function UI.build(views)
-  buildSR(views.sr); buildLoot(views.loot); buildPrep(views.prep)
+  buildSR(views.sr)
 end
 function UI.refresh(kind, v)
   local ok, err = pcall(function()
-    if kind == "sr" then refreshSR(v) elseif kind == "loot" then refreshLoot(v) elseif kind == "prep" then refreshPrep(v) end
+    if kind == "sr" then refreshSR(v) end
   end)
   if not ok and not UI.warned then UI.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
 end

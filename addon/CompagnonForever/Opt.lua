@@ -297,7 +297,7 @@ function O.forMe(spec, tier, fac)
 
   -- part de chaque pièce dans le gain : ce que l'on perd en la remplaçant par la pièce portée
   local info, ranked = { real = real, th = th, base = base, final = cur, capCost = capCost }, {}
-  local ref = base > 0 and base or cur
+  local ref = cur > 0 and cur or 1
   for _, s in ipairs(o.slots) do
     local slot = s[1]
     if sel[slot] and sel[slot] ~= worn[slot] then
@@ -306,7 +306,8 @@ function O.forMe(spec, tier, fac)
       if slot == "weapon" then sel.offhand = worn.offhand end
       local loss = cur - O.score(spec, sel, th)
       sel[slot] = keep; sel.offhand = keepOff
-      ranked[#ranked + 1] = { slot = slot, gain = ref > 0 and loss / ref * 100 or 0 }
+      local g = loss / ref * 100
+      if g >= 0.05 then ranked[#ranked + 1] = { slot = slot, gain = g } end
     end
   end
   table.sort(ranked, function(a, b) return a.gain > b.gain end)
