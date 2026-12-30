@@ -7,6 +7,8 @@
 --   I|1|soirée|joueur|statut|spé                                              inscription d'un joueur (yes, maybe, late, no)
 --   R|1|soirée|joueur|id.id                                                   réserves d'un joueur (0 : aucune)
 --   X|1|soirée                                                                soirée supprimée (meneur)
+--   K|1|soirée|verrouillée(1/0)|quotas (CLASSE=n.CLASSE=n)                    composition : verrou et places par classe (meneur)
+--   A|1|soirée|joueur|in/bench/-                                              un joueur retenu, remplaçant, ou rien (meneur)
 --   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
 --   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
 local CF = CompagnonForever
@@ -51,7 +53,7 @@ function G.currentRaid()
 end
 
 -------------------------------------------------------------------------------
--- Rangs : qui peut mener (ouvrir une soft réserve, partager l'historique)
+-- Rangs : qui peut mener (soirées, composition, historique) : officiers et maître de guilde
 -------------------------------------------------------------------------------
 local ranks = {}   -- nom court -> rang de guilde (0 = maître de guilde)
 function G.scanRoster()
@@ -67,20 +69,11 @@ function G.rankOf(name)
   if name == UnitName("player") then local _, _, ri = GetGuildInfo("player"); return ri end
   return ranks[name]
 end
-local function isLeaderOfGroup(name)
-  if not IsInGroup() then return false end
-  if UnitIsGroupLeader then
-    if short(name) == UnitName("player") then return UnitIsGroupLeader("player") end
-    return UnitIsGroupLeader(short(name)) or false
-  end
-  return false
-end
--- peut mener : rang de guilde suffisant, ou chef du groupe de raid
+-- officiers et maître de guilde seulement (rang de guilde 0 à cfg.rank, réglable par le maître de guilde : /cf rang N)
 function G.canLead(name)
   name = name or UnitName("player")
   local r = G.rankOf(name)
-  if r and r <= (G.data().cfg.rank or 1) then return true end
-  return isLeaderOfGroup(name)
+  return r ~= nil and r <= (G.data().cfg.rank or 1)
 end
 function G.isGM(name) local r = G.rankOf(name or UnitName("player")); return r == 0 end
 
@@ -160,7 +153,67 @@ local function sendMine(e)
   local ids = (e.res[me] and #e.res[me] > 0) and table.concat(e.res[me], ".") or "0"
   post(table.concat({ "R", "1", e.id, me, ids }, "|"), chansFor(true))
 end
-local function newEvent(id) local e = { id = id, sign = {}, res = {}, lock = "auto", max = 1, plus = 10 }; evts()[id] = e; return e end
+local function newEvent(id) local e = { id = id, sign = {}, res = {}, lock = "auto", max = 1, plus = 10, lineup = {}, quota = {} }; evts()[id] = e; return e end
+local function fix(e) e.lineup = e.lineup or {}; e.quota = e.quota or {}; return e end
+
+-- Composition : places par classe, joueurs retenus ou remplaçants, verrou (officiers)
+G.SIZE = { barrow = 10, hyjal = 20, ony = 40 }
+G.CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+function G.classOfSpec(spec) return spec and D.specs[spec] and D.specs[spec].c end
+function G.lineState(e, name) return e and fix(e).lineup[short(name)] end
+local function sendComp(e)
+  local q = {}
+  for c, n in pairs(fix(e).quota) do q[#q + 1] = c .. "=" .. n end
+  post(table.concat({ "K", "1", e.id, e.locked and "1" or "0", table.concat(q, ".") }, "|"), chansFor(true))
+end
+local function sendLine(e, name) post(table.concat({ "A", "1", e.id, short(name), fix(e).lineup[short(name)] or "-" }, "|"), chansFor(true)) end
+function G.setLine(e, name, state)
+  if not e or not G.canLead() then return end
+  fix(e).lineup[short(name)] = state; e.editor = UnitName("player")
+  sendLine(e, name); G.changed()
+end
+function G.setQuota(e, cls, n)
+  if not e or not G.canLead() then return end
+  fix(e).quota[cls] = n; e.editor = UnitName("player")
+  sendComp(e); G.changed()
+end
+function G.setLocked(e, on)
+  if not e or not G.canLead() then return end
+  e.locked = on and true or nil; e.editor = UnitName("player")
+  sendComp(e); G.changed()
+end
+-- compte des retenus et des inscrits par classe
+function G.lineCounts(e)
+  local c = { total = 0, bench = 0, cls = {}, signed = {} }
+  if not e then return c end
+  fix(e)
+  for who, x in pairs(e.sign) do
+    local cls = G.classOfSpec(x.spec)
+    if cls and x.s ~= "no" then c.signed[cls] = (c.signed[cls] or 0) + 1 end
+    local st = e.lineup[short(who)]
+    if st == "in" then c.total = c.total + 1; if cls then c.cls[cls] = (c.cls[cls] or 0) + 1 end elseif st == "bench" then c.bench = c.bench + 1 end
+  end
+  return c
+end
+-- retenir automatiquement : Présent, puis En retard, puis Peut-être, par ordre d'inscription, dans les places par classe et la taille du raid
+function G.autoFill(e)
+  if not e or not G.canLead() then return end
+  fix(e)
+  local list = {}
+  for who, x in pairs(e.sign) do if x.s ~= "no" then list[#list + 1] = { name = short(who), s = x.s, t = x.t or 0, cls = G.classOfSpec(x.spec) } end end
+  local rk = { yes = 1, late = 2, maybe = 3 }
+  table.sort(list, function(a, b) if rk[a.s] ~= rk[b.s] then return rk[a.s] < rk[b.s] end return a.t < b.t end)
+  local size, n, per = G.SIZE[e.raid] or 40, 0, {}
+  e.lineup = {}
+  for _, x in ipairs(list) do
+    local q = x.cls and e.quota[x.cls]
+    if n < size and (not q or (per[x.cls] or 0) < q) then e.lineup[x.name] = "in"; n = n + 1; if x.cls then per[x.cls] = (per[x.cls] or 0) + 1 end
+    else e.lineup[x.name] = "bench" end
+  end
+  e.editor = UnitName("player")
+  for name in pairs(e.lineup) do sendLine(e, name) end
+  G.changed()
+end
 
 -- créer une soirée (meneur)
 function G.create(raid, t, max, plus, title)
@@ -225,6 +278,7 @@ function G.reserve(id, e)
   if not G.isOpen(e) then return false, "La soft réserve de cette soirée est fermée." end
   local st = G.myStatus(e)
   if not st or st == "no" then return false, "Inscrivez-vous à la soirée avant de réserver." end
+  if e.locked and G.lineState(e, UnitName("player")) ~= "in" then return false, "Composition verrouillée : seuls les joueurs retenus réservent." end
   local me = CF.playerKey(); e.res[me] = e.res[me] or {}
   local l = e.res[me]
   for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
@@ -263,7 +317,11 @@ end
 function G.reservers(id, e)
   e = e or G.active(G.raidOfItem(id)) or G.active() or G.selected(); local out = {}
   if not e then return out end
-  for who, ids in pairs(e.res) do for _, i in ipairs(ids) do if i == id then out[#out + 1] = { name = who, bonus = G.bonus(who, id, e) } end end end
+  for who, ids in pairs(e.res) do
+    if not e.locked or G.lineState(e, who) == "in" then
+      for _, i in ipairs(ids) do if i == id then out[#out + 1] = { name = who, bonus = G.bonus(who, id, e) } end end
+    end
+  end
   table.sort(out, function(a, b) if a.bonus ~= b.bonus then return a.bonus > b.bonus end return a.name < b.name end)
   return out
 end
@@ -539,6 +597,15 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     for x in string.gmatch(ids or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
     e.res[sender] = l
     G.changed()
+  elseif tag == "K" then
+    local e = G.event(f[3]); if not e or not G.canLead(sender) then return end
+    fix(e); e.locked = f[4] == "1" or nil; e.quota = {}
+    for k, n in string.gmatch(f[5] or "", "(%u+)=(%d+)") do e.quota[k] = tonumber(n) end
+    e.editor = short(sender); G.changed()
+  elseif tag == "A" then
+    local e = G.event(f[3]); if not e or not f[4] or not G.canLead(sender) then return end
+    fix(e).lineup[short(f[4])] = (f[5] == "in" or f[5] == "bench") and f[5] or nil
+    e.editor = short(sender); G.changed()
   elseif tag == "X" then
     local e = G.event(f[3])
     if e and (G.canLead(sender) or short(e.owner or "") == short(sender)) then e.deleted = true; G.changed() end
@@ -559,6 +626,8 @@ function CF.onQuery()
     elseif e.cal and G.canLead() and (e.lock ~= "auto" or e.max ~= 1 or e.plus ~= 10) then sendEvent(e) end
     if e.sign[me] then sendSign(e) end
     if e.res[me] and #e.res[me] > 0 then sendMine(e) end
+    -- le dernier officier qui a touché à la composition la renvoie
+    if e.editor and short(e.editor) == UnitName("player") then sendComp(e); for name in pairs(fix(e).lineup) do sendLine(e, name) end end
   end
 end
 function G.setRank(r)
@@ -578,6 +647,28 @@ end
 function G.announceEvent(e)
   e = e or G.selected(); if not e then return end
   local c = G.planned(e)
+  if e.locked then
+    local by = {}
+    for name, st in pairs(fix(e).lineup) do
+      if st == "in" then
+        local cls; for who, x in pairs(e.sign) do if short(who) == name then cls = G.classOfSpec(x.spec) end end
+        cls = cls or "?"; by[cls] = by[cls] or {}; table.insert(by[cls], name)
+      end
+    end
+    local lc = G.lineCounts(e)
+    say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : composition arrêtée, " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. " retenus" .. (lc.bench > 0 and (", " .. lc.bench .. " remplaçant" .. (lc.bench > 1 and "s" or "")) or "") .. ".")
+    local line = ""
+    for _, cls in ipairs(G.CLASS_ORDER) do
+      if by[cls] then
+        table.sort(by[cls])
+        local part = ((D.classes[cls] and D.classes[cls].n) or cls) .. " : " .. table.concat(by[cls], ", ")
+        if #line + #part > 230 then say(line); line = "" end
+        line = line .. (line ~= "" and " · " or "") .. part
+      end
+    end
+    if line ~= "" then say(line) end
+    return
+  end
   if G.isOpen(e) then
     say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions et soft réserve ouvertes (" .. (e.max or 1) .. " pièce" .. ((e.max or 1) > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus .. " par soirée") or "") .. "), avec l'addon Compagnon Forever (/cf, onglet Guilde). Inscrits : " .. c.yes .. ".")
   else

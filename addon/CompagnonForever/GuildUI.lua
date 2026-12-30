@@ -156,6 +156,55 @@ local ST_COL = { yes = GREEN, late = GOLD, maybe = "|cff9db3ae", no = WARN }
 local function stTag(st) if not st then return WARN .. "à inscrire|r" end return (ST_COL[st] or "") .. G.STATUS[st] .. "|r" end
 local RAID_SHORT = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 
+local comp
+function UI.openComp()
+  local e = G.selected(); if not e or not G.canLead() then return end
+  if not comp then
+    comp = CreateFrame("Frame", "CompagnonForeverComp", UIParent); comp:SetSize(340, 404); comp:SetFrameStrata("DIALOG"); comp:SetPoint("CENTER", 220, 20)
+    comp:EnableMouse(true); comp:SetMovable(true); comp:RegisterForDrag("LeftButton"); comp:SetClampedToScreen(true)
+    comp:SetScript("OnDragStart", comp.StartMoving); comp:SetScript("OnDragStop", comp.StopMovingOrSizing)
+    fill(comp, C.bgTop, C.bgBot); border(comp, C.bronze); border(comp, "#000000", 0.6, 1)
+    comp.title = text(comp, 13, C.gold, TITLE7); comp.title:SetPoint("TOPLEFT", 12, -12)
+    comp.sub = text(comp, 10, C.muted); comp.sub:SetPoint("TOPLEFT", 12, -30); comp.sub:SetWidth(316); comp.sub:SetWordWrap(true)
+    local close = CreateFrame("Button", nil, comp); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() comp:Hide() end)
+    local head = CreateFrame("Frame", nil, comp); head:SetPoint("TOPLEFT", 10, -62); head:SetSize(320, 20); fill(head, C.plateA, C.plateB)
+    for _, h in ipairs({ { "CLASSE", 6 }, { "RETENUS", 118 }, { "INSCRITS", 180 }, { "PLACES", 252 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
+    comp.rows = {}
+    for i, cls in ipairs(G.CLASS_ORDER) do
+      local r = CreateFrame("Frame", nil, comp); r:SetSize(320, 28); r:SetPoint("TOPLEFT", 10, -84 - (i - 1) * 29)
+      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
+      r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 6, 0)
+      r.inn = text(r, 12, C.ink); r.inn:SetPoint("LEFT", 118, 0)
+      r.sig = text(r, 12, C.muted); r.sig:SetPoint("LEFT", 180, 0)
+      r.minus = skinButton(r, 22, 20, "-", function() local e2 = G.selected(); local q = e2.quota and e2.quota[cls]; if q then G.setQuota(e2, cls, q > 0 and q - 1 or nil) end end, 12); r.minus:SetPoint("LEFT", 232, 0)
+      r.q = text(r, 12, C.ink); r.q:SetPoint("LEFT", 258, 0); r.q:SetWidth(30); r.q:SetJustifyH("CENTER")
+      r.plus = skinButton(r, 22, 20, "+", function() local e2 = G.selected(); local q = e2.quota and e2.quota[cls]; G.setQuota(e2, cls, q and q + 1 or math.max(1, G.lineCounts(e2).cls[cls] or 0)) end, 12); r.plus:SetPoint("LEFT", 292, 0)
+      r.minus.tip = "Moins une place. Sous 0 : plus de limite pour la classe."; r.plus.tip = "Une place de plus pour la classe (0 : classe fermée)."
+      r.cls = cls; comp.rows[i] = r
+    end
+    comp.auto = skinButton(comp, 200, 26, "Retenir automatiquement", function() G.autoFill(G.selected()) end, 11, TITLE7); comp.auto:SetPoint("BOTTOMLEFT", 12, 14)
+    comp.auto.tip = "Retient les inscrits Présent, puis En retard, puis Peut-être, par ordre d'inscription, dans les places par classe et la taille du raid. Les autres passent remplaçants."
+    comp.clear = skinButton(comp, 106, 26, "Tout effacer", function() local e2 = G.selected(); for name in pairs(e2.lineup or {}) do G.setLine(e2, name, nil) end end, 10); comp.clear:SetPoint("LEFT", comp.auto, "RIGHT", 10, 0)
+  end
+  UI.fillComp(); comp:Show()
+end
+function UI.fillComp()
+  if not comp then return end
+  local e = G.selected(); if not e then comp:Hide(); return end
+  local lc = G.lineCounts(e)
+  comp.title:SetText(up("Composition · " .. G.raidName(e.raid)))
+  comp.sub:SetText(dayLong(e.t) .. " · " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. " retenus, " .. lc.bench .. " remplaçant" .. (lc.bench > 1 and "s" or "") .. ". Places vides : pas de limite pour la classe.")
+  for _, r in ipairs(comp.rows) do
+    local q = e.quota and e.quota[r.cls]
+    local n = lc.cls[r.cls] or 0
+    r.n:SetText(classCol(r.cls) .. ((D.classes[r.cls] and D.classes[r.cls].n) or r.cls) .. "|r")
+    r.inn:SetText((q and n > q) and (WARN .. n .. "|r") or ((q and n == q) and (GREEN .. n .. "|r") or tostring(n)))
+    r.sig:SetText(tostring(lc.signed[r.cls] or 0))
+    r.q:SetText(q and tostring(q) or (MUTED .. "-|r"))
+  end
+end
+
 local function buildSR(v)
   v.st = {}   -- choix du meneur pour une nouvelle soirée
   -- colonne gauche : les soirées
@@ -180,12 +229,16 @@ local function buildSR(v)
   R.head = card(R); R.head:SetPoint("TOPLEFT"); R.head:SetPoint("TOPRIGHT"); R.head:SetHeight(84)
   R.title = text(R.head, 15, C.gold, TITLE7); R.title:SetPoint("TOPLEFT", 12, -10)
   R.when = text(R.head, 12, C.ink); R.when:SetPoint("TOPLEFT", 12, -34)
-  R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -56); R.by:SetWidth(300)
+  R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -62); R.by:SetWidth(296)
   R.say = skinButton(R.head, 90, 22, "Annoncer", function() G.announceEvent(G.selected()) end, 10); R.say:SetPoint("TOPRIGHT", -10, -10)
   R.del = skinButton(R.head, 90, 22, "Supprimer", function(self)
     if self.armed then self.armed = nil; G.remove(G.selected()) else self.armed = true; self:SetLabel("Confirmer ?"); C_Timer.After(4, function() self.armed = nil; self:SetLabel("Supprimer") end) end
   end, 10)
   R.del:SetPoint("TOPRIGHT", -10, -36)
+  R.lockB = skinButton(R.head, 110, 22, "Verrouiller", function() local e = G.selected(); G.setLocked(e, not e.locked) end, 10); R.lockB:SetPoint("TOPRIGHT", -104, -10)
+  R.lockB.tip = "Composition verrouillée : seuls les joueurs retenus réservent, et leurs réserves seules comptent au butin."
+  R.clsB = skinButton(R.head, 110, 22, "Composition", function() UI.openComp() end, 10); R.clsB:SetPoint("TOPRIGHT", -104, -36)
+  R.clsB.tip = "Places par classe, retenir automatiquement les inscrits."
   -- mon inscription
   label(R, "Mon inscription", 4, -98)
   R.signB = {}
@@ -197,8 +250,18 @@ local function buildSR(v)
   R.who = card(R, "Inscrits"); R.who:SetPoint("TOPLEFT", 0, -126); R.who:SetSize(200, 360)
   R.comp = text(R.who, 10, C.ink); R.comp:SetPoint("TOPLEFT", 10, -26); R.comp:SetWidth(180); R.comp:SetWordWrap(true); R.comp:SetSpacing(2)
   R.wl = rows(R.who, 12, 21, 184, function(r)
-    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(110)
+    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(100)
     r.s = text(r, 10, C.ink); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
+    r.tip = function(self)
+      if not G.canLead() then return end
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name))
+      GameTooltip:AddLine(MUTED .. "Clic : retenu, puis remplaçant, puis ni l'un ni l'autre.|r", 1, 1, 1, true); GameTooltip:Show()
+    end
+    r:SetScript("OnClick", function(self)
+      if not G.canLead() then return end
+      local e = G.selected(); local st = G.lineState(e, self.x.name)
+      G.setLine(e, self.x.name, st == nil and "in" or (st == "in" and "bench" or nil))
+    end)
   end)
   R.wl.f:SetPoint("TOPLEFT", 8, -64)
   -- soft réserve de la soirée
@@ -275,6 +338,7 @@ end
 
 local function refreshSR(v)
   local lead = G.canLead()
+  if comp and comp:IsShown() then UI.fillComp() end
   local list = G.events(true)
   local sel = G.selected()
   -- liste des soirées
@@ -319,19 +383,31 @@ local function refreshSR(v)
   R.none:Hide()
   R.title:SetText(up(G.raidName(e.raid)))
   R.when:SetText(dayLong(e.t) .. " à " .. hm(e.t) .. "   " .. countdown(e.t))
-  R.by:SetText(e.cal and "Événement de guilde du calendrier du jeu" or ("Soirée créée par " .. short(e.owner or "?")))
-  if lead then R.say:Show(); R.del:Show() else R.say:Hide(); R.del:Hide() end
+  local myLine = G.lineState(e, UnitName("player"))
+  R.by:SetText((e.cal and "Événement du calendrier du jeu" or ("Créée par " .. short(e.owner or "?"))) .. (e.locked and (GOLD .. "  ·  composition verrouillée|r") or "") ..
+    (myLine == "in" and (GREEN .. "  ·  vous êtes retenu|r") or (myLine == "bench" and (GOLD .. "  ·  vous êtes remplaçant|r") or "")))
+  if lead then R.say:Show(); R.del:Show(); R.lockB:Show(); R.clsB:Show(); R.lockB:SetLabel(e.locked and "Déverrouiller" or "Verrouiller"); R.lockB:Style(e.locked and "ribbon" or "dark")
+  else R.say:Hide(); R.del:Hide(); R.lockB:Hide(); R.clsB:Hide() end
   local past = e.t < time() - 6 * 3600
   local mine = G.myStatus(e)
   for _, b in ipairs(R.signB) do b:Show(); b:Style(b.k == mine and "ribbon" or "dark"); if past then b:Hide() end end
   -- inscrits
-  local c = G.planned(e)
-  R.comp:SetText(GOLD .. c.yes .. "|r inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (", " .. c.maybe .. " peut-être") or "") .. "\n" .. c.tank .. " tank" .. (c.tank > 1 and "s" or "") .. " · " .. c.healer .. " soigneur" .. (c.healer > 1 and "s" or "") .. " · " .. c.melee .. " mêlée · " .. c.ranged .. " distance")
+  local c, lc = G.planned(e), G.lineCounts(e)
+  R.comp:SetText(GOLD .. c.yes .. "|r inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (", " .. c.maybe .. " peut-être") or "") ..
+    ((lc.total + lc.bench) > 0 and (" · " .. GOLD .. lc.total .. "|r/" .. (G.SIZE[e.raid] or 40) .. " retenus") or "") .. "\n" .. c.tank .. " tank" .. (c.tank > 1 and "s" or "") .. " · " .. c.healer .. " soigneur" .. (c.healer > 1 and "s" or "") .. " · " .. c.melee .. " mêlée · " .. c.ranged .. " distance")
   local signs, turn = G.signups(e), G.turnout(e)
   local absent = {}; if turn then for _, n in ipairs(turn.noshow) do absent[n] = true end end
+  -- retenus d'abord, puis inscrits sans décision, puis remplaçants
+  local ord = { ["in"] = 1, [""] = 2, bench = 3 }
+  table.sort(signs, function(a, b)
+    local la, lb = ord[G.lineState(e, a.name) or ""], ord[G.lineState(e, b.name) or ""]
+    if la ~= lb then return la < lb end
+    return a.name < b.name
+  end)
   R.wl:set(signs, function(r, x)
-    r.n:SetText(nameCol(x.name))
-    r.s:SetText(absent[short(x.name)] and (WARN .. "pas venu|r") or stTag(x.s))
+    local st = G.lineState(e, x.name)
+    r.n:SetText((st == "in" and (CHECK .. " ") or "") .. nameCol(x.name))
+    r.s:SetText(absent[short(x.name)] and (WARN .. "pas venu|r") or (st == "bench" and (GOLD .. "remplaçant|r") or stTag(x.s)))
   end)
   -- soft réserve
   local open = G.isOpen(e)
@@ -360,11 +436,12 @@ local function refreshSR(v)
   end
   local yb = y0 - max * 44 - 2
   R.pick:SetPoint("TOPLEFT", 10, yb)
-  local canRes = open and mine and mine ~= "no"
+  local canRes = open and mine and mine ~= "no" and (not e.locked or myLine == "in")
   if canRes then R.pick:Show(); R.pick:Style("plate"); R.pickHint:Hide()
   else
     R.pick:Hide(); R.pickHint:Show(); R.pickHint:SetPoint("TOPLEFT", 10, yb - 4)
-    R.pickHint:SetText(not open and "Soft réserve fermée pour cette soirée." or (mine == "no" and "Vous êtes noté absent : pas de réserve." or "Inscrivez-vous à la soirée pour réserver vos pièces."))
+    R.pickHint:SetText(not open and "Soft réserve fermée pour cette soirée." or (mine == "no" and "Vous êtes noté absent : pas de réserve." or
+      ((mine and e.locked and myLine ~= "in") and "Composition verrouillée : seuls les joueurs retenus réservent." or "Inscrivez-vous à la soirée pour réserver vos pièces.")))
   end
   local items = G.byItem(e)
   R.allT:SetPoint("TOPLEFT", 10, yb - 40)
