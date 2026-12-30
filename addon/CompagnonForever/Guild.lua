@@ -56,18 +56,29 @@ end
 -- Rangs : qui peut mener (soirées, composition, historique) : officiers et maître de guilde
 -------------------------------------------------------------------------------
 local ranks = {}   -- nom court -> rang de guilde (0 = maître de guilde)
+local realm = function() return (GetRealmName() or ""):gsub("%s", "") end
+local function full(name)
+  if not name then return "" end
+  if string.find(name, "-", 1, true) then return (name:gsub("%s", "")) end
+  return name .. "-" .. realm()
+end
+G.rosterLoaded = false
 function G.scanRoster()
   wipe(ranks)
   local n = GetNumGuildMembers and GetNumGuildMembers() or 0
   for i = 1, n do
     local name, _, rankIndex = GetGuildRosterInfo(i)
-    if name then ranks[short(name)] = rankIndex end
+    if name then ranks[full(name)] = rankIndex end
   end
+  if n > 0 then G.rosterLoaded = true end
 end
+-- rang de guilde d'un joueur (nom complet avec le royaume) ; nil s'il n'est pas dans la guilde
 function G.rankOf(name)
-  name = short(name)
-  if name == UnitName("player") then local _, _, ri = GetGuildInfo("player"); return ri end
-  return ranks[name]
+  if not name then return nil end
+  if short(name) == UnitName("player") and (not string.find(name, "-", 1, true) or full(name) == full(UnitName("player"))) then
+    local _, _, ri = GetGuildInfo("player"); return ri
+  end
+  return ranks[full(name)]
 end
 -- officiers et maître de guilde seulement (rang de guilde 0 à cfg.rank, réglable par le maître de guilde : /cf rang N)
 function G.canLead(name)
@@ -355,10 +366,12 @@ local function raidFromTitle(t)
   t = " " .. string.lower(t or "") .. " "
   for k, words in pairs(CAL_WORDS) do for _, w in ipairs(words) do if string.find(t, w, 1, true) then return k end end end
 end
+local seenCal = {}
 local CAL_STATUS = { [1] = "yes", [3] = "yes", [6] = "yes", [8] = "maybe", [2] = "no", [4] = "no" }
 function G.readCalendar()
   if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent and C_Calendar.GetMonthInfo) then return 0 end
   local found = 0
+  seenCal = {}
   local ok = pcall(function()
     local cur = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
     for off = 0, 1 do
@@ -370,15 +383,18 @@ function G.readCalendar()
             for i = 1, (C_Calendar.GetNumDayEvents(off, day) or 0) do
               local ev = C_Calendar.GetDayEvent(off, day, i)
               local kind = ev and ev.calendarType
-              if ev and (kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT" or kind == "PLAYER") then
+              local by = ev and ev.invitedBy
+              local fromOfficer = (by and by ~= "" and G.canLead(by)) or ((not by or by == "") and kind == "GUILD_ANNOUNCEMENT")
+              if ev and (kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT") and fromOfficer then
                 local raid = raidFromTitle(ev.title)
                 local st = ev.startTime
                 if raid and st then
                   local t = time({ year = st.year or mi.year, month = st.month or mi.month, day = st.monthDay or day, hour = st.hour or 20, min = st.minute or 0 })
                   local id = "cal-" .. date("%Y%m%d%H%M", t) .. "-" .. raid
+                  seenCal[id] = true
                   local e = G.event(id) or newEvent(id)
                   e.raid, e.t, e.title, e.cal = raid, t, ev.title, true
-                  e.owner = e.owner or ev.modStatus or ""
+                  e.owner = by or e.owner or ""
                   local mine = CAL_STATUS[ev.inviteStatus or -1]
                   if mine and not e.sign[CF.playerKey()] then e.sign[CF.playerKey()] = { s = mine, spec = CF.spec(), t = now(), cal = true } end
                   found = found + 1
@@ -390,6 +406,12 @@ function G.readCalendar()
       end
     end
   end)
+  -- soirées du calendrier à venir qui n'y sont plus (supprimées dans le jeu) : retirées aussi
+  if ok and G.rosterLoaded then
+    for id, e in pairs(evts()) do
+      if e.cal and not e.deleted and (e.t or 0) > now() and not seenCal[id] then e.deleted = true; found = found + 1 end
+    end
+  end
   if ok and found > 0 then G.changed() end
   return found
 end
@@ -572,14 +594,17 @@ end
 -------------------------------------------------------------------------------
 -- Messages reçus
 -------------------------------------------------------------------------------
+local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true }
 function CF.onGuildMsg(tag, msg, chan, sender)
   local f = { strsplit("|", msg) }
   local g = G.data()
+  -- gestion (soirées, composition, historique, rang) : seulement par le canal de guilde, donc d'un membre de la guilde
+  if MANAGE[tag] and chan ~= "GUILD" then return end
   if tag == "E" then
     local id, raid, t = f[3], f[4], tonumber(f[5])
     if not id or not G.RAIDS[raid] or not t then return end
     local e = G.event(id)
-    if not G.canLead(sender) and not (e and e.owner and short(e.owner) == short(sender)) then return end
+    if not G.canLead(sender) then return end
     e = e or newEvent(id)
     e.raid, e.t, e.max, e.plus, e.owner, e.lock = raid, t, tonumber(f[6]) or 1, tonumber(f[7]) or 0, f[8], f[9] or "auto"
     if f[10] and f[10] ~= "" then e.title = f[10] end
@@ -608,7 +633,7 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     e.editor = short(sender); G.changed()
   elseif tag == "X" then
     local e = G.event(f[3])
-    if e and (G.canLead(sender) or short(e.owner or "") == short(sender)) then e.deleted = true; G.changed() end
+    if e and G.canLead(sender) then e.deleted = true; G.changed() end
   elseif tag == "L" then
     if not G.canLead(sender) then return end
     local t, p, id = tonumber(f[3]), f[4], tonumber(f[5])
@@ -620,6 +645,7 @@ end
 -- quelqu'un demande les données (Q) : je renvoie les soirées que je mène, mes inscriptions et mes réserves des soirées à venir
 function CF.onQuery()
   local me = CF.playerKey()
+  if G.isGM() then post("C|1|" .. (G.data().cfg.rank or 1), { "GUILD" }) end
   for i, e in ipairs(G.events()) do
     if i > 6 then break end
     if not e.cal and short(e.owner or "") == UnitName("player") then sendEvent(e)
@@ -700,7 +726,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
     if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
     C_Timer.After(20, function() G.readCalendar(); G.remind() end)
-  elseif ev == "GUILD_ROSTER_UPDATE" then G.scanRoster()
+  elseif ev == "GUILD_ROSTER_UPDATE" then local was = G.rosterLoaded; G.scanRoster(); if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
