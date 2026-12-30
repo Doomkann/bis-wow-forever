@@ -103,6 +103,22 @@ for (const spec of Object.keys(SPECS)) {
   }
   specOut[spec] = { n: SPECS[spec], c: cls, h: HASH[spec], lists, ench };
 }
+// builds de talents conseillés (builds.json, relevés sur wowtbc.gg) avec la place de chaque talent dans l'arbre
+const builds = fs.existsSync(path.join(ROOT, 'builds.json')) ? read('builds.json') : { builds: {} };
+const tal1 = read('talents.json'), tal2 = read('talents2.json');
+const TAL = { shaman: { trees: ['Élémentaire', 'Amélioration', 'Restauration'], talents: tal1.talents } };
+for (const [c, v] of Object.entries(tal2)) TAL[c] = v;
+const treesOut = {};
+for (const [spec, arr] of Object.entries(builds.builds || {})) {
+  if (!specOut[spec]) continue;
+  const cls = Object.keys(CLASSES).find(c => CLASSES[c].specs.includes(spec)), T = TAL[cls];
+  if (!T) continue;
+  treesOut[cls] = T.trees;
+  const byId = {}; for (const t of T.talents) byId[t.id] = t;
+  specOut[spec].builds = arr.map(b => ({ n: b.n, d: b.d || '', pts: b.pts, url: b.url || '',
+    t: Object.entries(b.tal).map(([id, rk]) => { const t = byId[id]; return t ? [t.t + 1, t.r + 1, t.c + 1, rk, t.m, t.n] : null; })
+      .filter(Boolean).sort((a, b2) => a[0] - b2[0] || a[1] - b2[1] || a[2] - b2[2]) }));
+}
 // infos des objets : nom FR, nom EN, qualité, source (première liste qui la cite)
 const itemOut = {};
 for (const { r, fac } of Object.values(used)) {
@@ -124,13 +140,13 @@ const CLASS_TOKEN = { shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', drui
 // spé associée à chaque arbre de talents (ordre du jeu), pour proposer la spé au premier lancement
 const TREES = { SHAMAN: ['elem', 'enh', 'resto'], WARRIOR: ['arms', 'fury', 'prot'], ROGUE: ['assa', 'combat', 'sub'], DRUID: ['bal', 'cat', 'rdru'], HUNTER: ['bm', 'mm', 'sv'],
   PALADIN: ['hpal', 'ppal', 'ret'], PRIEST: ['disc', 'hpri', 'spri'], WARLOCK: ['aff', 'demo', 'destro'], MAGE: ['arc', 'fire', 'frost'] };
-const classes = {}; for (const [c, x] of Object.entries(CLASSES)) classes[CLASS_TOKEN[c]] = { n: x.n, specs: x.specs };
+const classes = {}; for (const [c, x] of Object.entries(CLASSES)) classes[CLASS_TOKEN[c]] = { n: x.n, specs: x.specs, trees: treesOut[c] || (TAL[c] && TAL[c].trees) || [] };
 for (const s of Object.values(specOut)) s.c = CLASS_TOKEN[s.c];
 const listsOut = {}; for (const [k, v] of Object.entries(LISTS)) if (!['c', 'C'].includes(k)) listsOut[k] = { n: v.name, s: v.sub, raid: TIER_LISTS.raid.includes(k) && !TIER_LISTS.pre.includes(k) };
 const slotsOut = SLOTS.map(s => [s.id, s.label]);
 const stratOut = strats.raids.map(R => ({ id: R.id, n: R.n, b: R.b.map(B => [B.id, B.n]) }));
 const out = `-- Fichier généré par tools/addon_data.js à partir du site Compagnon Forever (build ${BUILD}). Ne pas modifier à la main.
-CompagnonForeverData = ${lua({ version: BUILD, site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut })}
+CompagnonForeverData = ${lua({ version: BUILD, builds: builds.read || '', site: 'https://doomkann.github.io/bis-wow-forever/', slots: slotsOut, classes, trees: TREES, lists: listsOut, specs: specOut, sel, items: itemOut, strats: stratOut })}
 `;
 const dir = path.join(ROOT, 'addon', 'CompagnonForever');
 fs.mkdirSync(dir, { recursive: true });

@@ -190,7 +190,7 @@ local function slotCard(parent, right)
   s:SetScript("OnClick", function(self, btn)
     if not self.itemId then return end
     if btn == "RightButton" then CF.toggleManual(self.itemId)
-    elseif IsModifiedClick("CHATLINK") then local _, link = GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
+    elseif IsModifiedClick("CHATLINK") then local _, link = CF.GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
   end)
   return s
 end
@@ -258,11 +258,12 @@ local function buildMine(p)
   fill(bar, "#061114"); border(bar, C.edge)
   p.barFill = bar:CreateTexture(nil, "ARTWORK"); p.barFill:SetPoint("TOPLEFT", 1, -1); p.barFill:SetHeight(8); gradient(p.barFill, C.tealL, C.teal)
   p.missing = text(mid, 11, C.ink); p.missing:SetPoint("TOPLEFT", 10, -98); p.missing:SetWidth(176); p.missing:SetWordWrap(true)
-  local links = card(doll, "Sur le site"); links:SetPoint("TOP", mid, "BOTTOM", 0, -10); links:SetSize(196, 132)
+  local links = card(doll, "Sur le site"); links:SetPoint("TOP", mid, "BOTTOM", 0, -10); links:SetSize(196, 164)
   local y = -28
   for _, L in ipairs({ { "Page de la spé", function() CF.showURL(CF.url("spec", CF.spec()), "Liste BiS : " .. CF.specShort(CF.spec())) end },
                        { "Guide de classe", function() CF.showURL(CF.url("guide", CF.spec()), "Guide de classe") end },
-                       { "Stratégies de boss", function() CF.showURL(CF.url("strat"), "Stratégies de boss") end } }) do
+                       { "Stratégies de boss", function() CF.showURL(CF.url("strat"), "Stratégies de boss") end },
+                       { "Talents conseillés", function() CF._selectTab(2) end } }) do
     local b = skinButton(links, 176, 26, L[1], L[2]); b:SetPoint("TOP", 0, y); y = y - 32
   end
   local legend = card(doll); legend:SetPoint("TOP", links, "BOTTOM", 0, -10); legend:SetSize(196, 110)
@@ -285,12 +286,13 @@ local function refreshMine(p)
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
   local last = sel.relic and "relic" or "ranged"
   for _, s in ipairs(SLOTS) do
+    local ok, err = pcall(function()
     local slot = s.slotId == "last" and last or s.slotId
     local id = sel[slot]
     s.itemId = id
     s.lbl:SetText(up(LABEL[slot] or slot))
     if id then
-      s.icon:SetTexture(GetItemIcon(id) or 134400); s.icon:SetDesaturated(false); s.icon:SetAlpha(1)
+      s.icon:SetTexture(CF.itemIcon(id)); s.icon:SetDesaturated(false); s.icon:SetAlpha(1)
       local q = CF.itemQuality(id); setQuality(s, q)
       s.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(id) .. "|r")
       s.src:SetText(CF.itemSource(id))
@@ -304,6 +306,8 @@ local function refreshMine(p)
       s.name:SetText(MUTED .. (slot == "offhand" and two and "Libre avec une arme à deux mains" or "Aucune pièce dans cette liste") .. "|r")
       s.src:SetText(""); s.ench:SetText(""); s.done:Hide()
     end
+    end)
+    if not ok and not CF.warned then CF.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
   end
   local have, n = CF.myProgress()
   p.count:SetText(have .. " / " .. n)
@@ -311,6 +315,87 @@ local function refreshMine(p)
   p.barFill:SetWidth(math.max(1, 174 * (n > 0 and have / n or 0)))
   local miss = n - have
   p.missing:SetText(miss == 0 and (GREEN .. "Liste complète, bravo !|r") or ("Encore " .. GOLD .. miss .. "|r pièce" .. (miss > 1 and "s" or "") .. " à obtenir pour " .. CF.specShort(spec) .. "."))
+end
+
+-- Onglet Talents : build conseillé pour la spé, comparé à vos talents
+local function buildTal(p)
+  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34)
+  p.desc = text(p, 11, C.ink); p.desc:SetPoint("TOPLEFT", 16, -52); p.desc:SetWidth(W - 40); p.desc:SetWordWrap(true)
+  p.buildBtns = {}
+  for i = 1, 3 do local b = skinButton(p, 150, 24, "", function() p.sel = i; CF.refresh() end, 11, TITLE7); b:SetPoint("TOPRIGHT", -14 - (3 - i) * 154, -10); p.buildBtns[i] = b end
+  p.trees = {}
+  for t = 1, 3 do
+    local c = card(p); c:SetPoint("TOPLEFT", 10 + (t - 1) * 282, -84); c:SetSize(276, 446)
+    c.name = text(c, 13, C.gold, TITLE7); c.name:SetPoint("TOPLEFT", 10, -9)
+    c.pts = text(c, 11, C.muted); c.pts:SetPoint("TOPRIGHT", -10, -11); c.pts:SetJustifyH("RIGHT")
+    c.rows = {}
+    for i = 1, 24 do
+      local r = CreateFrame("Frame", nil, c); r:SetSize(260, 17); r:SetPoint("TOPLEFT", 8, -30 - (i - 1) * 17)
+      r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 2, 0); r.n:SetWidth(180)
+      r.v = text(r, 11, C.ink); r.v:SetPoint("RIGHT", -2, 0); r.v:SetJustifyH("RIGHT")
+      c.rows[i] = r
+    end
+    p.trees[t] = c
+  end
+  p.summary = text(p, 12, C.ink); p.summary:SetPoint("BOTTOMLEFT", 16, 18)
+  p.siteBtn = skinButton(p, 170, 26, "Voir sur le site", function() CF.showURL(CF.url("spec", CF.spec()) .. "-talents", "Talents : " .. CF.specShort(CF.spec())) end)
+  p.siteBtn:SetPoint("BOTTOMRIGHT", -14, 12)
+  p.srcBtn = skinButton(p, 170, 26, "Guide de wowtbc.gg", function() local b = p.cur; if b and b.url ~= "" then CF.showURL(b.url, "Guide de classe de wowtbc.gg") end end)
+  p.srcBtn:SetPoint("RIGHT", p.siteBtn, "LEFT", -8, 0)
+end
+local function refreshTal(p)
+  local spec = CF.spec(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
+  local trees = (D.classes[CF.classToken()] or {}).trees or {}
+  p.title:SetText("TALENTS CONSEILLÉS · " .. up(CF.specShort(spec)))
+  if p.spec ~= spec then p.sel = 1; p.spec = spec end
+  local b = builds[p.sel or 1] or builds[1]; p.cur = b
+  for i, btn in ipairs(p.buildBtns) do
+    if builds[i] and #builds > 1 then btn:SetLabel(builds[i].n); btn:Style(i == (p.sel or 1) and "ribbon" or "dark"); btn:Show() else btn:Hide() end
+  end
+  if not b then
+    p.sub:SetText("Pas de build relevé pour cette spé."); p.desc:SetText("")
+    for _, c in ipairs(p.trees) do c:Hide() end; p.summary:SetText(""); return
+  end
+  p.sub:SetText(b.n .. " · d'après les guides de classe de wowtbc.gg" .. (D.builds ~= "" and (", relevés le " .. D.builds:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")) or ""))
+  p.desc:SetText(b.d or "")
+  local mine, mpts = CF.myTalents()
+  local inBuild, diff = {}, 0
+  for t = 1, 3 do
+    local c = p.trees[t]; c:Show()
+    c.name:SetText(up(trees[t] or ("Arbre " .. t)))
+    c.pts:SetText("build " .. (b.pts[t] or 0) .. "  ·  vous " .. ((mpts and mpts[t]) or 0))
+    local i = 0
+    for _, x in ipairs(b.t) do
+      if x[1] == t then
+        i = i + 1; local r = c.rows[i]
+        if r then
+          local have = (mine[t] and mine[t][x[2]] and mine[t][x[2]][x[3]]) or 0
+          inBuild[t .. ":" .. x[2] .. ":" .. x[3]] = true
+          r.n:SetText(x[6])
+          if have >= x[4] then r.v:SetText(GREEN .. x[4] .. " / " .. x[5] .. "|r " .. CHECK); r.n:SetTextColor(hex(C.ink))
+          else r.v:SetText("|cffff8a57" .. have .. "|r" .. MUTED .. " → " .. x[4] .. " / " .. x[5] .. "|r"); r.n:SetTextColor(hex(C.ink)); diff = diff + (x[4] - have) end
+          r:Show()
+        end
+      end
+    end
+    -- vos points hors du build
+    for tier, cols in pairs(mine[t] or {}) do
+      for col, rk in pairs(cols) do
+        if rk > 0 and not inBuild[t .. ":" .. tier .. ":" .. col] then
+          i = i + 1; local r = c.rows[i]
+          if r then
+            local name = "Talent"
+            for k = 1, (GetNumTalents and GetNumTalents(t) or 0) do local n2, _, tr, cl = GetTalentInfo(t, k); if tr == tier and cl == col then name = n2 end end
+            r.n:SetText(MUTED .. name .. " (hors build)|r"); r.v:SetText(MUTED .. rk .. "|r"); r:Show()
+          end
+        end
+      end
+    end
+    for k = i + 1, #c.rows do c.rows[k]:Hide() end
+  end
+  local tot = (mpts[1] or 0) + (mpts[2] or 0) + (mpts[3] or 0)
+  p.summary:SetText(tot == 0 and (MUTED .. "Aucun point de talent dépensé pour l'instant.|r") or diff == 0 and (GREEN .. "Vous suivez ce build.|r " .. CHECK) or ("Il manque " .. GOLD .. diff .. "|r point" .. (diff > 1 and "s" or "") .. " pour suivre ce build."))
 end
 
 -- Onglet Guilde
@@ -410,12 +495,12 @@ local function build()
   main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Listes BiS de WoW Forever · données du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1"))
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
-  for i, name in ipairs({ "Ma liste BiS", "Guilde", "Stratégies" }) do
+  for i, name in ipairs({ "Ma liste BiS", "Talents", "Guilde", "Stratégies" }) do
     local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12, TITLE7)
     t:SetPoint("TOPLEFT", 12 + (i - 1) * 146, -54); tabs[i] = t
     local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -86); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
-  buildMine(pages[1]); buildGuild(pages[2]); buildStrat(pages[3])
+  buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end end)
@@ -425,9 +510,9 @@ end
 CF._selectTab = function(i) selectTab(i) end
 function CF.refresh()
   if not main or not main:IsShown() then return end
-  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshGuild(pages[2]) end
+  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) end
 end
-function CF.onRoster() if main and main:IsShown() and main.page == 2 then refreshGuild(pages[2]) end end
+function CF.onRoster() if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end end
 function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show() end end
 
 -------------------------------------------------------------------------------
@@ -461,7 +546,7 @@ function CF.showLoot(force)
     end
     r:SetPoint("TOPLEFT", 12, y); y = y - 48
     r.link = x.link; r.item:SetText(x.link)
-    r.icon:SetTexture(GetItemIcon(x.id) or 134400); r.qedge:color("#" .. (QUALITY[CF.itemQuality(x.id)] or "ffffff"), 0.9)
+    r.icon:SetTexture(CF.itemIcon(x.id)); r.qedge:color("#" .. (QUALITY[CF.itemQuality(x.id)] or "ffffff"), 0.9)
     local needs, parts = CF.needers(x.id), {}
     table.sort(needs, function(a, b)
       local ga, gb = CF.inGroup(a.name), CF.inGroup(b.name)

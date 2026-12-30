@@ -13,6 +13,11 @@ CF.SLOT_ORDER = {}
 for i, s in ipairs(D.slots) do CF.SLOT_ORDER[i] = s[1] end
 
 local FR = GetLocale() == "frFR"
+-- Compatibilité : les clients récents rangent ces fonctions dans C_Item (GetItemIcon n'existe plus).
+local GetItemInfo = GetItemInfo or (C_Item and C_Item.GetItemInfo)
+local GetItemInfoInstant = GetItemInfoInstant or (C_Item and C_Item.GetItemInfoInstant)
+local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID)
+CF.GetItemInfo = GetItemInfo
 local function now() return time() end
 local function short(name) return (name or ""):gsub("%-.*$", "") end
 CF.short = short
@@ -65,6 +70,31 @@ end
 function CF.itemQuality(id) local it = D.items[id]; return it and it[3] or 1 end
 function CF.itemSource(id) local it = D.items[id]; return it and it[4] or "" end
 function CF.isTwoHand(id) local it = D.items[id]; return it and it[5] == 1 end
+
+-- Icône d'un objet, selon les fonctions que le client propose
+function CF.itemIcon(id)
+  if not id then return nil end
+  local ic
+  if C_Item and C_Item.GetItemIconByID then ic = C_Item.GetItemIconByID(id) end
+  if not ic and GetItemIcon then ic = GetItemIcon(id) end
+  if not ic and GetItemInfoInstant then ic = select(5, GetItemInfoInstant(id)) end
+  if not ic and GetItemInfo then ic = select(10, GetItemInfo(id)) end
+  return ic or 134400
+end
+
+-- Mes talents : rangs[arbre][rangée][colonne]
+function CF.myTalents()
+  local out, pts = {}, {}
+  local tabs = GetNumTalentTabs and GetNumTalentTabs() or 0
+  for tab = 1, tabs do
+    out[tab] = {}; pts[tab] = 0
+    for i = 1, (GetNumTalents and GetNumTalents(tab) or 0) do
+      local name, icon, tier, col, rank = GetTalentInfo(tab, i)
+      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = rank or 0; pts[tab] = pts[tab] + (rank or 0) end
+    end
+  end
+  return out, pts
+end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.
 function CF.enchant(spec, slot, twoHand)
@@ -322,13 +352,14 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     if not tContains(CF.listsFor(char.spec, char.tier), char.list or "") then char.list = CF.listsFor(char.spec, char.tier)[1] or "k" end
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(CF.PREFIX) elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(CF.PREFIX) end
     hookTooltips()
-    for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
+    for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
     CF.scan()
     C_Timer.After(10, function() CF.broadcast(true); CF.request() end)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
   elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
   elseif ev == "BANKFRAME_OPENED" then CF.scanBank(); CF.changed()
+  elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end
   elseif ev == "LOOT_OPENED" then onLootOpened()
   elseif ev == "START_LOOT_ROLL" then onRoll(a1)
   elseif ev == "GROUP_JOINED" then C_Timer.After(3, function() CF.broadcast(true) end)
