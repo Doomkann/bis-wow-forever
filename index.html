@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-30-6); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-30-7); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -320,6 +320,7 @@ footer { border-radius: 0; }
 .st-list .n { color: var(--muted); font-size: 12.5px; text-align: right; }
 .st-det h3 { font: 400 24px/1.15 var(--font-title); color: var(--gold); margin: 0 0 4px; }
 .st-sum { font-size: 15.5px; margin: 0 0 10px; max-width: 78ch; }
+.st-en { margin-left: 10px; font: 400 13px/1.5 var(--font-body); color: var(--muted); letter-spacing: 0; text-transform: none; vertical-align: 2px; }
 .st-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 3px; font: 600 11.5px/1.5 var(--font-body); letter-spacing: .04em; text-transform: uppercase; vertical-align: 4px; border: 1px solid var(--warn); color: var(--warn); }
 .st-det { max-width: 820px; }
 .st-ctrl { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--edge); }
@@ -1151,7 +1152,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-6); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-7); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -2763,7 +2764,7 @@ const T05 = {
   1: { q: 'An Earnest Proposition', give: 'des brassards T0, de 20 pièces d\'or et de 15 échantillons' },
   2: { q: 'Just Compensation', give: 'des gants et de la ceinture T0' },
   3: { q: "Anthion's Parting Words", give: 'des épaulières, des jambières et des bottes T0' },
-  4: { q: 'Saving the Best for Last', give: 'du casque et du torse T0, une fois Lord Valthalak vaincu' }
+  4: { q: 'Saving the Best for Last', give: 'du casque et du torse T0, une fois le seigneur Valthalak vaincu' }
 };
 const T05_PARTS = { 2: 'Gants et ceinture', 3: 'Épaules, jambes et bottes', 4: 'Tête et torse' };
 const RANK = { B: 'BiS', G: 'très bon', O: 'bon', P: 'option', R: 'à remplacer' };
@@ -3410,16 +3411,16 @@ const sgn = v => (v > 0.5 ? '+' : '') + r0(v);
 
 /* ---------- set T0 : où trouver chaque pièce ---------- */
 const T0 = [
-  { i: 16667, k: 'head', g: 'scholo', boss: 'Darkmaster Gandling', where: 'Scholomance', wh: 9.3, oog: 4.33, b: 'p', step: 4 },
+  { i: 16667, k: 'head', g: 'scholo', boss: 'Sombre Maître Gandling', where: 'Scholomance', wh: 9.3, oog: 4.33, b: 'p', step: 4 },
   { i: 16669, k: 'shoulder', g: 'ubrs', boss: 'Gyth', where: 'Pic Rochenoire supérieur', wh: 18.9, oog: 19.66, b: 'p', step: 3 },
-  { i: 16666, k: 'chest', g: 'ubrs', boss: 'General Drakkisath', where: 'Pic Rochenoire supérieur', wh: 9.3, oog: 5.61, b: 'p', step: 4 },
+  { i: 16666, k: 'chest', g: 'ubrs', boss: 'Général Drakkisath', where: 'Pic Rochenoire supérieur', wh: 9.3, oog: 5.61, b: 'p', step: 4 },
   { i: 16671, k: 'wrist', g: 'strat', boss: 'Monstres', where: 'Stratholme et Scholomance', wh: '5 à 6', b: 'e', step: 1,
     mobs: 'Crimson Monk, Crypt Beast et Crypt Crawler à Stratholme, Splintered Skeleton à Scholomance' },
-  { i: 16672, k: 'hands', g: 'ubrs', boss: 'Pyroguard Emberseer', where: 'Pic Rochenoire supérieur', wh: 18.1, oog: 18.44, b: 'e', step: 2 },
-  { i: 16673, k: 'waist', g: 'lbrs', boss: 'Quartermaster Zigris', where: 'Pic Rochenoire inférieur', wh: 8.1, b: 'e', step: 2,
+  { i: 16672, k: 'hands', g: 'ubrs', boss: 'Pyrogarde Prophète ardent', where: 'Pic Rochenoire supérieur', wh: 18.1, oog: 18.44, b: 'e', step: 2 },
+  { i: 16673, k: 'waist', g: 'lbrs', boss: 'Intendant Zigris', where: 'Pic Rochenoire inférieur', wh: 8.1, b: 'e', step: 2,
     mobs: 'aussi des monstres du Pic (Bloodaxe Evoker, Firebrand Invoker et Pyromancer, Rage Talon Flamescale, Scarshield Warlock, Smolderthorn Witch Doctor) et Scarshield Quartermaster, rare devant l\'entrée' },
   { i: 16668, k: 'legs', g: 'strat', boss: 'Baron Rivendare', where: 'Stratholme', wh: 10.3, oog: 4.14, b: 'p', step: 3 },
-  { i: 16670, k: 'feet', g: 'lbrs', boss: 'Highlord Omokk', where: 'Pic Rochenoire inférieur', wh: 16.2, oog: 13.01, b: 'p', step: 3 }
+  { i: 16670, k: 'feet', g: 'lbrs', boss: 'Généralissime Omokk', where: 'Pic Rochenoire inférieur', wh: 16.2, oog: 13.01, b: 'p', step: 3 }
 ];
 const T0_BON = [[2, '+8 à toutes les résistances'], [3, '+18 dégâts et soins des sorts'], [4, "5 % de chances de désarmer l'attaquant en mêlée pendant 4 s"], [5, 'parfois +65 dégâts et soins des sorts pendant 10 s'], [6, '+8 mana toutes les 5 s']];
 const pctTxt = v => typeof v === 'number' ? num(v) + ' %' : v + ' %';
@@ -4481,9 +4482,9 @@ function notesHtml(spec) {
   const order = ['head', 'neck', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'weapon', 'offhand', 'ranged'];
   const steps = [
     ['An Earnest Proposition', 'Brassards', [[16671, 'Bindings of Elements', 'liés quand équipés : monstres de Stratholme et de Scholomance (5 à 6 %) ou hôtel des ventes'], [0, '', '20 pièces d\'or et 15 échantillons : Silithus Venom Samples côté Horde, Winterspring Blood Samples côté Alliance']]],
-    ['Just Compensation', 'Gants et ceinture', [[16672, 'Gauntlets of Elements', 'Pyroguard Emberseer, Pic Rochenoire supérieur, 18,1 %'], [16673, 'Cord of Elements', 'liée quand équipée : Quartermaster Zigris (8,1 %) et monstres du Pic Rochenoire, ou hôtel des ventes']]],
-    ["Anthion's Parting Words", 'Épaules, jambes et bottes', [[16669, 'Pauldrons of Elements', 'Gyth, Pic Rochenoire supérieur, 18,9 %'], [16668, 'Kilt of Elements', 'Baron Rivendare, Stratholme, 10,3 %'], [16670, 'Boots of Elements', 'Highlord Omokk, Pic Rochenoire inférieur, 16,2 %']]],
-    ['Saving the Best for Last', 'Tête et torse', [[16667, 'Coif of Elements', 'Darkmaster Gandling, Scholomance, 9,3 %'], [16666, 'Vest of Elements', 'General Drakkisath, Pic Rochenoire supérieur, 9,3 %']]]
+    ['Just Compensation', 'Gants et ceinture', [[16672, 'Gauntlets of Elements', 'Pyrogarde Prophète ardent, Pic Rochenoire supérieur, 18,1 %'], [16673, 'Cord of Elements', 'liée quand équipée : Intendant Zigris (8,1 %) et monstres du Pic Rochenoire, ou hôtel des ventes']]],
+    ["Anthion's Parting Words", 'Épaules, jambes et bottes', [[16669, 'Pauldrons of Elements', 'Gyth, Pic Rochenoire supérieur, 18,9 %'], [16668, 'Kilt of Elements', 'Baron Rivendare, Stratholme, 10,3 %'], [16670, 'Boots of Elements', 'Généralissime Omokk, Pic Rochenoire inférieur, 16,2 %']]],
+    ['Saving the Best for Last', 'Tête et torse', [[16667, 'Coif of Elements', 'Sombre Maître Gandling, Scholomance, 9,3 %'], [16666, 'Vest of Elements', 'Général Drakkisath, Pic Rochenoire supérieur, 9,3 %']]]
   ];
   const shaman = SPEC_CLS[spec] === 'shaman';
   const t0 = t0Of(spec), stepParts = { 1: 'Brassards', 2: 'Gants et ceinture', 3: 'Épaules, jambes et bottes', 4: 'Tête et torse' };
@@ -5453,7 +5454,7 @@ function stratHtml() {
   return head + `<div class="st-top">${seg('raid', STRATS.raids.map(r => [r.id, `${esc(r.n)} <small>(${r.size})</small>`]), raid.id)}</div>
     <div class="st-body"><ol class="st-list" aria-label="${raid.b.length} boss">${raid.b.map((b, i) => `<li><button type="button" data-sact="boss" data-v="${esc(b.id)}" aria-current="${String(b === boss)}"><span class="n">${i + 1}</span><span>${esc(b.n)}</span></button></li>`).join('')}</ol>
     <article class="st-det">
-      <h3>${esc(boss.n)}${boss.sure === 'basse' ? '<span class="st-tag">peu de sources</span>' : boss.sure === 'moyenne' ? '<span class="st-tag">sources partagées</span>' : ''}</h3>
+      <h3>${esc(boss.n)}${boss.en ? `<span class="st-en" title="Nom anglais du boss">${esc(boss.en)}</span>` : ''}${boss.sure === 'basse' ? '<span class="st-tag">peu de sources</span>' : boss.sure === 'moyenne' ? '<span class="st-tag">sources partagées</span>' : ''}</h3>
       <p class="st-sum">${esc(boss.sum)}</p>
       <div class="st-ctrl"><div><span>Mon rôle</span>${seg('role', [['tank', 'Tank'], ['heal', 'Soins'], ['dps', 'DPS']], sel.role)}</div><div><span>Afficher</span>${seg('mode', [['txt', 'Explication'], ['vid', `Vidéo${vids.length ? ` (${vids.length})` : ''}`]], sel.mode)}</div></div>
       <section class="st-role mine st-mine"><b>Votre rôle · ${RL[sel.role]}</b>${tips(boss.roles[sel.role])}</section>
@@ -5515,7 +5516,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-30-6';
+const BUILD = '2026-12-30-7';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

@@ -132,3 +132,9 @@
 - Butin : infobulles (« BiS dans la guilde : … ») et fenêtre « Butin : à qui c'est BiS » à l'ouverture du butin ou d'un jet.
 - Le site accepte `#strategies`, `#strategies-<raid>` et `#strategies-<boss>` (ids de strats.json) pour ouvrir les stratégies directement.
 - Pas encore testé en jeu (testé hors jeu avec deux clients simulés).
+
+# Noms des boss en français (30 décembre)
+
+- `tools/boss_fr.json` : nom anglais → nom français. « officiels » : relevés dans les infobulles françaises de Wowhead (WoW Forever, `dataEnv=16&locale=2`, ligne « Dépouillé sur »). « forever » : boss propres à WoW Forever que Wowhead ne traduit pas, d'après les guides français (Sommet d'Hyjal : Mamytwink, JudgeHype, wowcalc ; Profondeurs des Saisons : ConquestCapped, en partie confirmé par kami-labs).
+- `python3 tools/boss_fr.py` les applique : items.json (`d[1]`), classes.json, strats.json (le nom anglais reste dans `en`, affiché en petit à côté du titre de la stratégie), crafts.json, patchnotes.json et index.html. Les noms d'objets anglais (« Bandalar's Grasp ») et les titres de quêtes (« … Must Die ») ne sont pas touchés. À relancer après l'ajout de nouvelles pièces (merge_sources.py remet le nom anglais), puis `node tools/addon_data.js`.
+- Addon 0.6.1 : mêmes noms (sources des pièces, stratégies), lecture des talents par C_SpecializationInfo quand GetTalentInfo / GetTalentTabInfo ne répondent pas, `/cf talents` ouvre une fenêtre dont on peut copier le texte.

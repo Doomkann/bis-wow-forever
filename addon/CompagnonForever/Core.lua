@@ -35,9 +35,9 @@ function CF.faction() return UnitFactionGroup("player") == "Alliance" and "A" or
 function CF.guessSpec()
   local c = CF.classToken(); local trees = D.trees[c]; if not trees then return nil end
   local best, bestPts = 1, -1
-  for i = 1, (GetNumTalentTabs and GetNumTalentTabs() or 3) do
-    local a, b, c3, d, e = GetTalentTabInfo(i)
-    local pts = (type(c3) == "number" and c3) or (type(e) == "number" and e) or 0
+  local ok, _, P = pcall(CF.myTalents)
+  for i = 1, 3 do
+    local pts = ok and P and P[i] or 0
     if pts > bestPts then best, bestPts = i, pts end
   end
   return trees[best] or trees[1]
@@ -88,31 +88,82 @@ function CF.itemIcon(id)
 end
 
 -- Mes talents : rangs[arbre][rangée][colonne], rangs par nom, et points par arbre.
--- Plusieurs formes de l'API existent selon les clients : on lit les valeurs par leur type.
-local function talentInfo(tab, i)
-  local r = { GetTalentInfo(tab, i) }
-  if type(r[1]) == "table" then local t = r[1]; return t.name, t.tier or t.row, t.column, t.rank or t.currentRank, t.maxRank end
-  -- forme classique : nom, icône, rangée, colonne, rang, rang max
-  if type(r[1]) == "string" then return r[1], r[3], r[4], r[5], r[6] end
-  -- forme avec identifiant en premier : id, nom, icône, rangée, colonne, rang, rang max
-  if type(r[1]) == "number" and type(r[2]) == "string" then return r[2], r[4], r[5], r[6], r[7] end
+-- Plusieurs formes de l'API existent selon les clients (GetTalentInfo global, ou C_SpecializationInfo.GetTalentInfo
+-- dans les clients récents) : on les essaie toutes et on garde, pour chaque talent, le rang le plus haut lu.
+local function fromTable(t)
+  if type(t) ~= "table" then return end
+  return t.name, t.tier or t.row, t.column or t.col, t.rank or t.currentRank or t.spent, t.maxRank or t.maxRanks
+end
+local function groupIndex()
+  local g
+  if C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup then pcall(function() g = C_SpecializationInfo.GetActiveSpecGroup(false, false) end) end
+  if not g and GetActiveTalentGroup then pcall(function() g = GetActiveTalentGroup(false, false) end) end
+  return g or 1
+end
+local function talentReads(tab, i, grp)
+  local out = {}
+  if GetTalentInfo then
+    local ok, r = pcall(function() return { GetTalentInfo(tab, i, false, false, grp) } end)
+    if ok and r then
+      if type(r[1]) == "table" then out[#out + 1] = { fromTable(r[1]) }
+      elseif type(r[1]) == "string" then out[#out + 1] = { r[1], r[3], r[4], r[5], r[6] }   -- nom, icône, rangée, colonne, rang, max
+      elseif type(r[1]) == "number" and type(r[2]) == "string" then out[#out + 1] = { r[2], r[4], r[5], r[6], r[7] } end
+    end
+  end
+  if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
+    local ok, t = pcall(C_SpecializationInfo.GetTalentInfo, { specializationIndex = tab, tabIndex = tab, talentIndex = i, isInspect = false, isPet = false, groupIndex = grp })
+    if ok and type(t) == "table" then out[#out + 1] = { fromTable(t) } end
+  end
+  return out
+end
+local function numTalents(tab)
+  local n = 0
+  if GetNumTalents then pcall(function() n = GetNumTalents(tab) or 0 end) end
+  if n == 0 then n = 40 end   -- on essaie jusqu'au premier vide
+  return n
 end
 local function tabPoints(tab)
-  local r = { GetTalentTabInfo(tab) }
-  if type(r[3]) == "number" then return r[3] end
-  if type(r[5]) == "number" then return r[5] end
-  return nil
+  local best
+  if GetTalentTabInfo then
+    local ok, r = pcall(function() return { GetTalentTabInfo(tab) } end)
+    if ok and r then
+      if type(r[1]) == "table" then best = tonumber(r[1].pointsSpent)
+      elseif type(r[3]) == "number" then best = r[3]
+      elseif type(r[5]) == "number" then best = r[5] end
+    end
+  end
+  -- clients récents : id, nom, description, icône, rôle, stat, points dépensés, ...
+  if C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo then
+    local ok, r = pcall(function() return { C_SpecializationInfo.GetSpecializationInfo(tab) } end)
+    if ok and r then
+      local v = type(r[1]) == "table" and tonumber(r[1].pointsSpent) or (type(r[7]) == "number" and r[7]) or nil
+      if v and (not best or v > best) then best = v end
+    end
+  end
+  return best
 end
 function CF.myTalents()
   local out, pts, byName = {}, {}, {}
-  local tabs = GetNumTalentTabs and GetNumTalentTabs() or 0
+  local tabs = 3
+  if GetNumTalentTabs then pcall(function() tabs = GetNumTalentTabs() or 3 end) end
+  if tabs == 0 then tabs = 3 end
+  local grp = groupIndex()
   for tab = 1, tabs do
     out[tab] = {}; pts[tab] = 0; byName[tab] = {}
-    for i = 1, (GetNumTalents and GetNumTalents(tab) or 0) do
-      local name, tier, col, rank = talentInfo(tab, i)
-      rank = tonumber(rank) or 0
-      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = rank end
-      if name then byName[tab][name] = rank end
+    for i = 1, numTalents(tab) do
+      local reads = talentReads(tab, i, grp)
+      if #reads == 0 then break end
+      local name, tier, col, rank
+      for _, x in ipairs(reads) do
+        local r = tonumber(x[4]) or 0
+        if x[1] and not name then name = x[1] end
+        if tonumber(x[2]) and tonumber(x[3]) then tier, col = tonumber(x[2]), tonumber(x[3]) end
+        if not rank or r > rank then rank = r end
+      end
+      if not name and not tier then break end
+      rank = rank or 0
+      if tier and col then out[tab][tier] = out[tab][tier] or {}; out[tab][tier][col] = math.max(rank, out[tab][tier][col] or 0) end
+      if name then byName[tab][name] = math.max(rank, byName[tab][name] or 0) end
       pts[tab] = pts[tab] + rank
     end
     local tp = tabPoints(tab)
@@ -120,17 +171,31 @@ function CF.myTalents()
   end
   return out, pts, byName
 end
+-- /cf talents : tout ce que le client renvoie, dans une fenêtre où l'on peut copier le texte
 function CF.talentDebug()
-  local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; print("|cffe8c26aCF|r", table.concat(t, " | ")) end
-  local ok = function(f, ...) local r = { pcall(f, ...) }; if not r[1] then return "erreur: " .. tostring(r[2]) end; table.remove(r, 1); for k = 1, #r do r[k] = tostring(r[k]) end; return table.concat(r, ", ") end
+  local L = {}
+  local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; L[#L + 1] = table.concat(t, " | ") end
+  local function dump(v, d) d = d or 0; if type(v) ~= "table" or d > 1 then return tostring(v) end; local o = {}; for k, x in pairs(v) do o[#o + 1] = tostring(k) .. "=" .. dump(x, d + 1) end; return "{" .. table.concat(o, ", ") .. "}" end
+  local ok = function(f, ...) local r = { pcall(f, ...) }; if not r[1] then return "erreur: " .. tostring(r[2]) end; table.remove(r, 1); for k = 1, #r do r[k] = dump(r[k]) end; return table.concat(r, ", ") end
   P("version client", GetBuildInfo and ok(GetBuildInfo))
-  P("NumTabs", GetNumTalentTabs and ok(GetNumTalentTabs), "Points libres", UnitCharacterPoints and ok(UnitCharacterPoints, "player"))
-  P("Groupe actif", GetActiveTalentGroup and ok(GetActiveTalentGroup), "NumGroupes", GetNumTalentGroups and ok(GetNumTalentGroups))
-  for tab = 1, 3 do P("TabInfo(" .. tab .. ")", GetTalentTabInfo and ok(GetTalentTabInfo, tab)) end
-  P("NumTalents(1)", GetNumTalents and ok(GetNumTalents, 1))
-  for i = 1, 3 do P("TalentInfo(1," .. i .. ")", GetTalentInfo and ok(GetTalentInfo, 1, i)) end
-  P("TalentInfo(1,1,false,false,1)", GetTalentInfo and ok(GetTalentInfo, 1, 1, false, false, 1))
-  P("APIs", "C_ClassTalents=" .. tostring(C_ClassTalents ~= nil), "C_Traits=" .. tostring(C_Traits ~= nil), "C_SpecializationInfo=" .. tostring(C_SpecializationInfo ~= nil), "C_Talent=" .. tostring(C_Talent ~= nil), "GetTalentTabInfo=" .. tostring(GetTalentTabInfo ~= nil))
+  P("NumTabs", GetNumTalentTabs and ok(GetNumTalentTabs), "Points libres", UnitCharacterPoints and ok(UnitCharacterPoints, "player"), "niveau", UnitLevel and UnitLevel("player"))
+  P("Groupe actif", GetActiveTalentGroup and ok(GetActiveTalentGroup), C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup and ok(C_SpecializationInfo.GetActiveSpecGroup) or "-")
+  for tab = 1, 3 do P("TabInfo(" .. tab .. ")", GetTalentTabInfo and ok(GetTalentTabInfo, tab) or "absent", C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo and ok(C_SpecializationInfo.GetSpecializationInfo, tab) or "-") end
+  P("NumTalents(1)", GetNumTalents and ok(GetNumTalents, 1) or "absent")
+  for i = 1, 2 do P("TalentInfo(1," .. i .. ")", GetTalentInfo and ok(GetTalentInfo, 1, i) or "absent") end
+  if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
+    for i = 1, 2 do P("C_Spec.GetTalentInfo(1," .. i .. ")", ok(C_SpecializationInfo.GetTalentInfo, { specializationIndex = 1, tabIndex = 1, talentIndex = i })) end
+  end
+  local fns = {}
+  for _, ns in ipairs({ "C_SpecializationInfo", "C_ClassTalents", "C_Talent", "C_TalentInfo" }) do
+    local t = _G[ns]; if type(t) == "table" then local n = {}; for k in pairs(t) do n[#n + 1] = k end; table.sort(n); fns[#fns + 1] = ns .. ": " .. table.concat(n, " ") end
+  end
+  P("APIs", #fns > 0 and table.concat(fns, " ; ") or "aucune")
+  local _, pts = CF.myTalents()
+  P("lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0))
+  local txt = table.concat(L, "\n")
+  for _, l in ipairs(L) do print("|cffe8c26aCF|r " .. l) end
+  if CF.showText then CF.showText("Diagnostic des talents", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.", txt) end
 end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.

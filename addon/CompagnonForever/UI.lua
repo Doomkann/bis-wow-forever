@@ -151,6 +151,28 @@ function CF.showURL(url, what)
   urlFrame.eb.url = url; urlFrame.eb:SetText(url); urlFrame:Show(); urlFrame.eb:SetFocus(); urlFrame.eb:HighlightText()
 end
 
+-- Fenêtre de texte à copier (diagnostics)
+local textFrame
+function CF.showText(title, hint, body)
+  if not textFrame then
+    textFrame = window("CompagnonForeverText", 560, 360, title)
+    textFrame:SetFrameStrata("DIALOG"); textFrame:SetPoint("CENTER", 0, 80)
+    textFrame.hint = text(textFrame, 11, C.muted); textFrame.hint:SetPoint("TOPLEFT", 16, -46)
+    local box = CreateFrame("Frame", nil, textFrame); box:SetPoint("TOPLEFT", 14, -66); box:SetPoint("BOTTOMRIGHT", -14, 14)
+    fill(box, "#061114"); border(box, C.bronze)
+    local sc = CreateFrame("ScrollFrame", "CompagnonForeverTextScroll", box, "UIPanelScrollFrameTemplate")
+    sc:SetPoint("TOPLEFT", 8, -6); sc:SetPoint("BOTTOMRIGHT", -28, 6)
+    local eb = CreateFrame("EditBox", nil, sc); eb:SetMultiLine(true); eb:SetWidth(490); eb:SetAutoFocus(false)
+    eb:SetFont(FONT, 11, ""); eb:SetTextColor(hex(C.ink))
+    eb:SetScript("OnEscapePressed", function() textFrame:Hide() end)
+    eb:SetScript("OnTextChanged", function(self, user) if user then self:SetText(self.body); self:HighlightText() end end)
+    sc:SetScrollChild(eb)
+    textFrame.eb = eb
+  end
+  textFrame.hint:SetText(hint or "")
+  textFrame.eb.body = body; textFrame.eb:SetText(body); textFrame:Show(); textFrame.eb:SetFocus(); textFrame.eb:HighlightText()
+end
+
 -------------------------------------------------------------------------------
 -- Fenêtre principale
 -------------------------------------------------------------------------------
@@ -516,7 +538,7 @@ local function refreshTal(p)
           i = i + 1; local r = c.rows[i]
           if r then
             local name = "Talent"
-            for k = 1, (GetNumTalents and GetNumTalents(t) or 0) do local n2, _, tr, cl = GetTalentInfo(t, k); if tr == tier and cl == col then name = n2 end end
+            if GetTalentInfo then pcall(function() for k = 1, (GetNumTalents and GetNumTalents(t) or 0) do local n2, _, tr, cl = GetTalentInfo(t, k); if tr == tier and cl == col then name = n2 end end end) end
             r.n:SetText(MUTED .. name .. " (hors build)|r"); r.v:SetText(MUTED .. rk .. "|r"); r:Show()
           end
         end
@@ -525,6 +547,10 @@ local function refreshTal(p)
     for k = i + 1, #c.rows do c.rows[k]:Hide() end
   end
   local tot = (mpts[1] or 0) + (mpts[2] or 0) + (mpts[3] or 0)
+  if tot == 0 and ((UnitLevel and UnitLevel("player")) or 0) >= 10 then
+    p.summary:SetText("|cffff8a57Vos talents n'ont pas pu être lus sur ce client.|r Tapez /cf talents : une fenêtre s'ouvre, copiez le texte (Ctrl+A, Ctrl+C) et envoyez-le pour correction.")
+    return
+  end
   if tot > 0 and not readable then
     p.summary:SetText("|cffff8a57Vos talents ne se lisent pas encore sur ce client.|r Tapez /cf talents et envoyez le résultat pour que je corrige.")
     return
