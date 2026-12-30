@@ -1,6 +1,50 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-30",
  "entries": [
+  {
+   "d": "2026-12-23",
+   "t": "Changements discrets du 23 décembre : relevés dans le jeu, absents des notes de Blizzard",
+   "src": [
+    [
+     "wowforevertalents.com, notes relevées dans le client (en anglais)",
+     "https://wowforevertalents.com/patch-notes/"
+    ],
+    [
+     "Vi.ki, suivi des correctifs (en anglais)",
+     "https://wowforever.vi.ki/hotfixes-and-patch-notes"
+    ]
+   ],
+   "b": [
+    [
+     "all",
+     "Ces changements viennent des données du jeu (version 1.60.1.71619, vue le 22 décembre) et ne figurent dans aucune liste de Blizzard. Aucun correctif officiel n'a été publié entre le 23 et le 30 décembre."
+    ],
+    [
+     "all",
+     "Objets : Sommeil sans rêve et Sommeil sans rêve supérieur soignent 25 % de plus (375 et 656 par tick au lieu de 300 et 525), comme une vingtaine de nourritures et boissons restées à l'écart du 1er décembre. Arcanum of Rapidity donne aussi 1 % de hâte des sorts."
+    ],
+    [
+     "all",
+     "Shadow Oil, Frost Oil et Dragonbreath Chili ne profitent plus de la puissance des sorts (vu le 21 décembre)."
+    ],
+    [
+     "warrior",
+     "Reckless Swings déclenche un temps de recharge global de 1,5 s (au lieu de 1 s). Bastion (Protection) : l'infobulle précise « dégâts physiques », sans changement d'effet."
+    ],
+    [
+     "hunter",
+     "Les trois rangs de Sniper Shot partagent une seule recharge de 15 s. Les familiers des chasseurs et des démonistes gagnent de la puissance d'attaque selon le type de créature (valeurs non visibles)."
+    ],
+    [
+     "warlock",
+     "Les démons gagnent en dégâts contre certains types de créatures (bêtes et démons), valeurs non visibles dans le jeu."
+    ],
+    [
+     "all",
+     "À venir : Blizzard annonce d'autres changements de classes en janvier et parlera du contenu à venir « dans la nouvelle année » ; le rythme des correctifs de décembre ne sera pas la norme. La version 1.60.2 (mode Hardcore) est sur le serveur de test, sans date."
+    ]
+   ]
+  },
   {
    "d": "2026-12-22",
    "t": "Ajustements du mage : dégâts de Feu et d'Arcanes relevés (maintenance de la semaine)",
