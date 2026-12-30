@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.20.0
+
+Fenêtre du butin, pour les raids en maître du butin.
+
+- Quand le maître du butin ouvre un corps, la fenêtre s'ouvre aussi chez le chef du raid et les officiers. Les membres ne sont pas dérangés : ils consultent le même classement avec /cf butin.
+- Égalité : « Demander les /rand » l'annonce au raid, les jets s'affichent en face de chaque nom et le gagnant est désigné. Seuls comptent le premier jet de chacun, de 1 à 100, et les joueurs à égalité.
+- Une pièce déjà donnée est marquée « donnée à … ». Le dernier corps ouvert est toujours en haut, et une pièce tombée en double affiche x2.
+
 ## 0.19.0
 
 - L'addon prévient quand une nouvelle version existe : dès qu'un membre de la guilde l'a installée, un message s'affiche dans la discussion et un bouton doré « Mise à jour » apparaît à côté du titre, avec l'adresse CurseForge.

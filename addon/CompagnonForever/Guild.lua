@@ -637,6 +637,7 @@ local function onLootMsg(msg)
   local raid = G.raidOfItem(id) or G.currentRaid()
   if not raid and (quality(id) or 0) < 4 then return end   -- hors raid connu : les pièces épiques seulement
   if (quality(id) or 0) < 3 then return end
+  if CF.loot then CF.loot.received(who, id) end
   local ev = G.active(raid)
   G.addLoot({ t = now(), p = short(who), id = id, k = G.kindFor(who, id), r = raid or "", ev = ev and ev.id or nil })
 end
@@ -772,6 +773,7 @@ function CF.onGuildMsg(tag, msg, chan, sender)
   local g = G.data()
   -- gestion (soirées, composition, historique, rang) : seulement par le canal de guilde, donc d'un membre de la guilde
   if (tag == "W" or tag == "V") and CF.smart then CF.smart.onMsg(tag, f, chan, sender); return end
+  if (tag == "B" or tag == "J") and CF.loot then CF.loot.onMsg(tag, f, chan, sender); return end
   if MANAGE[tag] and chan ~= "GUILD" then return end
   if tag == "E" then
     local id, raid, t = f[3], f[4], tonumber(f[5])
@@ -964,6 +966,7 @@ local function say(text)
   end
   SendChatMessage(text, chan)
 end
+G.say = function(t) say(t) end
 function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
 function G.announcePug()
   if not G.canAnnounce() then return false, "Réservé au chef du raid et aux officiers, en raid." end
@@ -1005,7 +1008,7 @@ function G.announceEvent(e)
   say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Raids), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
 end
 function G.announceItem(id, link)
-  if CF.smart then say(CF.smart.announceText(id, link)); return end
+  if CF.smart then say(CF.smart.announceText(id, link)); if CF.loot then CF.loot.announced(id) end; return end
   link = link or select(2, CF.GetItemInfo(id)) or CF.itemName(id)
   local sr, bis = {}, {}
   for _, r in ipairs(G.reservers(id)) do if CF.inGroup(r.name) then sr[#sr + 1] = short(r.name) .. (r.bonus > 0 and (" (+" .. r.bonus .. ")") or "") end end

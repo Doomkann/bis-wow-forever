@@ -315,6 +315,7 @@ end
 -------------------------------------------------------------------------------
 local loot
 function CF.lootShown() return loot and loot:IsShown() end
+function CF.lootSelected() return CF.lootShown() and loot.st.e or nil end
 local function buildLoot()
   loot = U.window("CompagnonForeverLoot", 620, 372, "Butin : Smart SR")
   loot:SetPoint("CENTER", 0, 120); loot:SetFrameStrata("DIALOG"); loot.st = {}
@@ -327,7 +328,7 @@ local function buildLoot()
     r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.x.link or ("item:" .. self.x.id)); GameTooltip:Show() end
     r:SetScript("OnClick", function(self)
       if self.x.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.x.link); return end
-      loot.st.id = self.x.id; loot.rl.off = 0; CF.showLoot()
+      loot.st.e = self.x.e; loot.rl.off = 0; CF.showLoot()
     end)
   end)
   loot.ll.f:SetPoint("TOPLEFT", 8, -28)
@@ -341,7 +342,11 @@ local function buildLoot()
     r:SetScript("OnClick", function(self) UI.openBoard({ player = self.x.name }) end)
   end)
   loot.rl.f:SetPoint("TOPLEFT", 8, -64)
-  loot.say = skinButton(loot, 180, 26, "Annoncer au raid", function() local x = loot.st.x; if x then G.announceItem(x.id, x.link) end end, 11, TITLE7); loot.say:SetPoint("BOTTOMRIGHT", -12, 12)
+  loot.say = skinButton(loot, 200, 26, "Annoncer au raid", function()
+    local x = loot.st.x; if not x then return end
+    local link = x.link or select(2, CF.GetItemInfo(x.id)) or CF.itemName(x.id)
+    if x.rollWin then G.say(link .. " : " .. x.rollWin .. " l'emporte au jet avec " .. x.rollTop .. ".") else G.announceItem(x.id, x.link) end
+  end, 11, TITLE7); loot.say:SetPoint("BOTTOMRIGHT", -12, 12)
   loot.clear = skinButton(loot, 80, 26, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMLEFT", 12, 12)
   loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("LEFT", loot.clear, "RIGHT", 10, 0); loot.hint:SetText("Seuls les joueurs présents comptent.")
 end
@@ -351,37 +356,70 @@ function CF.showLoot(force)
   local present, list = CF.smart.inRaidFilter(), {}
   for i, x in ipairs(CF.lootItems) do
     local best, win, all = CF.smart.verdict(x.id, present)
-    list[i] = { id = x.id, link = x.link, i = i, t = x.t, best = best, win = win, all = all }
+    local y = { id = x.id, link = x.link, i = i, t = x.t, n = x.n, given = x.given, last = x.last, e = x, best = best, win = win, all = all }
+    -- jets : à égalité de SR, ou sans aucune SR
+    local names, top, miss = CF.loot.leader(x, win)
+    if not x.given and top and (not best or #win > 1) then
+      y.lead, y.top, y.miss = names, top, miss
+      if #names == 1 and best and miss == 0 then y.rollWin, y.rollTop = names[1], top end
+    end
+    list[i] = y
   end
-  -- les pièces avec une SR d'abord, puis les plus récentes
-  table.sort(list, function(a, b) if (a.best and 1 or 0) ~= (b.best and 1 or 0) then return a.best ~= nil end return a.i < b.i end)
-  -- nouvelle pièce : on se place dessus (la première demandée parmi celles du même corps)
+  -- le dernier corps d'abord ; dans un corps, les pièces avec une SR en premier
+  table.sort(list, function(a, b)
+    if a.t ~= b.t then return a.t > b.t end
+    if (a.best and 1 or 0) ~= (b.best and 1 or 0) then return a.best ~= nil end
+    return a.i < b.i
+  end)
   local newest = CF.lootItems[1].t
-  if loot.st.seen ~= newest then
-    loot.st.seen, loot.st.id = newest, nil; loot.ll.off, loot.rl.off = 0, 0
-    for _, x in ipairs(list) do if x.t == newest then loot.st.id = x.id; break end end
-  end
-  local sel; for _, x in ipairs(list) do if x.id == loot.st.id then sel = x end end
-  sel = sel or list[1]; loot.st.id, loot.st.x = sel.id, sel
+  if loot.st.seen ~= newest then loot.st.seen, loot.st.e = newest, list[1].e; loot.ll.off, loot.rl.off = 0, 0 end
+  local sel; for _, x in ipairs(list) do if x.e == loot.st.e then sel = x end end
+  sel = sel or list[1]; loot.st.e, loot.st.x = sel.e, sel
   loot.left.title:SetText(up("Pièces tombées") .. "  " .. #list)
   loot.ll:set(list, function(r, x)
-    r.box:SetItem(x.id); r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
-    r.s:SetText(not x.best and (MUTED .. "aucune SR : jet libre|r") or (#x.win == 1 and (GREEN .. "SR" .. x.best .. " · " .. short(x.win[1].name) .. "|r") or (GOLD .. "SR" .. x.best .. " · /rand à " .. #x.win .. "|r")))
-    if x.id == sel.id then r.mark:Show() else r.mark:Hide() end
+    r.box:SetItem(x.id); r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r" .. (x.n > 1 and (GOLD .. " x" .. x.n .. "|r") or ""))
+    r.s:SetText(x.given and (MUTED .. "donnée à " .. x.given .. "|r")
+      or x.rollWin and (GREEN .. "jet " .. x.rollTop .. " · " .. x.rollWin .. "|r")
+      or not x.best and (MUTED .. "aucune SR : jet libre" .. (x.top and (" · " .. x.lead[1] .. " " .. x.top) or "") .. "|r")
+      or #x.win == 1 and (GREEN .. "SR" .. x.best .. " · " .. short(x.win[1].name) .. "|r")
+      or (GOLD .. "SR" .. x.best .. " · /rand à " .. #x.win .. (x.top and (" · en tête : " .. x.top) or "") .. "|r"))
+    if x.e == sel.e then r.mark:Show() else r.mark:Hide() end
   end)
-  if not sel.best then loot.win:SetText(MUTED .. "Aucune SR parmi les présents : jet libre.|r")
-  elseif #sel.win == 1 then loot.win:SetText(GREEN .. short(sel.win[1].name) .. " l'emporte (SR" .. sel.best .. ").|r")
-  else loot.win:SetText(GOLD .. "Égalité en SR" .. sel.best .. " : /rand entre les " .. #sel.win .. " premiers.|r") end
-  local rk, seen = {}, {}
+  local txt
+  if sel.given then txt = MUTED .. "Pièce donnée à " .. sel.given .. ".|r"
+  elseif sel.rollWin then txt = GREEN .. sel.rollWin .. " l'emporte au jet avec " .. sel.rollTop .. ".|r"
+  elseif sel.best and #sel.win == 1 then txt = GREEN .. short(sel.win[1].name) .. " l'emporte (SR" .. sel.best .. ").|r"
+  elseif sel.top and #sel.lead > 1 and sel.miss == 0 then txt = GOLD .. "Égalité au jet (" .. sel.top .. ") : relancez l'annonce.|r"
+  elseif sel.top then txt = GOLD .. sel.lead[1] .. " en tête avec " .. sel.top .. (sel.best and ("  ·  " .. sel.miss .. " jet" .. (sel.miss > 1 and "s attendus" or " attendu")) or "") .. "|r"
+  elseif sel.best then txt = GOLD .. "Égalité en SR" .. sel.best .. " : /rand entre les " .. #sel.win .. " premiers.|r"
+  else txt = MUTED .. "Aucune SR parmi les présents : jet libre.|r" end
+  loot.win:SetText(txt)
+  local rk, seen, rolls = {}, {}, sel.e.rolls
   for _, c in ipairs(sel.all) do seen[short(c.name)] = true; rk[#rk + 1] = c end
-  -- sans SR mais la pièce est dans leur liste BiS
+  -- à égalité, le meilleur jet monte
+  table.sort(rk, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    local ra, rb = rolls[short(a.name)] or 0, rolls[short(b.name)] or 0
+    if ra ~= rb then return ra > rb end
+    return a.name < b.name
+  end)
+  -- sans SR : ceux qui ont jeté, puis ceux dont la pièce est dans la liste BiS
+  if not sel.best then
+    local free = {}; for who in pairs(rolls) do free[#free + 1] = { name = who, free = true }; seen[who] = true end
+    table.sort(free, function(a, b) return rolls[a.name] > rolls[b.name] end)
+    for _, x in ipairs(free) do rk[#rk + 1] = x end
+  end
   for _, n in ipairs(CF.needers(sel.id)) do if not n.has and not seen[short(n.name)] and CF.inGroup(n.name) then rk[#rk + 1] = { name = n.name, bis = true } end end
   loot.rl:set(rk, function(r, x)
-    r.k:SetText(x.bis and (MUTED .. "BiS|r") or ("SR" .. x.rank))
+    local v = rolls[short(x.name)]
+    r.k:SetText(x.bis and (MUTED .. "BiS|r") or x.free and (MUTED .. "jet|r") or ("SR" .. x.rank))
     r.t:SetText(nameCol(x.name) .. (x.pug and (MUTED .. "  PU|r") or ""))
-    r.s:SetText(x.bis and "sans SR" or (x.rank == sel.best and (#sel.win == 1 and (GREEN .. "gagne|r") or (GOLD .. "/rand|r")) or ""))
+    local best = v and v == sel.top
+    r.s:SetText(sel.given and "" or v and ((best and GREEN or MUTED) .. v .. "|r") or x.bis and "sans SR" or (x.rank and x.rank == sel.best and (#sel.win == 1 and (GREEN .. "gagne|r") or (GOLD .. "/rand|r")) or ""))
   end)
-  loot.say:Style("plate"); if G.canLead() or G.canAnnounce() then loot.say:Show() else loot.say:Hide() end
+  loot.say:SetLabel(sel.rollWin and "Annoncer le gagnant" or (sel.best and #sel.win == 1 and "Annoncer au raid" or "Demander les /rand"))
+  if sel.given then loot.say:SetAlpha(0.4) else loot.say:SetAlpha(1) end
+  loot.say:Style("plate"); if CF.loot.manager() then loot.say:Show() else loot.say:Hide() end
   loot:Show()
 end
 
@@ -867,7 +905,7 @@ function UI.openOptions()
     local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -44); A:SetSize(396, 116)
     optF.tog = {}
     for i, o in ipairs({
-      { "Ouvrir la fenêtre du butin quand une pièce demandée tombe", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
+      { "Ouvrir seule la fenêtre du butin (officiers, maître du butin)", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
       { "Afficher les besoins BiS dans les infobulles des objets", function() return CF.db.tooltip ~= false end, function() CF.db.tooltip = CF.db.tooltip == false end },
       { "Afficher le bouton de la minicarte", function() return not (CF.db.minimap and CF.db.minimap.hide) end, function() CF.toggleMinimap() end },
     }) do

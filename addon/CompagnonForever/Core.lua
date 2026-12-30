@@ -611,27 +611,7 @@ end
 -------------------------------------------------------------------------------
 -- Butin de raid : liste des pièces qui tombent et des joueurs à qui elles sont BiS
 -------------------------------------------------------------------------------
-CF.lootItems = {}
-local function addLoot(link)
-  local id = itemIdFromLink(link); if not id then return end
-  -- déjà dans la fenêtre (corps rouvert, ou même pièce tombée plus tôt) : elle remonte en haut
-  for i, x in ipairs(CF.lootItems) do if x.id == id then table.remove(CF.lootItems, i); break end end
-  local needs = CF.needers(id)
-  local missing = 0
-  for _, n in ipairs(needs) do if not n.has then missing = missing + 1 end end
-  if CF.smart and #CF.smart.candidates(id) > 0 then missing = missing + 1 end
-  if missing == 0 then return end
-  table.insert(CF.lootItems, 1, { id = id, link = link, t = GetTime() })
-  while #CF.lootItems > 12 do table.remove(CF.lootItems) end
-  if CF.showLoot and db.lootFrame ~= false then CF.showLoot() end
-end
-function CF.clearLoot() wipe(CF.lootItems) end
-
-local function onLootOpened()
-  if not IsInGroup() then return end
-  for i = 1, GetNumLootItems() do local link = GetLootSlotLink(i); if link then addLoot(link) end end
-end
-local function onRoll(rollID) local link = GetLootRollItemLink(rollID); if link then addLoot(link) end end
+-- voir Loot.lua
 
 -------------------------------------------------------------------------------
 -- Changements et événements
@@ -677,8 +657,8 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
   elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
   elseif ev == "BANKFRAME_OPENED" then CF.scanBank(); CF.changed()
   elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end
-  elseif ev == "LOOT_OPENED" then onLootOpened()
-  elseif ev == "START_LOOT_ROLL" then onRoll(a1)
+  elseif ev == "LOOT_OPENED" then CF.loot.opened()
+  elseif ev == "START_LOOT_ROLL" then CF.loot.roll(a1)
   elseif ev == "GROUP_JOINED" then C_Timer.After(3, function() CF.broadcast(true) end)
   elseif ev == "PLAYER_GUILD_UPDATE" then CF.broadcast()
   end
