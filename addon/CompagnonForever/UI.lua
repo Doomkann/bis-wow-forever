@@ -625,9 +625,11 @@ local function refreshMembers(p, m)
         local any
         for _, slot in ipairs(CF.SLOT_ORDER) do local id = e.ids[slot]; if id and not e.own[slot] then any = true; GameTooltip:AddLine("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r  " .. MUTED .. CF.itemSource(id) .. "|r", 1, 1, 1) end end
         if not any then GameTooltip:AddLine(GREEN .. "Liste complète|r") end
+        GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : voir sa liste Smart SR|r", 1, 1, 1)
         GameTooltip:Show()
       end)
       r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(self.i % 2 == 0 and C.tile or "#0d262d")); GameTooltip_Hide() end)
+      r:SetScript("OnMouseUp", function(self) if self.who and CF.guildUI then CF.guildUI.openBoard({ player = self.who }) end end)
       GROWS[i] = r
     end
     r.i = i
@@ -846,82 +848,9 @@ function CF.onRoster() if main and main:IsShown() and main.page == 3 then refres
 function CF.onGuildChanged()
   if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end
   if CF.lootShown and CF.lootShown() then CF.showLoot() end
+  if CF.guildUI and CF.guildUI.changed then CF.guildUI.changed() end
 end
 function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show() end end
-
--------------------------------------------------------------------------------
--- Fenêtre du butin : pièces tombées qui sont BiS pour quelqu'un, et pour qui
--------------------------------------------------------------------------------
-local loot, LROWS = nil, {}
-function CF.lootShown() return loot and loot:IsShown() end
-local function buildLoot()
-  loot = window("CompagnonForeverLoot", 460, 100, "Butin : Smart SR et BiS")
-  loot:SetPoint("RIGHT", -140, 80); loot:SetFrameStrata("DIALOG")
-  loot.clear = skinButton(loot, 80, 22, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMRIGHT", -10, 10)
-  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText("Smart SR des joueurs présents : la meilleure gagne, à égalité /rand · " .. CHECK .. " BiS déjà obtenue")
-end
-function CF.showLoot(force)
-  if not loot then buildLoot() end
-  if #CF.lootItems == 0 then if force then print(GOLD .. "Compagnon Forever|r : aucune pièce BiS de la guilde tombée pour l'instant.") end; loot:Hide(); return end
-  local y = -44
-  for i, x in ipairs(CF.lootItems) do
-    local r = LROWS[i]
-    if not r then
-      r = CreateFrame("Button", nil, loot); r:SetSize(436, 44)
-      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(C.tile))
-      r.iconBox = CreateFrame("Frame", nil, r); r.iconBox:SetSize(36, 36); r.iconBox:SetPoint("LEFT", 4, 0)
-      fill(r.iconBox, "#000000"); r.qedge = border(r.iconBox, "#555555")
-      r.icon = r.iconBox:CreateTexture(nil, "ARTWORK"); r.icon:SetPoint("TOPLEFT", 2, -2); r.icon:SetPoint("BOTTOMRIGHT", -2, 2); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-      r.item = text(r, 12, C.ink); r.item:SetPoint("TOPLEFT", 48, -5); r.item:SetWidth(280)
-      r.who = text(r, 11, C.ink); r.who:SetPoint("TOPLEFT", 48, -23); r.who:SetWidth(384)
-      r.say = skinButton(r, 74, 18, "Annoncer", function(self) if CF.guild then CF.guild.announceItem(self:GetParent().id, self:GetParent().link) end end, 10)
-      r.say:SetPoint("TOPRIGHT", -4, -4)
-      r:SetScript("OnEnter", function(self) self.bg:SetColorTexture(hex(C.tileH)); if self.link then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
-      r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(C.tile)); GameTooltip_Hide() end)
-      r:SetScript("OnClick", function(self) if self.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.link) end end)
-      LROWS[i] = r
-    end
-    r:SetPoint("TOPLEFT", 12, y); y = y - 48
-    r.link = x.link; r.id = x.id; r.item:SetText(x.link)
-    if CF.guild and CF.guild.canLead() then r.say:Show() else r.say:Hide() end
-    r.icon:SetTexture(CF.itemIcon(x.id)); r.qedge:color("#" .. (QUALITY[CF.itemQuality(x.id)] or "ffffff"), 0.9)
-    local needs, parts = CF.needers(x.id), {}
-    table.sort(needs, function(a, b)
-      local ga, gb = CF.inGroup(a.name), CF.inGroup(b.name)
-      if a.has ~= b.has then return not a.has end
-      if ga ~= gb then return ga end
-      return a.name < b.name
-    end)
-    -- Smart SR : meilleure priorité parmi les présents ; un seul gagne, plusieurs font un /rand
-    local sr, seen = {}, {}
-    local verdict = ""
-    if CF.smart then
-      local best, win, all = CF.smart.verdict(x.id, CF.smart.inRaidFilter())
-      if best then
-        local names = {}; for _, w in ipairs(win) do names[#names + 1] = CF.short(w.name) end
-        verdict = GREEN .. "SR" .. best .. " " .. table.concat(names, ", ") .. (#win == 1 and " gagne" or " : /rand") .. "|r"
-      end
-      for _, c in ipairs(all) do
-        seen[CF.short(c.name)] = true
-        if not best or c.rank > best then sr[#sr + 1] = CF.short(c.name) .. " SR" .. c.rank end
-      end
-    end
-    for _, n in ipairs(needs) do
-      if not seen[CF.short(n.name)] then
-        parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r" .. (n.has and (" " .. CHECK) or "") .. (CF.inGroup(n.name) and "" or (MUTED .. " (absent)|r"))
-      end
-    end
-    local seg = {}
-    if verdict ~= "" then seg[#seg + 1] = verdict end
-    if #sr > 0 then seg[#seg + 1] = GOLD .. "puis " .. table.concat(sr, ", ") .. "|r" end
-    if #parts > 0 then seg[#seg + 1] = "BiS : " .. table.concat(parts, MUTED .. " · |r") end
-    r.who:SetText(#seg > 0 and table.concat(seg, MUTED .. "  ·  |r") or (MUTED .. "aucune Smart SR : jet libre|r"))
-    r:Show()
-  end
-  for i = #CF.lootItems + 1, #LROWS do LROWS[i]:Hide() end
-  loot:SetHeight(44 + #CF.lootItems * 48 + 40)
-  loot:Show()
-end
 
 function CF.onLogin()
   CF.buildMinimap()
@@ -976,5 +905,5 @@ function CF.toggleMinimap()
 end
 
 -- Outils de dessin partagés avec GuildUI.lua
-CF._ui = { hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
+CF._ui = { window = window, hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
   QUALITY = QUALITY, GOLD = GOLD, GREEN = GREEN, MUTED = MUTED, CHECK = CHECK, TITLE = TITLE, TITLE7 = TITLE7, W = W, fmt = fmt, pct = pct }

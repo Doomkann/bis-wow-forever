@@ -19,14 +19,65 @@ local GetItemInfoInstant = GetItemInfoInstant or (C_Item and C_Item.GetItemInfoI
 local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID)
 CF.GetItemInfo = GetItemInfo
 local function now() return time() end
-local function short(name) return (name or ""):gsub("%-.*$", "") end
+
+-------------------------------------------------------------------------------
+-- Noms : dans WoW Forever un personnage s'appelle « Prénom Nom ». UnitName renvoie le prénom puis le nom (pas le royaume),
+-- les messages arrivent signés « Prénom Nom », et deux joueurs peuvent avoir le même prénom.
+-- CF.short(nom) ramène toutes les écritures (Prénom Nom, Prénom-Nom, Prénom Nom-Royaume, Prénom-Royaume, prénom seul)
+-- à une seule : « Prénom Nom ». Un prénom seul n'est complété que si un seul joueur connu (guilde, groupe) le porte.
+-------------------------------------------------------------------------------
+local known, byFirst, byGlue, memo = {}, {}, {}, {}
+CF.nameVer = 0
+local function glue(n) return string.lower((n:gsub("%s", ""))) end
+-- écriture ramenée à « Prénom Nom », sans compléter un prénom seul
+function CF.bareName(name)
+  local n = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+  local a, b = string.match(n, "^(.-)%-(.+)$")
+  if a and a ~= "" then
+    if string.find(a, " ", 1, true) or string.find(b, " ", 1, true) or glue(b) == glue(GetRealmName() or "") then n = a else n = a .. " " .. b end
+  end
+  return n
+end
+local function short(name)
+  if not name or name == "" then return "" end
+  local m = memo[name]; if m then return m end
+  local n = CF.bareName(name)
+  n = (not string.find(n, " ", 1, true) and byFirst[n]) or byGlue[glue(n)] or n
+  memo[name] = n
+  return n
+end
 CF.short = short
+-- retient un nom complet ; vrai s'il est nouveau
+function CF.learnName(name)
+  local n = short(name)
+  if known[n] or not string.find(n, " ", 1, true) then return false end
+  local first = string.match(n, "^(%S+)")
+  known[n] = true; byGlue[glue(n)] = n
+  if byFirst[first] == nil then byFirst[first] = n else byFirst[first] = false end
+  memo = {}; CF.nameVer = CF.nameVer + 1
+  return true
+end
+function CF.unitName(u)
+  local first, last = UnitName(u)
+  if not first then return nil end
+  if type(last) == "string" and last ~= "" then return first .. " " .. last end
+  return short(first)
+end
+function CF.me() return CF.unitName("player") or "" end
+-- nom complet du i-ème joueur du raid
+function CF.raidName(i) return CF.unitName("raid" .. i) or (GetRaidRosterInfo and GetRaidRosterInfo(i) and short((GetRaidRosterInfo(i)))) or nil end
+function CF.learnGroup()
+  local new = CF.learnName(CF.me())
+  if IsInRaid() then for i = 1, GetNumGroupMembers() do local n = CF.raidName(i); if n and CF.learnName(n) then new = true end end
+  elseif IsInGroup() then for i = 1, GetNumSubgroupMembers() do local n = CF.unitName("party" .. i); if n and CF.learnName(n) then new = true end end end
+  return new
+end
 
 -------------------------------------------------------------------------------
 -- Données du personnage
 -------------------------------------------------------------------------------
 local db, char
-local function playerKey() return UnitName("player") .. "-" .. (GetRealmName() or "") end
+local function playerKey() return CF.me() end
 
 function CF.classToken() local _, c = UnitClass("player"); return c end
 function CF.faction() return UnitFactionGroup("player") == "Alliance" and "A" or "H" end
@@ -418,9 +469,9 @@ end
 local answered = 0
 local function onAddonMsg(prefix, msg, chan, sender)
   if prefix ~= CF.PREFIX then return end
-  if sender == playerKey() or short(sender) == UnitName("player") then return end
+  CF.learnName(sender); sender = short(sender)
+  if sender == playerKey() then return end   -- mes propres messages me reviennent par la guilde
   local tag = strsplit("|", msg)
-  if not string.find(sender, "-", 1, true) then sender = sender .. "-" .. (GetRealmName() or "") end
   if tag == "Q" then
     if GetTime() - answered > 30 then answered = GetTime(); C_Timer.After(1 + math.random() * 6, function() CF.broadcast(true); if CF.onQuery then CF.onQuery() end end) end
   elseif tag == "H" then
@@ -443,9 +494,9 @@ end
 
 function CF.inGroup(name)
   local n = short(name)
-  if UnitName("player") == n then return true end
-  if IsInRaid() then for i = 1, GetNumGroupMembers() do if UnitName("raid" .. i) == n then return true end end
-  elseif IsInGroup() then for i = 1, GetNumSubgroupMembers() do if UnitName("party" .. i) == n then return true end end end
+  if n == CF.me() then return true end
+  if IsInRaid() then for i = 1, GetNumGroupMembers() do if CF.raidName(i) == n then return true end end
+  elseif IsInGroup() then for i = 1, GetNumSubgroupMembers() do if CF.unitName("party" .. i) == n then return true end end end
   return false
 end
 
@@ -510,7 +561,8 @@ end
 CF.lootItems = {}
 local function addLoot(link)
   local id = itemIdFromLink(link); if not id then return end
-  for _, x in ipairs(CF.lootItems) do if x.id == id then return end end
+  -- déjà dans la fenêtre (corps rouvert, ou même pièce tombée plus tôt) : elle remonte en haut
+  for i, x in ipairs(CF.lootItems) do if x.id == id then table.remove(CF.lootItems, i); break end end
   local needs = CF.needers(id)
   local missing = 0
   for _, n in ipairs(needs) do if not n.has then missing = missing + 1 end end
@@ -550,7 +602,12 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     db = CompagnonForeverDB; db.chars = db.chars or {}
     CF.db = db
   elseif ev == "PLAYER_LOGIN" then
-    local k = playerKey(); db.chars[k] = db.chars[k] or {}; char = db.chars[k]; CF.char = char
+    CF.learnName(CF.me())
+    local k = playerKey()
+    -- avant la 0.14, le personnage était rangé sous « Prénom-Royaume »
+    local old = (UnitName("player")) .. "-" .. (GetRealmName() or "")
+    if not db.chars[k] and db.chars[old] then db.chars[k] = db.chars[old]; db.chars[old] = nil end
+    db.chars[k] = db.chars[k] or {}; char = db.chars[k]; CF.char = char
     if not char.spec or not D.specs[char.spec] or D.specs[char.spec].c ~= CF.classToken() then char.spec = CF.guessSpec() end
     char.tier = char.tier or "pre"
     -- version 0.6 : la liste calculée pour le personnage (poids des stats, cap de toucher, pièces portées) devient la liste par défaut

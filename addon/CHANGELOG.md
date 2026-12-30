@@ -2,6 +2,15 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.14.0
+
+- Noms : l'addon utilise maintenant le prénom et le nom des personnages. Vous n'apparaissez plus deux fois dans la liste des membres, et deux joueurs qui ont le même prénom ne sont plus confondus (listes, butin, présence, droits des officiers). Les données déjà enregistrées sont converties toutes seules.
+- Smart SR : la soirée montre une ligne par inscrit au lieu d'une ligne par pièce. Un clic sur un joueur ouvre sa liste complète dans une fenêtre, avec une vue « Par pièce » pour voir qui demande quoi. Même clic depuis la liste des inscrits et celle des membres.
+- Butin : quand le maître du butin ouvre un corps avec une pièce demandée, une fenêtre s'ouvre avec les pièces tombées, le gagnant et tout le classement SR des joueurs présents.
+- Limite de 15 SR par joueur et par raid. Les officiers la changent à tout moment avec les boutons - et + de la carte Smart SR. Au-delà, les pièces restent dans la liste mais ne comptent pas.
+- Officiers : pour retenir un inscrit, cliquez sur son statut, à droite de son nom.
+- Toute la guilde doit passer à cette version pour voir les mêmes SR.
+
 ## 0.13.1
 
 Smart SR : remplace la soft réserve par soirée.

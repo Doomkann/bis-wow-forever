@@ -10,6 +10,7 @@
 --   K|1|soirée|verrouillée(1/0)|quotas (CLASSE=n.CLASSE=n)                    composition : verrou et places par classe (meneur)
 --   A|1|soirée|joueur|in/bench/-                                              un joueur retenu, remplaçant, ou rien (meneur)
 --   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
+--   M|1|raid|nombre|date                                                      nombre de Smart SR par joueur pour un raid (meneur)
 --   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
 --   P|1|soirée|joueur|id.id|statut|spé                                        PU (joueur sans l'addon) : réserves et inscription, par un officier ; statut x : retiré
 local CF = CompagnonForever
@@ -56,38 +57,76 @@ end
 -------------------------------------------------------------------------------
 -- Rangs : qui peut mener (soirées, composition, historique) : officiers et maître de guilde
 -------------------------------------------------------------------------------
-local ranks = {}   -- nom court -> rang de guilde (0 = maître de guilde)
-local realm = function() return (GetRealmName() or ""):gsub("%s", "") end
-local function full(name)
-  if not name then return "" end
-  if string.find(name, "-", 1, true) then return (name:gsub("%s", "")) end
-  return name .. "-" .. realm()
-end
+local ranks, firsts = {}, {}   -- nom complet -> rang de guilde (0 = maître de guilde) ; prénoms seuls : rang, ou false si plusieurs
+local function full(name) return CF.short(name) end
 G.rosterLoaded = false
 function G.scanRoster()
-  wipe(ranks)
   local n = GetNumGuildMembers and GetNumGuildMembers() or 0
+  for i = 1, n do local name = GetGuildRosterInfo(i); if name then CF.learnName(name) end end
+  wipe(ranks); wipe(firsts)
   for i = 1, n do
     local name, _, rankIndex = GetGuildRosterInfo(i)
-    if name then ranks[full(name)] = rankIndex end
+    if name then
+      name = CF.bareName(name)
+      if string.find(name, " ", 1, true) then ranks[full(name)] = rankIndex
+      else if firsts[name] == nil then firsts[name] = rankIndex else firsts[name] = false end end
+    end
   end
   if n > 0 then G.rosterLoaded = true end
 end
--- rang de guilde d'un joueur (nom complet avec le royaume) ; nil s'il n'est pas dans la guilde
+-- rang de guilde d'un joueur (nom complet) ; nil s'il n'est pas dans la guilde
 function G.rankOf(name)
   if not name then return nil end
-  if short(name) == UnitName("player") and (not string.find(name, "-", 1, true) or full(name) == full(UnitName("player"))) then
-    local _, _, ri = GetGuildInfo("player"); return ri
+  name = full(name)
+  if name == CF.me() then local _, _, ri = GetGuildInfo("player"); return ri end
+  if ranks[name] then return ranks[name] end
+  -- liste de guilde sans nom de famille : accepté seulement si un seul membre porte ce prénom
+  return firsts[string.match(name, "^(%S+)") or ""] or nil
+end
+
+-- Ramène les données enregistrées à « Prénom Nom » : avant la 0.14 elles étaient sous « Prénom-Royaume », d'où des joueurs en double.
+-- Un PU saisi par son seul prénom prend aussi son nom complet quand il rejoint le groupe.
+local rekeyed
+function G.rekey(force)
+  if not CF.char or (rekeyed == CF.nameVer and not force) then return end
+  rekeyed = CF.nameVer
+  local g, me = G.data(), CF.me()
+  local first = string.match(me, "^(%S+)")
+  -- « monPrénom-Royaume » : c'est l'ancienne clé de mon personnage, même si un autre membre a le même prénom
+  local function key(k) if string.find(k, "-", 1, true) and CF.bareName(k) == first then return me end return full(k) end
+  local function move(t, stamp)
+    local ks = {}; for k in pairs(t or {}) do ks[#ks + 1] = k end
+    for _, k in ipairs(ks) do
+      local nk = key(k)
+      if nk ~= k then
+        local cur, old = t[nk], t[k]
+        if cur == nil or (stamp and (old[stamp] or 0) > (cur[stamp] or 0)) then t[nk] = old end
+        t[k] = nil
+      end
+    end
   end
-  return ranks[full(name)]
+  move(CF.roster(), "t")
+  for who, e in pairs(CF.roster()) do e.self = who == me or nil end
+  for _, e in pairs(g.events) do
+    move(e.sign, "t"); move(e.res); move(e.pug); move(e.lineup)
+    if e.owner and e.owner ~= "" then e.owner = full(e.owner) end
+    if e.editor then e.editor = full(e.editor) end
+  end
+  for _, b in pairs(g.smart or {}) do
+    move(b, "ver"); b[me] = nil
+    for _, e in pairs(b) do if e.editor then e.editor = full(e.editor) end end
+  end
+  for _, x in ipairs(g.loot) do x.p = full(x.p) end
+  for _, d in pairs(g.att) do move(d.names) end
+  G.lootVer = (G.lootVer or 0) + 1
 end
 -- officiers et maître de guilde seulement (rang de guilde 0 à cfg.rank, réglable par le maître de guilde : /cf rang N)
 function G.canLead(name)
-  name = name or UnitName("player")
+  name = name or CF.me()
   local r = G.rankOf(name)
   return r ~= nil and r <= (G.data().cfg.rank or 1)
 end
-function G.isGM(name) local r = G.rankOf(name or UnitName("player")); return r == 0 end
+function G.isGM(name) local r = G.rankOf(name or CF.me()); return r == 0 end
 
 -------------------------------------------------------------------------------
 -- Envoi : file d'attente pour ne pas dépasser le débit permis
@@ -184,17 +223,17 @@ end
 local function sendLine(e, name) post(table.concat({ "A", "1", e.id, short(name), fix(e).lineup[short(name)] or "-" }, "|"), chansFor(true)) end
 function G.setLine(e, name, state)
   if not e or not G.canLead() then return end
-  fix(e).lineup[short(name)] = state; e.editor = UnitName("player")
+  fix(e).lineup[short(name)] = state; e.editor = CF.me()
   sendLine(e, name); G.changed()
 end
 function G.setQuota(e, cls, n)
   if not e or not G.canLead() then return end
-  fix(e).quota[cls] = n; e.editor = UnitName("player")
+  fix(e).quota[cls] = n; e.editor = CF.me()
   sendComp(e); G.changed()
 end
 function G.setLocked(e, on)
   if not e or not G.canLead() then return end
-  e.locked = on and true or nil; e.editor = UnitName("player")
+  e.locked = on and true or nil; e.editor = CF.me()
   sendComp(e); G.changed()
 end
 -- compte des retenus et des inscrits par classe
@@ -225,7 +264,7 @@ function G.autoFill(e)
     if n < size and (not q or (per[x.cls] or 0) < q) then e.lineup[x.name] = "in"; n = n + 1; if x.cls then per[x.cls] = (per[x.cls] or 0) + 1 end
     else e.lineup[x.name] = "bench" end
   end
-  e.editor = UnitName("player")
+  e.editor = CF.me()
   for name in pairs(e.lineup) do sendLine(e, name) end
   G.changed()
 end
@@ -233,10 +272,10 @@ end
 -- créer une soirée (meneur)
 function G.create(raid, t, max, plus, title)
   if not G.canLead() then return nil end
-  local id = UnitName("player") .. "-" .. now()
-  local n = 1; while evts()[id] do n = n + 1; id = UnitName("player") .. "-" .. now() .. "-" .. n end
+  local id = CF.me() .. "-" .. now()
+  local n = 1; while evts()[id] do n = n + 1; id = CF.me() .. "-" .. now() .. "-" .. n end
   local e = newEvent(id)
-  e.raid, e.t, e.max, e.plus, e.owner, e.title = raid, t, max or 1, plus or 0, UnitName("player"), title or ""
+  e.raid, e.t, e.max, e.plus, e.owner, e.title = raid, t, max or 1, plus or 0, CF.me(), title or ""
   G.data().sel = e.id
   sendEvent(e); G.changed()
   return e
@@ -293,7 +332,7 @@ function G.reserve(id, e)
   if not G.isOpen(e) then return false, "La soft réserve de cette soirée est fermée." end
   local st = G.myStatus(e)
   if not st or st == "no" then return false, "Inscrivez-vous à la soirée avant de réserver." end
-  if e.locked and G.lineState(e, UnitName("player")) ~= "in" then return false, "Composition verrouillée : seuls les joueurs retenus réservent." end
+  if e.locked and G.lineState(e, CF.me()) ~= "in" then return false, "Composition verrouillée : seuls les joueurs retenus réservent." end
   local me = CF.playerKey(); e.res[me] = e.res[me] or {}
   local l = e.res[me]
   for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
@@ -550,6 +589,7 @@ function G.addLoot(e, silent)
   end
   table.insert(g.loot, 1, e)
   while #g.loot > 400 do table.remove(g.loot) end
+  G.lootVer = (G.lootVer or 0) + 1
   if not silent then G.changed() end
   return true
 end
@@ -558,8 +598,8 @@ local function onLootMsg(msg)
   local who, link = nil, nil
   if P_OTHER then who, link = string.match(msg, P_OTHER) end
   if not who and P_OTHER_N then who, link = string.match(msg, P_OTHER_N) end
-  if not who and P_SELF then link = string.match(msg, P_SELF); if link then who = UnitName("player") end end
-  if not who and P_SELF_N then link = string.match(msg, P_SELF_N); if link then who = UnitName("player") end end
+  if not who and P_SELF then link = string.match(msg, P_SELF); if link then who = CF.me() end end
+  if not who and P_SELF_N then link = string.match(msg, P_SELF_N); if link then who = CF.me() end end
   local id = itemId(link); if not id or not who then return end
   local raid = G.raidOfItem(id) or G.currentRaid()
   if not raid and (quality(id) or 0) < 4 then return end   -- hors raid connu : les pièces épiques seulement
@@ -579,7 +619,7 @@ function G.shareLoot()
 end
 -- corriger le type d'une attribution (SR, BiS, autre)
 function G.setKind(e, k) e.k = k; G.changed() end
-function G.removeLoot(e) local g = G.data(); for i, x in ipairs(g.loot) do if x == e then table.remove(g.loot, i); break end end; G.changed() end
+function G.removeLoot(e) local g = G.data(); G.lootVer = (G.lootVer or 0) + 1; for i, x in ipairs(g.loot) do if x == e then table.remove(g.loot, i); break end end; G.changed() end
 
 -------------------------------------------------------------------------------
 -- Présence : relevée à chaque boss vaincu, ou à la main
@@ -591,7 +631,8 @@ function G.snapshot(raidKey)
   g.att[day] = g.att[day] or { raid = raidKey or G.currentRaid() or "", names = {} }
   local n = 0
   for i = 1, GetNumGroupMembers() do
-    local name, _, _, _, _, _, _, online = GetRaidRosterInfo(i)
+    local _, _, _, _, _, _, _, online = GetRaidRosterInfo(i)
+    local name = CF.raidName(i)
     if name and online ~= false then g.att[day].names[short(name)] = true; n = n + 1 end
   end
   if raidKey and g.att[day].raid == "" then g.att[day].raid = raidKey end
@@ -664,13 +705,14 @@ function G.group()
     local units = { "player" }
     if IsInGroup() then for i = 1, GetNumSubgroupMembers() do units[#units + 1] = "party" .. i end end
     for _, u in ipairs(units) do
-      local name = UnitName(u); local _, cls = UnitClass(u)
+      local name = CF.unitName(u); local _, cls = UnitClass(u)
       if name then out[#out + 1] = { name = name, cls = cls, group = 1, online = true, e = byShort[name] } end
     end
     return out
   end
   for i = 1, n do
-    local name, rank, sub, _, _, cls, _, online = GetRaidRosterInfo(i)
+    local _, rank, sub, _, _, cls, _, online = GetRaidRosterInfo(i)
+    local name = CF.raidName(i)
     if name then out[#out + 1] = { name = short(name), cls = cls, group = sub, rank = rank, online = online, e = byShort[short(name)] } end
   end
   table.sort(out, function(a, b) if a.group ~= b.group then return a.group < b.group end return a.name < b.name end)
@@ -691,7 +733,7 @@ end
 -------------------------------------------------------------------------------
 -- Messages reçus
 -------------------------------------------------------------------------------
-local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true, P = true }
+local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true, P = true, M = true }
 function CF.onGuildMsg(tag, msg, chan, sender)
   local f = { strsplit("|", msg) }
   local g = G.data()
@@ -704,18 +746,18 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     local e = G.event(id)
     if not G.canLead(sender) then return end
     e = e or newEvent(id)
-    e.raid, e.t, e.max, e.plus, e.owner, e.lock = raid, t, tonumber(f[6]) or 1, tonumber(f[7]) or 0, f[8], f[9] or "auto"
+    e.raid, e.t, e.max, e.plus, e.owner, e.lock = raid, t, tonumber(f[6]) or 1, tonumber(f[7]) or 0, full(f[8]), f[9] or "auto"
     if f[10] and f[10] ~= "" then e.title = f[10] end
     e.deleted = nil
     G.changed()
   elseif tag == "I" then
     local e, who = G.event(f[3]), f[4]
-    if not e or not who or short(who) ~= short(sender) or not G.STATUS[f[5]] then return end
+    if not e or not who or not G.STATUS[f[5]] then return end   -- inscrit sous le nom de l'expéditeur, jamais celui du message
     e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = now() }
     G.changed()
   elseif tag == "R" then
     local e, who, ids = G.event(f[3]), f[4], f[5]
-    if not e or not who or short(who) ~= short(sender) then return end   -- chacun ne parle que pour lui
+    if not e or not who then return end
     local l = {}
     for x in string.gmatch(ids or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
     e.res[sender] = l
@@ -753,6 +795,8 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     if not G.canLead(sender) then return end
     local t, p, id = tonumber(f[3]), f[4], tonumber(f[5])
     if t and p and id then G.addLoot({ t = t, p = p, id = id, k = f[6] or "", r = f[7] or "", ev = f[8] ~= "" and f[8] or nil }, true); G.changed() end
+  elseif tag == "M" then
+    if G.canLead(sender) and CF.smart then CF.smart.onLimit(f[3], tonumber(f[4]), tonumber(f[5])) end
   elseif tag == "C" then
     if G.isGM(sender) then g.cfg.rank = tonumber(f[3]) or g.cfg.rank; G.changed() end
   end
@@ -764,12 +808,12 @@ function CF.onQuery()
   if G.isGM() then post("C|1|" .. (G.data().cfg.rank or 1), { "GUILD" }) end
   for i, e in ipairs(G.events()) do
     if i > 6 then break end
-    if not e.cal and short(e.owner or "") == UnitName("player") then sendEvent(e)
+    if not e.cal and short(e.owner or "") == CF.me() then sendEvent(e)
     elseif e.cal and G.canLead() and (e.lock ~= "auto" or e.max ~= 1 or e.plus ~= 10) then sendEvent(e) end
     if e.sign[me] then sendSign(e) end
     if e.res[me] and #e.res[me] > 0 then sendMine(e) end
     -- le dernier officier qui a touché à la composition la renvoie
-    if e.editor and short(e.editor) == UnitName("player") then sendComp(e); for name in pairs(fix(e).lineup) do sendLine(e, name) end end
+    if e.editor and short(e.editor) == CF.me() then sendComp(e); for name in pairs(fix(e).lineup) do sendLine(e, name) end end
   end
 end
 function G.setRank(r)
@@ -789,7 +833,8 @@ function G.handlerName(e)
   if not e or not IsInRaid() then return nil end
   local leader, owner, first
   for i = 1, GetNumGroupMembers() do
-    local n, rank = GetRaidRosterInfo(i)
+    local _, rank = GetRaidRosterInfo(i)
+    local n = CF.raidName(i)
     if n and G.canLead(n) then
       local s2 = short(n)
       if rank == 2 then leader = s2 end
@@ -801,7 +846,7 @@ function G.handlerName(e)
 end
 local function handlesChat(e)
   if not e or not G.canLead() then return false end
-  return G.handlerName(e) == UnitName("player")
+  return G.handlerName(e) == CF.me()
 end
 local function whisper(to, text) if SendChatMessage then SendChatMessage("[Compagnon Forever] " .. text, "WHISPER", nil, to) end end
 local function linkOf(id) local _, l = CF.GetItemInfo(id); return l or CF.itemName(id) end
@@ -810,7 +855,7 @@ function G.inRaid(name)
   if not name or not IsInRaid() then return false end
   local want = full(name)
   for i = 1, GetNumGroupMembers() do
-    local n = GetRaidRosterInfo(i)
+    local n = CF.raidName(i)
     if n and full(n) == want then return true end
   end
   return false
@@ -862,11 +907,19 @@ function G.onChatSR(msg, sender)
   if e and #ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
   for _, id in ipairs(bad) do whisper(sender, linkOf(id) .. " ne tombe pas dans " .. G.raidName(raid) .. ".") end
   if #ok > 0 then whisper(sender, "Smart SR enregistrées pour " .. G.raidName(raid) .. " : " .. (listText() or "") .. ".") end
+  if #ok > S.limit(raid) then whisper(sender, S.limit(raid) .. " pièces au maximum pour ce raid : les suivantes ne comptent pas.") end
 end
 
 local function say(text)
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
+  -- 255 caractères au plus par message : coupé entre deux noms
+  while #text > 240 do
+    local cut
+    for i in string.gmatch(text, "(), ") do if i > 240 then break end; cut = i end
+    if not cut then break end
+    SendChatMessage(string.sub(text, 1, cut), chan); text = string.sub(text, cut + 2)
+  end
   SendChatMessage(text, chan)
 end
 function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
@@ -934,14 +987,16 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   if ev == "PLAYER_LOGIN" then
     if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
     if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
-    C_Timer.After(20, function() G.readCalendar(); G.remind() end)
-  elseif ev == "GUILD_ROSTER_UPDATE" then local was = G.rosterLoaded; G.scanRoster(); if G.rosterLoaded and not was then G.readCalendar() end
+    -- Core a déjà chargé le personnage (son cadre reçoit l'événement avant celui-ci) ; sinon le premier rang de guilde s'en charge
+    CF.learnGroup(); G.rekey(true)
+    C_Timer.After(20, function() CF.learnGroup(); G.rekey(); G.readCalendar(); G.remind() end)
+  elseif ev == "GUILD_ROSTER_UPDATE" then local was = G.rosterLoaded; G.scanRoster(); G.rekey(); if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
     if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2) end
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
-  elseif ev == "GROUP_ROSTER_UPDATE" then G.changed()
+  elseif ev == "GROUP_ROSTER_UPDATE" then CF.learnGroup(); G.rekey(); G.changed()
   elseif ev == "CALENDAR_UPDATE_EVENT_LIST" then G.readCalendar()
   end
 end)

@@ -16,11 +16,7 @@ CF.smart = S
 
 local function short(n) return CF.short(n) end
 local function now() return time() end
-local function full(name)
-  if not name then return "" end
-  if string.find(name, "-", 1, true) then return (name:gsub("%s", "")) end
-  return name .. "-" .. ((GetRealmName() or ""):gsub("%s", ""))
-end
+local function full(name) return CF.short(name) end
 local FRESH = 12 * 3600   -- une pièce obtenue depuis moins de 12 h garde son rang (soirée en cours)
 
 -------------------------------------------------------------------------------
@@ -38,7 +34,7 @@ function S.mine(raid)
   c.smart[raid] = c.smart[raid] or { ids = {}, ver = 0 }
   return c.smart[raid]
 end
-local function isMe(name) return short(name) == UnitName("player") and full(name) == full(UnitName("player")) end
+local function isMe(name) return full(name) == CF.me() end
 -- liste d'un joueur (moi, un membre, un PU)
 function S.listOf(raid, name)
   if isMe(name) then return S.mine(raid).ids end
@@ -49,25 +45,56 @@ function S.isPug(raid, name) local e = bucket(raid)[full(name)]; return e and e.
 -- joueurs connus qui ont une liste pour ce raid
 function S.players(raid)
   local out = {}
-  if #S.mine(raid).ids > 0 then out[#out + 1] = full(UnitName("player")) end
+  if #S.mine(raid).ids > 0 then out[#out + 1] = full(CF.me()) end
   for name, e in pairs(bucket(raid)) do if e.ids and #e.ids > 0 and not isMe(name) then out[#out + 1] = name end end
   table.sort(out)
   return out
 end
 
+-- Nombre de Smart SR par joueur et par raid (15 par défaut), réglable à tout moment par un officier. Ce qui dépasse reste dans la
+-- liste du joueur mais ne compte pas ; ces pièces reviennent si la limite remonte.
+S.DEFAULT_MAX = 15
+function S.limit(raid) local m = G.data().cfg.srMax; m = m and m[raid]; return m and m.n or S.DEFAULT_MAX end
+local function sendLimit(raid) local m = G.data().cfg.srMax[raid]; G.post(table.concat({ "M", "1", raid, m.n, m.t }, "|"), { "GUILD" }) end
+function S.setLimit(raid, n)
+  if not G.canLead() or not G.RAIDS[raid] then return false end
+  n = math.max(1, math.min(50, math.floor(n)))
+  local c = G.data().cfg; c.srMax = c.srMax or {}
+  c.srMax[raid] = { n = n, t = now() }
+  -- plusieurs clics de suite : un seul message, le dernier réglage
+  if not S.limitWait then S.limitWait = true; C_Timer.After(1, function() S.limitWait = nil; for k, m in pairs(G.data().cfg.srMax) do if now() - m.t < 30 then sendLimit(k) end end end) end
+  G.changed()
+  return true
+end
+function S.onLimit(raid, n, t)
+  if not G.RAIDS[raid] or not n or not t or n < 1 or n > 50 or t > now() + 3600 then return end
+  local c = G.data().cfg; c.srMax = c.srMax or {}
+  if c.srMax[raid] and c.srMax[raid].t > t then return end
+  c.srMax[raid] = { n = math.floor(n), t = t }; G.changed()
+end
+
 -- date à laquelle le joueur a reçu la pièce (historique du butin), la plus récente
+local got = {}
 function S.gotAt(name, id)
-  local best
-  for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(name) and (not best or x.t > best) then best = x.t end end
-  return best
+  local loot = G.data().loot
+  if got.loot ~= loot or got.ver ~= G.lootVer or got.names ~= CF.nameVer or got.n ~= #loot then
+    got = { loot = loot, ver = G.lootVer, names = CF.nameVer, n = #loot, t = {} }
+    for _, x in ipairs(loot) do
+      local p = full(x.p); local m = got.t[p]; if not m then m = {}; got.t[p] = m end
+      if not m[x.id] or x.t > m[x.id] then m[x.id] = x.t end
+    end
+  end
+  local m = got.t[full(name)]
+  return m and m[id]
 end
 -- liste effective : les pièces obtenues avant la soirée en cours sont retirées ; celles obtenues pendant gardent leur rang
 function S.effective(raid, name)
-  local l = S.listOf(raid, name) or {}
+  local l, max = S.listOf(raid, name) or {}, S.limit(raid)
   local out = {}
   for _, id in ipairs(l) do
-    local got = S.gotAt(name, id)
-    if not got or got >= now() - FRESH then out[#out + 1] = { id = id, rank = #out + 1, got = got } end
+    if #out >= max then break end
+    local t = S.gotAt(name, id)
+    if not t or t >= now() - FRESH then out[#out + 1] = { id = id, rank = #out + 1, got = t } end
   end
   return out
 end
@@ -121,7 +148,7 @@ function S.setPug(raid, name, ids)
   if not G.canLead() then return false, "Seuls les officiers saisissent la liste d'un PU." end
   if not name or name == "" then return false, "Indiquez le nom du joueur." end
   name = full(name)
-  local e = { ids = ids, ver = now(), pug = true, editor = UnitName("player") }
+  local e = { ids = ids, ver = now(), pug = true, editor = CF.me() }
   bucket(raid)[name] = e
   send("V", raid, name, e); G.changed()
   return true
@@ -131,9 +158,10 @@ function S.onMsg(tag, f, chan, sender)
   if tag ~= "W" and tag ~= "V" then return false end
   local raid, name, ver, part, total = f[3], f[4], tonumber(f[5]) or 0, tonumber(f[6]) or 1, tonumber(f[7]) or 1
   if not G.RAIDS[raid] or not name then return true end
-  if tag == "W" and short(name) ~= short(sender) then return true end              -- chacun ne parle que pour lui
+  if tag == "W" then name = sender end                                             -- chacun ne parle que pour lui
   if tag == "V" and (chan ~= "GUILD" or not G.canLead(sender)) then return true end -- PU : un officier, par la guilde
   name = full(name)
+  if name == CF.me() then return true end                                         -- ma liste, c'est moi qui la tiens
   local cur = bucket(raid)[name]
   if cur and (cur.ver or 0) > ver then return true end                            -- plus ancien que ce que j'ai
   local k = tag .. raid .. name .. ver
@@ -150,9 +178,10 @@ function S.onMsg(tag, f, chan, sender)
 end
 -- renvoi à la demande (Q) : mes listes, et celles des PU que j'ai saisies
 function S.onQuery()
+  if G.canLead() then for raid in pairs(G.data().cfg.srMax or {}) do sendLimit(raid) end end
   for raid in pairs(G.RAIDS) do
     local m = S.mine(raid); if #m.ids > 0 then send("W", raid, CF.playerKey(), m) end
-    for name, e in pairs(bucket(raid)) do if e.pug and e.editor and short(e.editor) == UnitName("player") then send("V", raid, name, e) end end
+    for name, e in pairs(bucket(raid)) do if e.pug and e.editor and short(e.editor) == CF.me() then send("V", raid, name, e) end end
   end
 end
 

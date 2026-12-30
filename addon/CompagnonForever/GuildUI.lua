@@ -227,7 +227,7 @@ function UI.openPug()
     pugF.st = {}
     pugF.title = text(pugF, 13, C.gold, TITLE7); pugF.title:SetPoint("TOPLEFT", 12, -12); pugF.title:SetText(up("Ajouter un PU"))
     pugF.sub = text(pugF, 10, C.muted); pugF.sub:SetPoint("TOPLEFT", 12, -30); pugF.sub:SetWidth(336); pugF.sub:SetWordWrap(true)
-    pugF.sub:SetText("Joueur sans l'addon : il rejoint la liste des inscrits, compté dans la composition. Sa liste Smart SR se saisit ensuite ; il peut aussi l'envoyer avec !sr et les liens de ses pièces, dans l'ordre.")
+    pugF.sub:SetText("Prénom et nom du joueur (ou ciblez-le avant). Il rejoint les inscrits ; sa liste Smart SR se saisit ensuite, ou il l'envoie avec !sr et les liens de ses pièces, dans l'ordre.")
     local close = CreateFrame("Button", nil, pugF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
     close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() pugF:Hide() end)
     label(pugF, "Joueur", 12, -70)
@@ -252,7 +252,7 @@ function UI.openPug()
     local function nameOf() return strtrim(pugF.eb:GetText() or "") end
     local function signIt()
       local name = nameOf()
-      if name == "" then print(GOLD .. "Compagnon Forever|r : indiquez le nom du joueur."); return nil end
+      if name == "" then print(GOLD .. "Compagnon Forever|r : indiquez le prénom et le nom du joueur."); return nil end
       local ok, err = G.proxySign(G.selected(), name, "yes", G.specFor(pugF.st.cls, pugF.st.role))
       if not ok then print(GOLD .. "Compagnon Forever|r : " .. err); return nil end
       return name
@@ -266,7 +266,7 @@ function UI.openPug()
     end, 11, TITLE7)
     pugF.go:SetPoint("LEFT", pugF.sign, "RIGHT", 6, 0)
   end
-  local t = UnitName and UnitName("target")
+  local t = CF.unitName("target")
   local isPlayer = t and UnitIsPlayer and UnitIsPlayer("target")
   pugF.eb:SetText(isPlayer and t or "")
   pugF.st = { cls = isPlayer and select(2, UnitClass("target")) or nil, role = nil }
@@ -349,9 +349,11 @@ function UI.fillSmartCard(M, e, lead)
   local SM = CF.smart
   if lead then M.pu:Show() else M.pu:Hide() end
   if G.canAnnounce() then M.say:Show(); M.say:ClearAllPoints(); if lead then M.say:SetPoint("RIGHT", M.pu, "LEFT", -4, 0) else M.say:SetPoint("TOPRIGHT", -8, -5) end else M.say:Hide() end
-  local mine = SM.effective(e.raid, UnitName("player"))
-  M.info:SetText(#mine == 0 and ("Dites quelles pièces vous voulez, de la plus importante à la moins importante.")
-    or ("Votre liste pour " .. G.raidName(e.raid) .. " : " .. #mine .. " pièce" .. (#mine > 1 and "s" or "") .. "."))
+  local mine = SM.effective(e.raid, CF.me())
+  local max = SM.limit(e.raid)
+  M.info:SetText("Votre liste : " .. (#mine > 0 and GOLD or WARN) .. #mine .. "|r / " .. max .. " pièces")
+  M.max:SetText(MUTED .. "limite|r " .. max)
+  for _, x in ipairs({ M.less, M.moreB, M.max }) do if lead then x:Show() else x:Hide() end end
   for i, r in ipairs(M.mine) do
     local x = mine[i]
     if x then
@@ -361,21 +363,238 @@ function UI.fillSmartCard(M, e, lead)
     else r:Hide() end
   end
   M.edit:Style("plate"); M.edit:SetLabel(#mine > 0 and "Modifier mes pièces voulues" or "Choisir mes pièces")
-  -- demandes : inscrits (retenus si la composition est verrouillée), PU compris
-  local who = {}
-  for name, x in pairs(e.sign) do if x.s ~= "no" and (not e.locked or G.lineState(e, name) == "in") then who[CF.short(name)] = true end end
-  local items = {}
-  for _, id in ipairs(G.RAIDS[e.raid].ids) do
-    local c = SM.candidates(id, function(n) return who[CF.short(n)] end)
-    if #c > 0 then items[#items + 1] = { id = id, c = c, best = c[1].rank } end
+  -- une ligne par inscrit (retenus si la composition est verrouillée) : clic = sa liste complète dans une fenêtre
+  local list, filled = UI.boardPlayers(e.raid, e)
+  for _, x in ipairs(list) do if x.n > 0 then filled = filled + 1 end end
+  M.reqT:SetText(up("Listes des inscrits") .. "  " .. filled .. " / " .. #list)
+  M.req:set(list, UI.fillPlayerRow)
+  if #list == 0 then M.reqE:Show() else M.reqE:Hide() end
+end
+-- joueurs d'une soirée (inscrits ou retenus), sinon tous ceux qui ont une liste pour ce raid ; ceux qui ont une liste d'abord
+function UI.boardPlayers(raid, e)
+  local SM, out, seen = CF.smart, {}, {}
+  local function add(name, pug)
+    name = short(name); if seen[name] then return end; seen[name] = true
+    local l = SM.effective(raid, name)
+    out[#out + 1] = { name = name, n = #l, first = l[1], pug = pug or SM.isPug(raid, name) }
   end
-  table.sort(items, function(a, b) if a.best ~= b.best then return a.best < b.best end if #a.c ~= #b.c then return #a.c > #b.c end return a.id < b.id end)
-  M.reqT:SetText(up("Demandes des inscrits") .. "  " .. #items)
-  M.req:set(items, function(r, x)
-    r.box:SetItem(x.id)
-    local top = {}; for _, c in ipairs(x.c) do if c.rank == x.best then top[#top + 1] = CF.short(c.name) end end
-    r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r  " .. GOLD .. "SR" .. x.best .. "|r " .. table.concat(top, ", ") .. (#top > 1 and (MUTED .. " /rand|r") or "") .. (#x.c > #top and (MUTED .. " +" .. (#x.c - #top) .. "|r") or ""))
+  if e then for name, x in pairs(e.sign) do if x.s ~= "no" and (not e.locked or G.lineState(e, name) == "in") then add(name, G.isPug(e, name)) end end
+  else for _, name in ipairs(SM.players(raid)) do add(name) end end
+  table.sort(out, function(a, b) if (a.n > 0) ~= (b.n > 0) then return a.n > 0 end return a.name < b.name end)
+  return out, 0
+end
+function UI.fillPlayerRow(r, x)
+  r.n:SetText(nameCol(x.name) .. (x.pug and (MUTED .. " PU|r") or ""))
+  if x.first then r.box:SetItem(x.first.id); r.box:Show(); r.t:SetText(qcol(x.first.id) .. CF.itemName(x.first.id) .. "|r") else r.box:Hide(); r.t:SetText("") end
+  r.c:SetText(x.n > 0 and (GOLD .. x.n .. " SR|r") or (WARN .. "pas de liste|r"))
+end
+
+-------------------------------------------------------------------------------
+-- Fenêtre des Smart SR : à gauche les joueurs (ou les pièces), à droite la liste complète de celui qu'on a choisi
+-------------------------------------------------------------------------------
+local board
+local RAID_SHORT3 = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
+function UI.openBoard(o)
+  o = o or {}
+  if not board then
+    board = U.window("CompagnonForeverBoard", 640, 500, "Smart SR du raid")
+    board:SetFrameStrata("DIALOG"); board:SetPoint("CENTER", 0, 10); board.st = {}
+    board.raidB = {}
+    for i, k in ipairs(G.RAID_ORDER) do
+      local b = skinButton(board, 92, 22, RAID_SHORT3[k] or k, function() board.st.raid = k; board.st.item = nil; UI.fillBoard() end, 10)
+      b:SetPoint("TOPRIGHT", -12 - (3 - i) * 94, -44); b.k = k; board.raidB[i] = b
+    end
+    board.byP = skinButton(board, 100, 22, "Par joueur", function() board.st.mode = "player"; UI.fillBoard() end, 11); board.byP:SetPoint("TOPLEFT", 12, -44)
+    board.byI = skinButton(board, 100, 22, "Par pièce", function() board.st.mode = "item"; UI.fillBoard() end, 11); board.byI:SetPoint("LEFT", board.byP, "RIGHT", 2, 0)
+    board.left = card(board, "Joueurs"); board.left:SetPoint("TOPLEFT", 12, -74); board.left:SetSize(272, 384)
+    board.ll = rows(board.left, 13, 25, 256, function(r)
+      r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+      r.box = iconBox(r, 20); r.box:SetPoint("LEFT", 6, 0)
+      r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 32, 0); r.n:SetWidth(150)
+      r.c = text(r, 10, C.ink); r.c:SetPoint("RIGHT", -6, 0); r.c:SetJustifyH("RIGHT")
+      r:SetScript("OnClick", function(self)
+        local st = board.st
+        if st.mode == "item" then st.item = self.x.id else st.player = self.x.name end
+        board.rl.off = 0; UI.fillBoard()
+      end)
+      r.tip = function(self) if self.x.id then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:Show() end end
+    end)
+    board.ll.f:SetPoint("TOPLEFT", 8, -28)
+    board.lE = text(board.left, 11, C.muted); board.lE:SetPoint("TOP", 0, -120); board.lE:SetWidth(230); board.lE:SetWordWrap(true); board.lE:SetJustifyH("CENTER")
+    board.right = card(board, " "); board.right:SetPoint("TOPLEFT", 292, -74); board.right:SetSize(336, 384)
+    board.rl = rows(board.right, 11, 29, 320, function(r)
+      r.k = text(r, 12, C.gold, TITLE7); r.k:SetPoint("LEFT", 6, 0); r.k:SetWidth(42)
+      r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 50, 0)
+      r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 80, -2); r.t:SetWidth(236)
+      r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 80, -16); r.s:SetWidth(236)
+      r.tip = function(self) local id = self.x.id; if id then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. id); GameTooltip:Show() end end
+      -- une pièce : qui d'autre la veut ; un joueur : toute sa liste
+      r:SetScript("OnClick", function(self)
+        local st = board.st
+        if st.mode == "item" then st.mode, st.player = "player", self.x.name else st.mode, st.item = "item", self.x.id end
+        board.rl.off = 0; UI.fillBoard()
+      end)
+    end)
+    board.rl.f:SetPoint("TOPLEFT", 8, -28)
+    board.rE = text(board.right, 11, C.muted); board.rE:SetPoint("TOP", 0, -120); board.rE:SetWidth(290); board.rE:SetWordWrap(true); board.rE:SetJustifyH("CENTER")
+    board.hint = text(board, 10, C.muted); board.hint:SetPoint("BOTTOMLEFT", 14, 16)
+    board.edit = skinButton(board, 150, 24, "Modifier", function()
+      local st = board.st; UI.openSmart(st.raid, st.player ~= CF.me() and st.player or nil)
+    end, 11); board.edit:SetPoint("BOTTOMRIGHT", -12, 10)
+  end
+  local e = o.event
+  local ev = G.active(G.currentRaid()) or G.selected()
+  board.st = { raid = e and e.raid or G.currentRaid() or (ev and ev.raid) or "hyjal", ev = e and e.id, mode = (o.item or o.byItem) and "item" or "player",
+    player = o.player and short(o.player) or nil, item = o.item }
+  board.ll.off, board.rl.off = 0, 0
+  UI.fillBoard(); board:Show(); board:Raise()
+end
+function UI.fillBoard()
+  local st, SM = board.st, CF.smart
+  local e = G.event(st.ev); if e and (e.deleted or e.raid ~= st.raid) then e = nil end
+  for _, b in ipairs(board.raidB) do b:Style(b.k == st.raid and "ribbon" or "dark") end
+  board.byP:Style(st.mode == "player" and "ribbon" or "dark"); board.byI:Style(st.mode == "item" and "ribbon" or "dark")
+  local players = UI.boardPlayers(st.raid, e)
+  local who = {}; for _, x in ipairs(players) do who[x.name] = true end
+  board.edit:Hide()
+  if st.mode == "player" then
+    if st.player and not who[st.player] then
+      table.insert(players, 1, { name = st.player, n = #SM.effective(st.raid, st.player), pug = SM.isPug(st.raid, st.player) })
+    end
+    st.player = st.player or (players[1] and players[1].name)
+    board.left.title:SetText(up(e and "Inscrits" or "Joueurs") .. "  " .. #players)
+    board.ll:set(players, function(r, x)
+      r.box:Hide(); r.n:SetPoint("LEFT", 12, 0); r.n:SetText(nameCol(x.name) .. (x.pug and (MUTED .. " PU|r") or ""))
+      r.c:SetText(x.n > 0 and (GOLD .. x.n .. " SR|r") or (WARN .. "pas de liste|r"))
+      if x.name == st.player then r.mark:Show() else r.mark:Hide() end
+    end)
+    board.lE:SetText("Aucune liste pour ce raid.")
+    if #players == 0 then board.lE:Show() else board.lE:Hide() end
+    local l = st.player and SM.effective(st.raid, st.player) or {}
+    board.right.title:SetText(st.player and up(st.player) or "")
+    board.rl:set(l, function(r, x)
+      r.k:SetText("SR" .. x.rank); r.box:SetItem(x.id); r.box:Show()
+      r.t:SetPoint("TOPLEFT", 80, -2); r.s:SetPoint("TOPLEFT", 80, -16)
+      r.t:SetText((x.got and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
+      r.s:SetText(x.got and (GREEN .. "obtenue ce soir|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
+    end)
+    board.rE:SetText(st.player and "Pas encore de liste pour ce raid." or "")
+    if #l == 0 then board.rE:Show() else board.rE:Hide() end
+    local mine = st.player == CF.me()
+    local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
+    if mine or (pug and G.canLead()) then board.edit:Show(); board.edit:SetLabel(mine and "Modifier ma liste" or "Modifier sa liste") end
+    board.hint:SetText(#l > 0 and "Clic sur une pièce : voir qui d'autre la veut." or "")
+  else
+    local items = {}
+    for _, id in ipairs(G.RAIDS[st.raid].ids) do
+      local c = SM.candidates(id, function(n) return who[short(n)] end)
+      if #c > 0 then items[#items + 1] = { id = id, c = c } end
+    end
+    table.sort(items, function(a, b)
+      if a.c[1].rank ~= b.c[1].rank then return a.c[1].rank < b.c[1].rank end
+      if #a.c ~= #b.c then return #a.c > #b.c end
+      return a.id < b.id
+    end)
+    st.item = st.item or (items[1] and items[1].id)
+    local sel; for _, x in ipairs(items) do if x.id == st.item then sel = x end end
+    board.left.title:SetText(up("Pièces demandées") .. "  " .. #items)
+    board.ll:set(items, function(r, x)
+      r.box:SetItem(x.id); r.box:Show(); r.n:SetPoint("LEFT", 32, 0); r.n:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
+      r.c:SetText(GOLD .. "SR" .. x.c[1].rank .. "|r" .. MUTED .. " · " .. #x.c .. "|r")
+      if x.id == st.item then r.mark:Show() else r.mark:Hide() end
+    end)
+    board.lE:SetText("Aucune pièce demandée pour ce raid.")
+    if #items == 0 then board.lE:Show() else board.lE:Hide() end
+    board.right.title:SetText(st.item and up(CF.itemName(st.item)) or "")
+    local c = sel and sel.c or {}
+    board.rl:set(c, function(r, x) UI.fillRankRow(r, x, c) end)
+    board.rE:SetText(st.item and "Personne ne la demande." or "")
+    if #c == 0 then board.rE:Show() else board.rE:Hide() end
+    board.hint:SetText(#c > 0 and "Clic sur un joueur : voir toute sa liste." or "")
+  end
+end
+-- un joueur dans le classement d'une pièce
+function UI.fillRankRow(r, x, c)
+  local top = 0; for _, y in ipairs(c) do if y.rank == c[1].rank then top = top + 1 end end
+  r.k:SetText("SR" .. x.rank); r.box:Hide()
+  r.t:SetPoint("TOPLEFT", 50, -2); r.s:SetPoint("TOPLEFT", 50, -16)
+  r.t:SetText(nameCol(x.name) .. (x.pug and (MUTED .. "  PU|r") or ""))
+  r.s:SetText(x.rank == c[1].rank and (top == 1 and (GREEN .. "prioritaire|r") or (GOLD .. "à égalité : /rand|r")) or "ensuite")
+end
+
+-------------------------------------------------------------------------------
+-- Fenêtre du butin (maître du butin) : à gauche les pièces tombées et qui gagne, à droite tout le classement SR de la pièce choisie
+-------------------------------------------------------------------------------
+local loot
+function CF.lootShown() return loot and loot:IsShown() end
+local function buildLoot()
+  loot = U.window("CompagnonForeverLoot", 620, 372, "Butin : Smart SR")
+  loot:SetPoint("CENTER", 0, 120); loot:SetFrameStrata("DIALOG"); loot.st = {}
+  loot.left = card(loot, "Pièces tombées"); loot.left:SetPoint("TOPLEFT", 12, -44); loot.left:SetSize(290, 282)
+  loot.ll = rows(loot.left, 5, 45, 274, function(r)
+    r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+    r.box = iconBox(r, 36); r.box:SetPoint("LEFT", 7, 0)
+    r.t = text(r, 12, C.ink); r.t:SetPoint("TOPLEFT", 50, -6); r.t:SetWidth(220)
+    r.s = text(r, 11, C.ink); r.s:SetPoint("TOPLEFT", 50, -25); r.s:SetWidth(220)
+    r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.x.link or ("item:" .. self.x.id)); GameTooltip:Show() end
+    r:SetScript("OnClick", function(self)
+      if self.x.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.x.link); return end
+      loot.st.id = self.x.id; loot.rl.off = 0; CF.showLoot()
+    end)
   end)
+  loot.ll.f:SetPoint("TOPLEFT", 8, -28)
+  loot.right = card(loot, "Qui la veut"); loot.right:SetPoint("TOPLEFT", 310, -44); loot.right:SetSize(298, 282)
+  loot.win = text(loot.right, 13, C.ink); loot.win:SetPoint("TOPLEFT", 10, -28); loot.win:SetWidth(278); loot.win:SetWordWrap(true); loot.win:SetHeight(32)
+  loot.rl = rows(loot.right, 8, 23, 282, function(r)
+    r.k = text(r, 12, C.gold, TITLE7); r.k:SetPoint("LEFT", 6, 0); r.k:SetWidth(42)
+    r.t = text(r, 12, C.ink); r.t:SetPoint("LEFT", 50, 0); r.t:SetWidth(150)
+    r.s = text(r, 10, C.muted); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
+    r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name)); GameTooltip:AddLine(MUTED .. "Clic : voir toute sa liste Smart SR|r", 1, 1, 1); GameTooltip:Show() end
+    r:SetScript("OnClick", function(self) UI.openBoard({ player = self.x.name }) end)
+  end)
+  loot.rl.f:SetPoint("TOPLEFT", 8, -64)
+  loot.say = skinButton(loot, 180, 26, "Annoncer au raid", function() local x = loot.st.x; if x then G.announceItem(x.id, x.link) end end, 11, TITLE7); loot.say:SetPoint("BOTTOMRIGHT", -12, 12)
+  loot.clear = skinButton(loot, 80, 26, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMLEFT", 12, 12)
+  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("LEFT", loot.clear, "RIGHT", 10, 0); loot.hint:SetText("Seuls les joueurs présents comptent.")
+end
+function CF.showLoot(force)
+  if not loot then buildLoot() end
+  if #CF.lootItems == 0 then if force then print(GOLD .. "Compagnon Forever|r : aucune pièce demandée n'est tombée pour l'instant.") end; loot:Hide(); return end
+  local present, list = CF.smart.inRaidFilter(), {}
+  for i, x in ipairs(CF.lootItems) do
+    local best, win, all = CF.smart.verdict(x.id, present)
+    list[i] = { id = x.id, link = x.link, i = i, t = x.t, best = best, win = win, all = all }
+  end
+  -- les pièces avec une SR d'abord, puis les plus récentes
+  table.sort(list, function(a, b) if (a.best and 1 or 0) ~= (b.best and 1 or 0) then return a.best ~= nil end return a.i < b.i end)
+  -- nouvelle pièce : on se place dessus (la première demandée parmi celles du même corps)
+  local newest = CF.lootItems[1].t
+  if loot.st.seen ~= newest then
+    loot.st.seen, loot.st.id = newest, nil; loot.ll.off, loot.rl.off = 0, 0
+    for _, x in ipairs(list) do if x.t == newest then loot.st.id = x.id; break end end
+  end
+  local sel; for _, x in ipairs(list) do if x.id == loot.st.id then sel = x end end
+  sel = sel or list[1]; loot.st.id, loot.st.x = sel.id, sel
+  loot.left.title:SetText(up("Pièces tombées") .. "  " .. #list)
+  loot.ll:set(list, function(r, x)
+    r.box:SetItem(x.id); r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
+    r.s:SetText(not x.best and (MUTED .. "aucune SR : jet libre|r") or (#x.win == 1 and (GREEN .. "SR" .. x.best .. " · " .. short(x.win[1].name) .. "|r") or (GOLD .. "SR" .. x.best .. " · /rand à " .. #x.win .. "|r")))
+    if x.id == sel.id then r.mark:Show() else r.mark:Hide() end
+  end)
+  if not sel.best then loot.win:SetText(MUTED .. "Aucune SR parmi les présents : jet libre.|r")
+  elseif #sel.win == 1 then loot.win:SetText(GREEN .. short(sel.win[1].name) .. " l'emporte (SR" .. sel.best .. ").|r")
+  else loot.win:SetText(GOLD .. "Égalité en SR" .. sel.best .. " : /rand entre les " .. #sel.win .. " premiers.|r") end
+  local rk, seen = {}, {}
+  for _, c in ipairs(sel.all) do seen[short(c.name)] = true; rk[#rk + 1] = c end
+  -- sans SR mais la pièce est dans leur liste BiS
+  for _, n in ipairs(CF.needers(sel.id)) do if not n.has and not seen[short(n.name)] and CF.inGroup(n.name) then rk[#rk + 1] = { name = n.name, bis = true } end end
+  loot.rl:set(rk, function(r, x)
+    r.k:SetText(x.bis and (MUTED .. "BiS|r") or ("SR" .. x.rank))
+    r.t:SetText(nameCol(x.name) .. (x.pug and (MUTED .. "  PU|r") or ""))
+    r.s:SetText(x.bis and "sans SR" or (x.rank == sel.best and (#sel.win == 1 and (GREEN .. "gagne|r") or (GOLD .. "/rand|r")) or ""))
+  end)
+  loot.say:Style("plate"); if G.canLead() or G.canAnnounce() then loot.say:Show() else loot.say:Hide() end
+  loot:Show()
 end
 
 -- Éditeur d'une liste Smart SR : la mienne, ou celle d'un PU (officier)
@@ -470,6 +689,7 @@ end
 function UI.addSmart(id)
   local st = smartF.st
   for _, x in ipairs(st.ids) do if x == id then return end end
+  if st.full then print(GOLD .. "Compagnon Forever|r : " .. CF.smart.limit(st.raid) .. " pièces au maximum pour ce raid. Retirez-en une avant d'en ajouter."); return end
   st.ids[#st.ids + 1] = id; st.dirty = true; UI.fillSmart()
 end
 function UI.removeSmart(i) table.remove(smartF.st.ids, i); smartF.st.dirty = true; UI.fillSmart() end
@@ -486,19 +706,24 @@ function UI.fillSmart()
   smartF.sub:SetText("1. Ajoutez vos pièces à droite.   2. Mettez en haut celle que vous voulez le plus (SR1).   3. C'est tout : la liste sert à chaque raid.")
   smartF.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. #st.ids)
   -- liste : rangs comme au butin (une pièce obtenue avant la soirée en cours ne compte plus)
-  local name = st.pug or UnitName("player")
-  local rows_, rank = {}, 0
+  local name = st.pug or CF.me()
+  local rows_, rank, rankOf = {}, 0, {}
+  local max = CF.smart.limit(st.raid)
   for i, id in ipairs(st.ids) do
     local got = CF.smart.gotAt(name, id)
     local old = got and got < time() - 12 * 3600
     if not old then rank = rank + 1 end
-    rows_[#rows_ + 1] = { i = i, id = id, rank = (not old) and rank or nil, got = got }
+    local over = not old and rank > max
+    rankOf[id] = old and "" or (over and "hors limite" or ("SR" .. rank))
+    rows_[#rows_ + 1] = { i = i, id = id, rank = (not old and not over) and rank or nil, over = over, got = got }
   end
+  st.full = rank >= max
+  smartF.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. rank .. " / " .. max)
   smartF.ml:set(rows_, function(r, x)
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
     r.box:SetItem(x.id)
-    r.t:SetText((x.got and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
-    r.s:SetText(x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
+    r.t:SetText(((x.got or x.over) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
+    r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
   smartF.empty:SetText(st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nPas envie de chercher ? Cliquez sur « Me proposer une liste » en bas : elle se remplit toute seule selon votre personnage.")
   if #st.ids == 0 then smartF.empty:Show() else smartF.empty:Hide() end
@@ -524,11 +749,11 @@ function UI.fillSmart()
     r.box:SetItem(x.id)
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
     r.s:SetText((x.src:gsub("^[^,]*, ", "")))
-    if x.inList then r.add:Hide(); r.d:SetText(GOLD .. "SR" .. x.inList .. "|r") else r.add:Show(); r.d:SetText("") end
+    if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
   end)
   smartF.done:Style("plate")
   if st.pug then smartF.auto:Hide() else smartF.auto:Show(); smartF.auto:Style(#st.ids == 0 and "plate" or "dark") end
-  smartF.state:SetText(#st.ids == 0 and "" or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
+  smartF.state:SetText(#st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
   -- sauvegarde automatique, une seconde après le dernier changement
   if st.dirty and not st.saving then
     st.saving = true
@@ -547,7 +772,9 @@ function UI.proposeSmart()
   table.sort(list, function(a, b) if a.g ~= b.g then return a.g > b.g end return a.id < b.id end)
   if #list == 0 then print(GOLD .. "Compagnon Forever|r : aucune pièce de ce raid ne vous améliore d'après vos stats. Ajoutez-en à la main à droite."); return end
   local have = {}; for _, id in ipairs(st.ids) do have[id] = true end
-  for _, x in ipairs(list) do if not have[x.id] then st.ids[#st.ids + 1] = x.id; st.dirty = true end end
+  local name, n, max = CF.me(), 0, CF.smart.limit(st.raid)
+  for _, id in ipairs(st.ids) do local t = CF.smart.gotAt(name, id); if not t or t >= time() - 12 * 3600 then n = n + 1 end end
+  for _, x in ipairs(list) do if not have[x.id] and n < max then n = n + 1; st.ids[#st.ids + 1] = x.id; st.dirty = true end end
   UI.fillSmart()
 end
 
@@ -658,24 +885,30 @@ local function buildSR(v)
   R.who = card(S, "Inscrits"); R.who:SetPoint("TOPLEFT", 0, -32); R.who:SetSize(200, 356)
   R.comp = text(R.who, 10, C.ink); R.comp:SetPoint("TOPLEFT", 10, -26); R.comp:SetWidth(180); R.comp:SetWordWrap(true); R.comp:SetSpacing(2)
   R.wl = rows(R.who, 12, 21, 184, function(r)
-    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(100)
+    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(106)
     r.s = text(r, 10, C.ink); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
+    r.sb = CreateFrame("Button", nil, r); r.sb:SetPoint("TOPRIGHT"); r.sb:SetPoint("BOTTOMRIGHT"); r.sb:SetWidth(68)
+    r.sb:SetScript("OnClick", function(self)
+      local x = self:GetParent().x; if not x or not G.canLead() then return end
+      local e = G.selected(); local st = G.lineState(e, x.name)
+      G.setLine(e, x.name, st == nil and "in" or (st == "in" and "bench" or nil))
+    end)
+    r.sb:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(MUTED .. "Clic : retenu, puis remplaçant, puis ni l'un ni l'autre.|r", 1, 1, 1, true); GameTooltip:Show() end)
+    r.sb:SetScript("OnLeave", GameTooltip_Hide)
     r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     r.tip = function(self)
-      if not G.canLead() then return end
       local e = G.selected()
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name) .. (G.isPug(e, self.x.name) and "  (PU)" or ""))
       if self.x.spec then GameTooltip:AddLine(CF.specShort(self.x.spec), 1, 1, 1) end
-      GameTooltip:AddLine(MUTED .. "Clic : retenu, puis remplaçant, puis ni l'un ni l'autre.|r", 1, 1, 1, true)
-      if G.isPug(e, self.x.name) then GameTooltip:AddLine(MUTED .. "Maj+clic droit : retirer ce PU de la soirée.|r", 1, 1, 1, true) end
+      GameTooltip:AddLine(MUTED .. "Clic : voir sa liste Smart SR.|r", 1, 1, 1, true)
+      if G.canLead() then GameTooltip:AddLine(MUTED .. "Clic sur son statut, à droite : retenu, puis remplaçant.|r", 1, 1, 1, true) end
+      if G.canLead() and G.isPug(e, self.x.name) then GameTooltip:AddLine(MUTED .. "Maj+clic droit : retirer ce PU de la soirée.|r", 1, 1, 1, true) end
       GameTooltip:Show()
     end
     r:SetScript("OnClick", function(self, btn)
-      if not G.canLead() then return end
       local e = G.selected()
-      if btn == "RightButton" then if IsShiftKeyDown() and G.isPug(e, self.x.name) then G.proxyRemove(e, self.x.name) end; return end
-      local st = G.lineState(e, self.x.name)
-      G.setLine(e, self.x.name, st == nil and "in" or (st == "in" and "bench" or nil))
+      if btn == "RightButton" then if G.canLead() and IsShiftKeyDown() and G.isPug(e, self.x.name) then G.proxyRemove(e, self.x.name) end; return end
+      UI.openBoard({ event = e, player = self.x.name })
     end)
   end)
   R.wl.f:SetPoint("TOPLEFT", 8, -64)
@@ -728,7 +961,14 @@ local function buildSR(v)
   M.pu.tip = "Inscrire un joueur sans l'addon, puis saisir sa liste Smart SR."
   M.say = skinButton(M, 90, 18, "Annonce raid", function() local ok, err = G.announcePug(); if not ok and err then print(GOLD .. "Compagnon Forever|r : " .. err) end end, 9)
   M.say.tip = "Écrit dans le canal de raid comment donner sa liste avec !sr (pour les joueurs sans l'addon) et la règle du butin."
-  M.info = text(M, 10, C.muted); M.info:SetPoint("TOPLEFT", 10, -26); M.info:SetWidth(296)
+  M.info = text(M, 10, C.muted); M.info:SetPoint("TOPLEFT", 10, -27); M.info:SetWidth(180)
+  -- nombre de SR par joueur pour ce raid (officiers) ; Maj : 5 par 5
+  local function bump(d) local e = G.selected(); if e then CF.smart.setLimit(e.raid, CF.smart.limit(e.raid) + d * (IsShiftKeyDown() and 5 or 1)) end end
+  M.moreB = skinButton(M, 18, 15, "+", function() bump(1) end, 11); M.moreB:SetPoint("TOPRIGHT", -8, -25)
+  M.max = text(M, 10, C.ink); M.max:SetPoint("TOPRIGHT", -30, -27); M.max:SetWidth(52); M.max:SetJustifyH("CENTER")
+  M.less = skinButton(M, 18, 15, "-", function() bump(-1) end, 11); M.less:SetPoint("TOPRIGHT", -86, -25)
+  M.less.tip = "Nombre de SR par joueur pour ce raid, appliqué tout de suite à toute la guilde. Maj+clic : 5 de moins. Au-delà, les pièces restent dans la liste du joueur mais ne comptent pas."
+  M.moreB.tip = "Nombre de SR par joueur pour ce raid, appliqué tout de suite à toute la guilde. Maj+clic : 5 de plus."
   M.mine = {}
   for i = 1, 5 do
     local r = CreateFrame("Button", nil, M); r:SetSize(296, 22); r:SetPoint("TOPLEFT", 10, -42 - (i - 1) * 23)
@@ -742,16 +982,17 @@ local function buildSR(v)
   end
   M.edit = skinButton(M, 296, 26, "Ma liste Smart SR", function() local e = G.selected(); if e then UI.openSmart(e.raid) end end, 11, TITLE7)
   M.edit:SetPoint("TOPLEFT", 10, -162)
-  M.reqT = label(M, "Demandes des inscrits", 10, -198)
+  M.reqT = label(M, "Listes des inscrits", 10, -199)
+  M.byItem = skinButton(M, 100, 18, "Voir par pièce", function() local e = G.selected(); if e then UI.openBoard({ event = e, byItem = true }) end end, 9); M.byItem:SetPoint("TOPRIGHT", -10, -194)
   M.req = rows(M, 5, 22, 296, function(r)
-    r.box = iconBox(r, 18); r.box:SetPoint("LEFT", 2, 0)
-    r.t = text(r, 10, C.ink); r.t:SetPoint("LEFT", 24, 0); r.t:SetWidth(268)
-    r.tip = function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" ")
-      for _, c in ipairs(self.x.c) do GameTooltip:AddLine("SR" .. c.rank .. "  " .. short(c.name) .. (c.pug and "  (PU)" or ""), 1, 1, 1) end
-      GameTooltip:Show()
-    end
+    r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(112)
+    r.box = iconBox(r, 18); r.box:SetPoint("LEFT", 120, 0)
+    r.t = text(r, 10, C.ink); r.t:SetPoint("LEFT", 142, 0); r.t:SetWidth(98)
+    r.c = text(r, 10, C.ink); r.c:SetPoint("RIGHT", -6, 0); r.c:SetJustifyH("RIGHT")
+    r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:AddLine(self.x.name); GameTooltip:AddLine(MUTED .. "Clic : voir toute sa liste Smart SR|r", 1, 1, 1); GameTooltip:Show() end
+    r:SetScript("OnClick", function(self) UI.openBoard({ event = G.selected(), player = self.x.name }) end)
   end)
+  M.reqE = text(M, 11, C.muted); M.reqE:SetPoint("TOPLEFT", 10, -220); M.reqE:SetText("Personne n'est encore inscrit.")
   M.req.f:SetPoint("TOPLEFT", 10, -214)
   R.none = text(R, 12, C.muted); R.none:SetPoint("TOP", 0, -160); R.none:SetWidth(460); R.none:SetWordWrap(true); R.none:SetJustifyH("CENTER")
   UI.buildPrep(R.subs.prep); UI.buildLoot(R.subs.loot)
@@ -789,6 +1030,9 @@ local function buildSR(v)
   N.ok:SetPoint("BOTTOMLEFT", 14, 14)
   N.cancel = skinButton(N, 100, 28, "Annuler", function() v.mode = nil; UI.refresh("sr", v) end, 11); N.cancel:SetPoint("LEFT", N.ok, "RIGHT", 8, 0)
 end
+
+-- la fenêtre des SR suit les changements, même si la fenêtre principale est fermée
+function UI.changed() if board and board:IsShown() then UI.fillBoard() end end
 
 local function refreshSR(v)
   local lead = G.canLead()
@@ -843,7 +1087,7 @@ local function refreshSR(v)
   R.action:Hide(); R.action.fn = nil
   R.title:SetText(up(G.raidName(e.raid)))
   R.when:SetText(dayLong(e.t) .. " à " .. hm(e.t) .. "   " .. countdown(e.t))
-  local myLine = G.lineState(e, UnitName("player"))
+  local myLine = G.lineState(e, CF.me())
   R.by:SetText((e.cal and "Événement du calendrier du jeu" or ("Créée par " .. short(e.owner or "?"))) .. (e.locked and (GOLD .. "  ·  composition verrouillée|r") or "") ..
     (myLine == "in" and (GREEN .. "  ·  vous êtes retenu|r") or (myLine == "bench" and (GOLD .. "  ·  vous êtes remplaçant|r") or "")))
   if lead then R.say:Show(); R.del:Show(); R.lockB:Show(); R.clsB:Show(); R.lockB:SetLabel(e.locked and "Déverrouiller" or "Verrouiller"); R.lockB:Style(e.locked and "ribbon" or "dark")
@@ -869,6 +1113,7 @@ local function refreshSR(v)
   R.wl:set(signs, function(r, x)
     local st = G.lineState(e, x.name)
     r.n:SetText((st == "in" and (CHECK .. " ") or "") .. nameCol(x.name) .. (G.isPug(e, x.name) and (MUTED .. " PU|r") or ""))
+    if lead then r.sb:Show() else r.sb:Hide() end
     r.s:SetText(absent[short(x.name)] and (WARN .. "pas venu|r") or (st == "bench" and (GOLD .. "remplaçant|r") or stTag(x.s)))
   end)
   -- Smart SR de la soirée
@@ -1020,7 +1265,7 @@ local function prepRows(e)
   local out = {}
   for _, x in ipairs(list) do
     local p = x.e and x.e.prep
-    if x.name == UnitName("player") then
+    if x.name == CF.me() then
       local en = G.missingEnchants(); local spec = CF.spec()
       local th = CF.opt.talentHit(spec); local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
       p = { ench = #en, encl = en, hit = (tot.hit or 0) + th, cap = D.specs[spec].role == "healer" and 0 or D.specs[spec].cap, ver = CF.VERSION }
