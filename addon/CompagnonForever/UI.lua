@@ -560,33 +560,53 @@ end
 
 -- Onglet Guilde
 local GROWS = {}
-local function buildGuild(p)
-  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetText("Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.")
-  p.sync = skinButton(p, 130, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -14, -12)
-  p.only = skinButton(p, 170, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end); p.only:SetPoint("RIGHT", p.sync, "LEFT", -8, 0)
-  local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, -56); head:SetPoint("TOPRIGHT", -10, -56); head:SetHeight(24)
+-- Onglet Guilde : quatre volets (membres, soft réserve, butin et présence, préparation du raid)
+local GTABS = { { "members", "Membres" }, { "sr", "Soft réserve" }, { "loot", "Butin et présence" }, { "prep", "Préparation du raid" } }
+local GSUB = {
+  members = "Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.",
+  sr = "Chacun réserve ses pièces avant le raid ; elles s'affichent en premier quand elles tombent.",
+  loot = "Pièces attribuées en raid (relevées dans la discussion) et présence des dernières soirées.",
+  prep = "Composition, buffs disponibles et préparation des joueurs du groupe.",
+}
+local function buildMembers(p)
+  local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -10, 0); head:SetHeight(24)
   fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
   for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 190 }, { "LISTE", 330 }, { "PROGRESSION", 560 }, { "VU", 760 } }) do
     local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
-  sf:SetPoint("TOPLEFT", 10, -82); sf:SetPoint("BOTTOMRIGHT", -30, 12)
+  sf:SetPoint("TOPLEFT", 10, -26); sf:SetPoint("BOTTOMRIGHT", -30, 12)
   local c = CreateFrame("Frame", nil, sf); c:SetSize(W - 50, 10); sf:SetScrollChild(c); p.content = c
-  p.empty = text(p, 12, C.muted); p.empty:SetPoint("TOP", 0, -120); p.empty:SetJustifyH("CENTER")
+  p.empty = text(p, 12, C.muted); p.empty:SetPoint("TOP", 0, -70); p.empty:SetJustifyH("CENTER")
   p.empty:SetText("Personne d'autre pour l'instant : les membres apparaissent quand ils se connectent avec l'addon.")
 end
+local function buildGuild(p)
+  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34)
+  p.sync = skinButton(p, 130, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -14, -12)
+  p.only = skinButton(p, 170, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end); p.only:SetPoint("RIGHT", p.sync, "LEFT", -8, 0)
+  -- volets, en segment comme le sélecteur de phase du site
+  p.nav, p.views = {}, {}
+  for i, t in ipairs(GTABS) do
+    local b = skinButton(p, 168, 26, up(t[2]), function() p.view = t[1]; CF.refresh() end, 11, TITLE7)
+    b:SetPoint("TOPLEFT", 10 + (i - 1) * 170, -54); p.nav[i] = b; b.key = t[1]
+    local v = CreateFrame("Frame", nil, p); v:SetPoint("TOPLEFT", 0, -88); v:SetPoint("BOTTOMRIGHT", 0, 0); p.views[t[1]] = v
+  end
+  local line = p:CreateTexture(nil, "ARTWORK"); line:SetColorTexture(hex(C.bronze)); line:SetAlpha(0.6); line:SetHeight(1)
+  line:SetPoint("TOPLEFT", 10, -82); line:SetPoint("TOPRIGHT", -10, -82)
+  buildMembers(p.views.members)
+  if CF.guildUI then CF.guildUI.build(p.views) end
+  p.view = "members"
+end
 local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.max(1, math.floor(d / 60)) .. " min" elseif d < 86400 then return math.floor(d / 3600) .. " h" end return math.floor(d / 86400) .. " j" end
-local function refreshGuild(p)
-  p.title:SetText(GetGuildInfo("player") or "Sans guilde")
-  p.only:Style(p.onlyGroup and "ribbon" or "dark")
+local function refreshMembers(p, m)
   local list = {}
   for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
   table.sort(list, function(a, b) return a.who < b.who end)
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
-      r = CreateFrame("Frame", nil, p.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
+      r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
       r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(170)
       r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 190, 0); r.spec:SetWidth(130)
@@ -620,8 +640,16 @@ local function refreshGuild(p)
     r:Show()
   end
   for i = #list + 1, #GROWS do GROWS[i]:Hide() end
-  p.content:SetHeight(math.max(10, #list * 27))
-  if #list <= 1 then p.empty:Show() else p.empty:Hide() end
+  m.content:SetHeight(math.max(10, #list * 27))
+  if #list <= 1 then m.empty:Show() else m.empty:Hide() end
+end
+local function refreshGuild(p)
+  p.title:SetText(GetGuildInfo("player") or "Sans guilde")
+  p.sub:SetText(GSUB[p.view] or "")
+  for _, b in ipairs(p.nav) do b:Style(b.key == p.view and "ribbon" or "dark") end
+  for k, v in pairs(p.views) do if k == p.view then v:Show() else v:Hide() end end
+  if p.view == "members" then p.only:Show(); p.only:Style(p.onlyGroup and "ribbon" or "dark"); refreshMembers(p, p.views.members)
+  else p.only:Hide(); if CF.guildUI then CF.guildUI.refresh(p.view, p.views[p.view]) end end
 end
 
 -- Onglet Stratégies : tuiles de boss qui renvoient vers le site
@@ -807,17 +835,22 @@ function CF.refresh()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) end
 end
 function CF.onRoster() if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end end
+function CF.onGuildChanged()
+  if main and main:IsShown() and main.page == 3 then refreshGuild(pages[3]) end
+  if CF.lootShown and CF.lootShown() then CF.showLoot() end
+end
 function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show() end end
 
 -------------------------------------------------------------------------------
 -- Fenêtre du butin : pièces tombées qui sont BiS pour quelqu'un, et pour qui
 -------------------------------------------------------------------------------
 local loot, LROWS = nil, {}
+function CF.lootShown() return loot and loot:IsShown() end
 local function buildLoot()
-  loot = window("CompagnonForeverLoot", 440, 100, "Butin : à qui c'est BiS")
+  loot = window("CompagnonForeverLoot", 440, 100, "Butin : réserves et BiS")
   loot:SetPoint("RIGHT", -140, 80); loot:SetFrameStrata("DIALOG")
   loot.clear = skinButton(loot, 80, 22, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMRIGHT", -10, 10)
-  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText(CHECK .. " déjà obtenue · présents dans le groupe d'abord")
+  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText("SR : soft réserve (+ bonus SR+) · " .. CHECK .. " déjà obtenue · présents d'abord")
 end
 function CF.showLoot(force)
   if not loot then buildLoot() end
@@ -831,15 +864,18 @@ function CF.showLoot(force)
       r.iconBox = CreateFrame("Frame", nil, r); r.iconBox:SetSize(36, 36); r.iconBox:SetPoint("LEFT", 4, 0)
       fill(r.iconBox, "#000000"); r.qedge = border(r.iconBox, "#555555")
       r.icon = r.iconBox:CreateTexture(nil, "ARTWORK"); r.icon:SetPoint("TOPLEFT", 2, -2); r.icon:SetPoint("BOTTOMRIGHT", -2, 2); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-      r.item = text(r, 12, C.ink); r.item:SetPoint("TOPLEFT", 48, -5); r.item:SetWidth(360)
+      r.item = text(r, 12, C.ink); r.item:SetPoint("TOPLEFT", 48, -5); r.item:SetWidth(280)
       r.who = text(r, 11, C.ink); r.who:SetPoint("TOPLEFT", 48, -23); r.who:SetWidth(360)
+      r.say = skinButton(r, 74, 18, "Annoncer", function(self) if CF.guild then CF.guild.announceItem(self:GetParent().id, self:GetParent().link) end end, 10)
+      r.say:SetPoint("TOPRIGHT", -4, -4)
       r:SetScript("OnEnter", function(self) self.bg:SetColorTexture(hex(C.tileH)); if self.link then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
       r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(C.tile)); GameTooltip_Hide() end)
       r:SetScript("OnClick", function(self) if self.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.link) end end)
       LROWS[i] = r
     end
     r:SetPoint("TOPLEFT", 12, y); y = y - 48
-    r.link = x.link; r.item:SetText(x.link)
+    r.link = x.link; r.id = x.id; r.item:SetText(x.link)
+    if CF.guild and CF.guild.canLead() then r.say:Show() else r.say:Hide() end
     r.icon:SetTexture(CF.itemIcon(x.id)); r.qedge:color("#" .. (QUALITY[CF.itemQuality(x.id)] or "ffffff"), 0.9)
     local needs, parts = CF.needers(x.id), {}
     table.sort(needs, function(a, b)
@@ -848,10 +884,17 @@ function CF.showLoot(force)
       if ga ~= gb then return ga end
       return a.name < b.name
     end)
-    for _, n in ipairs(needs) do
-      parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r" .. (n.has and (" " .. CHECK) or "") .. (CF.inGroup(n.name) and "" or (MUTED .. " (absent)|r"))
+    local sr, seen = {}, {}
+    for _, x2 in ipairs(CF.guild and CF.guild.reservers(x.id) or {}) do
+      seen[CF.short(x2.name)] = true
+      sr[#sr + 1] = CF.short(x2.name) .. (x2.bonus > 0 and (" +" .. x2.bonus) or "") .. (CF.inGroup(x2.name) and "" or (MUTED .. " (absent)|r" .. GOLD))
     end
-    r.who:SetText(table.concat(parts, MUTED .. " · |r"))
+    for _, n in ipairs(needs) do
+      if not seen[CF.short(n.name)] then
+        parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r" .. (n.has and (" " .. CHECK) or "") .. (CF.inGroup(n.name) and "" or (MUTED .. " (absent)|r"))
+      end
+    end
+    r.who:SetText((#sr > 0 and (GOLD .. "SR : " .. table.concat(sr, ", ") .. "|r" .. (#parts > 0 and (MUTED .. "  ·  |r") or "")) or "") .. (#parts > 0 and ("BiS : " .. table.concat(parts, MUTED .. " · |r")) or ""))
     r:Show()
   end
   for i = #CF.lootItems + 1, #LROWS do LROWS[i]:Hide() end
@@ -910,3 +953,7 @@ function CF.toggleMinimap()
   if CF.db.minimap.hide then mini:Hide() else mini:Show() end
   print(GOLD .. "Compagnon Forever|r : bouton de la minicarte " .. (CF.db.minimap.hide and "masqué (/cf minicarte pour le remettre)." or "affiché."))
 end
+
+-- Outils de dessin partagés avec GuildUI.lua
+CF._ui = { hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
+  QUALITY = QUALITY, GOLD = GOLD, GREEN = GREEN, MUTED = MUTED, CHECK = CHECK, TITLE = TITLE, TITLE7 = TITLE7, W = W, fmt = fmt, pct = pct }

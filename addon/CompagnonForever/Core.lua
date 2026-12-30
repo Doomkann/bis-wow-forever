@@ -362,13 +362,18 @@ local function encode()
     local id = sel[slot]; ids[i] = id or 0
     if id and CF.ownState(id) then mask = mask + 2 ^ (i - 1) end
   end
-  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask) }, "|")
+  -- champ 8 (ajouté en 0.7, ignoré par les versions plus anciennes) : préparation au raid
+  local prep = CF.prepInfo and CF.prepInfo() or ""
+  return table.concat({ "H", CF.PROTO, CF.spec() or "", CF.list(), CF.tier(), table.concat(ids, "."), string.format("%x", mask), prep }, "|")
 end
 
 local function send(msg, chan)
   if C_ChatInfo and C_ChatInfo.SendAddonMessage then C_ChatInfo.SendAddonMessage(CF.PREFIX, msg, chan)
   elseif SendAddonMessage then SendAddonMessage(CF.PREFIX, msg, chan) end
 end
+CF.send = send
+CF.playerKey = playerKey
+CF.guildKey = guildKey
 
 local lastSent, pending = 0, false
 function CF.broadcast(force)
@@ -392,9 +397,14 @@ function CF.request()
 end
 
 function CF.store(who, msg, self)
-  local tag, proto, spec, list, tier, ids, mask = strsplit("|", msg)
+  local tag, proto, spec, list, tier, ids, mask, prep = strsplit("|", msg)
   if tag ~= "H" or not D.specs[spec] then return end
   local e = { spec = spec, list = list, tier = tier, ids = {}, own = {}, t = now(), self = self or nil }
+  -- préparation : enchantements manquants . toucher x10 . cap . version de l'addon
+  if prep and prep ~= "" then
+    local en, hit, cap, ver = strsplit(".", prep)
+    e.prep = { ench = tonumber(en), hit = tonumber(hit) and tonumber(hit) / 10, cap = tonumber(cap), ver = ver and ver:gsub("_", ".") }
+  end
   local m = tonumber(mask or "0", 16) or 0
   local i = 0
   for id in string.gmatch(ids or "", "[^%.]+") do
@@ -410,11 +420,12 @@ local function onAddonMsg(prefix, msg, chan, sender)
   if prefix ~= CF.PREFIX then return end
   if sender == playerKey() or short(sender) == UnitName("player") then return end
   local tag = strsplit("|", msg)
+  if not string.find(sender, "-", 1, true) then sender = sender .. "-" .. (GetRealmName() or "") end
   if tag == "Q" then
-    if GetTime() - answered > 30 then answered = GetTime(); C_Timer.After(1 + math.random() * 6, function() CF.broadcast(true) end) end
+    if GetTime() - answered > 30 then answered = GetTime(); C_Timer.After(1 + math.random() * 6, function() CF.broadcast(true); if CF.onQuery then CF.onQuery() end end) end
   elseif tag == "H" then
-    if not string.find(sender, "-", 1, true) then sender = sender .. "-" .. (GetRealmName() or "") end
     CF.store(sender, msg)
+  elseif CF.onGuildMsg then CF.onGuildMsg(tag, msg, chan, sender)
   end
 end
 
@@ -503,6 +514,7 @@ local function addLoot(link)
   local needs = CF.needers(id)
   local missing = 0
   for _, n in ipairs(needs) do if not n.has then missing = missing + 1 end end
+  if CF.guild and #CF.guild.reservers(id) > 0 then missing = missing + 1 end
   if missing == 0 then return end
   table.insert(CF.lootItems, 1, { id = id, link = link, t = GetTime() })
   while #CF.lootItems > 12 do table.remove(CF.lootItems) end
@@ -579,7 +591,12 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
+  elseif msg:match("^rang") then
+    local r = tonumber(msg:match("(%d+)"))
+    if not CF.guild then return end
+    if not CF.guild.isGM() then print("|cffe3c27dCompagnon Forever|r : seul le maître de guilde choisit le rang des meneurs (actuellement rang " .. (CF.guild.data().cfg.rank or 1) .. " ou plus haut ; 0 = maître de guilde).")
+    elseif r then CF.guild.setRank(r); print("|cffe3c27dCompagnon Forever|r : les rangs 0 à " .. r .. " peuvent mener les soft réserves et partager l'historique.") end
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte).")
+    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf rang N (maître de guilde : rang minimum des meneurs de soft réserve).")
   elseif CF.toggle then CF.toggle() end
 end
