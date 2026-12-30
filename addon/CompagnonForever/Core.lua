@@ -350,8 +350,9 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   if msg == "butin" or msg == "loot" then if CF.showLoot then CF.showLoot(true) end
   elseif msg == "sync" then CF.broadcast(true); CF.request(); print("|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
   elseif msg == "site" then if CF.showURL then CF.showURL(CF.url("spec", CF.spec())) end
+  elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles).")
+    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte).")
   elseif CF.toggle then CF.toggle() end
 end

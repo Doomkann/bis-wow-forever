@@ -289,5 +289,54 @@ function CF.showLoot(force)
 end
 
 function CF.onLogin()
+  CF.buildMinimap()
   print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Tapez /cf pour ouvrir la fenêtre, /cf aide pour les commandes.")
+end
+
+-------------------------------------------------------------------------------
+-- Bouton autour de la minicarte : clic gauche pour la fenêtre, clic droit pour le butin, à glisser pour le déplacer.
+-------------------------------------------------------------------------------
+local mini
+local function placeMini()
+  local a = math.rad((CF.db.minimap and CF.db.minimap.angle) or 215)
+  local r = (Minimap:GetWidth() / 2) + 10
+  mini:ClearAllPoints(); mini:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+function CF.buildMinimap()
+  if mini or not Minimap then return end
+  CF.db.minimap = CF.db.minimap or {}
+  mini = CreateFrame("Button", "CompagnonForeverMinimapButton", Minimap)
+  mini:SetSize(31, 31); mini:SetFrameStrata("MEDIUM"); mini:SetFrameLevel(8)
+  mini:RegisterForClicks("LeftButtonUp", "RightButtonUp"); mini:RegisterForDrag("LeftButton")
+  mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  local bg = mini:CreateTexture(nil, "BACKGROUND"); bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background"); bg:SetSize(20, 20); bg:SetPoint("TOPLEFT", 7, -5)
+  local icon = mini:CreateTexture(nil, "ARTWORK"); icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11"); icon:SetSize(17, 17); icon:SetPoint("TOPLEFT", 7, -6)
+  icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  local border = mini:CreateTexture(nil, "OVERLAY"); border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder"); border:SetSize(53, 53); border:SetPoint("TOPLEFT")
+  mini:SetScript("OnClick", function(_, btn) if btn == "RightButton" then CF.showLoot(true) else CF.toggle() end end)
+  mini:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+      local mx, my = Minimap:GetCenter(); local cx, cy = GetCursorPosition(); local s = Minimap:GetEffectiveScale()
+      CF.db.minimap.angle = math.deg(math.atan2(cy / s - my, cx / s - mx)); placeMini()
+    end)
+  end)
+  mini:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  mini:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:AddLine(GOLD .. "Compagnon Forever|r")
+    local have, n = CF.myProgress()
+    GameTooltip:AddLine(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. " : " .. have .. " / " .. n .. " pièces", 1, 1, 1)
+    GameTooltip:AddLine("Clic gauche : ouvrir la fenêtre", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine("Clic droit : butin du raid (à qui c'est BiS)", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine("Glisser : déplacer le bouton", 0.8, 0.8, 0.8)
+    GameTooltip:Show()
+  end)
+  mini:SetScript("OnLeave", GameTooltip_Hide)
+  placeMini()
+  if CF.db.minimap.hide then mini:Hide() end
+end
+function CF.toggleMinimap()
+  CF.db.minimap = CF.db.minimap or {}; CF.db.minimap.hide = not CF.db.minimap.hide
+  if not mini then CF.buildMinimap() end
+  if CF.db.minimap.hide then mini:Hide() else mini:Show() end
+  print(GOLD .. "Compagnon Forever|r : bouton de la minicarte " .. (CF.db.minimap.hide and "masqué (/cf minicarte pour le remettre)." or "affiché."))
 end

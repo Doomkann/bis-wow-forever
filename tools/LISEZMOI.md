@@ -118,6 +118,7 @@
 
 - Dossier `addon/CompagnonForever` (toc, Data.lua, Core.lua, UI.lua), interface 16001, commande `/cf`, sauvegarde `CompagnonForeverDB`. Archive prête : `addon/CompagnonForever.zip`.
 - `node tools/addon_data.js` régénère `Data.lua` à partir des données du site (mêmes listes que le site, consensus compris, pour chaque faction ; noms FR/EN, sources, enchantements, stratégies). À relancer après chaque mise à jour des listes, puis refaire l'archive.
+- Bouton autour de la minicarte (clic gauche : fenêtre, clic droit : butin, glisser pour déplacer ; `/cf minicarte` pour le masquer).
 - Fenêtre : onglets « Ma liste BiS » (spé, Pré-raid / Phase 1, liste, pièces cochées si portées, dans les sacs ou vues à la banque ; clic droit pour cocher à la main), « Guilde » (besoins partagés) et « Stratégies » (liens vers le site).
 - Synchro : préfixe `CmpFvr1`, canaux GUILD et RAID/PARTY. Message `H|1|spé|liste|palier|ids séparés par des points|masque hexadécimal des pièces obtenues` ; `Q|1` demande aux autres de renvoyer le leur.
 - Butin : infobulles (« BiS dans la guilde : … ») et fenêtre « Butin : à qui c'est BiS » à l'ouverture du butin ou d'un jet.
