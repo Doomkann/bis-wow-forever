@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-30-2); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-30-3); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -630,6 +630,8 @@ body { font: 400 15px/1.45 var(--font-body); letter-spacing: -.005em; -webkit-fo
 footer { background: #08090c; }
 .slot .nm { font-size: 14.5px; font-weight: 600; letter-spacing: 0; }
 .slot .src, .slot .got { font-size: 12.5px; }
+.slot .ench { display: block; font-size: 12px; line-height: 1.35; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.slot .ench .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .card { font-size: 14px; }
 .grp li, .sharedlist .nm { font-size: 14px; }
 .tip { font-size: 13.5px; border-radius: 3px; }
@@ -1148,7 +1150,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-2); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-3); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1411,6 +1413,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .cite { border-radius: 2px; }
 :root[data-theme="light"] .tag { border-radius: 2px; }
 :root[data-theme="light"] .ic { border-radius: 4px; }
+:root[data-theme="light"] .slot .ench { color: color-mix(in oklab, var(--accent) 58%, #000); }
 :root[data-theme="light"] .lists-toggle { border: 1px solid #b9becb; }
 :root[data-theme="light"] .lists-toggle { border-radius: 3px; }
 :root[data-theme="light"] .lists-toggle { color: var(--ink); }
@@ -3463,6 +3466,12 @@ function iconBtn(o, slotId, extra) {
   return `<button class="ic${qcls(o)}${it ? '' : ' empty'}" type="button" data-act="pick" data-slot="${slotId}" id="ic-${slotId}"${iconStyle(it)}
     aria-label="Changer ${esc(SLOT[slotId].label)} : ${esc(o ? (it ? it.n : o.custom.n) : 'vide')}" data-tip="${slotId}"${extra || ''}>${extra && extra.includes('done') ? '' : ''}</button>`;
 }
+// Enchantement conseillé, affiché sous la pièce (nom raccourci ; texte complet au survol et dans le choix de la pièce).
+const enchShort = t => t.replace(/\bEnchant (?:2H )?[A-Za-z-]+ - /g, '').replace(/\b2H Weapon - /g, 'arme 2M : ');
+function enchLine(spec, id) {
+  const t = (ENCH[spec] || {})[id.replace(/\d$/, '')];
+  return t ? `<span class="ench" title="${esc(t)}"><span aria-hidden="true">✦ </span><span class="sr">Enchantement : </span>${esc(enchShort(t))}</span>` : '';
+}
 function slotHtml(spec, id) {
   const s = SLOT[id], o = current(spec, id), st = state.sp[spec];
   if (!s || !slotsOf(spec).some(x => x.id === id)) return '';
@@ -3479,6 +3488,7 @@ function slotHtml(spec, id) {
       aria-haspopup="dialog" aria-expanded="${ui.open === id}" aria-label="Changer ${esc(label)}">${got ? '<span class="got-mark" aria-hidden="true">✓</span>' : ''}</button>
     <div class="txt"><span class="lbl">${label}</span>${nameHtml(o).replace(/<span class="fr">.*?<\/span>/, '').replace('class="name"', 'class="nm"')}
       <span class="src">${dif ? diffBadge(dif) : ''}${citeBadge(o)}${esc(shortSrc(o))}</span>
+      ${enchLine(spec, id)}
       ${worn ? wornGainHtml(spec, id, o) : `<label class="got"><input type="checkbox" id="got-${id}" data-got="${id}"${got ? ' checked' : ''}>${got ? 'Obtenu' : 'Obtenu ?'}</label>`}</div>
   </div>`;
 }
@@ -5479,7 +5489,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-30-2';
+const BUILD = '2026-12-30-3';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
