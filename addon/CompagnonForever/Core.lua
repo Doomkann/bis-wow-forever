@@ -591,12 +591,14 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
+  elseif msg == "sr" then
+    if CF.guild then local ok, err = CF.guild.announcePug(); if not ok and err then print("|cffe3c27dCompagnon Forever|r : " .. err) end end
   elseif msg:match("^rang") then
     local r = tonumber(msg:match("(%d+)"))
     if not CF.guild then return end
     if not CF.guild.isGM() then print("|cffe3c27dCompagnon Forever|r : seul le maître de guilde choisit le rang des meneurs (actuellement rang " .. (CF.guild.data().cfg.rank or 1) .. " ou plus haut ; 0 = maître de guilde).")
     elseif r then CF.guild.setRank(r); print("|cffe3c27dCompagnon Forever|r : les rangs 0 à " .. r .. " peuvent mener les soft réserves et partager l'historique.") end
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf rang N (maître de guilde : rang minimum des meneurs de soft réserve).")
+    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf sr (annoncer au raid la commande !sr), /cf rang N (maître de guilde : rang minimum des officiers).")
   elseif CF.toggle then CF.toggle() end
 end

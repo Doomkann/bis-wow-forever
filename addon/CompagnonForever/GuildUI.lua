@@ -313,7 +313,10 @@ local function buildSR(v)
   R.wl.f:SetPoint("TOPLEFT", 8, -64)
   -- soft réserve de la soirée
   R.sr = card(S, "Soft réserve"); R.sr:SetPoint("TOPLEFT", 210, -32); R.sr:SetPoint("TOPRIGHT", 0, -32); R.sr:SetHeight(356)
-  R.pugB = skinButton(R.sr, 100, 18, "Ajouter un PU", function() UI.openPug() end, 9); R.pugB:SetPoint("TOPRIGHT", -8, -5)
+  R.pugB = skinButton(R.sr, 90, 18, "Ajouter un PU", function() UI.openPug() end, 9); R.pugB:SetPoint("TOPRIGHT", -8, -5)
+  R.sayPug = skinButton(R.sr, 90, 18, "Annonce raid", function() local ok, err = G.announcePug(); if not ok and err then print(GOLD .. "Compagnon Forever|r : " .. err) end end, 9)
+  R.sayPug:SetPoint("RIGHT", R.pugB, "LEFT", -4, 0)
+  R.sayPug.tip = "Écrit dans le canal de raid la commande !sr pour que chacun envoie sa réserve, même sans l'addon."
   R.pugB.tip = "Enregistrer la réserve d'un joueur sans l'addon. Les PU peuvent aussi réserver eux-mêmes : !sr et le lien de la pièce, en chuchotement ou en raid."
   R.srSt = text(R.sr, 11, C.ink); R.srSt:SetPoint("TOPLEFT", 10, -26); R.srSt:SetWidth(296)
   R.lead = CreateFrame("Frame", nil, R.sr); R.lead:SetPoint("TOPLEFT", 0, -44); R.lead:SetSize(316, 26)
@@ -470,6 +473,7 @@ local function refreshSR(v)
   R.srSt:SetText(open and (GREEN .. "Ouverte|r" .. MUTED .. (e.lock == "open" and " (rouverte à la main)" or (" jusqu'au pull, " .. hm(e.t))) .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r") or (WARN .. "Fermée|r" .. MUTED .. " · " .. (e.max or 1) .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") .. "|r"))
   local y0 = -74
   if lead then R.pugB:Show() else R.pugB:Hide() end
+  if G.canAnnounce() then R.sayPug:Show(); if not lead then R.sayPug:SetPoint("TOPRIGHT", -8, -5) else R.sayPug:SetPoint("RIGHT", R.pugB, "LEFT", -4, 0) end else R.sayPug:Hide() end
   if lead then
     R.lead:Show()
     R.m1:Style((e.max or 1) == 1 and "ribbon" or "dark"); R.m2:Style(e.max == 2 and "ribbon" or "dark")

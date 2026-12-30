@@ -704,13 +704,25 @@ end
 -------------------------------------------------------------------------------
 -- « !sr [pièce] » en chuchotement ou dans le canal de raid : pris en charge par un seul officier,
 -- le chef du raid s'il est officier, sinon l'officier qui a créé la soirée.
+-- Officier qui enregistre les « !sr » : le chef du raid s'il est officier, sinon le créateur de la soirée s'il est là,
+-- sinon le premier officier du raid par ordre alphabétique. Chaque client fait le même calcul.
+function G.handlerName(e)
+  if not e or not IsInRaid() then return nil end
+  local leader, owner, first
+  for i = 1, GetNumGroupMembers() do
+    local n, rank = GetRaidRosterInfo(i)
+    if n and G.canLead(n) then
+      local s2 = short(n)
+      if rank == 2 then leader = s2 end
+      if e.owner and short(e.owner) == s2 then owner = s2 end
+      if not first or s2 < first then first = s2 end
+    end
+  end
+  return leader or owner or first
+end
 local function handlesChat(e)
   if not e or not G.canLead() then return false end
-  if UnitIsGroupLeader and UnitIsGroupLeader("player") then return true end
-  if IsInRaid() then
-    for i = 1, GetNumGroupMembers() do local n, rank = GetRaidRosterInfo(i); if rank == 2 and n and G.canLead(n) then return false end end
-  end
-  return short(e.owner or "") == UnitName("player")
+  return G.handlerName(e) == UnitName("player")
 end
 local function whisper(to, text) if SendChatMessage then SendChatMessage("[Compagnon Forever] " .. text, "WHISPER", nil, to) end end
 local function linkOf(id) local _, l = CF.GetItemInfo(id); return l or CF.itemName(id) end
@@ -725,7 +737,7 @@ function G.inRaid(name)
   return false
 end
 -- soirée concernée par un « !sr » : celle du raid où l'on se trouve, ouverte de préférence, la plus proche de l'heure
-local function chatEvent()
+function G.chatEvent()
   local here, best, bs = G.currentRaid(), nil, nil
   for _, e in pairs(evts()) do
     local d = now() - (e.t or 0)
@@ -741,7 +753,7 @@ function G.onChatSR(msg, sender)
   if not body or not sender then return end
   -- seulement les joueurs présents dans le raid : un chuchotement de n'importe qui d'autre est ignoré, sans réponse
   if not G.inRaid(sender) then return end
-  local e = chatEvent()
+  local e = G.chatEvent()
   if not e or not handlesChat(e) then return end
   local name = full(sender)
   if string.lower(body):match("^annul") then
@@ -779,6 +791,20 @@ local function say(text)
   if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
   SendChatMessage(text, chan)
 end
+function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
+function G.announcePug()
+  if not G.canAnnounce() then return false, "Réservé au chef du raid et aux officiers, en raid." end
+  local e = G.chatEvent()
+  if not e then say("Pas de soft réserve en cours pour ce raid."); return true end
+  if not G.isOpen(e) then say("Soft réserve de " .. G.raidName(e.raid) .. " fermée."); return true end
+  local who = G.handlerName(e)
+  local max = e.max or 1
+  say("Soft réserve " .. G.raidName(e.raid) .. " ouverte, " .. max .. " pièce" .. (max > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus) or "") ..
+    " : écrivez !sr puis le lien de la pièce (Maj+clic), ici dans le raid" .. (who and (" ou en chuchotement à " .. who) or "") .. ". !sr seul pour vérifier, !sr annuler pour retirer.")
+  if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
+  return true
+end
+
 function G.announceEvent(e)
   e = e or G.selected(); if not e then return end
   local c = G.planned(e)
@@ -806,7 +832,6 @@ function G.announceEvent(e)
   end
   if G.isOpen(e) then
     say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions et soft réserve ouvertes (" .. (e.max or 1) .. " pièce" .. ((e.max or 1) > 1 and "s" or "") .. " par joueur" .. ((e.plus or 0) > 0 and (", SR+ +" .. e.plus .. " par soirée") or "") .. "), avec l'addon Compagnon Forever (/cf, onglet Guilde). Inscrits : " .. c.yes .. ".")
-    if IsInRaid() and G.active() == e then say("Sans l'addon : écrivez !sr suivi du lien de la pièce (Maj+clic) ici ou en chuchotement à " .. UnitName("player") .. ". !sr seul pour voir votre réserve.") end
   else
     local n = 0; for _ in pairs(e.res) do n = n + 1 end
     say(G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. " : soft réserve fermée, " .. n .. " joueur" .. (n > 1 and "s ont" or " a") .. " réservé. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
