@@ -116,12 +116,16 @@ function CF.myTalents()
   return out, pts, byName
 end
 function CF.talentDebug()
-  local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; print("|cffe8c26aCF talents|r", table.concat(t, " | ")) end
-  P("GetNumTalentTabs", GetNumTalentTabs and GetNumTalentTabs())
-  if GetTalentTabInfo then P("GetTalentTabInfo(1)", GetTalentTabInfo(1)) end
-  P("GetNumTalents(1)", GetNumTalents and GetNumTalents(1))
-  if GetTalentInfo then P("GetTalentInfo(1,1)", GetTalentInfo(1, 1)); P("GetTalentInfo(1,2)", GetTalentInfo(1, 2)) end
-  P("GetActiveTalentGroup", GetActiveTalentGroup and GetActiveTalentGroup(), "UnitCharacterPoints", UnitCharacterPoints and UnitCharacterPoints("player"))
+  local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; print("|cffe8c26aCF|r", table.concat(t, " | ")) end
+  local ok = function(f, ...) local r = { pcall(f, ...) }; if not r[1] then return "erreur: " .. tostring(r[2]) end; table.remove(r, 1); for k = 1, #r do r[k] = tostring(r[k]) end; return table.concat(r, ", ") end
+  P("version client", GetBuildInfo and ok(GetBuildInfo))
+  P("NumTabs", GetNumTalentTabs and ok(GetNumTalentTabs), "Points libres", UnitCharacterPoints and ok(UnitCharacterPoints, "player"))
+  P("Groupe actif", GetActiveTalentGroup and ok(GetActiveTalentGroup), "NumGroupes", GetNumTalentGroups and ok(GetNumTalentGroups))
+  for tab = 1, 3 do P("TabInfo(" .. tab .. ")", GetTalentTabInfo and ok(GetTalentTabInfo, tab)) end
+  P("NumTalents(1)", GetNumTalents and ok(GetNumTalents, 1))
+  for i = 1, 3 do P("TalentInfo(1," .. i .. ")", GetTalentInfo and ok(GetTalentInfo, 1, i)) end
+  P("TalentInfo(1,1,false,false,1)", GetTalentInfo and ok(GetTalentInfo, 1, 1, false, false, 1))
+  P("APIs", "C_ClassTalents=" .. tostring(C_ClassTalents ~= nil), "C_Traits=" .. tostring(C_Traits ~= nil), "C_SpecializationInfo=" .. tostring(C_SpecializationInfo ~= nil), "C_Talent=" .. tostring(C_Talent ~= nil), "GetTalentTabInfo=" .. tostring(GetTalentTabInfo ~= nil))
 end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.
