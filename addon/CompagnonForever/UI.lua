@@ -834,6 +834,10 @@ local function build()
     else CF.showURL(CF.url("spec", sp), "Liste BiS : " .. CF.specShort(sp)) end
   end)
 
+  -- nouvelle version vue dans la guilde : bouton doré à gauche du titre
+  main.upd = skinButton(main.head, 124, 40, "", function() CF.showURL(CF.CURSE, "Nouvelle version sur CurseForge") end, 11, TITLE7); main.upd:SetPoint("LEFT", 192, 0)
+  main.upd.tip = "Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis tapez /reload. Cliquez pour l'adresse."
+  main.upd:Hide()
   main:SetPoint("CENTER")
   -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir en hauteur
   local room = UIParent:GetHeight() or 768
@@ -866,6 +870,8 @@ local function tabBadges()
 end
 function CF.refresh()
   if not main or not main:IsShown() then return end
+  local upd = CF.update()
+  if upd then main.upd:SetLabel("Mise à jour\n" .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
   refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end
   tabBadges()

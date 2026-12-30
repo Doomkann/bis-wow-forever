@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.19.0
+
+- L'addon prévient quand une nouvelle version existe : dès qu'un membre de la guilde l'a installée, un message s'affiche dans la discussion et un bouton doré « Mise à jour » apparaît à côté du titre, avec l'adresse CurseForge.
+
 ## 0.18.0
 
 Interface simplifiée.

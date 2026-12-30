@@ -118,6 +118,7 @@ function IsShiftKeyDown() return false end
 function IsControlKeyDown() return false end
 LOOT = {}; function GetNumLootItems() return #LOOT end; function GetLootSlotLink(i) return LOOT[i] end
 LOOT_ITEM = "%s reçoit le butin : %s."; LOOT_ITEM_SELF = "Vous recevez le butin : %s."
+function GetAddOnMetadata() return VERSION end
 SlashCmdList = {}; hooksecurefunc = function() end
 function fire(ev, ...) for _, f in ipairs(FR) do if f._ev[ev] and f._s.OnEvent then f._s.OnEvent(f, ev, ...) end end end
 math.atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
@@ -131,6 +132,7 @@ def client(me='Sajang Nim', rank=2, raid=False):
     L = LuaRuntime(unpack_returned_tuples=True); g = L.globals()
     L.execute('table.unpack = table.unpack or unpack'); L.execute(LUA)
     g.ME, g.RANK, g.CLASS = me, rank, next(c for n, c, _, _ in NAMES if n == me)
+    g.VERSION = re.search(r'## Version: *(\S+)', open(ADDON + 'CompagnonForever.toc', encoding='utf-8').read())[1]
     g.GUILD = L.table_from([L.table_from([n, r]) for n, _, _, r in NAMES])
     g.ROST = L.table_from({n: c for n, c, _, _ in NAMES})
     if raid: g.RAID = L.table_from([n for n, _, _, _ in NAMES])
@@ -157,7 +159,7 @@ def populate(L, signed=True):
       local sel = CF.selection(sp, D.sel[sp].c and "c" or "k", "H", "pre")
       for slot, id in pairs(sel) do ids[slot] = id; own[slot] = rnd(3) > 1 end
       if n ~= ME then
-        CF.roster()[n] = { spec = sp, list = "k", tier = "pre", ids = ids, own = own, t = time() - rnd(300) * 60, s2 = i % 3 == 0 and D.classes[x[2]].specs[1] ~= sp and D.classes[x[2]].specs[1] or nil, prep = { ench = rnd(4) - 1, hit = rnd(9), cap = 9, ver = "0.17.0" } }
+        CF.roster()[n] = { spec = sp, list = "k", tier = "pre", ids = ids, own = own, t = time() - rnd(300) * 60, s2 = i % 3 == 0 and D.classes[x[2]].specs[1] ~= sp and D.classes[x[2]].specs[1] or nil, prep = { ench = rnd(4) - 1, hit = rnd(9), cap = 9, ver = VERSION } }
         if i < 17 then EV.sign[n] = { s = ({ "yes", "yes", "yes", "late", "maybe", "no" })[rnd(6)], spec = sp, t = i } end
         if i % 5 ~= 0 then local l, seen = {}, {}; for _ = 1, 6 + rnd(8) do local id = R[rnd(30)]; if not seen[id] then seen[id] = true; l[#l + 1] = id end end; g.smart.hyjal[n] = { ids = l, ver = 1 } end
       end

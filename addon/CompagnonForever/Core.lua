@@ -490,6 +490,33 @@ function CF.store(who, msg, self)
   if CF.onRoster then CF.onRoster() end
 end
 
+-------------------------------------------------------------------------------
+-- Nouvelle version : un addon n'a pas accès à Internet. Chaque membre envoie son numéro de version avec sa liste ;
+-- si quelqu'un de la guilde en a une plus récente, on prévient (une fois par version et par session, et à chaque connexion).
+-------------------------------------------------------------------------------
+CF.CURSE = "https://www.curseforge.com/wow/addons/compagnon-forever"
+local function newer(a, b)
+  local x, y = {}, {}
+  for n in string.gmatch(a or "", "%d+") do x[#x + 1] = tonumber(n) end
+  for n in string.gmatch(b or "", "%d+") do y[#y + 1] = tonumber(n) end
+  for i = 1, 3 do local p, q = x[i] or 0, y[i] or 0; if p ~= q then return p > q end end
+  return false
+end
+-- version plus récente que la mienne vue dans la guilde, ou nil
+function CF.update() return db and db.latest and newer(db.latest, CF.VERSION) and db.latest or nil end
+local told
+local function tellUpdate()
+  local v = CF.update(); if not v or told == v then return end
+  told = v
+  print("|cffe8c26aCompagnon Forever|r : la version " .. v .. " est disponible (vous avez la " .. CF.VERSION .. "). Mettez à jour avec l'application CurseForge, puis tapez /reload.")
+  if CF.refresh then CF.refresh() end
+end
+CF.tellUpdate = tellUpdate
+function CF.seenVersion(v)
+  if type(v) ~= "string" or not string.match(v, "^%d%d?%.%d%d?%d?%.?%d*$") or #v > 9 then return end
+  if newer(v, CF.VERSION) and (not db.latest or newer(v, db.latest)) then db.latest = v; tellUpdate() end
+end
+
 local answered = 0
 local function onAddonMsg(prefix, msg, chan, sender)
   if prefix ~= CF.PREFIX then return end
@@ -500,6 +527,8 @@ local function onAddonMsg(prefix, msg, chan, sender)
     if GetTime() - answered > 30 then answered = GetTime(); C_Timer.After(1 + math.random() * 6, function() CF.broadcast(true); if CF.onQuery then CF.onQuery() end end) end
   elseif tag == "H" then
     CF.store(sender, msg)
+    local e = CF.roster()[sender]
+    if chan == "GUILD" and e and e.prep then CF.seenVersion(e.prep.ver) end
   elseif CF.onGuildMsg then CF.onGuildMsg(tag, msg, chan, sender)
   end
 end
@@ -642,7 +671,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     hookTooltips()
     for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
     CF.scan()
-    C_Timer.After(10, function() CF.broadcast(true); CF.request() end)
+    C_Timer.After(10, function() CF.broadcast(true); CF.request(); CF.tellUpdate() end)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
   elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
