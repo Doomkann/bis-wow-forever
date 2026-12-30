@@ -102,7 +102,7 @@
     ],
     [
      "all",
-     "Donjons et raids : objet de quête « The Reliquary of Tyr » (Blackmaw Hold) ramassable par tout le groupe, Shadowshard Fragments pour tous à Maraudon ; Barrow Deeps : Sonya Sanctombre ne bloque plus en combat et le Cache of the Wardens est corrigé. Winter Wonderform de Powderfuse Port réparé."
+     "Donjons et raids : objet de quête « The Reliquary of Tyr » (Blackmaw Hold) ramassable par tout le groupe, Shadowshard Fragments pour tous à Maraudon ; Profondeurs des Saisons : Sonya Sanctombre ne bloque plus en combat et le Cache of the Wardens est corrigé. Winter Wonderform de Powderfuse Port réparé."
     ]
    ]
   },
@@ -138,7 +138,7 @@
     ],
     [
      "all",
-     "Raids : dans Barrow Deeps, un Fallen Warden fantôme près de l'entrée de Berceau-de-l'Hiver téléporte les morts vers l'entrée du mont Hyjal, et le haut fait Conqueror of the Deeps est corrigé ; Sommet d'Hyjal : plusieurs remises à zéro de rencontres corrigées, la vie du Wild King devait baisser de 40 % (et non 60 %). Venomhide Ravasaur ne demande plus la monte de raptor."
+     "Raids : dans Profondeurs des Saisons, un Fallen Warden fantôme près de l'entrée de Berceau-de-l'Hiver téléporte les morts vers l'entrée du mont Hyjal, et le haut fait Conqueror of the Deeps est corrigé ; Sommet d'Hyjal : plusieurs remises à zéro de rencontres corrigées, la vie du Wild King devait baisser de 40 % (et non 60 %). Venomhide Ravasaur ne demande plus la monte de raptor."
     ]
    ]
   },
@@ -158,7 +158,7 @@
     ],
     [
      "all",
-     "Raids : en plus des baisses du 15 décembre (Barrow Deeps et Sommet d'Hyjal, ennemis et boss affaiblis), Onyxia a 33 % de vie en moins, ses gardes et dragonnets 30 % ; les Crystal Revenants sont insensibles au contrôle et les Hungering Felhounds ne peuvent plus être asservis ni apeurés."
+     "Raids : en plus des baisses du 15 décembre (Profondeurs des Saisons et Sommet d'Hyjal, ennemis et boss affaiblis), Onyxia a 33 % de vie en moins, ses gardes et dragonnets 30 % ; les Crystal Revenants sont insensibles au contrôle et les Hungering Felhounds ne peuvent plus être asservis ni apeurés."
     ],
     [
      "all",
@@ -215,7 +215,7 @@
     ],
     [
      "all",
-     "Barrow Deeps et Sommet d'Hyjal : ennemis hors boss avec 15 % de vie en moins et nombreux sorts de boss affaiblis (10 à 33 %), plusieurs bugs de rencontre corrigés. Shaper's Terrace donne des Tarnished Undermine Reals ; la quête « The Wild King Must Die » a enfin une récompense (à réclamer auprès de Rix Xizzix à Baie-du-Butin si déjà faite)."
+     "Profondeurs des Saisons et Sommet d'Hyjal : ennemis hors boss avec 15 % de vie en moins et nombreux sorts de boss affaiblis (10 à 33 %), plusieurs bugs de rencontre corrigés. Shaper's Terrace donne des Tarnished Undermine Reals ; la quête « The Wild King Must Die » a enfin une récompense (à réclamer auprès de Rix Xizzix à Baie-du-Butin si déjà faite)."
     ]
    ]
   },
@@ -236,7 +236,7 @@
    "b": [
     [
      "all",
-     "Objets : la plupart des récompenses de raid (Barrow Deeps, Sommet d'Hyjal, repaire d'Onyxia) sont un peu améliorées ; Blizzard dit rester prudent pour limiter la hausse de puissance. Exemples relevés : Halberd of Regret passe à 66,9 DPS, Crystalstring Hornbow à 40,2 DPS, Bulwark of Lost Seasons gagne 13 Endurance et de l'armure."
+     "Objets : la plupart des récompenses de raid (Profondeurs des Saisons, Sommet d'Hyjal, repaire d'Onyxia) sont un peu améliorées ; Blizzard dit rester prudent pour limiter la hausse de puissance. Exemples relevés : Halberd of Regret passe à 66,9 DPS, Crystalstring Hornbow à 40,2 DPS, Bulwark of Lost Seasons gagne 13 Endurance et de l'armure."
     ],
     [
      "all",
@@ -244,7 +244,7 @@
     ],
     [
      "all",
-     "Barrow Deeps : l'effet Power Overwhelming du raid ne peut plus être emporté hors des raids ; au Puits du chagrin, on peut de nouveau lancer des sorts quand Power Overwhelming et Idées claires sont actifs en même temps."
+     "Profondeurs des Saisons : l'effet Power Overwhelming du raid ne peut plus être emporté hors des raids ; au Puits du chagrin, on peut de nouveau lancer des sorts quand Power Overwhelming et Idées claires sont actifs en même temps."
     ],
     [
      "all",
@@ -293,7 +293,7 @@
     ],
     [
      "all",
-     "Hyjal Summit : Anara Noroît encore allégée (Singularity, Starfall et Lunar Venting −35 %, Singularity et Starfall peuvent être résistés, Lunar Mark touche 5 cibles au lieu de 6). Deux ennemis devant l'entrée de Barrow Deeps (Berceau-de-l'Hiver) sont retirés."
+     "Hyjal Summit : Anara Noroît encore allégée (Singularity, Starfall et Lunar Venting −35 %, Singularity et Starfall peuvent être résistés, Lunar Mark touche 5 cibles au lieu de 6). Deux ennemis devant l'entrée des Profondeurs des Saisons (Berceau-de-l'Hiver) sont retirés."
     ]
    ]
   },
@@ -314,7 +314,7 @@
     ],
     [
      "all",
-     "Hyjal Summit et Barrow Deeps : tous les ennemis font 25 % de dégâts de mêlée en moins, et la plupart des boss perdent 10 à 20 % de vie et de dégâts (Froidhurle, Khalith, Ancien Griffe-nouée, Puits du chagrin, Bandalar, Ancien de la putréfaction, Anara Noroît…). Blizzard veut une montée en difficulté plus progressive et moins de pression sur les soigneurs."
+     "Hyjal Summit et Profondeurs des Saisons : tous les ennemis font 25 % de dégâts de mêlée en moins, et la plupart des boss perdent 10 à 20 % de vie et de dégâts (Froidhurle, Khalith, Ancien Griffe-nouée, Puits du chagrin, Bandalar, Ancien de la putréfaction, Anara Noroît…). Blizzard veut une montée en difficulté plus progressive et moins de pression sur les soigneurs."
     ],
     [
      "all",

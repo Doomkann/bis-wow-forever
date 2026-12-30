@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-30-7); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-30-8); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1152,7 +1152,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-7); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-8); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -2422,7 +2422,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
       <tr><td><b>Choc sacré</b></td><td>Dégâts hybrides</td><td>Moyenne</td><td>23 / 0 / 28</td><td>Arme à deux mains, Horion sacré et sorts du Sacré. Peut soigner en dépannage. Très fort en JcJ.</td></tr>
     </tbody>
   </table></div>
-  <p class="hint">Dans les logs réels (Warcraft Logs, deux dernières semaines, relevé du 30 décembre), la Vindicte est au milieu des spés de dégâts au Sommet d'Hyjal (12<sup>e</sup> sur 20 à la médiane) et plus bas à Barrow Deeps (19<sup>e</sup>). Le paladin Sacré est encore le dernier des soigneurs à Hyjal à la médiane, mais remonte depuis le 15 décembre et passe 4<sup>e</sup> sur 5 à Barrow Deeps. Le détail est dans « Classement des spés », en haut du site.</p>
+  <p class="hint">Dans les logs réels (Warcraft Logs, deux dernières semaines, relevé du 30 décembre), la Vindicte est au milieu des spés de dégâts au Sommet d'Hyjal (12<sup>e</sup> sur 20 à la médiane) et plus bas aux Profondeurs des Saisons (19<sup>e</sup>). Le paladin Sacré est encore le dernier des soigneurs à Hyjal à la médiane, mais remonte depuis le 15 décembre et passe 4<sup>e</sup> sur 5 aux Profondeurs des Saisons. Le détail est dans « Classement des spés », en haut du site.</p>
   <p class="hint">Race : Humain ou Nain côté Alliance, Mort-vivant (nouveauté de Forever) côté Horde. L'écart entre races tient en 1 % : jouez celle qui vous plaît. Le Nain gagne 1 % de toucher en mêlée et Forme de pierre, utile au tank.</p>
 </details>
 
@@ -3649,7 +3649,7 @@ const LIST_SITES = {
 };
 const TIER_DEFAULT = spec => tier() === 'raid' ? (hasList(spec, 'K') ? 'K' : 'y') : 'k';
 // Sélecteur de phase, au-dessus de la feuille : pré-raid, phase 1 (raids actuels), phase 2 (à venir).
-const PHASE_SUB = { pre: 'Donjons, artisanat, quêtes, réputations', raid: "Sommet d'Hyjal, Barrow Deeps, Onyxia" };
+const PHASE_SUB = { pre: 'Donjons, artisanat, quêtes, réputations', raid: "Sommet d'Hyjal, Profondeurs des Saisons, Onyxia" };
 function tierbarHtml(spec) {
   const t = tier();
   const ok = 'M5 12.5l4.5 4.5L19 7.5';
@@ -3672,7 +3672,7 @@ function listbarHtml(spec) {
     const groups = LIST_SITES[t].map(([site, ps]) => [site, ps.filter(p => hasList(spec, p))]).filter(([, ps]) => ps.length)
       .map(([site, ps]) => `<div class="lgrp"><h4>${site}</h4><div class="lbtns">${ps.map(btn).join('')}</div></div>`).join('');
     const mineBtns = my.map((m, i) => `<span class="mybtn"><button class="list-btn mine" type="button" data-act="list" data-list="m${i}" id="list-m${i}" aria-pressed="${mi === i}">${esc(m.n)}</button><button class="x" type="button" data-act="my-del" data-ix="${i}" aria-label="Supprimer la liste ${esc(m.n)}" title="Supprimer">×</button></span>`).join('');
-    const tierHint = t === 'raid' ? `<p class="hint tierhint">Phase 1 : butin du Sommet d'Hyjal, de Barrow Deeps et d'Onyxia${hasList(spec, 'p') ? '' : ". La liste phase 1 de ConquestCapped sera ajoutée à la prochaine relecture de ce site"}. Le calcul selon les poids prend toutes les pièces, raid compris. La phase 2 arrivera avec les prochains raids.</p>`
+    const tierHint = t === 'raid' ? `<p class="hint tierhint">Phase 1 : butin du Sommet d'Hyjal, des Profondeurs des Saisons et d'Onyxia${hasList(spec, 'p') ? '' : ". La liste phase 1 de ConquestCapped sera ajoutée à la prochaine relecture de ce site"}. Le calcul selon les poids prend toutes les pièces, raid compris. La phase 2 arrivera avec les prochains raids.</p>`
       : `<p class="hint tierhint">Pré-raid : donjons, artisanat, quêtes et réputations. Le calcul selon les poids écarte les pièces de raid.</p>`;
     panel = `<div class="lists-panel" id="lists-panel">${tierHint}
       <div class="lgrid">${groups}</div>
@@ -4499,7 +4499,7 @@ function notesHtml(spec) {
         <p class="hint" style="margin-top:7px">${ENCH_NOTE}</p></section>
       ${t05Generic}
       <section><h3>Pix Xizzix et les Réals</h3><p>Pix Xizzix se tient sur les quais de Baie-du-Butin (28,4 ; 75,8) et sert les deux factions. Les Réals de Terremine ternis tombent sur les boss des donjons de niveau 55 et plus, une fois par boss et par jour, pour chaque membre du groupe.</p></section>
-      <section><h3>Et les raids ?</h3><p>Barrow Deeps, Hyjal Summit et le repaire d'Onyxia ouvrent le 9 décembre 2026. Leur butin ne figure encore dans aucune liste : ajoutez vos pièces de raid avec « Ajouter une autre pièce » dans chaque emplacement.</p></section>`;
+      <section><h3>Et les raids ?</h3><p>Profondeurs des Saisons, le Sommet d'Hyjal et le repaire d'Onyxia ouvrent le 9 décembre 2026. Leur butin ne figure encore dans aucune liste : ajoutez vos pièces de raid avec « Ajouter une autre pièce » dans chaque emplacement.</p></section>`;
   }
   return `<section><h3>${SPECS[spec]} : ce que disent les guides</h3>${N.join('')}</section>
     <section><h3>Enchantements conseillés</h3><dl class="kv">${order.filter(k => ench[k]).map(k => `<dt>${k === 'weapon' ? 'Arme' : k === 'offhand' ? 'Main gauche' : SLOT[k].label}</dt><dd>${esc(ench[k])}</dd>`).join('')}</dl>
@@ -4512,7 +4512,7 @@ function notesHtml(spec) {
       <p>Pix Xizzix se tient sur les quais de Baie-du-Butin (28,4 ; 75,8) et sert les deux factions. Les Réals de Terremine ternis (Tarnished Undermine Real) tombent sur les boss des donjons de niveau 55 et plus, une fois par boss et par jour, pour chaque membre du groupe.</p>
       <p>Prix relevés : 50 Réals pour un totem, 75 pour une cape ou un anneau, 100 pour une ceinture, 125 pour un bijou.</p></section>
     <section><h3>Et les raids ?</h3>
-      <p>Barrow Deeps, Hyjal Summit et le repaire d'Onyxia ouvrent le 9 décembre 2026. Leur butin ne figure encore dans aucune de ces listes : ajoutez vos pièces de raid avec « Ajouter une autre pièce » dans chaque emplacement.</p></section>`;
+      <p>Profondeurs des Saisons, le Sommet d'Hyjal et le repaire d'Onyxia ouvrent le 9 décembre 2026. Leur butin ne figure encore dans aucune de ces listes : ajoutez vos pièces de raid avec « Ajouter une autre pièce » dans chaque emplacement.</p></section>`;
 }
 
 
@@ -5516,7 +5516,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-30-7';
+const BUILD = '2026-12-30-8';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

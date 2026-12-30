@@ -144,7 +144,7 @@ for f in os.listdir(os.environ.get('WTBC_DIR', '/tmp/wtbc')) if os.path.isdir(os
     except Exception: pass
 C.gear = gear; C.item = lambda i: by.get(i); C.groups = dict(classes['groups'])
 # raids de Forever (butin repéré par tools/fill_sources.py)
-for g, n in (('hyjal', "Sommet d'Hyjal (raid)"), ('barrow', 'Barrow Deeps (raid)'), ('ony', "Repaire d'Onyxia (raid)")): C.groups.setdefault(g, n)
+for g, n in (('hyjal', "Sommet d'Hyjal (raid)"), ('barrow', 'Profondeurs des Saisons (raid)'), ('ony', "Repaire d'Onyxia (raid)")): C.groups.setdefault(g, n)
 DUNG = {'Stratholme': 'strat', 'Scholomance': 'scholo', 'Upper Blackrock Spire': 'ubrs', 'Lower Blackrock Spire': 'lbrs', 'Blackrock Depths': 'brd', 'Dire Maul North': 'dmn',
         'Dire Maul West': 'dmw', 'Dire Maul East': 'dme', 'Dire Maul': 'dm', 'Blackmaw Hold': 'bmh', "The Shaper's Terrace": 'shaper', 'Maraudon': 'mara', 'Sunken Temple': 'st', "Zul'Farrak": 'zf', 'Alcaz Prison': 'alcaz'}
 def src_from_text(i, txt):

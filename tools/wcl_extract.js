@@ -3,7 +3,7 @@
 // en DPS et en soins, à la médiane (50) et au 95e centile, sur les deux dernières semaines.
 // Résultat : le contenu de ranking.json (champ "read" à compléter par la date du jour).
 (async () => {
-  const Z = [[3002, 'Sommet d\'Hyjal', 20], [3003, 'Barrow Deeps', 10], [3001, 'Onyxia', 40]];
+  const Z = [[3002, 'Sommet d\'Hyjal', 20], [3003, 'Profondeurs des Saisons', 10], [3001, 'Onyxia', 40]];
   const M = [['dps', 'DPS'], ['hps', 'Healers']];
   const P = [50, 95];
   const num = s => +String(s).replace(/[^\d.]/g, '');

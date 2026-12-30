@@ -414,7 +414,7 @@ local function refreshMine(p)
   for _, b in ipairs(p.specBtns) do b:Style(b.spec == spec and "ribbon" or "dark"); b:SetLabel((b.spec == spec and CHECK .. " " or "") .. D.specs[b.spec].n) end
   p.pre:Style(tier == "pre" and "ribbon" or "dark"); p.raid:Style(tier == "raid" and "ribbon" or "dark")
   p.statsBtn:Style(CF.db.statsHidden and "dark" or "ribbon")
-  p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Barrow Deeps, Onyxia" or "Donjons, artisanat, quêtes, réputations")
+  p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Profondeurs des Saisons, Onyxia" or "Donjons, artisanat, quêtes, réputations")
   p.listBtn.v:SetText(CF.listName(list) .. MUTED .. "  ·  " .. (D.lists[list] and D.lists[list].s or "") .. "|r")
   local sel = CF.mySelection()
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
