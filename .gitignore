@@ -1,3 +1,4 @@
 
 # archives de l'addon numérotées (tools/addon_zip.sh), envoyées à part
 addon/CompagnonForever-*.zip
+tools/__pycache__/
