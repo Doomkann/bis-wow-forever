@@ -11,7 +11,7 @@
 --   A|1|soirée|joueur|in/bench/-                                              un joueur retenu, remplaçant, ou rien (meneur)
 --   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
 --   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
---   P|1|soirée|joueur|id.id                                                   réserves d'un joueur sans l'addon (PU), saisies par un officier
+--   P|1|soirée|joueur|id.id|statut|spé                                        PU (joueur sans l'addon) : réserves et inscription, par un officier ; statut x : retiré
 local CF = CompagnonForever
 local D = CompagnonForeverData
 local G = {}
@@ -309,9 +309,40 @@ end
 -- Joueurs sans l'addon (PU) : un officier enregistre leurs réserves, à la main ou sur un « !sr [pièce] » en chuchotement ou en raid.
 -- Le PU est compté inscrit (Présent) et marqué PU ; ses réserves passent au butin comme les autres.
 function G.isPug(e, name) return e and e.pug and e.pug[full(name)] or false end
-local function sendProxy(e, name)
+local function sendProxy(e, name, removed)
   local l = e.res[name] or {}
-  post(table.concat({ "P", "1", e.id, name, #l > 0 and table.concat(l, ".") or "0" }, "|"), { "GUILD" })
+  local sg = e.sign[name] or {}
+  post(table.concat({ "P", "1", e.id, name, #l > 0 and table.concat(l, ".") or "0", removed and "x" or (sg.s or "yes"), sg.spec or "" }, "|"), { "GUILD" })
+end
+-- spé représentative d'une classe et d'un rôle (pour compter un PU dans la composition)
+function G.specFor(cls, role)
+  local c = D.classes[cls]; if not c then return nil end
+  for _, sp in ipairs(c.specs) do
+    local r = D.specs[sp] and D.specs[sp].role
+    if r == role or (role == "ranged" and r == "caster") then return sp end
+  end
+  return nil
+end
+-- inscrire un PU (sans réserve), ou changer son statut, sa classe ou son rôle
+function G.proxySign(e, name, status, spec)
+  if not e or not G.canLead() then return false, "Seuls les officiers inscrivent les PU." end
+  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  name = full(name)
+  e.pug = e.pug or {}; e.pug[name] = true
+  local old = e.sign[name] or {}
+  e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = old.t or now(), pug = true }
+  sendProxy(e, name); G.changed()
+  return true
+end
+-- retirer un PU de la soirée (inscription, réserves, place dans la composition)
+function G.proxyRemove(e, name)
+  if not e or not G.canLead() then return end
+  name = full(name)
+  if not (e.pug and e.pug[name]) then return end
+  sendProxy(e, name, true)
+  e.sign[name] = nil; e.res[name] = nil; e.pug[name] = nil
+  if e.lineup then e.lineup[short(name)] = nil end
+  G.changed()
 end
 function G.proxyReserve(e, name, id, remove)
   if not e or not G.canLead() then return false, "Seuls les officiers enregistrent les réserves des PU." end
@@ -662,8 +693,15 @@ function CF.onGuildMsg(tag, msg, chan, sender)
     local e, who = G.event(f[3]), f[4]
     if not e or not who or not G.canLead(sender) then return end
     who = full(who)
-    e.pug = e.pug or {}; e.pug[who] = true
-    e.sign[who] = e.sign[who] or { s = "yes", t = now(), pug = true }
+    e.pug = e.pug or {}
+    if f[6] == "x" then
+      e.sign[who] = nil; e.res[who] = nil; e.pug[who] = nil
+      if e.lineup then e.lineup[short(who)] = nil end
+      G.changed(); return
+    end
+    e.pug[who] = true
+    local old = e.sign[who] or {}
+    e.sign[who] = { s = G.STATUS[f[6] or ""] and f[6] or old.s or "yes", spec = (f[7] and f[7] ~= "" and D.specs[f[7]]) and f[7] or old.spec, t = old.t or now(), pug = true }
     local l = {}
     for x in string.gmatch(f[5] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
     e.res[who] = l

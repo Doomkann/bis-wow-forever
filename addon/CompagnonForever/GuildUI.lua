@@ -212,37 +212,76 @@ local ST_COL = { yes = GREEN, late = GOLD, maybe = "|cff9db3ae", no = WARN }
 local function stTag(st) if not st then return WARN .. "à inscrire|r" end return (ST_COL[st] or "") .. G.STATUS[st] .. "|r" end
 local RAID_SHORT = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 
--- Réserve d'un PU saisie par un officier : nom (cible proposée), puis la pièce dans le sélecteur
+-- PU saisi par un officier : nom (cible proposée), classe et rôle pour la composition, puis inscription seule ou avec une réserve
 local pugF
+local ROLES = { { "tank", "Tank" }, { "healer", "Soins" }, { "melee", "Mêlée" }, { "ranged", "Distance" } }
 function UI.openPug()
   local e = G.selected(); if not e or not G.canLead() then return end
   if not pugF then
-    pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); pugF:SetSize(340, 150); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
+    pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); pugF:SetSize(360, 262); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
     pugF:EnableMouse(true); pugF:SetMovable(true); pugF:RegisterForDrag("LeftButton"); pugF:SetClampedToScreen(true)
     pugF:SetScript("OnDragStart", pugF.StartMoving); pugF:SetScript("OnDragStop", pugF.StopMovingOrSizing)
     fill(pugF, C.bgTop, C.bgBot); border(pugF, C.bronze); border(pugF, "#000000", 0.6, 1)
-    pugF.title = text(pugF, 13, C.gold, TITLE7); pugF.title:SetPoint("TOPLEFT", 12, -12); pugF.title:SetText(up("Réserve d'un PU"))
-    pugF.sub = text(pugF, 10, C.muted); pugF.sub:SetPoint("TOPLEFT", 12, -30); pugF.sub:SetWidth(316); pugF.sub:SetWordWrap(true)
-    pugF.sub:SetText("Joueur sans l'addon : il est compté inscrit. Il peut aussi réserver seul en écrivant !sr et le lien de la pièce.")
+    pugF.st = {}
+    pugF.title = text(pugF, 13, C.gold, TITLE7); pugF.title:SetPoint("TOPLEFT", 12, -12); pugF.title:SetText(up("Ajouter un PU"))
+    pugF.sub = text(pugF, 10, C.muted); pugF.sub:SetPoint("TOPLEFT", 12, -30); pugF.sub:SetWidth(336); pugF.sub:SetWordWrap(true)
+    pugF.sub:SetText("Joueur sans l'addon : il rejoint la liste des inscrits, compté dans la composition. Il peut aussi réserver seul avec !sr et le lien de la pièce.")
     local close = CreateFrame("Button", nil, pugF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
     close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() pugF:Hide() end)
     label(pugF, "Joueur", 12, -70)
-    local box = CreateFrame("Frame", nil, pugF); box:SetPoint("TOPLEFT", 70, -64); box:SetSize(256, 24); fill(box, "#061114"); border(box, C.bronze)
+    local box = CreateFrame("Frame", nil, pugF); box:SetPoint("TOPLEFT", 76, -64); box:SetSize(270, 24); fill(box, "#061114"); border(box, C.bronze)
     local eb = CreateFrame("EditBox", nil, box); eb:SetPoint("TOPLEFT", 6, -2); eb:SetPoint("BOTTOMRIGHT", -6, 2)
     eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 12, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     pugF.eb = eb
-    pugF.go = skinButton(pugF, 200, 26, "Choisir la pièce", function()
-      local name = strtrim(pugF.eb:GetText() or "")
-      if name == "" then print(GOLD .. "Compagnon Forever|r : indiquez le nom du joueur.") return end
+    label(pugF, "Classe", 12, -102)
+    pugF.clsB = {}
+    for i, cls in ipairs(G.CLASS_ORDER) do
+      local b = skinButton(pugF, 88, 20, (D.classes[cls] and D.classes[cls].n) or cls, function() pugF.st.cls = cls; UI.fillPug() end, 10)
+      b:SetPoint("TOPLEFT", 76 + ((i - 1) % 3) * 90, -98 - math.floor((i - 1) / 3) * 22); b.cls = cls; pugF.clsB[i] = b
+    end
+    label(pugF, "Rôle", 12, -172)
+    pugF.roleB = {}
+    for i, r in ipairs(ROLES) do
+      local b = skinButton(pugF, 66, 20, r[2], function() pugF.st.role = r[1]; UI.fillPug() end, 10)
+      b:SetPoint("TOPLEFT", 76 + (i - 1) * 68, -168); b.role = r[1]; pugF.roleB[i] = b
+    end
+    pugF.hint = text(pugF, 10, C.muted); pugF.hint:SetPoint("TOPLEFT", 76, -194); pugF.hint:SetWidth(270)
+    local function nameOf() return strtrim(pugF.eb:GetText() or "") end
+    local function signIt()
+      local name = nameOf()
+      if name == "" then print(GOLD .. "Compagnon Forever|r : indiquez le nom du joueur."); return nil end
+      local ok, err = G.proxySign(G.selected(), name, "yes", G.specFor(pugF.st.cls, pugF.st.role))
+      if not ok then print(GOLD .. "Compagnon Forever|r : " .. err); return nil end
+      return name
+    end
+    pugF.sign = skinButton(pugF, 140, 26, "Inscrire", function() if signIt() then pugF:Hide() end end, 11, TITLE7)
+    pugF.sign:SetPoint("BOTTOMLEFT", 12, 14)
+    pugF.go = skinButton(pugF, 190, 26, "Inscrire et réserver", function()
+      local name = signIt(); if not name then return end
       pugF:Hide()
       openChooser(function(id) return G.proxyReserve(G.selected(), name, id) end, name)
     end, 11, TITLE7)
-    pugF.go:SetPoint("BOTTOMLEFT", 12, 14)
+    pugF.go:SetPoint("LEFT", pugF.sign, "RIGHT", 6, 0)
   end
   local t = UnitName and UnitName("target")
-  pugF.eb:SetText((t and UnitIsPlayer and UnitIsPlayer("target")) and t or "")
-  pugF.go:Style("plate"); pugF:Show(); pugF.eb:SetFocus()
+  local isPlayer = t and UnitIsPlayer and UnitIsPlayer("target")
+  pugF.eb:SetText(isPlayer and t or "")
+  pugF.st = { cls = isPlayer and select(2, UnitClass("target")) or nil, role = nil }
+  UI.fillPug(); pugF:Show(); pugF.eb:SetFocus()
+end
+function UI.fillPug()
+  if not pugF then return end
+  for _, b in ipairs(pugF.clsB) do b:Style(b.cls == pugF.st.cls and "ribbon" or "dark") end
+  for _, b in ipairs(pugF.roleB) do
+    local ok = not pugF.st.cls or G.specFor(pugF.st.cls, b.role) ~= nil
+    b:Style(b.role == pugF.st.role and "ribbon" or "dark"); b:SetAlpha(ok and 1 or 0.35)
+  end
+  if pugF.st.role and pugF.st.cls and not G.specFor(pugF.st.cls, pugF.st.role) then pugF.st.role = nil end
+  local sp = G.specFor(pugF.st.cls, pugF.st.role)
+  local rl; for _, r in ipairs(ROLES) do if r[1] == pugF.st.role then rl = r[2] end end
+  pugF.hint:SetText(sp and ("Compté dans la composition : " .. ((D.classes[pugF.st.cls] and D.classes[pugF.st.cls].n) or pugF.st.cls) .. ", " .. string.lower(rl or "") .. ".") or (pugF.st.cls and "Choisissez son rôle." or "Classe et rôle facultatifs, mais utiles pour la composition."))
+  pugF.sign:Style("plate"); pugF.go:Style("plate")
 end
 
 local comp
@@ -354,14 +393,21 @@ local function buildSR(v)
   R.wl = rows(R.who, 12, 21, 184, function(r)
     r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 6, 0); r.n:SetWidth(100)
     r.s = text(r, 10, C.ink); r.s:SetPoint("RIGHT", -6, 0); r.s:SetJustifyH("RIGHT")
+    r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     r.tip = function(self)
       if not G.canLead() then return end
-      GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name))
-      GameTooltip:AddLine(MUTED .. "Clic : retenu, puis remplaçant, puis ni l'un ni l'autre.|r", 1, 1, 1, true); GameTooltip:Show()
+      local e = G.selected()
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(short(self.x.name) .. (G.isPug(e, self.x.name) and "  (PU)" or ""))
+      if self.x.spec then GameTooltip:AddLine(CF.specShort(self.x.spec), 1, 1, 1) end
+      GameTooltip:AddLine(MUTED .. "Clic : retenu, puis remplaçant, puis ni l'un ni l'autre.|r", 1, 1, 1, true)
+      if G.isPug(e, self.x.name) then GameTooltip:AddLine(MUTED .. "Maj+clic droit : retirer ce PU de la soirée.|r", 1, 1, 1, true) end
+      GameTooltip:Show()
     end
-    r:SetScript("OnClick", function(self)
+    r:SetScript("OnClick", function(self, btn)
       if not G.canLead() then return end
-      local e = G.selected(); local st = G.lineState(e, self.x.name)
+      local e = G.selected()
+      if btn == "RightButton" then if IsShiftKeyDown() and G.isPug(e, self.x.name) then G.proxyRemove(e, self.x.name) end; return end
+      local st = G.lineState(e, self.x.name)
       G.setLine(e, self.x.name, st == nil and "in" or (st == "in" and "bench" or nil))
     end)
   end)
