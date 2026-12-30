@@ -647,8 +647,8 @@ local function refreshMembers(p, m)
   end
   for i = #list + 1, #GROWS do GROWS[i]:Hide() end
   m.content:SetHeight(math.max(10, #list * 27))
-  local bar = m.sf and (m.sf.ScrollBar or (m.sf.GetName and m.sf:GetName() and _G[m.sf:GetName() .. "ScrollBar"]))
-  if bar and bar.SetShown then bar:SetShown(#list * 27 > 480) end
+  local bar = m.sf and rawget(m.sf, "ScrollBar")
+  if type(bar) == "table" and bar.SetShown then pcall(bar.SetShown, bar, #list * 27 > 480) end
   if #list <= 1 then m.empty:Show() else m.empty:Hide() end
 end
 local function refreshGuild(p)
