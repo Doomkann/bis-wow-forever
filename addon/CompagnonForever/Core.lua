@@ -442,9 +442,48 @@ local function encode()
   return msg
 end
 
+-------------------------------------------------------------------------------
+-- Envoi. Le jeu accepte 10 messages d'affilée par addon, puis 1 par seconde ; au-delà il les refuse (code 3) sans les garder.
+-- Tout passe donc par une file : les raids et leur gestion d'abord, un refus est renvoyé plus tard, un message déjà en attente
+-- n'est pas mis deux fois.
+-------------------------------------------------------------------------------
+local FIRST = { Q = true, S = true, D = true, E = true, X = true, K = true, A = true, N = true, P = true, I = true, C = true, M = true, B = true, J = true }
+local hi, lo, waiting, running = {}, {}, {}, false
+local tokens, lastT = 8, 0
+CF.net = { ok = 0, late = 0, codes = {}, log = {} }   -- pour /cf diag
+function CF.netLog(t) local l = CF.net.log; l[#l + 1] = date("%H:%M:%S") .. " " .. t; while #l > 40 do table.remove(l, 1) end end
+local function raw(msg, chan)
+  if C_ChatInfo and C_ChatInfo.SendAddonMessage then return select(-1, 0, C_ChatInfo.SendAddonMessage(CF.PREFIX, msg, chan)) end
+  if SendAddonMessage then return select(-1, 0, SendAddonMessage(CF.PREFIX, msg, chan)) end
+end
+local function pump(tick)
+  local t = GetTime()
+  tokens = math.min(8, tokens + math.max(0, t - lastT)); lastT = t
+  if tick then tokens = math.max(tokens, 1) end
+  while tokens >= 1 and (#hi > 0 or #lo > 0) do
+    local q = #hi > 0 and hi or lo
+    local m = q[1]
+    local r = raw(m[1], m[2])
+    tokens = tokens - 1
+    if r == 3 or r == 8 or r == 9 or r == 11 or r == false then
+      -- refusé pour l'instant : il reste en tête de file (abandonné après 20 essais)
+      CF.net.late = CF.net.late + 1; tokens = 0; m[3] = (m[3] or 0) + 1
+      if m[3] > 20 then table.remove(q, 1); waiting[m[2] .. m[1]] = nil end
+      break
+    end
+    table.remove(q, 1); waiting[m[2] .. m[1]] = nil
+    if type(r) == "number" and r ~= 0 then CF.net.codes[r] = (CF.net.codes[r] or 0) + 1 else CF.net.ok = CF.net.ok + 1 end
+  end
+  if #hi > 0 or #lo > 0 then running = true; C_Timer.After(1.1, function() pump(true) end) else running = false end
+end
 local function send(msg, chan)
-  if C_ChatInfo and C_ChatInfo.SendAddonMessage then C_ChatInfo.SendAddonMessage(CF.PREFIX, msg, chan)
-  elseif SendAddonMessage then SendAddonMessage(CF.PREFIX, msg, chan) end
+  local k = chan .. msg; if waiting[k] then return end
+  local tag = string.match(msg, "^(%u)|") or string.match(msg, "^(%u)$")
+  local q = FIRST[tag] and hi or lo
+  -- une nouvelle version de ma liste remplace celle qui attendait
+  if tag == "H" then for i = #lo, 1, -1 do if lo[i][2] == chan and string.sub(lo[i][1], 1, 2) == "H|" then waiting[chan .. lo[i][1]] = nil; table.remove(lo, i) end end end
+  waiting[k] = true; q[#q + 1] = { msg, chan }
+  if not running then running = true; C_Timer.After(0.05, function() pump(false) end) end
 end
 CF.send = send
 CF.playerKey = playerKey
@@ -460,8 +499,7 @@ function CF.broadcast(force)
   end
   lastSent = t
   local msg = encode()
-  if IsInGuild() then send(msg, "GUILD") end
-  if IsInRaid() then send(msg, "RAID") elseif IsInGroup() then send(msg, "PARTY") end
+  for _, c in ipairs(CF.guild and CF.guild.chansFor(true) or { "GUILD" }) do send(msg, c) end
   -- ma propre ligne, pour la vue Guilde
   CF.store(playerKey(), msg, true)
 end
@@ -517,14 +555,19 @@ function CF.seenVersion(v)
   if newer(v, CF.VERSION) and (not db.latest or newer(v, db.latest)) then db.latest = v; tellUpdate() end
 end
 
-local answered = 0
+local answered = -99
 local function onAddonMsg(prefix, msg, chan, sender)
   if prefix ~= CF.PREFIX then return end
   CF.learnName(sender); sender = short(sender)
   if sender == playerKey() then return end   -- mes propres messages me reviennent par la guilde
   local tag = strsplit("|", msg)
   if tag == "Q" then
-    if GetTime() - answered > 30 then answered = GetTime(); C_Timer.After(1 + math.random() * 6, function() CF.broadcast(true); if CF.onQuery then CF.onQuery() end end) end
+    -- une réponse par demi-minute au plus ; une demande qui tombe entre deux est servie à la fin du délai, pas oubliée
+    if not CF.answering then
+      CF.answering = true
+      local wait = math.max(0, 30 - (GetTime() - answered)) + 1 + math.random() * 4
+      C_Timer.After(wait, function() CF.answering = nil; answered = GetTime(); if CF.onQuery then CF.onQuery() end; CF.broadcast(true) end)
+    end
   elseif tag == "H" then
     CF.store(sender, msg)
     local e = CF.roster()[sender]
@@ -659,7 +702,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
   elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end
   elseif ev == "LOOT_OPENED" then CF.loot.opened()
   elseif ev == "START_LOOT_ROLL" then CF.loot.roll(a1)
-  elseif ev == "GROUP_JOINED" then C_Timer.After(3, function() CF.broadcast(true) end)
+  elseif ev == "GROUP_JOINED" then C_Timer.After(3, function() CF.broadcast(true); if CF.smart then CF.smart.onJoin() end end)
   elseif ev == "PLAYER_GUILD_UPDATE" then CF.broadcast()
   end
 end)
@@ -679,6 +722,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   if msg == "butin" or msg == "loot" then if CF.showLoot then CF.showLoot(true) end
   elseif msg == "sync" then CF.broadcast(true); CF.request(); print("|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
   elseif msg == "site" then if CF.showURL then CF.showURL(CF.url("spec", CF.spec())) end
+  elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
@@ -691,6 +735,6 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids, la composition et les limites.")
     else P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf sr (annoncer au raid la commande !sr), /cf grade N (maître de guilde : les grades 1 à N gèrent les raids).")
+    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf diag (état de la synchronisation, à envoyer en cas de problème), /cf sr (annoncer au raid la commande !sr), /cf grade N (maître de guilde : les grades 1 à N gèrent les raids).")
   elseif CF.toggle then CF.toggle() end
 end

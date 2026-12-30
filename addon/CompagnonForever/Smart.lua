@@ -176,6 +176,12 @@ function S.onMsg(tag, f, chan, sender)
   end
   return true
 end
+-- en rejoignant un raid : ma liste de ce raid repart, pour que le maître du butin l'ait à coup sûr
+function S.onJoin()
+  local e = G.active(G.currentRaid()) or G.active()
+  local raid = G.currentRaid() or (e and e.raid); if not raid then return end
+  C_Timer.After(5 + math.random() * 25, function() local m = S.mine(raid); if IsInRaid() and #m.ids > 0 then send("W", raid, CF.playerKey(), m) end end)
+end
 -- renvoi à la demande (Q) : mes listes, et celles des PU que j'ai saisies
 function S.onQuery()
   if G.canLead() then for raid in pairs(G.data().cfg.srMax or {}) do sendLimit(raid) end end

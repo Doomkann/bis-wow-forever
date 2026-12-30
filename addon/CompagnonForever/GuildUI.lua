@@ -938,7 +938,7 @@ function UI.openOptions()
   end
   if not optF.sync then
     optF.sync = skinButton(optF, 200, 26, "Synchroniser maintenant", function() CF.broadcast(true); CF.request(); print(GOLD .. "Compagnon Forever|r : données envoyées et demandées à la guilde.") end, 11); optF.sync:SetPoint("BOTTOMLEFT", 12, 12)
-    optF.sync.tip = "Se fait déjà tout seul à la connexion. Utile seulement s'il manque quelqu'un."
+    optF.sync.tip = "Se fait tout seul, à la connexion puis toutes les 3 minutes. Ce bouton ne sert qu'en cas de doute."
   end
   UI.fillOptions(); optF:Show(); optF:Raise()
 end
@@ -961,6 +961,7 @@ end
 
 
 local function refreshSR(v)
+  G.askRaids()
   local lead = G.canLead()
   if comp and comp:IsShown() then UI.fillComp() end
   if actMenu then actMenu:Hide() end

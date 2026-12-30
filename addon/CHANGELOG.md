@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.20.1
+
+- Corrigé : un raid créé par un officier pouvait ne jamais apparaître chez un autre joueur.
+- Synchronisation automatique : toutes les 3 minutes, un officier connecté envoie un court résumé des raids, et chaque addon demande tout seul ce qui lui manque. Il n'y a plus rien à cliquer.
+- Si le créateur du raid est absent, un autre officier transmet le raid, la composition et les réponses à ceux qui se connectent. Un raid supprimé ne peut plus réapparaître.
+- Les messages respectent la limite du jeu : aucun n'est perdu quand beaucoup de joueurs se connectent en même temps.
+- /cf diag affiche l'état de la synchronisation, à copier en cas de problème.
+
 ## 0.20.0
 
 Fenêtre du butin, pour les raids en maître du butin.
