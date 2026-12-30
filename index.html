@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-30-4); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-30-5); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -630,8 +630,9 @@ body { font: 400 15px/1.45 var(--font-body); letter-spacing: -.005em; -webkit-fo
 footer { background: #08090c; }
 .slot .nm { font-size: 14.5px; font-weight: 600; letter-spacing: 0; }
 .slot .src, .slot .got { font-size: 12.5px; }
-.slot .ench { display: block; font-size: 12px; line-height: 1.35; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.slot .ench .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.slot .ench { display: block; width: fit-content; max-width: 100%; margin-top: 1px; font-size: 12.5px; line-height: 1.35; font-weight: 500; color: #1eff00; text-decoration: none; }
+.slot .ench:hover, .slot .ench:focus-visible { text-decoration: underline; }
+.col-right .slot .ench { margin-left: auto; }
 .card { font-size: 14px; }
 .grp li, .sharedlist .nm { font-size: 14px; }
 .tip { font-size: 13.5px; border-radius: 3px; }
@@ -1150,7 +1151,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-4); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-30-5); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -1413,7 +1414,10 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .cite { border-radius: 2px; }
 :root[data-theme="light"] .tag { border-radius: 2px; }
 :root[data-theme="light"] .ic { border-radius: 4px; }
-:root[data-theme="light"] .slot .ench { color: color-mix(in oklab, var(--accent) 58%, #000); }
+:root[data-theme="light"] .slot .ench { color: #16b800; }
+:root[data-theme="light"] .slot .ench { text-decoration: none; }
+:root[data-theme="light"] .slot .ench:focus-visible { text-decoration: underline; }
+:root[data-theme="light"] .slot .ench:hover { text-decoration: underline; }
 :root[data-theme="light"] .lists-toggle { border: 1px solid #b9becb; }
 :root[data-theme="light"] .lists-toggle { border-radius: 3px; }
 :root[data-theme="light"] .lists-toggle { color: var(--ink); }
@@ -1830,6 +1834,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="light"] .tip { --muted: #8b909b; --green: #1eff00; --q2: #1eff00; --q3: #3d8cff; --q4: #b55cff; --ink: #eceef2; --gold: #f2b544; color-scheme: dark; }
 :root[data-theme="light"] .btn.primary, :root[data-theme="light"] .btn.primary:hover { color: #fff; }
+:root[data-theme="light"] .slot .ench { color: #1d7a12; }
 :root[data-theme="light"] .tip .tag, :root[data-theme="light"] .tip .cite { color: #c9d3e0; border-color: #3c4250; background: transparent; }
 :root[data-theme="light"] .tip .tag.bis { color: var(--accent); border-color: var(--accent); }
 :root[data-theme="light"] {
@@ -3466,11 +3471,23 @@ function iconBtn(o, slotId, extra) {
   return `<button class="ic${qcls(o)}${it ? '' : ' empty'}" type="button" data-act="pick" data-slot="${slotId}" id="ic-${slotId}"${iconStyle(it)}
     aria-label="Changer ${esc(SLOT[slotId].label)} : ${esc(o ? (it ? it.n : o.custom.n) : 'vide')}" data-tip="${slotId}"${extra || ''}>${extra && extra.includes('done') ? '' : ''}</button>`;
 }
-// Enchantement conseillé, affiché sous la pièce (nom raccourci ; texte complet au survol et dans le choix de la pièce).
-const enchShort = t => t.replace(/\bEnchant (?:2H )?[A-Za-z-]+ - /g, '').replace(/\b2H Weapon - /g, 'arme 2M : ');
+// Enchantement conseillé, affiché sous la pièce comme dans l'infobulle du jeu (« Enchanté : … »).
+// ENCH_INFO : nom français, effet et fiche Wowhead (sorts et objets relus sur Wowhead Forever le 30 décembre 2026).
+const ENCH_INFO = {"Arcanum of Focus": {"fr": "Arcanum de focalisation", "fx": "+8 dégâts et soins des sorts", "w": "item=18330"}, "Arcanum of Rapidity": {"fr": "Arcanum de rapidité", "fx": "+1 % de hâte", "w": "item=18329"}, "Enchant 2H Weapon - Agility": {"fr": "Ench. d'arme 2M (Agilité)", "fx": "+25 Agilité", "w": "spell=27837"}, "Enchant 2H Weapon - Mighty Healing Power": {"fr": "Enchant 2H Weapon - Mighty Healing Power", "fx": "+100 soins, +34 dégâts des sorts", "w": "spell=1248636"}, "Enchant 2H Weapon - Spellblasting": {"fr": "Enchantement d’arme 2M (Explosion de sort)", "fx": "+65 puissance des sorts", "w": "spell=1219580"}, "Enchant Boots - Greater Agility": {"fr": "Ench. de bottes (Agilité supérieure)", "fx": "+7 Agilité", "w": "spell=20023"}, "Enchant Boots - Greater Stamina": {"fr": "Ench. de bottes (Endurance supérieure)", "fx": "+7 Endurance", "w": "spell=20020"}, "Enchant Boots - Speed": {"fr": "Enchantement de bottes – Vitesse", "fx": "+8 % de vitesse de déplacement", "w": "spell=1328948"}, "Enchant Boots - Spirit": {"fr": "Ench. de bottes (Esprit)", "fx": "+5 Esprit", "w": "spell=20024"}, "Enchant Bracer - Greater Spellpower": {"fr": "Enchantement de brassards (Puissance des sorts supérieure)", "fx": "+16 puissance des sorts", "w": "spell=1220624"}, "Enchant Bracer - Healing Power": {"fr": "Ench. de bracelets (Pouvoir de guérison)", "fx": "+24 soins, +8 dégâts des sorts", "w": "spell=23802"}, "Enchant Bracer - Superior Agility": {"fr": "Enchantement de brassards (Agilité excellente)", "fx": "+9 Agilité", "w": "spell=1248599"}, "Enchant Bracer - Superior Stamina": {"fr": "Ench. de bracelets (Endurance excellente)", "fx": "+9 Endurance", "w": "spell=20011"}, "Enchant Bracer - Superior Strength": {"fr": "Ench. de bracelets (Force excellente)", "fx": "+9 Force", "w": "spell=20010"}, "Enchant Chest - Greater Stats": {"fr": "Ench. de plastron (Caract. supérieures)", "fx": "+4 à toutes les caractéristiques", "w": "spell=20025"}, "Enchant Chest - Major Intellect": {"fr": "Enchantement de plastron (Intelligence majeure)", "fx": "+10 Intelligence", "w": "spell=20028"}, "Enchant Chest - Major Stamina": {"fr": "Enchantement de plastron (Endurance majeure)", "fx": "+10 Endurance", "w": "spell=20026"}, "Enchant Cloak - Agility": {"fr": "Enchantement de cape (Agilité)", "fx": "+5 Agilité", "w": "spell=1219587"}, "Enchant Cloak - Greater Resistance": {"fr": "Ench. de cape (Résistance supérieure)", "fx": "+5 à toutes les résistances", "w": "spell=20014"}, "Enchant Gloves - Arcane Power": {"fr": "Enchantement de gants (Pouvoir des arcanes)", "fx": "+20 dégâts des Arcanes", "w": "spell=1213626"}, "Enchant Gloves - Fire Power": {"fr": "Enchantement de gants (Puissance du feu)", "fx": "+20 dégâts de Feu", "w": "spell=25078"}, "Enchant Gloves - Greater Agility": {"fr": "Ench. de gants (Agilité supérieure)", "fx": "+10 Agilité", "w": "spell=20012"}, "Enchant Gloves - Holy Power": {"fr": "Enchantement de gants (Puissance sacrée)", "fx": "+20 dégâts du Sacré", "w": "spell=1213622"}, "Enchant Gloves - Minor Haste": {"fr": "Ench. de gants (Hâte mineure)", "fx": "+1 % de vitesse d'attaque et d'incantation", "w": "spell=13948"}, "Enchant Gloves - Natural Power": {"fr": "Enchantement de gants (Puissance naturelle)", "fx": "+20 dégâts de Nature", "w": "spell=1248645"}, "Enchant Gloves - Shadow Power": {"fr": "Enchantement de gants (Puissance de l'ombre)", "fx": "+20 dégâts d'Ombre", "w": "spell=25073"}, "Enchant Gloves - Superior Strength": {"fr": "Enchantement de gants (Force excellente)", "fx": "+15 Force", "w": "spell=1248640"}, "Enchant Necklace - Agility": {"fr": "Enchantement de collier (Agilité)", "fx": "+5 Agilité", "w": "spell=1249059"}, "Enchant Necklace - Deflection": {"fr": "Enchantement de collier (Déviation)", "fx": "+5 Défense", "w": "spell=1249060"}, "Enchant Necklace - Healing Power": {"fr": "Enchantement de collier (Pouvoir de guérison)", "fx": "+11 soins, +4 dégâts des sorts", "w": "spell=1249058"}, "Enchant Necklace - Spell Power": {"fr": "Enchantement de collier (Puissance des sorts)", "fx": "+6 dégâts et soins des sorts", "w": "spell=1249057"}, "Enchant Necklace - Strength": {"fr": "Enchantement de collier (Force)", "fx": "+5 Force", "w": "spell=1249019"}, "Enchant Off-Hand - Superior Intellect": {"fr": "Enchantement d’objet en main gauche (Intelligence excellente)", "fx": "+9 Intelligence", "w": "spell=1219577"}, "Enchant Off-Hand - Wisdom": {"fr": "Enchantement d’objet en main gauche (Sagesse)", "fx": "+6 Intelligence, +5 Esprit", "w": "spell=1219579"}, "Enchant Shield - Greater Stamina": {"fr": "Ench. de bouclier (Endurance supérieure)", "fx": "+9 Endurance", "w": "spell=20017"}, "Enchant Shield - Superior Spirit": {"fr": "Ench. de bouclier (Esprit excellent)", "fx": "+9 Esprit", "w": "spell=20016"}, "Enchant Weapon - Crusader": {"fr": "Ench. d'arme (Croisé)", "fx": "Croisé : soin et +100 Force pendant 15 s (souvent en mêlée)", "w": "spell=20034"}, "Enchant Weapon - Mighty Intellect": {"fr": "Ench. d'arme (Intelligence renforcée)", "fx": "+22 Intelligence", "w": "spell=23804"}, "Enchant Weapon - Revelation": {"fr": "Enchantement d’arme (Révélation)", "fx": "Révélation : sort suivant critique après un sort non critique", "w": "spell=1248805"}, "Lesser Arcanum of Constitution": {"fr": "Arcanum inférieur de constitution", "fx": "+225 points de vie", "w": "item=11642"}, "Lesser Arcanum of Rumination": {"fr": "Arcanum inférieur de rumination", "fx": "+150 mana", "w": "item=11622"}, "Lesser Arcanum of Tenacity": {"fr": "Arcanum inférieur de ténacité", "fx": "+125 armure", "w": "item=11643"}, "Lesser Arcanum of Voracity (Force)": {"fr": "Arcanum inférieur de voracité", "fx": "+8 Force", "w": "item=11645"}, "Lesser Arcanum of Voracity (Endurance)": {"fr": "Arcanum inférieur de voracité", "fx": "+8 Endurance", "w": "item=11646"}, "Lesser Arcanum of Voracity (Agilité)": {"fr": "Arcanum inférieur de voracité", "fx": "+8 Agilité", "w": "item=11647"}, "Lesser Arcanum of Voracity (Intelligence)": {"fr": "Arcanum inférieur de voracité", "fx": "+8 Intelligence", "w": "item=11648"}, "Lesser Arcanum of Voracity (Esprit)": {"fr": "Arcanum inférieur de voracité", "fx": "+8 Esprit", "w": "item=11649"}, "Mystic Rugged Armor Kit": {"fr": "Renfort d’armure robuste mystique", "fx": "+6 puissance des sorts, +40 armure", "w": "item=252487"}, "SAF-T Ultra Precision Scope": {"fr": "Lunettes d’ultra-précision SUR-T", "fx": "+2 % de critique à distance", "w": "item=279272"}, "Enchant Weapon - Healing Power": {"fr": "Ench. d'arme (Pouvoir de guérison)", "fx": "+55 soins, +19 dégâts des sorts", "w": "spell=22750"}, "Enchant Weapon - Mighty Spirit": {"fr": "Ench. d'arme (Esprit renforcé)", "fx": "+22 Esprit", "w": "spell=23803"}, "Enchant Weapon - Agility": {"fr": "Ench. d'arme (Agilité)", "fx": "+15 Agilité", "w": "spell=23800"}, "Enchant 2H Weapon - Major Intellect": {"fr": "Ench. d'arme 2M (Intelligence majeure)", "fx": "+9 Intelligence", "w": "spell=20036"}};
+function enchPick(spec, id) {
+  const t = (ENCH[spec] || {})[id.replace(/\d$/, '')]; if (!t) return null;
+  const c = Object.keys(ENCH_INFO).map(k => { const i = t.indexOf(k), j = i < 0 ? t.indexOf(k.replace(/^Enchant /, '')) : i; return [j, k]; })
+    .filter(([j]) => j >= 0).sort((x, y) => x[0] - y[0]).map(x => x[1])
+    .filter((k, i, L) => !L.some(o => o !== k && o.startsWith(k) && t.includes(o)));  // « Voracity (Force) » plutôt que « Voracity »
+  let k = c[0];
+  if (id === 'weapon' && c.length > 1) { const two = twoHanded(spec); k = c.find(x => /2H/.test(x) === two) || c[0]; }
+  return { t, k, e: k && ENCH_INFO[k] };
+}
 function enchLine(spec, id) {
-  const t = (ENCH[spec] || {})[id.replace(/\d$/, '')];
-  return t ? `<span class="ench" title="${esc(t)}"><span aria-hidden="true">✦ </span><span class="sr">Enchantement : </span>${esc(enchShort(t))}</span>` : '';
+  const p = enchPick(spec, id); if (!p) return '';
+  const tip = esc((p.e ? p.e.fr + ' · ' : '') + 'Conseil : ' + p.t);
+  if (!p.e) return `<span class="ench" title="${tip}">Enchanté : ${esc(p.t)}</span>`;
+  return `<a class="ench" href="https://www.wowhead.com/forever/${p.e.w}" target="_blank" rel="noopener" title="${tip}">Enchanté : ${esc(p.e.fx)}</a>`;
 }
 function slotHtml(spec, id) {
   const s = SLOT[id], o = current(spec, id), st = state.sp[spec];
@@ -5489,7 +5506,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-30-4';
+const BUILD = '2026-12-30-5';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
