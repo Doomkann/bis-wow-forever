@@ -1,47 +1,141 @@
--- Compagnon Forever : fenêtres (ma liste, guilde, stratégies), fenêtre du butin et fenêtre des liens.
+-- Compagnon Forever : interface, dans l'habillage du site (sarcelle profonde, cadres bronze, plaques dorées).
 local CF = CompagnonForever
 local D = CompagnonForeverData
-local GOLD, GREEN, GREY = "|cffe3c27d", "|cff1eff00", "|cff9d9d9d"
-local QUALITY = { [0] = "ff9d9d9d", [1] = "ffffffff", [2] = "ff1eff00", [3] = "ff0070dd", [4] = "ffa335ee", [5] = "ffff8000" }
 
-local function button(parent, w, h, text, onClick)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-  b:SetSize(w, h); b:SetText(text); b:SetScript("OnClick", onClick)
-  return b
+-------------------------------------------------------------------------------
+-- Palette et petits outils de dessin
+-------------------------------------------------------------------------------
+local function hex(h) h = h:gsub("#", ""); return tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 end
+local C = {
+  bgTop = "#0f2a31", bgBot = "#08171c", headTop = "#0f4652", headBot = "#0b2d35",
+  frame = "#0d2026", edge = "#2c4a4e", navedge = "#2b5a5f", bronze = "#b08447", bronzeL = "#e3c27d",
+  gold = "#e8c26a", ink = "#f2e8d2", muted = "#9db3ae", plA = "#11303a", plB = "#0b1f25", plHA = "#154250", plHB = "#0d2830",
+  plateA = "#ecd093", plateB = "#b88a4c", plateInk = "#2a1a0c", ribA = "#1f9ab0", ribB = "#0e5664", ribInk = "#f6eedb",
+  tile = "#0b2228", tileH = "#10313a", teal = "#1d8ea2", tealL = "#5cc8d6", green = "#1eff00", warn = "#ff8a57",
+}
+local GOLD, GREEN, MUTED = "|cffe8c26a", "|cff1eff00", "|cff9db3ae"
+local QUALITY = { [0] = "9d9d9d", [1] = "ffffff", [2] = "1eff00", [3] = "3d8cff", [4] = "b55cff", [5] = "ff8000" }
+local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+local TITLE = "Fonts\\MORPHEUS.TTF"
+local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
+
+local function solid(tex, h, a) local r, g, b = hex(h); tex:SetColorTexture(r, g, b, a or 1) end
+-- dégradé vertical : haut -> bas
+local function gradient(tex, top, bot, a)
+  tex:SetColorTexture(1, 1, 1, 1)
+  local r1, g1, b1 = hex(top); local r2, g2, b2 = hex(bot)
+  if tex.SetGradient and CreateColor then
+    tex:SetGradient("VERTICAL", CreateColor(r2, g2, b2, a or 1), CreateColor(r1, g1, b1, a or 1))
+  elseif tex.SetGradientAlpha then
+    tex:SetGradientAlpha("VERTICAL", r2, g2, b2, a or 1, r1, g1, b1, a or 1)
+  else solid(tex, top, a) end
 end
-local function label(parent, size, text, r, g, b)
-  local fs = parent:CreateFontString(nil, "OVERLAY", size == "big" and "GameFontNormalLarge" or size == "small" and "GameFontHighlightSmall" or "GameFontHighlight")
-  if text then fs:SetText(text) end
-  if r then fs:SetTextColor(r, g, b) end
+local function fill(f, top, bot, layer)
+  local t = f:CreateTexture(nil, layer or "BACKGROUND"); t:SetAllPoints()
+  if bot then gradient(t, top, bot) else solid(t, top) end
+  return t
+end
+-- cadre d'un pixel (4 traits), éventuellement en retrait
+local function border(f, h, a, inset)
+  local i = inset or 0
+  local L = {}
+  local function line(p1, x1, y1, p2, x2, y2, w, hh)
+    local t = f:CreateTexture(nil, "BORDER"); t:SetPoint(p1, x1, y1); t:SetPoint(p2, x2, y2)
+    if w then t:SetWidth(w) else t:SetHeight(hh) end
+    L[#L + 1] = t
+  end
+  line("TOPLEFT", i, -i, "TOPRIGHT", -i, -i, nil, 1)
+  line("BOTTOMLEFT", i, i, "BOTTOMRIGHT", -i, i, nil, 1)
+  line("TOPLEFT", i, -i, "BOTTOMLEFT", i, i, 1, nil)
+  line("TOPRIGHT", -i, -i, "BOTTOMRIGHT", -i, i, 1, nil)
+  function L.color(_, hh, aa) local r, g, b = hex(hh); for k = 1, 4 do L[k]:SetColorTexture(r, g, b, aa or 1) end end
+  L:color(h, a)
+  return L
+end
+-- majuscules avec les accents français (string.upper ne les connaît pas)
+local ACC = { ["é"] = "É", ["è"] = "È", ["ê"] = "Ê", ["à"] = "À", ["â"] = "Â", ["ô"] = "Ô", ["î"] = "Î", ["û"] = "Û", ["ç"] = "Ç" }
+local function up(t) t = string.upper(t or ""); for k, v in pairs(ACC) do t = t:gsub(k, v) end; return t end
+local function text(parent, size, color, font, flags)
+  local fs = parent:CreateFontString(nil, "OVERLAY")
+  fs:SetFont(font or FONT, size or 12, flags or "")
+  if color then fs:SetTextColor(hex(color)) end
+  fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)
   return fs
 end
--- bouton à bascule (onglet, spé, liste) : enfoncé si actif
-local function toggle(parent, w, text, onClick)
-  local b = button(parent, w, 22, text, onClick)
-  function b:SetActive(on) if on then self:LockHighlight(); self:GetFontString():SetTextColor(1, 0.82, 0) else self:UnlockHighlight(); self:GetFontString():SetTextColor(1, 1, 1) end end
+
+-- Bouton « plaque » (style des onglets et boutons du site). kind : "plate" (doré), "dark" (sarcelle), "ribbon" (actif).
+local function skinButton(parent, w, h, label, onClick, size)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(w, h)
+  b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints()
+  b.edge = border(b, C.navedge)
+  b.label = text(b, size or 12, C.ink, FONT); b.label:SetPoint("CENTER"); b.label:SetJustifyH("CENTER"); b.label:SetText(label or "")
+  function b:SetLabel(t) self.label:SetText(t) end
+  function b:Style(kind)
+    self.kind = kind
+    if kind == "plate" then gradient(self.bg, C.plateA, C.plateB); self.edge:color(C.bronzeL); self.label:SetTextColor(hex(C.plateInk))
+    elseif kind == "ribbon" then gradient(self.bg, C.ribA, C.ribB); self.edge:color(C.bronzeL); self.label:SetTextColor(hex(C.ribInk))
+    else gradient(self.bg, C.plA, C.plB); self.edge:color(C.navedge); self.label:SetTextColor(hex(C.ink)) end
+  end
+  b:SetScript("OnEnter", function(self) if self.kind == "dark" then gradient(self.bg, C.plHA, C.plHB); self.edge:color(C.bronze) end; if self.tip then GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(self.tip, 1, 1, 1, true); GameTooltip:Show() end end)
+  b:SetScript("OnLeave", function(self) self:Style(self.kind); GameTooltip_Hide() end)
+  b:SetScript("OnClick", onClick)
+  b:Style("dark")
   return b
 end
 
+-- Fenêtre habillée : fond dégradé, cadre bronze, bandeau de titre, bouton fermer.
+local function window(name, w, h, title, sub)
+  local f = CreateFrame("Frame", name, UIParent)
+  f:SetSize(w, h); f:SetFrameStrata("HIGH"); f:SetClampedToScreen(true); f:SetToplevel(true)
+  f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  fill(f, C.bgTop, C.bgBot)
+  border(f, C.bronze); border(f, "#000000", 0.6, 1)
+  local head = CreateFrame("Frame", nil, f); head:SetPoint("TOPLEFT", 1, -1); head:SetPoint("TOPRIGHT", -1, -1); head:SetHeight(sub and 46 or 34)
+  fill(head, C.headTop, C.headBot, "ARTWORK")
+  local line = head:CreateTexture(nil, "OVERLAY"); line:SetColorTexture(hex(C.bronze)); line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
+  f.title = text(head, sub and 20 or 16, C.gold, TITLE); f.title:SetPoint("TOPLEFT", 14, sub and -7 or -8); f.title:SetText(title)
+  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", 15, -30); f.sub:SetText(sub) end
+  local close = CreateFrame("Button", nil, head); close:SetSize(24, 24); close:SetPoint("TOPRIGHT", -6, sub and -10 or -5)
+  close.x = text(close, 18, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
+  close:SetScript("OnEnter", function(s) s.x:SetTextColor(hex(C.bronzeL)) end)
+  close:SetScript("OnLeave", function(s) s.x:SetTextColor(hex(C.muted)) end)
+  close:SetScript("OnClick", function() f:Hide() end)
+  f.head = head
+  return f
+end
+
+-- Carte (bloc du site) : fond sombre, cadre sarcelle, titre en petites capitales dorées.
+local function card(parent, title)
+  local c = CreateFrame("Frame", nil, parent)
+  fill(c, "#0d2026", "#091a1f"); c.edge = border(c, C.edge)
+  if title then c.title = text(c, 11, C.gold); c.title:SetPoint("TOPLEFT", 10, -9); c.title:SetText(up(title)) end
+  return c
+end
+
 -------------------------------------------------------------------------------
--- Fenêtre des liens : un addon ne peut pas ouvrir de navigateur, on donne l'adresse à copier.
+-- Fenêtre des liens (un addon ne peut pas ouvrir de navigateur : adresse à copier)
 -------------------------------------------------------------------------------
 local urlFrame
-function CF.showURL(url)
+function CF.showURL(url, what)
   if not urlFrame then
-    urlFrame = CreateFrame("Frame", "CompagnonForeverURL", UIParent, "BasicFrameTemplateWithInset")
-    urlFrame:SetSize(460, 110); urlFrame:SetPoint("CENTER", 0, 120); urlFrame:SetFrameStrata("DIALOG")
-    urlFrame:EnableMouse(true); urlFrame:SetMovable(true); urlFrame:RegisterForDrag("LeftButton")
-    urlFrame:SetScript("OnDragStart", urlFrame.StartMoving); urlFrame:SetScript("OnDragStop", urlFrame.StopMovingOrSizing)
-    urlFrame.title = label(urlFrame, nil, "Adresse du site"); urlFrame.title:SetPoint("TOP", 0, -6)
-    local hint = label(urlFrame, "small", "Ctrl+C pour copier, puis collez l'adresse dans votre navigateur."); hint:SetPoint("TOPLEFT", 16, -34)
-    local eb = CreateFrame("EditBox", nil, urlFrame, "InputBoxTemplate")
-    eb:SetSize(420, 24); eb:SetPoint("TOPLEFT", 20, -56); eb:SetAutoFocus(true)
+    urlFrame = window("CompagnonForeverURL", 480, 124, "Ouvrir sur le site")
+    urlFrame:SetFrameStrata("DIALOG"); urlFrame:SetPoint("CENTER", 0, 160)
+    urlFrame.what = text(urlFrame, 12, C.ink); urlFrame.what:SetPoint("TOPLEFT", 16, -46)
+    local box = CreateFrame("Frame", nil, urlFrame); box:SetPoint("TOPLEFT", 14, -66); box:SetPoint("TOPRIGHT", -14, -66); box:SetHeight(26)
+    fill(box, "#061114"); border(box, C.bronze)
+    local eb = CreateFrame("EditBox", nil, box); eb:SetPoint("TOPLEFT", 8, -2); eb:SetPoint("BOTTOMRIGHT", -8, 2)
+    eb:SetFont(FONT, 12, ""); eb:SetTextColor(hex(C.tealL)); eb:SetAutoFocus(true)
     eb:SetScript("OnEscapePressed", function() urlFrame:Hide() end)
     eb:SetScript("OnEnterPressed", function() urlFrame:Hide() end)
     eb:SetScript("OnTextChanged", function(self, user) if user then self:SetText(self.url); self:HighlightText() end end)
-    eb:SetScript("OnKeyUp", function(self, key) if IsControlKeyDown() and (key == "C" or key == "X") then urlFrame:Hide(); print(GOLD .. "Compagnon Forever|r : adresse copiée.") end end)
+    eb:SetScript("OnKeyUp", function(_, key) if IsControlKeyDown() and (key == "C" or key == "X") then urlFrame.hint:SetText(GREEN .. "Copié !|r Collez l'adresse dans votre navigateur.") ; C_Timer.After(1.2, function() urlFrame:Hide() end) end end)
     urlFrame.eb = eb
+    urlFrame.hint = text(urlFrame, 11, C.muted); urlFrame.hint:SetPoint("TOPLEFT", 16, -100)
   end
+  urlFrame.what:SetText(what or "Adresse de la page")
+  urlFrame.hint:SetText("Ctrl+C pour copier, puis collez l'adresse dans votre navigateur.")
   urlFrame.eb.url = url; urlFrame.eb:SetText(url); urlFrame:Show(); urlFrame.eb:SetFocus(); urlFrame.eb:HighlightText()
 end
 
@@ -49,190 +143,276 @@ end
 -- Fenêtre principale
 -------------------------------------------------------------------------------
 local main, tabs, pages = nil, {}, {}
-local ROWS = {}
-local function tipItem(self)
-  if not self.itemId then return end
-  GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.itemId); GameTooltip:Show()
+local W, H = 860, 680
+
+-- Disposition de la feuille, comme sur le site : colonne gauche et colonne droite.
+local LEFT = { "head", "neck", "shoulder", "back", "chest", "wrist", "weapon", "offhand", "last" }
+local RIGHT = { "hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2" }
+local LABEL = {}
+for _, s in ipairs(D.slots) do LABEL[s[1]] = s[2] end
+
+local SLOTS = {}
+local function slotCard(parent, right)
+  local s = CreateFrame("Button", nil, parent)
+  s:SetSize(300, 50); s:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  s.hl = s:CreateTexture(nil, "BACKGROUND"); s.hl:SetAllPoints(); s.hl:SetColorTexture(hex(C.tileH)); s.hl:SetAlpha(0)
+  -- icône avec cadre de qualité
+  s.iconBox = CreateFrame("Frame", nil, s); s.iconBox:SetSize(40, 40)
+  s.iconBox:SetPoint(right and "RIGHT" or "LEFT", right and -2 or 2, 0)
+  s.qual = fill(s.iconBox, "#000000"); s.qedge = border(s.iconBox, "#555555")
+  s.icon = s.iconBox:CreateTexture(nil, "ARTWORK"); s.icon:SetPoint("TOPLEFT", 2, -2); s.icon:SetPoint("BOTTOMRIGHT", -2, 2); s.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  s.done = s.iconBox:CreateTexture(nil, "OVERLAY"); s.done:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready"); s.done:SetSize(18, 18); s.done:SetPoint("BOTTOMRIGHT", 4, -4)
+  -- textes
+  local anchor, x = right and "TOPRIGHT" or "TOPLEFT", right and -50 or 50
+  s.lbl = text(s, 9, C.muted); s.lbl:SetPoint(anchor, x, -2)
+  s.name = text(s, 12, C.ink); s.name:SetPoint(anchor, x, -13); s.name:SetWidth(246)
+  s.src = text(s, 10, C.muted); s.src:SetPoint(anchor, x, -27); s.src:SetWidth(246)
+  s.ench = text(s, 10, C.green); s.ench:SetPoint(anchor, x, -39); s.ench:SetWidth(246)
+  if right then for _, fs in ipairs({ s.lbl, s.name, s.src, s.ench }) do fs:SetJustifyH("RIGHT") end end
+  s:SetScript("OnEnter", function(self)
+    self.hl:SetAlpha(0.9)
+    if self.itemId then
+      GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.itemId)
+      GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
+    end
+  end)
+  s:SetScript("OnLeave", function(self) self.hl:SetAlpha(0); GameTooltip_Hide() end)
+  s:SetScript("OnClick", function(self, btn)
+    if not self.itemId then return end
+    if btn == "RightButton" then CF.toggleManual(self.itemId)
+    elseif IsModifiedClick("CHATLINK") then local _, link = GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
+  end)
+  return s
+end
+
+-- Menu déroulant des listes
+local menu
+local function openListMenu(anchor)
+  if not menu then
+    menu = CreateFrame("Frame", nil, main); menu:SetFrameStrata("FULLSCREEN_DIALOG"); menu:SetWidth(330)
+    fill(menu, "#0f2a31", "#08171c"); border(menu, C.bronze); menu.items = {}
+  end
+  if menu:IsShown() then menu:Hide(); return end
+  local ls = CF.listsFor(CF.spec(), CF.tier())
+  for i, p in ipairs(ls) do
+    local it = menu.items[i]
+    if not it then
+      it = CreateFrame("Button", nil, menu); it:SetSize(322, 34); it:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 35)
+      it.hl = it:CreateTexture(nil, "BACKGROUND"); it.hl:SetAllPoints(); it.hl:SetColorTexture(hex(C.tileH)); it.hl:SetAlpha(0)
+      it.n = text(it, 12, C.ink); it.n:SetPoint("TOPLEFT", 10, -4)
+      it.s = text(it, 10, C.muted); it.s:SetPoint("TOPLEFT", 10, -19)
+      it.on = text(it, 12, C.gold); it.on:SetPoint("RIGHT", -10, 0)
+      it:SetScript("OnEnter", function(self) self.hl:SetAlpha(1) end)
+      it:SetScript("OnLeave", function(self) self.hl:SetAlpha(0) end)
+      it:SetScript("OnClick", function(self) menu:Hide(); CF.setList(self.p) end)
+      menu.items[i] = it
+    end
+    it.p = p; it.n:SetText(D.lists[p].n); it.s:SetText(D.lists[p].s); it.on:SetText(p == CF.list() and CHECK or ""); it:Show()
+  end
+  for i = #ls + 1, #menu.items do menu.items[i]:Hide() end
+  menu:SetHeight(8 + #ls * 35); menu:ClearAllPoints(); menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2); menu:Show()
 end
 
 local function buildMine(p)
-  -- spé
+  -- ligne 1 : spés de la classe (segment comme le sélecteur de phase du site), phase à droite
+  p.specLbl = text(p, 10, C.muted); p.specLbl:SetPoint("TOPLEFT", 14, -16); p.specLbl:SetText("SPÉ")
   p.specBtns = {}
   local specs = (D.classes[CF.classToken()] or {}).specs or {}
-  local x = 0
   for i, sp in ipairs(specs) do
-    local b = toggle(p, 112, D.specs[sp].n, function() CF.setSpec(sp) end)
-    b:SetPoint("TOPLEFT", 10 + x, -6); x = x + 116; b.spec = sp; p.specBtns[i] = b
+    local b = skinButton(p, 118, 26, D.specs[sp].n, function() CF.setSpec(sp) end)
+    b:SetPoint("TOPLEFT", 46 + (i - 1) * 119, -8); b.spec = sp; p.specBtns[i] = b
   end
-  -- palier
-  p.tierPre = toggle(p, 90, "Pré-raid", function() CF.setTier("pre") end); p.tierPre:SetPoint("TOPRIGHT", -104, -6)
-  p.tierRaid = toggle(p, 90, "Phase 1", function() CF.setTier("raid") end); p.tierRaid:SetPoint("TOPRIGHT", -10, -6)
-  -- listes
-  p.listBtns = {}
-  p.listLbl = label(p, "small", "Liste :"); p.listLbl:SetPoint("TOPLEFT", 12, -38)
-  for i = 1, 8 do
-    local b = toggle(p, 80, "", function(self) CF.setList(self.list) end)
-    b:SetPoint("TOPLEFT", 54 + (i - 1) * 82, -34); p.listBtns[i] = b
+  p.phaseLbl = text(p, 10, C.muted); p.phaseLbl:SetPoint("TOPRIGHT", -232, -16); p.phaseLbl:SetText("PHASE DE BIS")
+  p.pre = skinButton(p, 104, 26, "Pré-raid", function() CF.setTier("pre") end); p.pre:SetPoint("TOPRIGHT", -119, -8)
+  p.raid = skinButton(p, 104, 26, "Phase 1", function() CF.setTier("raid") end); p.raid:SetPoint("TOPRIGHT", -14, -8)
+  -- ligne 2 : liste (menu déroulant)
+  p.listBtn = CreateFrame("Button", nil, p); p.listBtn:SetSize(440, 28); p.listBtn:SetPoint("TOPLEFT", 14, -44)
+  fill(p.listBtn, C.plA, C.plB); p.listBtn.edge = border(p.listBtn, C.navedge)
+  p.listBtn.k = text(p.listBtn, 10, C.muted); p.listBtn.k:SetPoint("LEFT", 10, 0); p.listBtn.k:SetText("LISTE")
+  p.listBtn.v = text(p.listBtn, 12, C.ink); p.listBtn.v:SetPoint("LEFT", 54, 0); p.listBtn.v:SetWidth(360)
+  p.listBtn.arrow = text(p.listBtn, 12, C.bronzeL); p.listBtn.arrow:SetPoint("RIGHT", -10, 0); p.listBtn.arrow:SetText("v")
+  p.listBtn:SetScript("OnEnter", function(self) self.edge:color(C.bronze) end)
+  p.listBtn:SetScript("OnLeave", function(self) self.edge:color(C.navedge) end)
+  p.listBtn:SetScript("OnClick", function(self) openListMenu(self) end)
+  p.phaseSub = text(p, 11, C.muted); p.phaseSub:SetPoint("TOPRIGHT", -16, -53); p.phaseSub:SetJustifyH("RIGHT")
+  -- la feuille : deux colonnes de pièces et une colonne centrale
+  local doll = CreateFrame("Frame", nil, p); doll:SetPoint("TOPLEFT", 10, -80); doll:SetPoint("BOTTOMRIGHT", -10, 10)
+  fill(doll, "#0f282f", "#09191e"); border(doll, C.bronze, 0.8)
+  for i, id in ipairs(LEFT) do local s = slotCard(doll, false); s:SetPoint("TOPLEFT", 8, -8 - (i - 1) * 54); s.slotId = id; SLOTS[#SLOTS + 1] = s end
+  for i, id in ipairs(RIGHT) do local s = slotCard(doll, true); s:SetPoint("TOPRIGHT", -8, -8 - (i - 1) * 54); s.slotId = id; SLOTS[#SLOTS + 1] = s end
+  -- colonne centrale : progression et liens
+  local mid = card(doll, "Progression"); mid:SetPoint("TOP", 0, -12); mid:SetSize(196, 150)
+  p.count = text(mid, 26, C.ink, TITLE); p.count:SetPoint("TOPLEFT", 10, -26)
+  p.countSub = text(mid, 11, C.muted); p.countSub:SetPoint("TOPLEFT", 10, -58)
+  local bar = CreateFrame("Frame", nil, mid); bar:SetPoint("TOPLEFT", 10, -78); bar:SetSize(176, 10)
+  fill(bar, "#061114"); border(bar, C.edge)
+  p.barFill = bar:CreateTexture(nil, "ARTWORK"); p.barFill:SetPoint("TOPLEFT", 1, -1); p.barFill:SetHeight(8); gradient(p.barFill, C.tealL, C.teal)
+  p.missing = text(mid, 11, C.ink); p.missing:SetPoint("TOPLEFT", 10, -98); p.missing:SetWidth(176); p.missing:SetWordWrap(true)
+  local links = card(doll, "Sur le site"); links:SetPoint("TOP", mid, "BOTTOM", 0, -10); links:SetSize(196, 132)
+  local y = -28
+  for _, L in ipairs({ { "Page de la spé", function() CF.showURL(CF.url("spec", CF.spec()), "Liste BiS : " .. CF.specShort(CF.spec())) end },
+                       { "Guide de classe", function() CF.showURL(CF.url("guide", CF.spec()), "Guide de classe") end },
+                       { "Stratégies de boss", function() CF.showURL(CF.url("strat"), "Stratégies de boss") end } }) do
+    local b = skinButton(links, 176, 26, L[1], L[2]); b:SetPoint("TOP", 0, y); y = y - 32
   end
-  p.listSub = label(p, "small", ""); p.listSub:SetPoint("TOPLEFT", 12, -62); p.listSub:SetTextColor(0.7, 0.7, 0.7)
-  p.progress = label(p, nil, ""); p.progress:SetPoint("TOPRIGHT", -12, -62)
-  -- emplacements
-  for i, s in ipairs(D.slots) do
-    local r = CreateFrame("Button", nil, p)
-    r:SetSize(640, 22); r:SetPoint("TOPLEFT", 8, -80 - (i - 1) * 23)
-    r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0)
-    r.slot = label(r, "small", s[2]); r.slot:SetPoint("LEFT", 4, 0); r.slot:SetWidth(74); r.slot:SetJustifyH("LEFT"); r.slot:SetTextColor(0.6, 0.6, 0.6)
-    r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(20, 20); r.icon:SetPoint("LEFT", 80, 0)
-    r.name = label(r, nil, ""); r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0); r.name:SetWidth(220); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
-    r.src = label(r, "small", ""); r.src:SetPoint("LEFT", r.name, "RIGHT", 6, 0); r.src:SetWidth(170); r.src:SetJustifyH("LEFT"); r.src:SetWordWrap(false); r.src:SetTextColor(0.75, 0.75, 0.75)
-    r.ench = label(r, "small", ""); r.ench:SetPoint("LEFT", r.src, "RIGHT", 6, 0); r.ench:SetWidth(120); r.ench:SetJustifyH("LEFT"); r.ench:SetWordWrap(false); r.ench:SetTextColor(0.12, 1, 0)
-    r.check = label(r, nil, ""); r.check:SetPoint("RIGHT", -4, 0)
-    r:SetScript("OnEnter", tipItem); r:SetScript("OnLeave", GameTooltip_Hide)
-    r:SetScript("OnClick", function(self, btn)
-      if not self.itemId then return end
-      if btn == "RightButton" then CF.toggleManual(self.itemId)
-      elseif IsModifiedClick("CHATLINK") then local _, link = GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
-    end)
-    r.slotId = s[1]; ROWS[i] = r
-  end
-  local help = label(p, "small", "Clic droit : cocher ou décocher une pièce obtenue ailleurs. Maj+clic : lien dans la discussion.")
-  help:SetPoint("BOTTOMLEFT", 12, 34); help:SetTextColor(0.6, 0.6, 0.6)
-  p.siteBtn = button(p, 150, 22, "Page de la spé", function() CF.showURL(CF.url("spec", CF.spec())) end); p.siteBtn:SetPoint("BOTTOMLEFT", 10, 6)
-  p.guideBtn = button(p, 150, 22, "Guide de classe", function() CF.showURL(CF.url("guide", CF.spec())) end); p.guideBtn:SetPoint("LEFT", p.siteBtn, "RIGHT", 6, 0)
-  p.ver = label(p, "small", "Données du site : " .. D.version); p.ver:SetPoint("BOTTOMRIGHT", -12, 10); p.ver:SetTextColor(0.5, 0.5, 0.5)
+  local legend = card(doll); legend:SetPoint("TOP", links, "BOTTOM", 0, -10); legend:SetSize(196, 110)
+  local lg = text(legend, 10, C.muted); lg:SetPoint("TOPLEFT", 10, -10); lg:SetWidth(176); lg:SetWordWrap(true); lg:SetSpacing(3)
+  lg:SetText(CHECK .. " pièce portée, dans vos sacs ou vue à la banque.\n|cff1eff00Vert|r : enchantement conseillé.\nClic droit sur une pièce : la marquer obtenue.\nMaj+clic : la lier dans la discussion.")
+end
+
+local function setQuality(s, q)
+  local c = QUALITY[q] or "ffffff"
+  s.qedge:color("#" .. c, 0.9)
 end
 
 local function refreshMine(p)
   local spec, tier, list = CF.spec(), CF.tier(), CF.list()
-  for _, b in ipairs(p.specBtns) do b:SetActive(b.spec == spec) end
-  p.tierPre:SetActive(tier == "pre"); p.tierRaid:SetActive(tier == "raid")
-  local ls = CF.listsFor(spec, tier)
-  for i, b in ipairs(p.listBtns) do
-    local l = ls[i]
-    if l then b.list = l; b:SetText(D.lists[l].n == "Consensus" and "Consensus" or D.lists[l].n); b:SetActive(l == list); b:Show() else b:Hide() end
-  end
-  p.listSub:SetText(CF.listName(list, true))
+  for _, b in ipairs(p.specBtns) do b:Style(b.spec == spec and "ribbon" or "dark"); b:SetLabel((b.spec == spec and CHECK .. " " or "") .. D.specs[b.spec].n) end
+  p.pre:Style(tier == "pre" and "ribbon" or "dark"); p.raid:Style(tier == "raid" and "ribbon" or "dark")
+  p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Barrow Deeps, Onyxia" or "Donjons, artisanat, quêtes, réputations")
+  p.listBtn.v:SetText(CF.listName(list) .. MUTED .. "  ·  " .. (D.lists[list] and D.lists[list].s or "") .. "|r")
   local sel = CF.mySelection()
-  local w = sel.weapon and select(9, GetItemInfo(sel.weapon))
-  local two = w == "INVTYPE_2HWEAPON"
-  local y = -80
-  for _, r in ipairs(ROWS) do
-    local id = sel[r.slotId]
-    r.itemId = id
-    local hidden = (r.slotId == "relic" or r.slotId == "ranged" or r.slotId == "offhand") and not id
-    if hidden then r:Hide() else r:Show(); r:SetPoint("TOPLEFT", 8, y); y = y - 23 end
+  local two = sel.weapon and CF.isTwoHand(sel.weapon)
+  local last = sel.relic and "relic" or "ranged"
+  for _, s in ipairs(SLOTS) do
+    local slot = s.slotId == "last" and last or s.slotId
+    local id = sel[slot]
+    s.itemId = id
+    s.lbl:SetText(up(LABEL[slot] or slot))
     if id then
-      r.icon:SetTexture(GetItemIcon(id) or 134400)
-      r.name:SetText("|c" .. (QUALITY[CF.itemQuality(id)] or "ffffffff") .. CF.itemName(id) .. "|r")
-      r.src:SetText(CF.itemSource(id))
-      local e = CF.enchant(spec, r.slotId, two)
-      r.ench:SetText(e and e[1] or "")
+      s.icon:SetTexture(GetItemIcon(id) or 134400); s.icon:SetDesaturated(false); s.icon:SetAlpha(1)
+      local q = CF.itemQuality(id); setQuality(s, q)
+      s.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(id) .. "|r")
+      s.src:SetText(CF.itemSource(id))
+      local e = CF.enchant(spec, slot, two)
+      s.ench:SetText(e and ("Enchanté : " .. e[1]) or "")
       local st = CF.ownState(id)
-      r.check:SetText(st == "equip" and (GREEN .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t portée|r") or st == "bag" and (GREEN .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t sac|r") or st == "bank" and (GREEN .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t banque|r") or st == "manual" and (GREEN .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t obtenue|r") or (GREY .. "à obtenir|r"))
+      if st then s.done:Show() else s.done:Hide() end
+      s.name:SetAlpha(1)
     else
-      r.icon:SetTexture(nil); r.name:SetText(GREY .. "-|r"); r.src:SetText(""); r.ench:SetText(""); r.check:SetText("")
+      s.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot"); s.icon:SetAlpha(0.5); s.qedge:color(C.edge)
+      s.name:SetText(MUTED .. (slot == "offhand" and two and "Libre avec une arme à deux mains" or "Aucune pièce dans cette liste") .. "|r")
+      s.src:SetText(""); s.ench:SetText(""); s.done:Hide()
     end
   end
   local have, n = CF.myProgress()
-  p.progress:SetText(string.format("%d / %d pièces obtenues", have, n))
+  p.count:SetText(have .. " / " .. n)
+  p.countSub:SetText("pièces obtenues")
+  p.barFill:SetWidth(math.max(1, 174 * (n > 0 and have / n or 0)))
+  local miss = n - have
+  p.missing:SetText(miss == 0 and (GREEN .. "Liste complète, bravo !|r") or ("Encore " .. GOLD .. miss .. "|r pièce" .. (miss > 1 and "s" or "") .. " à obtenir pour " .. CF.specShort(spec) .. "."))
 end
 
 -- Onglet Guilde
 local GROWS = {}
 local function buildGuild(p)
-  p.title = label(p, nil, ""); p.title:SetPoint("TOPLEFT", 12, -10)
-  p.sync = button(p, 140, 22, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -10, -6)
-  p.onlyRaid = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate"); p.onlyRaid:SetSize(24, 24); p.onlyRaid:SetPoint("TOPRIGHT", -170, -5)
-  p.onlyRaid.text = label(p, "small", "Seulement le groupe"); p.onlyRaid.text:SetPoint("RIGHT", p.onlyRaid, "LEFT", -2, 0)
-  p.onlyRaid:SetScript("OnClick", function() CF.refresh() end)
-  local head = { { "Joueur", 8 }, { "Spé", 150 }, { "Liste", 270 }, { "BiS obtenues", 440 }, { "Vu", 560 } }
-  for _, h in ipairs(head) do local fs = label(p, "small", h[1]); fs:SetPoint("TOPLEFT", h[2], -40); fs:SetTextColor(1, 0.82, 0) end
+  p.title = text(p, 14, C.gold, TITLE); p.title:SetPoint("TOPLEFT", 16, -14)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetText("Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.")
+  p.sync = skinButton(p, 130, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -14, -12)
+  p.only = skinButton(p, 170, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end); p.only:SetPoint("RIGHT", p.sync, "LEFT", -8, 0)
+  local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, -56); head:SetPoint("TOPRIGHT", -10, -56); head:SetHeight(24)
+  fill(head, C.plateA, C.plateB); border(head, C.bronzeL)
+  for _, h in ipairs({ { "JOUEUR", 10 }, { "SPÉ", 190 }, { "LISTE", 330 }, { "PROGRESSION", 560 }, { "VU", 760 } }) do
+    local fs = text(head, 10, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
+  end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
-  sf:SetPoint("TOPLEFT", 4, -56); sf:SetPoint("BOTTOMRIGHT", -28, 40)
-  local c = CreateFrame("Frame", nil, sf); c:SetSize(620, 10); sf:SetScrollChild(c); p.content = c
-  local help = label(p, "small", "Seuls les joueurs qui ont l'addon apparaissent. Survolez un joueur pour voir les pièces qui lui manquent.")
-  help:SetPoint("BOTTOMLEFT", 12, 14); help:SetTextColor(0.6, 0.6, 0.6)
+  sf:SetPoint("TOPLEFT", 10, -82); sf:SetPoint("BOTTOMRIGHT", -30, 12)
+  local c = CreateFrame("Frame", nil, sf); c:SetSize(W - 50, 10); sf:SetScrollChild(c); p.content = c
+  p.empty = text(p, 12, C.muted); p.empty:SetPoint("TOP", 0, -120); p.empty:SetJustifyH("CENTER")
+  p.empty:SetText("Personne d'autre pour l'instant : les membres apparaissent quand ils se connectent avec l'addon.")
 end
-local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.floor(d / 60) .. " min" elseif d < 86400 then return math.floor(d / 3600) .. " h" end return math.floor(d / 86400) .. " j" end
+local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.max(1, math.floor(d / 60)) .. " min" elseif d < 86400 then return math.floor(d / 3600) .. " h" end return math.floor(d / 86400) .. " j" end
 local function refreshGuild(p)
-  local g = GetGuildInfo("player")
-  p.title:SetText(GOLD .. (g or "Sans guilde") .. "|r : besoins BiS partagés")
+  p.title:SetText(GetGuildInfo("player") or "Sans guilde")
+  p.only:Style(p.onlyGroup and "ribbon" or "dark")
   local list = {}
-  for who, e in pairs(CF.roster()) do if not p.onlyRaid:GetChecked() or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
+  for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
   table.sort(list, function(a, b) return a.who < b.who end)
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
-      r = CreateFrame("Frame", nil, p.content); r:SetSize(620, 18); r:SetPoint("TOPLEFT", 0, -(i - 1) * 19); r:EnableMouse(true)
-      r.cols = {}
-      for j, xx in ipairs({ 4, 146, 266, 436, 556 }) do local fs = label(r, "small", ""); fs:SetPoint("LEFT", xx, 0); fs:SetWidth(j == 3 and 165 or 120); fs:SetJustifyH("LEFT"); fs:SetWordWrap(false); r.cols[j] = fs end
+      r = CreateFrame("Frame", nil, p.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
+      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(170)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 190, 0); r.spec:SetWidth(130)
+      r.list = text(r, 11, C.muted); r.list:SetPoint("LEFT", 330, 0); r.list:SetWidth(220)
+      r.barBg = r:CreateTexture(nil, "ARTWORK"); r.barBg:SetPoint("LEFT", 560, 0); r.barBg:SetSize(120, 8); r.barBg:SetColorTexture(hex("#061114"))
+      r.bar = r:CreateTexture(nil, "OVERLAY"); r.bar:SetPoint("LEFT", r.barBg, "LEFT"); r.bar:SetHeight(8); gradient(r.bar, C.tealL, C.teal)
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 688, 0)
+      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 760, 0)
       r:SetScript("OnEnter", function(self)
+        self.bg:SetColorTexture(hex(C.tileH))
         local e = self.e; if not e then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who) .. " : pièces à obtenir")
-        for _, slot in ipairs(CF.SLOT_ORDER) do local id = e.ids[slot]; if id and not e.own[slot] then GameTooltip:AddLine("|c" .. (QUALITY[CF.itemQuality(id)] or "ffffffff") .. CF.itemName(id) .. "|r", 1, 1, 1) end end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who) .. " · " .. CF.specShort(e.spec))
+        local any
+        for _, slot in ipairs(CF.SLOT_ORDER) do local id = e.ids[slot]; if id and not e.own[slot] then any = true; GameTooltip:AddLine("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r  " .. MUTED .. CF.itemSource(id) .. "|r", 1, 1, 1) end end
+        if not any then GameTooltip:AddLine(GREEN .. "Liste complète|r") end
         GameTooltip:Show()
       end)
-      r:SetScript("OnLeave", GameTooltip_Hide)
+      r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(self.i % 2 == 0 and C.tile or "#0d262d")); GameTooltip_Hide() end)
       GROWS[i] = r
     end
+    r.i = i
     local have, n = 0, 0
-    for slot, id in pairs(x.e.ids) do n = n + 1; if x.e.own[slot] then have = have + 1 end end
+    for slot in pairs(x.e.ids) do n = n + 1; if x.e.own[slot] then have = have + 1 end end
     r.who, r.e = x.who, x.e
-    r.cols[1]:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r")
-    r.cols[2]:SetText(CF.specShort(x.e.spec))
-    r.cols[3]:SetText(CF.listName(x.e.list) .. (x.e.tier == "raid" and " (phase 1)" or " (pré-raid)"))
-    r.cols[4]:SetText(have .. " / " .. n)
-    r.cols[5]:SetText(x.e.self and "vous" or ago(x.e.t))
+    r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. "  (vous)|r") or ""))
+    r.spec:SetText(CF.specShort(x.e.spec))
+    r.list:SetText(CF.listName(x.e.list) .. (x.e.tier == "raid" and " · phase 1" or " · pré-raid"))
+    r.bar:SetWidth(math.max(1, 120 * (n > 0 and have / n or 0)))
+    r.count:SetText(have .. " / " .. n)
+    r.seen:SetText(x.e.self and "maintenant" or ago(x.e.t))
     r:Show()
   end
   for i = #list + 1, #GROWS do GROWS[i]:Hide() end
-  p.content:SetHeight(math.max(10, #list * 19))
+  p.content:SetHeight(math.max(10, #list * 27))
+  if #list <= 1 then p.empty:Show() else p.empty:Hide() end
 end
 
--- Onglet Stratégies : liens vers les pages de boss du site
+-- Onglet Stratégies : tuiles de boss qui renvoient vers le site
 local function buildStrat(p)
-  local t = label(p, nil, "Stratégies de boss du site, par raid et par rôle, avec vidéos."); t:SetPoint("TOPLEFT", 12, -10)
-  local y = -40
+  local t = text(p, 14, C.gold, TITLE); t:SetPoint("TOPLEFT", 16, -14); t:SetText("Stratégies de boss")
+  local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Explications par phase et par rôle, avec vidéos, sur le site. Cliquez un boss pour obtenir son adresse.")
+  local y = -60
   for _, R in ipairs(D.strats) do
-    local h = label(p, nil, GOLD .. R.n .. "|r"); h:SetPoint("TOPLEFT", 12, y)
-    local all = button(p, 110, 20, "Tout le raid", function() CF.showURL(CF.url("strat", R.id)) end); all:SetPoint("TOPRIGHT", -12, y + 3)
-    y = y - 22
-    local col = 0
+    local c = card(p, R.n); c:SetPoint("TOPLEFT", 10, y); c:SetPoint("TOPRIGHT", -10, y)
+    local all = skinButton(c, 120, 22, "Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6)
+    local col, row = 0, 0
     for _, B in ipairs(R.b) do
-      local b = button(p, 205, 20, B[2], function() CF.showURL(CF.url("strat", B[1])) end)
-      b:SetPoint("TOPLEFT", 12 + col * 210, y)
-      local fs = b:GetFontString(); fs:SetWidth(195); fs:SetWordWrap(false)
-      col = col + 1; if col == 3 then col = 0; y = y - 22 end
+      local b = skinButton(c, 202, 26, B[2], function() CF.showURL(CF.url("strat", B[1]), B[2] .. " · " .. R.n) end, 11)
+      b.label:SetWidth(190)
+      b:SetPoint("TOPLEFT", 8 + col * 206, -32 - row * 30)
+      col = col + 1; if col == 4 then col = 0; row = row + 1 end
     end
-    if col ~= 0 then y = y - 22 end
-    y = y - 10
+    if col == 0 then row = row - 1 end
+    local hgt = 32 + (row + 1) * 30 + 6
+    c:SetHeight(hgt); y = y - hgt - 10
   end
 end
 
 local function selectTab(i)
-  for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:SetActive(j == i) end
+  for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark") end
+  if menu then menu:Hide() end
   main.page = i; CF.refresh()
 end
 
 local function build()
-  main = CreateFrame("Frame", "CompagnonForeverFrame", UIParent, "BasicFrameTemplateWithInset")
-  main:SetSize(680, 580); main:SetPoint("CENTER"); main:SetFrameStrata("HIGH"); main:SetClampedToScreen(true)
-  main:EnableMouse(true); main:SetMovable(true); main:RegisterForDrag("LeftButton")
-  main:SetScript("OnDragStart", main.StartMoving); main:SetScript("OnDragStop", main.StopMovingOrSizing)
+  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Listes BiS de WoW Forever · données du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1"))
+  main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
-  main.title = label(main, nil, GOLD .. "Compagnon Forever|r"); main.title:SetPoint("TOP", 0, -6)
   for i, name in ipairs({ "Ma liste BiS", "Guilde", "Stratégies" }) do
-    local t = toggle(main, 120, name, function() selectTab(i) end)
-    t:SetPoint("TOPLEFT", 10 + (i - 1) * 124, -30); tabs[i] = t
-    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 4, -56); pg:SetPoint("BOTTOMRIGHT", -4, 4); pages[i] = pg
+    local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12)
+    t:SetPoint("TOPLEFT", 12 + (i - 1) * 146, -54); tabs[i] = t
+    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -86); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
   buildMine(pages[1]); buildGuild(pages[2]); buildStrat(pages[3])
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
+  main:SetScript("OnHide", function() if menu then menu:Hide() end end)
   selectTab(1)
 end
 
+CF._selectTab = function(i) selectTab(i) end
 function CF.refresh()
   if not main or not main:IsShown() then return end
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshGuild(pages[2]) end
@@ -245,31 +425,33 @@ function CF.toggle() if not main then build() end; if main:IsShown() then main:H
 -------------------------------------------------------------------------------
 local loot, LROWS = nil, {}
 local function buildLoot()
-  loot = CreateFrame("Frame", "CompagnonForeverLoot", UIParent, "BasicFrameTemplateWithInset")
-  loot:SetSize(420, 60); loot:SetPoint("RIGHT", -120, 60); loot:SetFrameStrata("DIALOG"); loot:SetClampedToScreen(true)
-  loot:EnableMouse(true); loot:SetMovable(true); loot:RegisterForDrag("LeftButton")
-  loot:SetScript("OnDragStart", loot.StartMoving); loot:SetScript("OnDragStop", loot.StopMovingOrSizing)
-  loot.title = label(loot, nil, GOLD .. "Butin : à qui c'est BiS|r"); loot.title:SetPoint("TOP", 0, -6)
-  loot.clear = button(loot, 70, 18, "Vider", function() CF.clearLoot(); loot:Hide() end); loot.clear:SetPoint("BOTTOMRIGHT", -8, 6)
-  loot.hint = label(loot, "small", "Membres présents d'abord ; |TInterface\\RaidFrame\\ReadyCheck-Ready:12|t : déjà obtenue."); loot.hint:SetPoint("BOTTOMLEFT", 10, 10); loot.hint:SetTextColor(0.6, 0.6, 0.6)
+  loot = window("CompagnonForeverLoot", 440, 100, "Butin : à qui c'est BiS")
+  loot:SetPoint("RIGHT", -140, 80); loot:SetFrameStrata("DIALOG")
+  loot.clear = skinButton(loot, 80, 22, "Vider", function() CF.clearLoot(); loot:Hide() end, 11); loot.clear:SetPoint("BOTTOMRIGHT", -10, 10)
+  loot.hint = text(loot, 10, C.muted); loot.hint:SetPoint("BOTTOMLEFT", 12, 16); loot.hint:SetText(CHECK .. " déjà obtenue · présents dans le groupe d'abord")
 end
 function CF.showLoot(force)
   if not loot then buildLoot() end
   if #CF.lootItems == 0 then if force then print(GOLD .. "Compagnon Forever|r : aucune pièce BiS de la guilde tombée pour l'instant.") end; loot:Hide(); return end
-  local y = -30
+  local y = -44
   for i, x in ipairs(CF.lootItems) do
     local r = LROWS[i]
     if not r then
-      r = CreateFrame("Button", nil, loot); r:SetSize(400, 34)
-      r.item = label(r, nil, ""); r.item:SetPoint("TOPLEFT", 4, 0); r.item:SetWidth(392); r.item:SetJustifyH("LEFT"); r.item:SetWordWrap(false)
-      r.who = label(r, "small", ""); r.who:SetPoint("TOPLEFT", 14, -16); r.who:SetWidth(382); r.who:SetJustifyH("LEFT"); r.who:SetWordWrap(false)
-      r:SetScript("OnEnter", function(self) if self.link then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
-      r:SetScript("OnLeave", GameTooltip_Hide)
+      r = CreateFrame("Button", nil, loot); r:SetSize(416, 44)
+      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(C.tile))
+      r.iconBox = CreateFrame("Frame", nil, r); r.iconBox:SetSize(36, 36); r.iconBox:SetPoint("LEFT", 4, 0)
+      fill(r.iconBox, "#000000"); r.qedge = border(r.iconBox, "#555555")
+      r.icon = r.iconBox:CreateTexture(nil, "ARTWORK"); r.icon:SetPoint("TOPLEFT", 2, -2); r.icon:SetPoint("BOTTOMRIGHT", -2, 2); r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+      r.item = text(r, 12, C.ink); r.item:SetPoint("TOPLEFT", 48, -5); r.item:SetWidth(360)
+      r.who = text(r, 11, C.ink); r.who:SetPoint("TOPLEFT", 48, -23); r.who:SetWidth(360)
+      r:SetScript("OnEnter", function(self) self.bg:SetColorTexture(hex(C.tileH)); if self.link then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
+      r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(C.tile)); GameTooltip_Hide() end)
       r:SetScript("OnClick", function(self) if self.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.link) end end)
       LROWS[i] = r
     end
-    r:SetPoint("TOPLEFT", 10, y); y = y - 36
+    r:SetPoint("TOPLEFT", 12, y); y = y - 48
     r.link = x.link; r.item:SetText(x.link)
+    r.icon:SetTexture(GetItemIcon(x.id) or 134400); r.qedge:color("#" .. (QUALITY[CF.itemQuality(x.id)] or "ffffff"), 0.9)
     local needs, parts = CF.needers(x.id), {}
     table.sort(needs, function(a, b)
       local ga, gb = CF.inGroup(a.name), CF.inGroup(b.name)
@@ -278,19 +460,19 @@ function CF.showLoot(force)
       return a.name < b.name
     end)
     for _, n in ipairs(needs) do
-      parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r " .. GREY .. "(" .. CF.specShort(n.e.spec) .. ")|r" .. (n.has and (GREEN .. " |TInterface\\RaidFrame\\ReadyCheck-Ready:12|t|r") or "") .. (CF.inGroup(n.name) and "" or (GREY .. " absent|r"))
+      parts[#parts + 1] = CF.classColor(n.e.spec) .. CF.short(n.name) .. "|r" .. (n.has and (" " .. CHECK) or "") .. (CF.inGroup(n.name) and "" or (MUTED .. " (absent)|r"))
     end
-    r.who:SetText(table.concat(parts, ", "))
+    r.who:SetText(table.concat(parts, MUTED .. " · |r"))
     r:Show()
   end
   for i = #CF.lootItems + 1, #LROWS do LROWS[i]:Hide() end
-  loot:SetHeight(30 + #CF.lootItems * 36 + 30)
+  loot:SetHeight(44 + #CF.lootItems * 48 + 40)
   loot:Show()
 end
 
 function CF.onLogin()
   CF.buildMinimap()
-  print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Tapez /cf pour ouvrir la fenêtre, /cf aide pour les commandes.")
+  print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre.")
 end
 
 -------------------------------------------------------------------------------
@@ -312,7 +494,7 @@ function CF.buildMinimap()
   local bg = mini:CreateTexture(nil, "BACKGROUND"); bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background"); bg:SetSize(20, 20); bg:SetPoint("TOPLEFT", 7, -5)
   local icon = mini:CreateTexture(nil, "ARTWORK"); icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11"); icon:SetSize(17, 17); icon:SetPoint("TOPLEFT", 7, -6)
   icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-  local border = mini:CreateTexture(nil, "OVERLAY"); border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder"); border:SetSize(53, 53); border:SetPoint("TOPLEFT")
+  local ring = mini:CreateTexture(nil, "OVERLAY"); ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder"); ring:SetSize(53, 53); ring:SetPoint("TOPLEFT")
   mini:SetScript("OnClick", function(_, btn) if btn == "RightButton" then CF.showLoot(true) else CF.toggle() end end)
   mini:SetScript("OnDragStart", function(self)
     self:SetScript("OnUpdate", function()

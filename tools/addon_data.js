@@ -107,7 +107,7 @@ for (const spec of Object.keys(SPECS)) {
 const itemOut = {};
 for (const { r, fac } of Object.values(used)) {
   const it = ITEMS[r.i] || {}, id = fac === 'A' && r.ia ? r.ia : r.i, it2 = ITEMS[id] || it;
-  if (!itemOut[id]) itemOut[id] = [it2.f || it.f || it2.n || it.n || '', it2.n || it.n || '', it2.q || it.q || 1, srcText(r, fac)];
+  if (!itemOut[id]) itemOut[id] = [it2.f || it.f || it2.n || it.n || '', it2.n || it.n || '', it2.q || it.q || 1, srcText(r, fac), (it2.s || it.s) === 'Two-Hand' ? 1 : 0];
 }
 
 // --- écriture Lua ---

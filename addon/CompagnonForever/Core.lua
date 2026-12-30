@@ -64,6 +64,7 @@ function CF.itemName(id)
 end
 function CF.itemQuality(id) local it = D.items[id]; return it and it[3] or 1 end
 function CF.itemSource(id) local it = D.items[id]; return it and it[4] or "" end
+function CF.isTwoHand(id) local it = D.items[id]; return it and it[5] == 1 end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.
 function CF.enchant(spec, slot, twoHand)
