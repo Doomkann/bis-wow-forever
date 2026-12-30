@@ -137,11 +137,12 @@ function UI.fillChooser()
   local th = CF.opt.talentHit(spec); local base = CF.opt.score(spec, sel, th)
   local mine = {}; for _, x in ipairs(G.mine()) do mine[x] = true end
   local pu = chooser.st.cb ~= nil   -- réserve d'un PU : pas de BiS ni de gain (ceux de l'officier n'ont pas de sens)
+  local before = pu and {} or G.pendingMine(s.raid)   -- mes pièces déjà réservées sans les obtenir
   local q = UI.norm(chooser.search:GetText() or "")
   local items = {}
   for _, id in ipairs(R.ids) do
     local usable = slots[id] ~= nil
-    local keep = chooser.all or usable
+    local keep = chooser.all or usable or before[id] ~= nil
     if chooser.st.only then keep = id == chooser.st.only
     elseif keep and q ~= "" then
       local it = D.items[id]
@@ -150,11 +151,12 @@ function UI.fillChooser()
       keep = string.find(UI.norm(CF.itemName(id)), q, 1, true) or string.find(UI.norm(it and it[2] or ""), q, 1, true) or string.find(UI.norm(src), q, 1, true) or string.find(UI.norm(enc), q, 1, true)
     end
     if keep then
-      items[#items + 1] = { id = id, bis = not pu and inList[id], gain = (not pu and usable) and gainFor(id, slots[id], base, sel, th) or nil, mine = not pu and mine[id], src = CF.itemSource(id) }
+      items[#items + 1] = { id = id, bis = not pu and inList[id], gain = (not pu and usable) and gainFor(id, slots[id], base, sel, th) or nil, mine = not pu and mine[id], src = CF.itemSource(id), again = before[id] }
     end
   end
   table.sort(items, function(a, b)
     if pu then if a.src ~= b.src then return a.src < b.src end return CF.itemName(a.id) < CF.itemName(b.id) end
+    if (a.again and 1 or 0) ~= (b.again and 1 or 0) then return a.again and true or false end
     if (a.bis and 1 or 0) ~= (b.bis and 1 or 0) then return a.bis and true or false end
     if (a.gain or -999) ~= (b.gain or -999) then return (a.gain or -999) > (b.gain or -999) end
     return CF.itemName(a.id) < CF.itemName(b.id)
@@ -168,7 +170,7 @@ function UI.fillChooser()
   chooser.list:set(items, function(r, x)
     r.box:SetItem(x.id)
     r.name:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r" .. (x.mine and (" " .. CHECK) or ""))
-    r.src:SetText(CF.itemSource(x.id))
+    r.src:SetText(x.again and (GOLD .. "Déjà réservée " .. (x.again > 1 and (x.again .. " fois") or "une fois") .. ", pas obtenue|r" .. MUTED .. " · " .. CF.itemSource(x.id) .. "|r") or CF.itemSource(x.id))
     r.d:SetText(pu and "" or (x.bis and (GOLD .. "BiS|r" .. (x.gain and ("  " .. GREEN .. pct(x.gain) .. "|r") or "")) or (x.gain and ((x.gain >= 0.05 and GREEN or MUTED) .. pct(x.gain) .. "|r") or (MUTED .. "autre spé|r"))))
   end)
 end
@@ -282,6 +284,64 @@ function UI.fillPug()
   local rl; for _, r in ipairs(ROLES) do if r[1] == pugF.st.role then rl = r[2] end end
   pugF.hint:SetText(sp and ("Compté dans la composition : " .. ((D.classes[pugF.st.cls] and D.classes[pugF.st.cls].n) or pugF.st.cls) .. ", " .. string.lower(rl or "") .. ".") or (pugF.st.cls and "Choisissez son rôle." or "Classe et rôle facultatifs, mais utiles pour la composition."))
   pugF.sign:Style("plate"); pugF.go:Style("plate")
+end
+
+-- Mes soft réserves des soirées passées
+local histF
+function UI.openHistory()
+  if not histF then
+    histF = CreateFrame("Frame", "CompagnonForeverMySR", UIParent); histF:SetSize(460, 452); histF:SetFrameStrata("DIALOG"); histF:SetPoint("CENTER", 0, 20)
+    histF:EnableMouse(true); histF:SetMovable(true); histF:RegisterForDrag("LeftButton"); histF:SetClampedToScreen(true)
+    histF:SetScript("OnDragStart", histF.StartMoving); histF:SetScript("OnDragStop", histF.StopMovingOrSizing)
+    fill(histF, C.bgTop, C.bgBot); border(histF, C.bronze); border(histF, "#000000", 0.6, 1)
+    histF.title = text(histF, 13, C.gold, TITLE7); histF.title:SetPoint("TOPLEFT", 12, -12); histF.title:SetText(up("Mes soft réserves"))
+    histF.sub = text(histF, 10, C.muted); histF.sub:SetPoint("TOPLEFT", 12, -30); histF.sub:SetWidth(436); histF.sub:SetWordWrap(true)
+    local close = CreateFrame("Button", nil, histF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() histF:Hide() end)
+    histF.list = rows(histF, 10, 36, 436, function(r)
+      r.box = iconBox(r, 30); r.box:SetPoint("LEFT", 4, 0)
+      r.name = text(r, 12, C.ink); r.name:SetPoint("TOPLEFT", 40, -3); r.name:SetWidth(290)
+      r.info = text(r, 10, C.muted); r.info:SetPoint("TOPLEFT", 40, -19); r.info:SetWidth(290)
+      r.go = skinButton(r, 86, 22, "Réserver", function()
+        local x = r.x; if not x then return end
+        local ok, err = G.reserve(x.id)
+        if not ok and err then print(GOLD .. "Compagnon Forever|r : " .. err) end
+        UI.fillHistory()
+      end, 10)
+      r.go:SetPoint("RIGHT", -6, 0)
+      r.tag = text(r, 11, C.ink); r.tag:SetPoint("RIGHT", -10, 0); r.tag:SetJustifyH("RIGHT")
+      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:Show() end
+    end)
+    histF.list.f:SetPoint("TOPLEFT", 12, -62)
+    histF.empty = text(histF, 12, C.muted); histF.empty:SetPoint("TOP", 0, -140); histF.empty:SetWidth(400); histF.empty:SetWordWrap(true); histF.empty:SetJustifyH("CENTER")
+  end
+  UI.fillHistory(); histF:Show()
+end
+function UI.fillHistory()
+  if not histF then return end
+  local e = G.selected()
+  local list = G.myHistory()
+  local open = e and G.isOpen(e)
+  local st = e and G.myStatus(e)
+  local mine = {}; for _, x in ipairs(G.mine(e)) do mine[x] = true end
+  histF.sub:SetText(e and ("« Réserver » ajoute la pièce à votre soft réserve de " .. G.raidName(e.raid) .. " du " .. date("%d/%m", e.t) .. " (pièces de ce raid seulement" .. ((e.max or 1) > 1 and "" or ", votre réserve actuelle est remplacée") .. ").") or "Choisissez une soirée dans le calendrier pour réserver à nouveau une pièce.")
+  histF.list:set(list, function(r, h)
+    r.box:SetItem(h.id)
+    r.name:SetText(qcol(h.id) .. CF.itemName(h.id) .. "|r")
+    local d = {}; for i = math.max(1, #h.dates - 3), #h.dates do d[#d + 1] = date("%d/%m", h.dates[i]) end
+    r.info:SetText(G.raidName(h.raid) .. " · " .. (#h.dates > 4 and ("… ") or "") .. table.concat(d, ", ") .. " · " .. (h.got and (GREEN .. "obtenue le " .. date("%d/%m", h.got) .. "|r") or (WARN .. "pas obtenue|r")))
+    local can = e and not h.got and h.raid == e.raid and open and st and st ~= "no" and not mine[h.id]
+    if can then
+      r.go:Show(); r.tag:Hide()
+      local b = G.bonus(CF.playerKey(), h.id, e)
+      r.go:SetLabel(b > 0 and ("Réserver +" .. b) or "Réserver"); r.go:Style("plate")
+    else
+      r.go:Hide(); r.tag:Show()
+      r.tag:SetText(h.got and (GREEN .. CHECK .. "|r") or (mine[h.id] and (GOLD .. "réservée|r") or (MUTED .. (e and h.raid ~= e.raid and "autre raid" or (not open and "fermée" or ((not st or st == "no") and "inscrivez-vous" or ""))) .. "|r")))
+    end
+  end)
+  histF.empty:SetText("Aucune soft réserve pour l'instant : elles s'ajoutent ici à chaque soirée où vous réservez.")
+  if #list == 0 then histF.empty:Show() else histF.empty:Hide() end
 end
 
 local comp
@@ -439,7 +499,9 @@ local function buildSR(v)
     r:SetScript("OnLeave", GameTooltip_Hide)
     R.mineR[i] = r
   end
-  R.pick = skinButton(R.sr, 296, 26, "Réserver une pièce", function() openChooser() end, 11, TITLE7)
+  R.pick = skinButton(R.sr, 208, 26, "Réserver une pièce", function() openChooser() end, 11, TITLE7)
+  R.hist = skinButton(R.sr, 84, 26, "Mes SR", function() UI.openHistory() end, 11)
+  R.hist.tip = "Vos soft réserves des soirées précédentes : obtenues ou non, et en un clic pour réserver à nouveau."
   R.pickHint = text(R.sr, 10, C.muted); R.pickHint:SetWidth(296); R.pickHint:SetWordWrap(true)
   R.allT = label(R.sr, "Réserves de la soirée", 10, -200)
   R.rl = rows(R.sr, 5, 22, 296, function(r)
@@ -492,6 +554,7 @@ end
 
 local function refreshSR(v)
   local lead = G.canLead()
+  if histF and histF:IsShown() then UI.fillHistory() end
   if comp and comp:IsShown() then UI.fillComp() end
   local list = G.events(true)
   local sel = G.selected()
@@ -598,6 +661,7 @@ local function refreshSR(v)
   end
   local yb = y0 - max * 44 - 2
   R.pick:SetPoint("TOPLEFT", 10, yb)
+  R.hist:SetPoint("TOPLEFT", 222, yb); R.hist:Show()
   local canRes = open and mine and mine ~= "no" and (not e.locked or myLine == "in")
   if canRes then R.pick:Show(); R.pick:Style("plate"); R.pickHint:Hide()
   else

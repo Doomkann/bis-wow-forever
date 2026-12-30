@@ -368,6 +368,41 @@ local function received(player, id, after)
   for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(player) and x.t >= after then return true end end
   return false
 end
+-- date à laquelle le joueur a reçu la pièce (après une date donnée), ou nil
+local function receivedAt(player, id, after)
+  local best
+  for _, x in ipairs(G.data().loot) do if x.id == id and short(x.p) == short(player) and x.t >= after and (not best or x.t < best) then best = x.t end end
+  return best
+end
+-- mon historique de soft réserves : une ligne par pièce et par raid, soirées où je l'ai réservée, et si je l'ai eue
+function G.myHistory()
+  local me, by = CF.playerKey(), {}
+  for _, e in pairs(evts()) do
+    local l = not e.deleted and e.res[me]
+    if l then
+      for _, id in ipairs(l) do
+        local k = (e.raid or "") .. ":" .. id
+        local h = by[k] or { id = id, raid = e.raid, dates = {}, events = {} }
+        table.insert(h.dates, e.t); table.insert(h.events, e); by[k] = h
+      end
+    end
+  end
+  local out = {}
+  for _, h in pairs(by) do
+    table.sort(h.dates)
+    h.first, h.last = h.dates[1], h.dates[#h.dates]
+    h.got = receivedAt(me, h.id, h.first - 3600)
+    out[#out + 1] = h
+  end
+  table.sort(out, function(a, b) if (a.got and 1 or 0) ~= (b.got and 1 or 0) then return not a.got end return a.last > b.last end)
+  return out
+end
+-- pièces que j'ai déjà réservées sans les obtenir : id -> nombre de soirées
+function G.pendingMine(raid)
+  local out = {}
+  for _, h in ipairs(G.myHistory()) do if not h.got and (not raid or h.raid == raid) then out[h.id] = #h.dates end end
+  return out
+end
 function G.bonus(player, id, e)
   e = e or G.selected(); if not e or (e.plus or 0) <= 0 then return 0 end
   local list = {}
