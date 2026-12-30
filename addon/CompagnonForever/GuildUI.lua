@@ -843,6 +843,14 @@ local function buildSR(v)
   v.noEv = text(v.listC, 11, C.muted); v.noEv:SetPoint("TOPLEFT", 12, -40); v.noEv:SetWidth(276); v.noEv:SetWordWrap(true); v.noEv:SetSpacing(2)
   v.newEv = skinButton(v.listC, 280, 28, "Nouvelle soirée", function() v.mode = v.mode == "new" and nil or "new"; UI.refresh("sr", v) end, 12, TITLE7)
   v.newEv:SetPoint("BOTTOMLEFT", 10, 40)
+  -- maître de guilde : jusqu'à quel grade on gère ; membres : pourquoi le bouton n'est pas là
+  v.gr = CreateFrame("Frame", nil, v.listC); v.gr:SetPoint("BOTTOMLEFT", 10, 74); v.gr:SetSize(280, 20)
+  v.gr.t = text(v.gr, 11, C.ink); v.gr.t:SetPoint("LEFT", 0, 0); v.gr.t:SetWidth(226)
+  v.gr.p = skinButton(v.gr, 22, 18, "+", function() G.setRank(G.maxGrade()) end, 12); v.gr.p:SetPoint("RIGHT", 0, 0)
+  v.gr.m = skinButton(v.gr, 22, 18, "-", function() G.setRank(G.maxGrade() - 2) end, 12); v.gr.m:SetPoint("RIGHT", -24, 0)
+  v.gr.p.tip = "Autoriser un grade de plus à gérer les soirées, la composition, les PU et la limite de SR."
+  v.gr.m.tip = "Retirer ce droit au dernier grade autorisé."
+  v.why = text(v.listC, 10, C.muted); v.why:SetPoint("BOTTOMLEFT", 10, 38); v.why:SetWidth(280); v.why:SetWordWrap(true)
   v.calHint = text(v.listC, 10, C.muted); v.calHint:SetPoint("BOTTOMLEFT", 10, 8); v.calHint:SetWidth(280); v.calHint:SetWordWrap(true)
   v.calHint:SetText("Les événements de guilde du calendrier du jeu qui nomment un raid s'ajoutent tout seuls.")
 
@@ -1055,6 +1063,17 @@ local function refreshSR(v)
   if #list == 0 then v.noEv:Show() else v.noEv:Hide() end
   v.noEv:SetText(lead and "Aucune soirée prévue. Créez-en une avec « Nouvelle soirée », ou ajoutez un événement de guilde dans le calendrier du jeu (titre avec le nom du raid)." or "Aucune soirée prévue pour l'instant. Les officiers créent les soirées ; elles apparaîtront ici.")
   if lead then v.newEv:Show(); v.newEv:Style(v.mode == "new" and "ribbon" or "plate") else v.newEv:Hide() end
+  local top = G.maxGrade()
+  if G.isGM() and not G.gradeFromInfo() then
+    local nm = GuildControlGetRankName and GuildControlGetRankName(top)
+    v.gr:Show(); v.gr.t:SetText("Gestion : grades 1 à " .. GOLD .. top .. "|r" .. (type(nm) == "string" and nm ~= "" and (MUTED .. " (" .. nm .. ")|r") or ""))
+  else v.gr:Hide() end
+  local mine, mineN = G.myGrade()
+  if lead or not mine then v.why:Hide()
+  else
+    v.why:Show()
+    v.why:SetText("Les grades 1 à " .. top .. " créent les soirées ; le vôtre est le " .. mine .. (mineN and (" (" .. mineN .. ")") or "") .. ". Pour l'autoriser, le maître de guilde ajoute " .. GOLD .. "CF:" .. mine .. "|r dans les informations de guilde.")
+  end
 
   -- création
   if v.mode == "new" and lead then

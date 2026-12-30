@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.15.1
+
+- Grades qui gèrent les soirées : par défaut le maître de guilde et le grade 2 (grades 1 à 3 pour Clients Fidèles). Pour en autoriser d'autres, écrire « CF:3 » (grades 1 à 3) dans les informations de guilde : tout le monde le lit, même si le maître de guilde n'a pas l'addon.
+- Le maître de guilde peut aussi le régler avec - et + dans le Calendrier des raids, ou avec /cf grade 3.
+- Si votre grade ne peut pas créer de soirée, l'addon explique pourquoi et comment l'autoriser.
+
 ## 0.15.0
 
 - Liste des membres : chacun choisit sa spé 1 et sa spé 2 sur sa propre ligne, visible en premier. La guilde voit toujours votre spé 1, même quand vous consultez la liste d'une autre spé, et vos inscriptions aux soirées à venir suivent.

@@ -11,7 +11,7 @@
 --   A|1|soirée|joueur|in/bench/-                                              un joueur retenu, remplaçant, ou rien (meneur)
 --   L|1|date|joueur|id|type|raid|soirée                                       une pièce attribuée (partage de l'historique)
 --   M|1|raid|nombre|date                                                      nombre de Smart SR par joueur pour un raid (meneur)
---   C|1|rang                                                                  rang de guilde minimum pour mener (maître de guilde)
+--   C|1|rang|date                                                                  rang de guilde minimum pour mener (maître de guilde)
 --   P|1|soirée|joueur|id.id|statut|spé                                        PU (joueur sans l'addon) : réserves et inscription, par un officier ; statut x : retiré
 local CF = CompagnonForever
 local D = CompagnonForeverData
@@ -125,11 +125,30 @@ function G.rekey(force)
   end
   G.lootVer = (G.lootVer or 0) + 1
 end
--- officiers et maître de guilde seulement (rang de guilde 0 à cfg.rank, réglable par le maître de guilde : /cf rang N)
+-- Grades qui gèrent (1 = maître de guilde, comme dans le jeu). Dans l'ordre : « CF:3 » écrit dans les informations de guilde (grades 1 à 3,
+-- lu par tout le monde, même si le maître de guilde n'a pas l'addon), sinon le réglage du maître de guilde, sinon les grades 1 et 2
+-- (ou la valeur de GUILD_GRADES pour les guildes qui l'ont demandé).
+local GUILD_GRADES = { ["clients fidèles"] = 3 }   -- nom en minuscules ; maître de guilde, raid leader, officiers
+local infoGrade
+function G.readInfoText()
+  local ok, t = pcall(function() return (GetGuildInfoText and GetGuildInfoText()) or (C_GuildInfo and C_GuildInfo.GetInfoText and C_GuildInfo.GetInfoText()) end)
+  if not ok or type(t) ~= "string" or t == "" then return end
+  local n = tonumber(string.match(t, "%f[%w]CF%s*:%s*(%d+)"))
+  infoGrade = n and n >= 1 and n <= 10 and n or nil
+end
+function G.gradeFromInfo() return infoGrade end
+function G.maxGrade()
+  if infoGrade then return infoGrade end
+  local cfg = G.data().cfg
+  if cfg.rankT or (cfg.rank and cfg.rank ~= 1) then return cfg.rank + 1 end
+  return GUILD_GRADES[string.lower(CF.guildKey())] or 2
+end
+function G.myGrade() local _, name, ri = GetGuildInfo("player"); if not ri then return nil end return ri + 1, name end
+-- officiers et maître de guilde seulement
 function G.canLead(name)
   name = name or CF.me()
   local r = G.rankOf(name)
-  return r ~= nil and r <= (G.data().cfg.rank or 1)
+  return r ~= nil and r < G.maxGrade()
 end
 function G.isGM(name) local r = G.rankOf(name or CF.me()); return r == 0 end
 
@@ -812,14 +831,21 @@ function CF.onGuildMsg(tag, msg, chan, sender)
   elseif tag == "M" then
     if G.canLead(sender) and CF.smart then CF.smart.onLimit(f[3], tonumber(f[4]), tonumber(f[5])) end
   elseif tag == "C" then
-    if G.isGM(sender) then g.cfg.rank = tonumber(f[3]) or g.cfg.rank; G.changed() end
+    -- du maître de guilde, ou relayé par un officier déjà reconnu si le réglage est plus récent que le mien
+    local r, t = tonumber(f[3]), tonumber(f[4])
+    if not r or r < 0 or r > 9 then return end
+    if t and t > now() + 3600 then return end
+    -- sans date : simple valeur par défaut d'une ancienne version, qui ne remplace pas un vrai réglage
+    if not t then if G.isGM(sender) and not g.cfg.rankT then g.cfg.rank = r; G.changed() end return end
+    if (G.isGM(sender) and t >= (g.cfg.rankT or 0)) or (G.canLead(sender) and t > (g.cfg.rankT or 0)) then g.cfg.rank, g.cfg.rankT = r, t; G.changed() end
   end
 end
 -- quelqu'un demande les données (Q) : je renvoie les soirées que je mène, mes inscriptions et mes réserves des soirées à venir
 function CF.onQuery()
   local me = CF.playerKey()
   if CF.smart then CF.smart.onQuery() end
-  if G.isGM() then post("C|1|" .. (G.data().cfg.rank or 1), { "GUILD" }) end
+  local cfg = G.data().cfg
+  if G.isGM() or (cfg.rankT and G.canLead()) then post("C|1|" .. (G.gradeFromInfo() and cfg.rank or G.maxGrade() - 1) .. (cfg.rankT and ("|" .. cfg.rankT) or ""), { "GUILD" }) end
   for i, e in ipairs(G.events()) do
     if i > 6 then break end
     if not e.cal and short(e.owner or "") == CF.me() then sendEvent(e)
@@ -832,8 +858,10 @@ function CF.onQuery()
 end
 function G.setRank(r)
   if not G.isGM() then return end
-  G.data().cfg.rank = r
-  post("C|1|" .. r, { "GUILD" }); G.changed()
+  r = math.max(0, math.min(9, r))
+  local cfg = G.data().cfg
+  cfg.rank, cfg.rankT = r, math.max(now(), (cfg.rankT or 0) + 1)
+  post("C|1|" .. r .. "|" .. cfg.rankT, { "GUILD" }); G.changed()
 end
 
 -------------------------------------------------------------------------------
@@ -1004,7 +1032,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     -- Core a déjà chargé le personnage (son cadre reçoit l'événement avant celui-ci) ; sinon le premier rang de guilde s'en charge
     CF.learnGroup(); G.rekey(true)
     C_Timer.After(20, function() CF.learnGroup(); G.rekey(); G.readCalendar(); G.remind() end)
-  elseif ev == "GUILD_ROSTER_UPDATE" then local was = G.rosterLoaded; G.scanRoster(); G.rekey(); if G.rosterLoaded and not was then G.readCalendar() end
+  elseif ev == "GUILD_ROSTER_UPDATE" then local was, g0 = G.rosterLoaded, infoGrade; G.readInfoText(); G.scanRoster(); G.rekey(); if g0 ~= infoGrade then G.changed() end; if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
     if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2) end
