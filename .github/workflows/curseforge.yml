@@ -29,7 +29,7 @@ jobs:
         run: |
           V=$(sed -n 's/^## Version: *//p' addon/CompagnonForever/CompagnonForever.toc | tr -d '\r')
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/addon-v$V" >/dev/null; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Version $V déjà publiée."; else echo "deja=0" >> "$GITHUB_OUTPUT"; fi
+          if git rev-parse -q --verify "refs/tags/addon-v$V" >/dev/null || grep -qx "$V" addon/curseforge-publiees.txt 2>/dev/null; then echo "deja=1" >> "$GITHUB_OUTPUT"; echo "Version $V déjà publiée."; else echo "deja=0" >> "$GITHUB_OUTPUT"; fi
 
       - name: Archive
         if: steps.v.outputs.deja == '0'

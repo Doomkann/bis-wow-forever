@@ -1,0 +1,2 @@
+# Versions déjà envoyées à la main sur CurseForge (le workflow ne les renvoie pas)
+0.12.0
