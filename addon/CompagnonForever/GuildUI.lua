@@ -484,19 +484,26 @@ end
 function UI.saveSmart(F, force)
   local st = F and F.st; if not st or not st.ids then return end
   if not st.dirty and not force then return end
+  if not st.pug and CF.smart.locked(st.raid) then UI.loadSmart(F); if F:IsShown() then UI.fillSmart(F) end return end
   local ids = {}; for _, id in ipairs(st.ids) do ids[#ids + 1] = id end
   if st.pug then CF.smart.setPug(st.raid, st.pug, ids) else CF.smart.setMine(st.raid, ids) end
   st.dirty = false
   if F:IsShown() then UI.fillSmart(F) end
 end
+local function frozen(F)
+  if F.st.pug or not CF.smart.locked(F.st.raid) then return false end
+  print(GOLD .. "Compagnon Forever|r : les Smart SR sont verrouillées pendant le raid."); return true
+end
 function UI.addSmart(F, id)
   local st = F.st
+  if frozen(F) then return end
   for _, x in ipairs(st.ids) do if x == id then return end end
   if st.full then print(GOLD .. "Compagnon Forever|r : " .. CF.smart.limit(st.raid) .. " pièces au maximum pour ce raid. Retirez-en une avant d'en ajouter."); return end
   st.ids[#st.ids + 1] = id; st.dirty = true; UI.fillSmart(F)
 end
-function UI.removeSmart(F, i) F.st.note = nil; table.remove(F.st.ids, i); F.st.dirty = true; UI.fillSmart(F) end
+function UI.removeSmart(F, i) if frozen(F) then return end; F.st.note = nil; table.remove(F.st.ids, i); F.st.dirty = true; UI.fillSmart(F) end
 function UI.moveSmart(F, i, d)
+  if frozen(F) then return end
   local l = F.st.ids
   if d < 0 and IsShiftKeyDown() then local id = table.remove(l, i); table.insert(l, 1, id)
   else local j = i + d; if j < 1 or j > #l then return end; l[i], l[j] = l[j], l[i] end
@@ -521,14 +528,16 @@ function UI.fillSmart(F)
     rows_[#rows_ + 1] = { i = i, id = id, rank = (not old and not over) and rank or nil, over = over, got = got }
   end
   st.full = rank >= max
+  local lk = not st.pug and CF.smart.locked(st.raid) or nil
   F.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. rank .. " / " .. max)
   F.ml:set(rows_, function(r, x)
+    for _, b in ipairs({ r.upB, r.dnB, r.del }) do if lk then b:Hide() else b:Show() end end
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
     r.box:SetItem(x.id)
     r.t:SetText(((x.got or x.over) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
     r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
-  F.empty:SetText(st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nLe plus simple : l'addon choisit pour vous selon votre personnage, et vous changez ce que vous voulez.")
+  F.empty:SetText(lk and "Votre liste est vide et les Smart SR sont verrouillées.\n\nDemandez à un officier de les rouvrir." or st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nLe plus simple : l'addon choisit pour vous selon votre personnage, et vous changez ce que vous voulez.")
   if #st.ids == 0 then F.empty:Show() else F.empty:Hide() end
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
@@ -552,15 +561,16 @@ function UI.fillSmart(F)
     r.box:SetItem(x.id)
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
     r.s:SetText((x.src:gsub("^[^,]*, ", "")))
-    if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
+    if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full or lk then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
   end)
   F.done:Style("plate")
-  if st.pug then F.auto:Hide() else F.auto:Show()
+  if st.pug or lk then F.auto:Hide() else F.auto:Show()
     -- liste vide : le bouton est au milieu de la liste ; sinon en bas
     F.auto:ClearAllPoints()
     if #st.ids == 0 then F.auto:SetSize(260, 38); F.auto:SetPoint("TOP", F.left, "TOP", 0, -230) else F.auto:SetSize(230, 28); F.auto:SetPoint("BOTTOMLEFT", 10, 12) end
     F.auto:Style(#st.ids == 0 and "plate" or "dark"); F.auto:SetLabel(rank == 0 and ("Me proposer " .. max .. " pièces") or ("Compléter jusqu'à " .. max .. " pièces")); F.auto:SetAlpha(st.full and 0.4 or 1) end
-  F.state:SetText(#st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
+  F.state:ClearAllPoints(); F.state:SetPoint("BOTTOMLEFT", lk and 12 or F == mineF and 252 or 14, 20)
+  F.state:SetText(lk and (GOLD .. "Verrouillée depuis " .. hm(lk) .. " : le raid a commencé. Un officier peut rouvrir les listes.|r") or #st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
   -- sauvegarde automatique, une seconde après le dernier changement
   if st.dirty and not st.saving then
     st.saving = true
@@ -610,7 +620,7 @@ function UI.smartRanking(raid)
 end
 -- remplit la liste jusqu'à la limite des officiers
 function UI.proposeSmart(F)
-  local st = F.st; if st.pug or st.full then return end
+  local st = F.st; if st.pug or st.full or frozen(F) then return end
   local have = {}; for _, id in ipairs(st.ids) do have[id] = true end
   local name, n, max, added = CF.me(), 0, CF.smart.limit(st.raid), 0
   for _, id in ipairs(st.ids) do local t = CF.smart.gotAt(name, id); if not t or t >= time() - 12 * 3600 then n = n + 1 end end
@@ -701,6 +711,8 @@ local function raidActions(e)
   if lead then
     out[#out + 1] = { "Choisir les retenus et les places", function() UI.openComp() end }
     out[#out + 1] = { e.locked and "Déverrouiller la composition" or "Verrouiller la composition", function() G.setLocked(e, not e.locked) end }
+    if G.isOpen(e) then out[#out + 1] = { "Verrouiller les Smart SR maintenant", function() G.close(e) end }
+    else out[#out + 1] = { "Rouvrir les Smart SR", function() G.reopen(e) end } end
     out[#out + 1] = { "Ajouter un joueur sans l'addon (PU)", function() UI.openPug() end }
     out[#out + 1] = { "Annoncer le raid dans la discussion", function() G.announceEvent(e) end }
   end
@@ -976,8 +988,10 @@ local function refreshSR(v)
   local n, max = #CF.smart.effective(e.raid, CF.me()), CF.smart.limit(e.raid)
   if past or ans == "no" then R.srT:SetText(""); R.srB:Hide()
   else
-    R.srB:Show(); R.srB:SetLabel(n == 0 and "Préparer ma liste" or "Modifier ma liste"); R.srB:Style((ans and n == 0) and "plate" or "dark")
-    R.srT:SetText("Vos Smart SR : " .. (n == 0 and (WARN .. "liste vide|r") or (GREEN .. n .. "|r" .. " / " .. max .. " pièces")))
+    local lk = CF.smart.locked(e.raid)
+    R.srB:Show(); R.srB:SetLabel(lk and "Voir ma liste" or n == 0 and "Préparer ma liste" or "Modifier ma liste"); R.srB:Style((ans and n == 0 and not lk) and "plate" or "dark")
+    R.srT:SetText("Vos Smart SR : " .. (n == 0 and (WARN .. "liste vide|r") or (GREEN .. n .. "|r" .. " / " .. max)) ..
+      (lk and (GOLD .. "  ·  verrouillées|r") or (e.lock ~= "open" and (MUTED .. "  ·  verrou à " .. hm(e.t) .. "|r") or (MUTED .. "  ·  verrou au premier boss|r"))))
   end
   if sub == "prep" then UI.refreshPrep(R.subs.prep, e); return end
   if sub == "loot" then UI.refreshLoot(R.subs.loot, e); return end

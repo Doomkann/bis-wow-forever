@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.21.0
+
+- Verrou des Smart SR : elles sont figées à l'heure prévue du raid, ou dès le premier boss engagé si le raid commence en avance. Plus personne ne change son ordre ni ses pièces jusqu'à la fin du raid.
+- Une liste modifiée après le verrou est refusée par les addons de tous les autres joueurs : la dernière liste d'avant compte.
+- Officiers, bouton Gérer : verrouiller plus tôt ou rouvrir les listes. La liste d'un PU peut toujours être saisie ou corrigée par un officier. Avec !sr, un PU peut donner sa liste après le verrou s'il n'en avait pas, mais pas la changer.
+
 ## 0.20.3
 
 - Smart SR du raid : la vue « Par pièce » est retirée, on voit simplement la liste de chaque joueur. Qui veut une pièce s'affiche dans la fenêtre du butin quand elle tombe.

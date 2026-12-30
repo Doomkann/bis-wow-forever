@@ -73,6 +73,16 @@ function S.onLimit(raid, n, t)
   c.srMax[raid] = { n = math.floor(n), t = t }; G.changed()
 end
 
+-- Verrou : pendant un raid (jusqu'à 6 h après l'heure prévue), les listes de ce raid sont figées. Renvoie l'heure du verrou et la soirée.
+-- Chaque addon refuse les listes modifiées après cette heure : changer d'avis en plein raid ne sert à rien, même avec une vieille version.
+function S.locked(raid)
+  for _, e in pairs(G.data().events) do
+    if e.raid == raid and not e.deleted and (e.t or 0) > now() - 6 * 3600 and not G.isOpen(e) then
+      return (e.lock == "closed" and (e.lockT or e.ver)) or e.t, e
+    end
+  end
+end
+
 -- date à laquelle le joueur a reçu la pièce (historique du butin), la plus récente
 local got = {}
 function S.gotAt(name, id)
@@ -139,6 +149,7 @@ local function send(tag, raid, name, entry)
   for i, p in ipairs(parts) do G.post(table.concat({ tag, "1", raid, name, entry.ver or 0, i, #parts, p }, "|"), chans) end
 end
 function S.setMine(raid, ids)
+  if S.locked(raid) then return false end
   local m = S.mine(raid)
   m.ids = ids; m.ver = now()
   send("W", raid, CF.playerKey(), m); G.changed()
@@ -164,6 +175,12 @@ function S.onMsg(tag, f, chan, sender)
   if name == CF.me() then return true end                                         -- ma liste, c'est moi qui la tiens
   local cur = bucket(raid)[name]
   if cur and (cur.ver or 0) > ver then return true end                            -- plus ancien que ce que j'ai
+  -- liste modifiée après le verrou : refusée, la précédente reste (2 min de marge pour les horloges décalées)
+  local lk = tag == "W" and S.locked(raid)
+  if lk and ver > lk + 120 then
+    if part == 1 then CF.netLog("Smart SR de " .. short(name) .. " refusées : modifiées après le verrou") end
+    return true
+  end
   local k = tag .. raid .. name .. ver
   local p = pending[k] or { n = 0, parts = {} }; pending[k] = p
   if not p.parts[part] then p.parts[part] = f[8] or "0"; p.n = p.n + 1 end

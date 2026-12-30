@@ -273,7 +273,7 @@ end
 function G.select(id) G.data().sel = id; G.changed() end
 
 local function sendEvent(e)
-  post(table.concat({ "E", "1", e.id, e.raid, e.t, e.max or 1, e.plus or 0, e.owner or "", e.lock or "auto", (e.title or ""):gsub("|", "/"):sub(1, 60), e.ver or 0 }, "|"), { "GUILD" })
+  post(table.concat({ "E", "1", e.id, e.raid, e.t, e.max or 1, e.plus or 0, e.owner or "", e.lock or "auto", (e.title or ""):gsub("|", "/"):sub(1, 60), e.ver or 0, e.lockT or 0 }, "|"), { "GUILD" })
 end
 local function sendSign(e)
   local me = CF.playerKey(); local x = e.sign[me]; if not x then return end
@@ -354,6 +354,7 @@ function G.create(raid, t, max, plus, title)
   local n = 1; while evts()[id] do n = n + 1; id = CF.me() .. "-" .. now() .. "-" .. n end
   local e = newEvent(id)
   e.raid, e.t, e.max, e.plus, e.owner, e.title = raid, t, max or 1, plus or 0, CF.me(), title or ""
+  if t < now() + 60 then e.lock = "open" end   -- raid créé pour tout de suite : les Smart SR se verrouillent au premier boss
   e.ver = now(); G.data().sel = e.id
   sendEvent(e); G.changed()
   return e
@@ -364,7 +365,8 @@ function G.update(e, fields)
   e.ver = now()
   sendEvent(e); G.changed()
 end
-function G.close(e) G.update(e, { lock = "closed" }) end
+-- Smart SR d'un raid : verrouillées à l'heure prévue, plus tôt par un officier ou au premier boss engagé ; un officier peut les rouvrir
+function G.close(e) if e and G.canLead() then e.lockT = now(); G.update(e, { lock = "closed" }) end end
 function G.reopen(e) G.update(e, { lock = "open" }) end
 function G.remove(e)
   if not e or not G.canLead() then return end
@@ -857,6 +859,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     if not e then CF.netLog("raid reçu de " .. sender .. " : " .. raid .. " " .. date("%d/%m %H:%M", t)) end
     e = e or newEvent(id)
     e.ver, e.heard = ver, GetTime()
+    local lt = tonumber(f[12]); if lt then e.lockT = lt > 0 and lt or nil end
     e.raid, e.t, e.max, e.plus, e.owner, e.lock = raid, t, tonumber(f[6]) or 1, tonumber(f[7]) or 0, full(f[8]), f[9] or "auto"
     if f[10] and f[10] ~= "" then e.title = f[10] end
     e.deleted = nil
@@ -1113,6 +1116,7 @@ function G.onChatSR(msg, sender)
     return #t > 0 and table.concat(t, ", ") or nil
   end
   if string.lower(body):match("^annul") then
+    if S.locked(raid) then whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus."); return end
     S.setPug(raid, name, {})
     whisper(sender, "liste Smart SR effacée pour " .. G.raidName(raid) .. ".")
     return
@@ -1127,6 +1131,9 @@ function G.onChatSR(msg, sender)
   end
   if e and e.locked and G.lineState(e, name) ~= "in" then
     whisper(sender, "composition verrouillée : demandez à un officier de vous retenir."); return
+  end
+  if S.locked(raid) and #(S.listOf(raid, name) or {}) > 0 then
+    whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : " .. (listText() or "vide") .. "."); return
   end
   local ok, bad = S.chatSet(raid, name, ids)
   if e and #ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
@@ -1207,7 +1214,7 @@ end
 -------------------------------------------------------------------------------
 function G.changed() if CF.onGuildChanged then CF.onGuildChanged() end end
 local f = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CLUB_MEMBER_UPDATED", "INITIAL_CLUBS_LOADED", "CHAT_MSG_LOOT", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST",
+for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CLUB_MEMBER_UPDATED", "INITIAL_CLUBS_LOADED", "CHAT_MSG_LOOT", "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST",
   "CHAT_MSG_WHISPER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   if ev == "PLAYER_LOGIN" then
@@ -1222,6 +1229,10 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
     if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2) end
+  elseif ev == "ENCOUNTER_START" then
+    -- raid commencé en avance : le premier boss engagé verrouille
+    local e = G.currentRaid() and G.active(G.currentRaid())
+    if e and G.canLead() and IsInRaid() and G.isOpen(e) and not e.lockT then G.close(e) end
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
   elseif ev == "GROUP_ROSTER_UPDATE" then CF.learnGroup(); G.rekey(); G.changed()
