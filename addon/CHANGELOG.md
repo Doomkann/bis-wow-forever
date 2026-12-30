@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.16.0
+
+- Nouveau bouton Options dans l'onglet Guilde, avec tous les réglages au même endroit : vos préférences (fenêtre du butin, infobulles, minicarte), la limite de Smart SR de chaque raid (officiers) et les grades qui gèrent la guilde (maître de guilde).
+
 ## 0.15.1
 
 - Grades qui gèrent les soirées : par défaut le maître de guilde et le grade 2 (grades 1 à 3 pour Clients Fidèles). Pour en autoriser d'autres, écrire « CF:3 » (grades 1 à 3) dans les informations de guilde : tout le monde le lit, même si le maître de guilde n'a pas l'addon.

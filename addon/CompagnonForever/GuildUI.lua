@@ -843,13 +843,7 @@ local function buildSR(v)
   v.noEv = text(v.listC, 11, C.muted); v.noEv:SetPoint("TOPLEFT", 12, -40); v.noEv:SetWidth(276); v.noEv:SetWordWrap(true); v.noEv:SetSpacing(2)
   v.newEv = skinButton(v.listC, 280, 28, "Nouvelle soirée", function() v.mode = v.mode == "new" and nil or "new"; UI.refresh("sr", v) end, 12, TITLE7)
   v.newEv:SetPoint("BOTTOMLEFT", 10, 40)
-  -- maître de guilde : jusqu'à quel grade on gère ; membres : pourquoi le bouton n'est pas là
-  v.gr = CreateFrame("Frame", nil, v.listC); v.gr:SetPoint("BOTTOMLEFT", 10, 74); v.gr:SetSize(280, 20)
-  v.gr.t = text(v.gr, 11, C.ink); v.gr.t:SetPoint("LEFT", 0, 0); v.gr.t:SetWidth(226)
-  v.gr.p = skinButton(v.gr, 22, 18, "+", function() G.setRank(G.maxGrade()) end, 12); v.gr.p:SetPoint("RIGHT", 0, 0)
-  v.gr.m = skinButton(v.gr, 22, 18, "-", function() G.setRank(G.maxGrade() - 2) end, 12); v.gr.m:SetPoint("RIGHT", -24, 0)
-  v.gr.p.tip = "Autoriser un grade de plus à gérer les soirées, la composition, les PU et la limite de SR."
-  v.gr.m.tip = "Retirer ce droit au dernier grade autorisé."
+  -- membres : pourquoi le bouton n'est pas là
   v.why = text(v.listC, 10, C.muted); v.why:SetPoint("BOTTOMLEFT", 10, 38); v.why:SetWidth(280); v.why:SetWordWrap(true)
   v.calHint = text(v.listC, 10, C.muted); v.calHint:SetPoint("BOTTOMLEFT", 10, 8); v.calHint:SetWidth(280); v.calHint:SetWordWrap(true)
   v.calHint:SetText("Les événements de guilde du calendrier du jeu qui nomment un raid s'ajoutent tout seuls.")
@@ -1041,7 +1035,73 @@ local function buildSR(v)
 end
 
 -- la fenêtre des SR suit les changements, même si la fenêtre principale est fermée
-function UI.changed() if board and board:IsShown() then UI.fillBoard() end end
+local optF
+function UI.changed()
+  if board and board:IsShown() then UI.fillBoard() end
+  if optF and optF:IsShown() then UI.fillOptions() end
+end
+
+-------------------------------------------------------------------------------
+-- Options : mes réglages (tout le monde), limite de Smart SR (officiers), grades qui gèrent (maître de guilde)
+-------------------------------------------------------------------------------
+function UI.openOptions()
+  if optF and optF:IsShown() then optF:Hide(); return end
+  if not optF then
+    optF = U.window("CompagnonForeverOptions", 420, 424, "Options")
+    optF:SetFrameStrata("DIALOG"); optF:SetPoint("CENTER", 0, 30)
+    -- mes réglages
+    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -44); A:SetSize(396, 116)
+    optF.tog = {}
+    for i, o in ipairs({
+      { "Ouvrir la fenêtre du butin quand une pièce demandée tombe", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
+      { "Afficher les besoins BiS dans les infobulles des objets", function() return CF.db.tooltip ~= false end, function() CF.db.tooltip = CF.db.tooltip == false end },
+      { "Afficher le bouton de la minicarte", function() return not (CF.db.minimap and CF.db.minimap.hide) end, function() CF.toggleMinimap() end },
+    }) do
+      local l = text(A, 11, C.ink); l:SetPoint("TOPLEFT", 10, -33 - (i - 1) * 27); l:SetWidth(314); l:SetText(o[1])
+      local b = skinButton(A, 54, 20, "", function() o[3](); UI.fillOptions() end, 11); b:SetPoint("TOPRIGHT", -10, -29 - (i - 1) * 27)
+      b.get = o[2]; optF.tog[i] = b
+    end
+    -- limite de SR
+    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -168); B:SetSize(396, 116)
+    optF.lim = {}
+    for i, k in ipairs(G.RAID_ORDER) do
+      local y = -29 - (i - 1) * 27
+      local l = text(B, 11, C.ink); l:SetPoint("TOPLEFT", 10, y - 4); l:SetWidth(270); l:SetText(G.raidName(k))
+      local function bump(d) CF.smart.setLimit(k, CF.smart.limit(k) + d * (IsShiftKeyDown() and 5 or 1)) end
+      local r = { k = k }
+      r.p = skinButton(B, 22, 20, "+", function() bump(1) end, 12); r.p:SetPoint("TOPRIGHT", -10, y)
+      r.v = text(B, 12, C.gold); r.v:SetPoint("TOPRIGHT", -36, y - 4); r.v:SetWidth(36); r.v:SetJustifyH("CENTER")
+      r.m = skinButton(B, 22, 20, "-", function() bump(-1) end, 12); r.m:SetPoint("TOPRIGHT", -76, y)
+      r.p.tip = "Maj+clic : 5 de plus"; r.m.tip = "Maj+clic : 5 de moins"
+      optF.lim[i] = r
+    end
+    -- grades
+    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -292); Z:SetSize(396, 120)
+    optF.gt = text(Z, 12, C.ink); optF.gt:SetPoint("TOPLEFT", 10, -32); optF.gt:SetWidth(300)
+    optF.gp = skinButton(Z, 22, 20, "+", function() G.setRank(G.maxGrade()) end, 12); optF.gp:SetPoint("TOPRIGHT", -10, -28)
+    optF.gm = skinButton(Z, 22, 20, "-", function() G.setRank(G.maxGrade() - 2) end, 12); optF.gm:SetPoint("TOPRIGHT", -36, -28)
+    optF.gp.tip = "Autoriser un grade de plus."; optF.gm.tip = "Retirer le droit au dernier grade autorisé."
+    optF.gn = text(Z, 11, C.gold); optF.gn:SetPoint("TOPLEFT", 10, -52); optF.gn:SetWidth(376)
+    optF.gh = text(Z, 10, C.muted); optF.gh:SetPoint("TOPLEFT", 10, -72); optF.gh:SetWidth(376); optF.gh:SetWordWrap(true); optF.gh:SetSpacing(2)
+  end
+  UI.fillOptions(); optF:Show(); optF:Raise()
+end
+function UI.fillOptions()
+  for _, b in ipairs(optF.tog) do local on = b.get(); b:SetLabel(on and "Oui" or "Non"); b:Style(on and "ribbon" or "dark") end
+  local lead = G.canLead()
+  for _, r in ipairs(optF.lim) do
+    r.v:SetText(tostring(CF.smart.limit(r.k)))
+    if lead then r.p:Show(); r.m:Show() else r.p:Hide(); r.m:Hide() end
+  end
+  local top, fromInfo = G.maxGrade(), G.gradeFromInfo()
+  optF.gt:SetText(top == 1 and "Le maître de guilde seulement" or ("Grades 1 à " .. top))
+  local names = {}
+  for i = 1, top do local n = GuildControlGetRankName and GuildControlGetRankName(i); if type(n) == "string" and n ~= "" then names[#names + 1] = n end end
+  optF.gn:SetText(table.concat(names, ", "))
+  if G.isGM() and not fromInfo then optF.gp:Show(); optF.gm:Show() else optF.gp:Hide(); optF.gm:Hide() end
+  optF.gh:SetText("Ils créent les soirées, font la composition, ajoutent les PU et règlent la limite de SR. " ..
+    (fromInfo and ("Réglé par « CF:" .. top .. " » dans les informations de guilde.") or (G.isGM() and "Vous seul pouvez changer ce réglage." or "Seul le maître de guilde peut changer ce réglage.")))
+end
 
 local function refreshSR(v)
   local lead = G.canLead()
@@ -1064,15 +1124,11 @@ local function refreshSR(v)
   v.noEv:SetText(lead and "Aucune soirée prévue. Créez-en une avec « Nouvelle soirée », ou ajoutez un événement de guilde dans le calendrier du jeu (titre avec le nom du raid)." or "Aucune soirée prévue pour l'instant. Les officiers créent les soirées ; elles apparaîtront ici.")
   if lead then v.newEv:Show(); v.newEv:Style(v.mode == "new" and "ribbon" or "plate") else v.newEv:Hide() end
   local top = G.maxGrade()
-  if G.isGM() and not G.gradeFromInfo() then
-    local nm = GuildControlGetRankName and GuildControlGetRankName(top)
-    v.gr:Show(); v.gr.t:SetText("Gestion : grades 1 à " .. GOLD .. top .. "|r" .. (type(nm) == "string" and nm ~= "" and (MUTED .. " (" .. nm .. ")|r") or ""))
-  else v.gr:Hide() end
   local mine, mineN = G.myGrade()
   if lead or not mine then v.why:Hide()
   else
     v.why:Show()
-    v.why:SetText("Les grades 1 à " .. top .. " créent les soirées ; le vôtre est le " .. mine .. (mineN and (" (" .. mineN .. ")") or "") .. ". Pour l'autoriser, le maître de guilde ajoute " .. GOLD .. "CF:" .. mine .. "|r dans les informations de guilde.")
+    v.why:SetText("Les grades 1 à " .. top .. " créent les soirées ; le vôtre est le " .. mine .. (mineN and (" (" .. mineN .. ")") or "") .. ". Pour l'autoriser, le maître de guilde ouvre le bouton " .. GOLD .. "Options|r" .. MUTED .. ".|r")
   end
 
   -- création

@@ -583,7 +583,9 @@ local function buildGuild(p)
   p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetWidth(W - 40)
   p.sync = skinButton(p, 120, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end, 11); p.sync:SetPoint("TOPRIGHT", -12, -54)
   p.sync.tip = "Envoie vos données aux membres qui ont l'addon et demande les leurs."
-  p.only = skinButton(p, 160, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end, 11); p.only:SetPoint("RIGHT", p.sync, "LEFT", -6, 0)
+  p.only = skinButton(p, 160, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end, 11); p.opt = skinButton(p, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); p.opt:SetPoint("RIGHT", p.sync, "LEFT", -6, 0)
+  p.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
+  p.only:SetPoint("RIGHT", p.opt, "LEFT", -6, 0)
   -- volets, en segment comme le sélecteur de phase du site
   p.nav, p.views = {}, {}
   for i, t in ipairs(GTABS) do
