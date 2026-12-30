@@ -16,7 +16,9 @@ local C = {
 local GOLD, GREEN, MUTED = "|cffe8c26a", "|cff1eff00", "|cff9db3ae"
 local QUALITY = { [0] = "9d9d9d", [1] = "ffffff", [2] = "1eff00", [3] = "3d8cff", [4] = "b55cff", [5] = "ff8000" }
 local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
-local TITLE = "Fonts\\MORPHEUS.TTF"
+local MEDIA = "Interface\\AddOns\\CompagnonForever\\media\\"
+local TITLE = MEDIA .. "Cinzel-800.ttf"   -- police des titres du site (Cinzel, licence OFL)
+local TITLE7 = MEDIA .. "Cinzel-700.ttf"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
 local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
@@ -65,12 +67,12 @@ local function text(parent, size, color, font, flags)
 end
 
 -- Bouton « plaque » (style des onglets et boutons du site). kind : "plate" (doré), "dark" (sarcelle), "ribbon" (actif).
-local function skinButton(parent, w, h, label, onClick, size)
+local function skinButton(parent, w, h, label, onClick, size, font)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(w, h)
   b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints()
   b.edge = border(b, C.navedge)
-  b.label = text(b, size or 12, C.ink, FONT); b.label:SetPoint("CENTER"); b.label:SetJustifyH("CENTER"); b.label:SetText(label or "")
+  b.label = text(b, size or 12, C.ink, font or FONT); b.label:SetPoint("CENTER"); b.label:SetJustifyH("CENTER"); b.label:SetText(label or "")
   function b:SetLabel(t) self.label:SetText(t) end
   function b:Style(kind)
     self.kind = kind
@@ -98,8 +100,13 @@ local function window(name, w, h, title, sub)
   local line = head:CreateTexture(nil, "OVERLAY"); line:SetColorTexture(hex(C.bronze)); line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(1)
   local lx = 14
   if sub then local logo = head:CreateTexture(nil, "OVERLAY"); logo:SetTexture(LOGO); logo:SetSize(38, 38); logo:SetPoint("LEFT", 8, 0); lx = 50 end
-  f.title = text(head, sub and 20 or 16, C.gold, TITLE); f.title:SetPoint("TOPLEFT", lx, sub and -7 or -8); f.title:SetText(title)
-  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", lx + 1, -30); f.sub:SetText(sub) end
+  if sub then
+    -- titre principal : le même rendu que le titre du site (Cinzel, dégradé doré, ombre), en image
+    f.title = head:CreateTexture(nil, "OVERLAY"); f.title:SetTexture(MEDIA .. "title"); f.title:SetSize(512, 32); f.title:SetPoint("TOPLEFT", lx - 1, -1)
+  else
+    f.title = text(head, 15, C.gold, TITLE7); f.title:SetPoint("TOPLEFT", lx, -9); f.title:SetText(up(title)); f.title:SetShadowOffset(0, -1)
+  end
+  if sub then f.sub = text(head, 10, C.muted); f.sub:SetPoint("TOPLEFT", lx + 1, -31); f.sub:SetText(sub) end
   local close = CreateFrame("Button", nil, head); close:SetSize(24, 24); close:SetPoint("TOPRIGHT", -6, sub and -10 or -5)
   close.x = text(close, 18, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×")
   close:SetScript("OnEnter", function(s) s.x:SetTextColor(hex(C.bronzeL)) end)
@@ -113,7 +120,7 @@ end
 local function card(parent, title)
   local c = CreateFrame("Frame", nil, parent)
   fill(c, "#0d2026", "#091a1f"); c.edge = border(c, C.edge)
-  if title then c.title = text(c, 11, C.gold); c.title:SetPoint("TOPLEFT", 10, -9); c.title:SetText(up(title)) end
+  if title then c.title = text(c, 11, C.gold, TITLE7); c.title:SetPoint("TOPLEFT", 10, -9); c.title:SetText(up(title)) end
   return c
 end
 
@@ -222,12 +229,12 @@ local function buildMine(p)
   p.specBtns = {}
   local specs = (D.classes[CF.classToken()] or {}).specs or {}
   for i, sp in ipairs(specs) do
-    local b = skinButton(p, 118, 26, D.specs[sp].n, function() CF.setSpec(sp) end)
+    local b = skinButton(p, 118, 26, D.specs[sp].n, function() CF.setSpec(sp) end, 12, TITLE7)
     b:SetPoint("TOPLEFT", 46 + (i - 1) * 119, -8); b.spec = sp; p.specBtns[i] = b
   end
   p.phaseLbl = text(p, 10, C.muted); p.phaseLbl:SetPoint("TOPRIGHT", -232, -16); p.phaseLbl:SetText("PHASE DE BIS")
-  p.pre = skinButton(p, 104, 26, "Pré-raid", function() CF.setTier("pre") end); p.pre:SetPoint("TOPRIGHT", -119, -8)
-  p.raid = skinButton(p, 104, 26, "Phase 1", function() CF.setTier("raid") end); p.raid:SetPoint("TOPRIGHT", -14, -8)
+  p.pre = skinButton(p, 104, 26, "Pré-raid", function() CF.setTier("pre") end, 12, TITLE7); p.pre:SetPoint("TOPRIGHT", -119, -8)
+  p.raid = skinButton(p, 104, 26, "Phase 1", function() CF.setTier("raid") end, 12, TITLE7); p.raid:SetPoint("TOPRIGHT", -14, -8)
   -- ligne 2 : liste (menu déroulant)
   p.listBtn = CreateFrame("Button", nil, p); p.listBtn:SetSize(440, 28); p.listBtn:SetPoint("TOPLEFT", 14, -44)
   fill(p.listBtn, C.plA, C.plB); p.listBtn.edge = border(p.listBtn, C.navedge)
@@ -309,7 +316,7 @@ end
 -- Onglet Guilde
 local GROWS = {}
 local function buildGuild(p)
-  p.title = text(p, 14, C.gold, TITLE); p.title:SetPoint("TOPLEFT", 16, -14)
+  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
   p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34); p.sub:SetText("Besoins BiS partagés par les membres qui ont l'addon. Survolez un joueur pour voir ce qui lui manque.")
   p.sync = skinButton(p, 130, 26, "Synchroniser", function() CF.broadcast(true); CF.request() end); p.sync:SetPoint("TOPRIGHT", -14, -12)
   p.only = skinButton(p, 170, 26, "Seulement mon groupe", function(self) p.onlyGroup = not p.onlyGroup; CF.refresh() end); p.only:SetPoint("RIGHT", p.sync, "LEFT", -8, 0)
@@ -374,7 +381,7 @@ end
 
 -- Onglet Stratégies : tuiles de boss qui renvoient vers le site
 local function buildStrat(p)
-  local t = text(p, 14, C.gold, TITLE); t:SetPoint("TOPLEFT", 16, -14); t:SetText("Stratégies de boss")
+  local t = text(p, 15, C.gold, TITLE7); t:SetPoint("TOPLEFT", 16, -14); t:SetText("STRATÉGIES DE BOSS")
   local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Explications par phase et par rôle, avec vidéos, sur le site. Cliquez un boss pour obtenir son adresse.")
   local y = -60
   for _, R in ipairs(D.strats) do
@@ -404,7 +411,7 @@ local function build()
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   for i, name in ipairs({ "Ma liste BiS", "Guilde", "Stratégies" }) do
-    local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12)
+    local t = skinButton(main, 140, 28, up(name), function() selectTab(i) end, 12, TITLE7)
     t:SetPoint("TOPLEFT", 12 + (i - 1) * 146, -54); tabs[i] = t
     local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -86); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
