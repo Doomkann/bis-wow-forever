@@ -23,7 +23,7 @@ C'est tout. Le reste se fait tout seul.
 - Un ! orange sur `Mes Smart SR` : votre liste est vide.
 - La guilde se synchronise toute seule, à la connexion puis toutes les 3 minutes. Seuls les membres connectés qui ont l'addon échangent leurs données.
 - Bouton de la minicarte : clic gauche pour ouvrir l'addon, clic droit pour le butin du raid, glisser pour le déplacer.
-- Trois apparences au choix dans `Options` : Moderne (bleu nuit et or), Classique et Compagnon.
+- Trois apparences au choix dans `Options` : Moderne (ardoise transparente et filets dorés), Classique et Compagnon.
 - Une question sur un bouton : laissez la souris dessus.]] },
   { "bis", "Ma liste BiS", 1, [[
 « BiS » veut dire la meilleure pièce pour un emplacement. L'onglet montre une pièce par emplacement, où la trouver et l'enchantement conseillé.

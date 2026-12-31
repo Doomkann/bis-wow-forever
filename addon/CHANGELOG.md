@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.30.1
+
+- Relancez le jeu après la mise à jour : des images ont changé, /reload ne suffit pas.
+- Apparence Moderne revue : le bleu nuit laisse la place à un fondu ardoise légèrement transparent, avec des filets dorés fins aux coins arrondis. Boutons plus ronds, choix en cours en gris clair, actions principales en or doux.
+
 ## 0.30.0
 
 - Relancez le jeu après la mise à jour : cette version ajoute des images, /reload ne suffit pas.
