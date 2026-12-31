@@ -211,12 +211,21 @@ end
 -------------------------------------------------------------------------------
 -- PU par la discussion : « !sr [pièce] [pièce]… » dans l'ordre de priorité, en raid
 -------------------------------------------------------------------------------
--- remplace la liste du PU par les pièces données (dans l'ordre) ; renvoie le texte de la réponse
-function S.chatSet(raid, name, ids)
-  local R = G.RAIDS[raid]; local ok, bad = {}, {}
-  for _, id in ipairs(ids) do if R.set[id] then ok[#ok + 1] = id else bad[#bad + 1] = id end end
-  if #ok > 0 then S.setPug(raid, name, ok) end
-  return ok, bad
+-- ajoute les pièces à la fin de la liste du PU, dans l'ordre : un message ne peut contenir que quelques liens.
+-- Renvoie le nombre ajouté, les pièces d'un autre raid, le nombre de doublons et le nombre au-delà de la limite
+function S.chatAdd(raid, name, ids)
+  local R, max = G.RAIDS[raid], S.limit(raid)
+  local list, have, n, bad, dup, over = {}, {}, 0, {}, 0, 0
+  for _, id in ipairs(S.listOf(raid, name) or {}) do list[#list + 1] = id; have[id] = true end
+  local count = #S.effective(raid, name)
+  for _, id in ipairs(ids) do
+    if not R.set[id] then bad[#bad + 1] = id
+    elseif have[id] then dup = dup + 1
+    elseif count >= max then over = over + 1
+    else have[id] = true; list[#list + 1] = id; count = count + 1; n = n + 1 end
+  end
+  if n > 0 then S.setPug(raid, name, list) end
+  return n, bad, dup, over
 end
 
 -------------------------------------------------------------------------------

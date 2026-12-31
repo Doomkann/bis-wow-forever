@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.22.1
+
+- Joueurs sans l'addon : les !sr s'ajoutent maintenant les uns aux autres, au lieu d'effacer la liste précédente. Un message de discussion ne peut contenir que quelques liens, la liste complète se donne donc en plusieurs fois. « !sr annuler » pour recommencer.
+- La réponse indique la liste complète avec les rangs, les pièces refusées et la limite. Les réponses longues sont coupées en plusieurs messages.
+
 ## 0.22.0
 
 - Stratégies : un clic sur un boss ouvre une fenêtre en jeu. À gauche, ce qui vous concerne : conseils de votre rôle, puis de votre classe et de votre spé (quoi interrompre, dissiper, ralentir...). À droite, le déroulé du combat et les techniques. « Approfondir sur le site » donne l'adresse pour les vidéos et le détail.

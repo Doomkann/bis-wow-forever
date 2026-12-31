@@ -1076,7 +1076,20 @@ local function handlesChat(e)
   if not e or not G.canLead() then return false end
   return G.handlerName(e) == CF.me()
 end
-local function whisper(to, text) if SendChatMessage then SendChatMessage("[Compagnon Forever] " .. text, "WHISPER", nil, to) end end
+-- 255 caractères au plus par message (un lien de pièce en prend 80 environ) : coupé après une virgule ou une phrase
+local function pieces(text)
+  local out = {}
+  while #text > 240 do
+    local cut, skip
+    for i in string.gmatch(text, "(), ") do if i > 240 then break end; cut, skip = i, 2 end
+    for i in string.gmatch(text, "()%. ") do if i > 240 then break end; if not cut or i > cut then cut, skip = i, 2 end end
+    if not cut then break end
+    out[#out + 1] = string.sub(text, 1, cut); text = string.sub(text, cut + skip)
+  end
+  out[#out + 1] = text
+  return out
+end
+local function whisper(to, text) if SendChatMessage then for _, t in ipairs(pieces("[Compagnon Forever] " .. text)) do SendChatMessage(t, "WHISPER", nil, to) end end end
 local function linkOf(id) local _, l = CF.GetItemInfo(id); return l or CF.itemName(id) end
 -- le joueur est-il dans mon groupe de raid ? (nom complet, royaume compris)
 function G.inRaid(name)
@@ -1110,49 +1123,52 @@ function G.onChatSR(msg, sender)
   if not raid or not handlesChat(e or {}) then return end
   local S = CF.smart
   local name = full(sender)
+  local max = S.limit(raid)
   local function listText()
     local t = {}
-    for _, x in ipairs(S.effective(raid, name)) do if #t < 6 then t[#t + 1] = "SR" .. x.rank .. " " .. linkOf(x.id) end end
+    for _, x in ipairs(S.effective(raid, name)) do t[#t + 1] = "SR" .. x.rank .. " " .. CF.itemName(x.id) end
     return #t > 0 and table.concat(t, ", ") or nil
   end
-  if string.lower(body):match("^annul") then
+  local low = string.lower(body)
+  if low:match("^annul") or low:match("^effac") or low:match("^reset") then
     if S.locked(raid) then whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus."); return end
     S.setPug(raid, name, {})
-    whisper(sender, "liste Smart SR effacée pour " .. G.raidName(raid) .. ".")
+    whisper(sender, "liste Smart SR effacée pour " .. G.raidName(raid) .. ". Vous pouvez la refaire avec !sr.")
     return
   end
   local ids = {}
   for id in string.gmatch(body, "item:(%d+)") do ids[#ids + 1] = tonumber(id) end
   if #ids == 0 then
     local t = listText()
-    whisper(sender, (t and ("votre liste : " .. t .. ". ") or "aucune liste. ") ..
-      "Pour la donner : !sr puis les liens de vos pièces (Maj+clic) dans l'ordre, la première est votre SR1. La liste remplace la précédente ; !sr annuler pour l'effacer.")
+    whisper(sender, (t and ("votre liste : " .. t .. ". ") or "vous n'avez pas encore de liste. ") ..
+      "Pour ajouter des pièces : !sr puis leurs liens (Maj+clic), en un ou plusieurs messages. La première est votre SR1, la suivante votre SR2... !sr annuler pour recommencer.")
     return
   end
   if e and e.locked and G.lineState(e, name) ~= "in" then
     whisper(sender, "composition verrouillée : demandez à un officier de vous retenir."); return
   end
-  if S.locked(raid) and #(S.listOf(raid, name) or {}) > 0 then
-    whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : " .. (listText() or "vide") .. "."); return
+  -- après le verrou : seulement une première liste, que l'on peut donner en plusieurs messages pendant 3 minutes
+  if S.locked(raid) then
+    G.late = G.late or {}
+    local k = raid .. name
+    if #(S.listOf(raid, name) or {}) > 0 and not (G.late[k] and now() - G.late[k] < 180) then
+      whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : " .. (listText() or "vide") .. "."); return
+    end
+    G.late[k] = G.late[k] or now()
   end
-  local ok, bad = S.chatSet(raid, name, ids)
-  if e and #ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
-  for _, id in ipairs(bad) do whisper(sender, linkOf(id) .. " ne tombe pas dans " .. G.raidName(raid) .. ".") end
-  if #ok > 0 then whisper(sender, "Smart SR enregistrées pour " .. G.raidName(raid) .. " : " .. (listText() or "") .. ".") end
-  if #ok > S.limit(raid) then whisper(sender, S.limit(raid) .. " pièces au maximum pour ce raid : les suivantes ne comptent pas.") end
+  local ok, bad, dup, over = S.chatAdd(raid, name, ids)
+  if e and ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
+  for _, id in ipairs(bad) do whisper(sender, CF.itemName(id) .. " ne tombe pas dans " .. G.raidName(raid) .. ", je ne l'ai pas ajoutée.") end
+  local n = #S.effective(raid, name)
+  if ok > 0 then whisper(sender, "ajouté. Votre liste (" .. n .. " / " .. max .. ") : " .. (listText() or "") .. ".")
+  elseif dup > 0 and over == 0 then whisper(sender, "déjà dans votre liste : " .. (listText() or "") .. ".") end
+  if over > 0 then whisper(sender, max .. " pièces au maximum pour ce raid : " .. over .. " non ajoutée" .. (over > 1 and "s" or "") .. ". !sr annuler pour recommencer.") end
 end
 
 local function say(text)
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
-  -- 255 caractères au plus par message : coupé entre deux noms
-  while #text > 240 do
-    local cut
-    for i in string.gmatch(text, "(), ") do if i > 240 then break end; cut = i end
-    if not cut then break end
-    SendChatMessage(string.sub(text, 1, cut), chan); text = string.sub(text, cut + 2)
-  end
-  SendChatMessage(text, chan)
+  for _, t in ipairs(pieces(text)) do SendChatMessage(t, chan) end
 end
 G.say = function(t) say(t) end
 function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
@@ -1162,8 +1178,8 @@ function G.announcePug()
   local raid = (e and e.raid) or G.currentRaid()
   if not raid then say("Pas de raid en cours pour les Smart SR."); return true end
   local who = G.handlerName(e or {})
-  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, la première est votre SR1, ici dans le raid" ..
-    (who and (" ou en chuchotement à " .. who) or "") .. ". !sr seul pour vérifier. Au butin : la meilleure SR gagne, à égalité /rand.")
+  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, en un ou plusieurs messages, ici dans le raid" ..
+    (who and (" ou en chuchotement à " .. who) or "") .. ". La première est votre SR1. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
   if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
   return true
 end
