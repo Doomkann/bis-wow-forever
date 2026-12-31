@@ -1398,9 +1398,11 @@ local function build()
   -- voile sombre à gauche, arrondi du côté de la fenêtre seulement (coins droits : morceaux pris au milieu de l'image)
   local base = nine({}, who, "rond", 14, 0, "BACKGROUND", -5, "side", 0.5); for _, k in ipairs({ 2, 4, 8 }) do base[k]:SetTexCoord(0.4, 0.6, 0.4, 0.6) end
   local rule = who:CreateTexture(nil, "BACKGROUND", nil, 7); rule:SetPoint("TOPRIGHT", 0, -1); rule:SetPoint("BOTTOMRIGHT", 0, 1); rule:SetWidth(1); gradient(rule, "#d9bd8466", "#d9bd8414")
-  local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 5, -5); art:SetPoint("TOPRIGHT", -1, -5); art:SetHeight(186); art:SetAlpha(0.6); main.art = art
-  local wash = who:CreateTexture(nil, "BACKGROUND", nil, 2); wash:SetAllPoints(art); solid(wash, "#253745", 0.45)
-  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetAllPoints(art); gradient(veil, "#11212d00", "#11212de6")
+  local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 4, -4); art:SetPoint("TOPRIGHT", -1, -4); art:SetHeight(190); main.art = art
+  local wash = who:CreateTexture(nil, "BACKGROUND", nil, 2); wash:SetAllPoints(art); solid(wash, "#11212d", 0.12)
+  -- l'image reste claire autour du portrait et se fond dans le voile en bas, sous le nom
+  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetPoint("TOPLEFT", art, "TOPLEFT", 0, -70); veil:SetPoint("BOTTOMRIGHT", art); gradient(veil, "#0a161e00", "#0a161e")
+  local top = who:CreateTexture(nil, "BACKGROUND", nil, 3); top:SetPoint("TOPLEFT", art); top:SetPoint("TOPRIGHT", art); top:SetHeight(48); gradient(top, "#0a161e99", "#0a161e00")
   who.ring = who:CreateTexture(nil, "BACKGROUND", nil, 6); who.ring:SetTexture(MEDIA .. "disque"); who.ring:SetSize(76, 76); who.ring:SetPoint("TOP", 0, -52); tint(who.ring, "accent")
   who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(70, 70); who.face:SetPoint("CENTER", who.ring)
   who.n = text(who, 16, "class", TITLE); who.n:SetPoint("TOP", 0, -136); who.n:SetWidth(SIDE - 12); who.n:SetJustifyH("CENTER")

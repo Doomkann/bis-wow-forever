@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.30.3
+
+- Apparence Moderne : l'illustration de votre spé est de nouveau bien visible derrière le portrait.
+
 ## 0.30.2
 
 - Apparence Moderne : fond plus sombre et presque opaque, les textes du décor ne passent plus à travers. Textes gris plus clairs, joueurs hors ligne mieux lisibles.
