@@ -77,7 +77,8 @@ Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et L
 
 # Faire sa liste
 - `Ma spé` montre d'abord vos pièces `BiS` (listes de wowtbc.gg et ConquestCapped pour votre spé 1), puis les autres pièces intéressantes pour cette spé. `Toutes` montre tout le raid.
-- `Me proposer` les met dans votre liste dans cet ordre, jusqu'à la limite. Vos choix déjà faits restent en haut.
+- `Me proposer` les met dans votre liste, les BiS d'abord, de celle qui vous apporte le plus à celle qui vous apporte le moins.
+- `Trier` remet une liste déjà faite dans cet ordre. Vos choix déjà faits restent en haut.
 - `+ Ajouter` met une pièce à la fin. Les flèches changent l'ordre, Maj+clic sur la flèche du haut la met en SR1.
 - Tout est enregistré et envoyé à la guilde tout seul.
 - Une liste par raid, {max} pièces au maximum. Les officiers peuvent changer cette limite.

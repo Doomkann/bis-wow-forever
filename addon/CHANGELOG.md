@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.32.1
+
+- Mes Smart SR : les pièces proposées sont classées par ce qu'elles vous apportent vraiment. Un chasseur a maintenant son arc ou son arbalète en SR1, et non plus une hache portée pour ses stats.
+- Nouveau bouton « Trier » au-dessus de votre liste : il remet une liste déjà faite dans l'ordre conseillé. Un second clic confirme.
+
 ## 0.32.0
 
 - Relancez le jeu après la mise à jour : une image a changé.

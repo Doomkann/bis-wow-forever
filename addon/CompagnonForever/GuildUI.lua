@@ -445,7 +445,7 @@ local function buildSmart(page)
     end)
     F.il.f:SetPoint("TOPLEFT", 8, -54)
     F.auto = skinButton(F, 230, 28, "Me proposer une liste", function() UI.proposeSmart(F) end, 11, TITLE7); F.auto:SetPoint("BOTTOMLEFT", page and 10 or 14, page and 12 or 14)
-    F.auto.tip = "Ajoute vos pièces BiS de ce raid (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Ce que vous avez déjà choisi reste en haut."
+    F.auto.tip = "Ajoute vos pièces BiS de ce raid (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Celles qui vous apportent le plus passent en premier. Ce que vous avez déjà choisi reste en haut."
     -- listes remplies par une ancienne version : enlever d'un coup ce qui n'est dans aucune liste BiS (un second clic confirme)
     F.clean = skinButton(F, 220, 28, "", function(self)
       if frozen(F) then return end
@@ -455,6 +455,11 @@ local function buildSmart(page)
       F.st.ids = keep; F.st.note = nil; F.st.dirty = true; UI.fillSmart(F)
     end, 11); F.clean:SetPoint("BOTTOMRIGHT", -10, 12); F.clean:Hide()
     F.clean.tip = "Enlève de votre liste les pièces qui ne sont ni BiS ni intéressantes pour votre spé 1. Vos autres choix gardent leur ordre."
+    F.sortB = skinButton(F.left, 58, 20, "Trier", function(self)
+      if not self.armed then self.armed = true; self:SetLabel("Sûr ?"); self:Style("red"); C_Timer.After(5, function() if self.armed then self.armed = nil; self:SetLabel("Trier"); self:Style("dark") end end); return end
+      self.armed = nil; self:SetLabel("Trier"); self:Style("dark"); UI.sortSmart(F)
+    end, 10); F.sortB:SetPoint("TOPRIGHT", -8, -5); F.sortB:Hide()
+    F.sortB.tip = "Remet votre liste dans l'ordre conseillé : les pièces BiS qui vous apportent le plus en premier. Un second clic confirme."
     F.done = skinButton(F, 110, 28, "Terminé", function() F:Hide() end, 12, TITLE7); F.done:SetPoint("BOTTOMRIGHT", -14, 14)
     if page then F.done:Hide() end
     F.state = text(F, 11, C.muted); F.state:SetPoint("BOTTOMLEFT", page and 252 or 14, 20); F.state:SetWidth(page and 580 or 270)
@@ -581,6 +586,7 @@ function UI.fillSmart(F)
   end)
   F.done:Style("plate")
   local outN = 0; if mySuits and next(mySuits) and not lk and F == mineF then for _, id in ipairs(st.ids) do if not mySuits[id] then outN = outN + 1 end end end
+  if F == mineF and #st.ids > 1 and not lk then F.sortB:Show() else F.sortB:Hide() end
   if outN > 0 then
     if F.clean.n ~= outN or F.clean.raid ~= st.raid then F.clean.armed = nil; F.clean.n, F.clean.raid = outN, st.raid end
     if not F.clean.armed then F.clean:SetLabel("Retirer " .. outN .. (outN > 1 and " pièces" or " pièce") .. " hors spé"); F.clean:Style("dark") end
@@ -601,7 +607,7 @@ function UI.fillSmart(F)
 end
 -- Pièces de ce raid pour ma spé 1 (O.suits), sans celles que j'ai déjà : les BiS de wowtbc.gg et ConquestCapped, puis les intéressantes,
 -- de la meilleure à la moins bonne selon wowtbc.gg, sauf si elles n'améliorent pas ce que je porte.
--- Ordre : une pièce par emplacement d'abord, celles des deux listes en tête, puis ce qu'elles m'apportent ; les doublons d'emplacement à la fin.
+-- Ordre : de celle qui m'apporte le plus à celle qui m'apporte le moins ; la deuxième d'un même emplacement compte moins.
 function UI.smartRanking(raid)
   local O, R, spec = CF.opt, G.RAIDS[raid], CF.mainSpec()
   if not D.opt[spec] then return {} end
@@ -631,13 +637,31 @@ function UI.smartRanking(raid)
     if a.g ~= b.g then return a.g > b.g end
     return a.id < b.id
   end
+  local top = 0
   for grp, l in pairs(by) do
     table.sort(l, better)
     local gn = grp:gsub("%+", ""); local per = (gn == "ring" or gn == "trinket" or gn == "weapon") and 2 or 1
-    for i, x in ipairs(l) do x.round = math.ceil(i / per) end
+    for i, x in ipairs(l) do x.round = math.ceil(i / per); top = math.max(top, x.g) end
   end
-  table.sort(list, function(a, b) if a.extra ~= b.extra then return b.extra end if a.round ~= b.round then return a.round < b.round end return better(a, b) end)
+  -- entre emplacements : le gain pour ce personnage d'abord (l'arme à distance d'un chasseur passe devant son arme de mêlée),
+  -- avec un petit avantage aux pièces citées par les deux sites. La deuxième pièce d'un même emplacement ne sert que si l'on n'a pas
+  -- eu la première : son gain compte pour 60 %, la troisième pour 36 %
+  for _, x in ipairs(list) do x.key = (x.g > 0 and x.g * 0.6 ^ (x.round - 1) or x.g - 20 * (x.round - 1)) + (x.round == 1 and x.both * 0.12 * top or 0) end
+  table.sort(list, function(a, b)
+    if a.extra ~= b.extra then return b.extra end
+    if a.key ~= b.key then return a.key > b.key end
+    return better(a, b)
+  end)
   return list
+end
+-- remet ma liste dans l'ordre conseillé ; ce que l'addon ne conseille pas reste à la suite, dans l'ordre choisi
+function UI.sortSmart(F)
+  local st = F.st; if st.pug or frozen(F) then return end
+  local pos = {}; for i, x in ipairs(UI.smartRanking(st.raid)) do pos[x.id] = i end
+  local l = {}; for i, id in ipairs(st.ids) do l[i] = { id = id, i = i, p = pos[id] or 1000 } end
+  table.sort(l, function(a, b) if a.p ~= b.p then return a.p < b.p end return a.i < b.i end)
+  for i, x in ipairs(l) do st.ids[i] = x.id end
+  st.dirty = true; UI.fillSmart(F)
 end
 -- remplit la liste jusqu'à la limite des officiers
 function UI.proposeSmart(F)
