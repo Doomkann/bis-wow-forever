@@ -14,6 +14,7 @@
 --   C|1|rang|date                                                                  rang de guilde minimum pour mener (maître de guilde)
 --   P|1|soirée|joueur|id.id|statut|spé                                        PU (joueur sans l'addon) : réserves et inscription, par un officier ; statut x : retiré
 local CF = CompagnonForever
+local Tr = CF.Tr
 local D = CompagnonForeverData
 local G = {}
 CF.guild = G
@@ -44,6 +45,7 @@ for _, r in ipairs(D.raids or {}) do
   G.RAIDS[r.k] = { k = r.k, n = r.n, m = r.m, ids = r.ids, set = set }
 end
 G.RAID_ORDER = {}; for _, r in ipairs(D.raids or {}) do G.RAID_ORDER[#G.RAID_ORDER + 1] = r.k end
+function CF.onLanguage() for _, r in pairs(G.RAIDS) do r.n = Tr(r.n) end end
 function G.raidName(k) return G.RAIDS[k] and G.RAIDS[k].n or (k or "") end
 function G.raidOfItem(id) for k, r in pairs(G.RAIDS) do if r.set[id] then return k end end end
 -- raid dans lequel on se trouve (nom de l'instance)
@@ -247,7 +249,7 @@ G.chansFor = function(r) return chansFor(r) end
 -------------------------------------------------------------------------------
 -- Soirées de raid : date et heure du pull, inscriptions, soft réserve
 -------------------------------------------------------------------------------
-G.STATUS = { yes = "Présent", maybe = "Peut-être", late = "En retard", no = "Absent" }
+G.STATUS = CF.late{ yes = "Présent", maybe = "Peut-être", late = "En retard", no = "Absent" }
 G.STATUS_ORDER = { "yes", "late", "maybe", "no" }
 local function evts() return G.data().events end
 function G.event(id) return id and evts()[id] or nil end
@@ -456,14 +458,14 @@ end
 function G.mine(e) e = e or G.selected(); return e and e.res[CF.playerKey()] or {} end
 function G.reserve(id, e)
   e = e or G.selected()
-  if not e then return false, "Aucune soirée choisie." end
-  if not G.isOpen(e) then return false, "La soft réserve de cette soirée est fermée." end
+  if not e then return false, Tr"Aucune soirée choisie." end
+  if not G.isOpen(e) then return false, Tr"La soft réserve de cette soirée est fermée." end
   local st = G.myStatus(e)
-  if not st or st == "no" then return false, "Inscrivez-vous à la soirée avant de réserver." end
-  if e.locked and G.lineState(e, CF.me()) ~= "in" then return false, "Composition verrouillée : seuls les joueurs retenus réservent." end
+  if not st or st == "no" then return false, Tr"Inscrivez-vous à la soirée avant de réserver." end
+  if e.locked and G.lineState(e, CF.me()) ~= "in" then return false, Tr"Composition verrouillée : seuls les joueurs retenus réservent." end
   local me = CF.playerKey(); e.res[me] = e.res[me] or {}
   local l = e.res[me]
-  for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
+  for _, x in ipairs(l) do if x == id then return false, Tr"Déjà réservée." end end
   if #l >= (e.max or 1) then table.remove(l, 1) end
   l[#l + 1] = id
   sendMine(e); G.changed()
@@ -495,8 +497,8 @@ function G.specFor(cls, role)
 end
 -- inscrire un PU (sans réserve), ou changer son statut, sa classe ou son rôle
 function G.proxySign(e, name, status, spec)
-  if not e or not G.canLead() then return false, "Seuls les officiers inscrivent les PU." end
-  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  if not e or not G.canLead() then return false, Tr"Seuls les officiers inscrivent les PU." end
+  if not name or name == "" then return false, Tr"Indiquez le nom du joueur." end
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
   local old, t = e.sign[name] or {}, stamp(e, name)
@@ -516,8 +518,8 @@ function G.proxyRemove(e, name)
   G.changed()
 end
 function G.proxyReserve(e, name, id, remove)
-  if not e or not G.canLead() then return false, "Seuls les officiers enregistrent les réserves des PU." end
-  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  if not e or not G.canLead() then return false, Tr"Seuls les officiers enregistrent les réserves des PU." end
+  if not name or name == "" then return false, Tr"Indiquez le nom du joueur." end
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
   local t = stamp(e, name); backSign(e, name)
@@ -527,7 +529,7 @@ function G.proxyReserve(e, name, id, remove)
   if remove then
     if id then for i, x in ipairs(l) do if x == id then table.remove(l, i); break end end else wipe(l) end
   elseif id then
-    for _, x in ipairs(l) do if x == id then return false, "Déjà réservée." end end
+    for _, x in ipairs(l) do if x == id then return false, Tr"Déjà réservée." end end
     if #l >= (e.max or 1) then table.remove(l, 1) end
     l[#l + 1] = id
   end
@@ -685,7 +687,7 @@ end
 function G.remind()
   for _, e in ipairs(G.events()) do
     if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) and not G.withdrew(e) then
-      print("|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. ": vous n'avez pas encore répondu. Tapez /cf, onglet Raids.")
+      print(Tr"|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr": vous n'avez pas encore répondu. Tapez /cf, onglet Raids.")
       return
     end
   end
@@ -821,7 +823,7 @@ function CF.prepInfo()
 end
 
 -- Composition et buffs du groupe de raid
-G.BUFFS = {
+G.BUFFS = CF.late{
   { "PRIEST", "Robustesse" }, { "MAGE", "Intelligence des Arcanes" }, { "DRUID", "Marque du fauve" },
   { "WARRIOR", "Cri de guerre" }, { "WARLOCK", "Pierres de soins" }, { "HUNTER", "Aura de précision" },
   { "PALADIN", "Bénédictions" }, { "SHAMAN", "Totems" },
@@ -885,11 +887,11 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
   if tag == "D" then if chan == "GUILD" then G.onBeat(f[3], sender) end return end
   if MANAGE[tag] and chan ~= "GUILD" then return end
   if MANAGE[tag] and (G.rankOf(sender) == nil or not GetGuildInfo("player")) then
-    if not since then CF.netLog(tag .. " de " .. sender .. " : grade pas encore connu, gardé"); askRoster() end
+    if not since then CF.netLog(tag .. " de " .. sender .. Tr" : grade pas encore connu, gardé"); askRoster() end
     if #held < 200 then held[#held + 1] = { tag, msg, chan, sender, since or GetTime() } end
     return
   end
-  if MANAGE[tag] and tag ~= "C" and not G.canLead(sender) then CF.netLog(tag .. " de " .. sender .. " refusé : grade " .. G.rankOf(sender) + 1 .. ", autorisés 1 à " .. G.maxGrade()); return end
+  if MANAGE[tag] and tag ~= "C" and not G.canLead(sender) then CF.netLog(tag .. " de " .. sender .. Tr" refusé : grade " .. G.rankOf(sender) + 1 .. Tr", autorisés 1 à " .. G.maxGrade()); return end
   if tag == "E" then
     local id, raid, t = f[3], f[4], tonumber(f[5])
     if not id or not G.RAIDS[raid] or not t then return end
@@ -898,7 +900,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     -- version : un officier peut renvoyer le raid d'un autre ; une copie plus ancienne ou un raid supprimé ne revient pas
     local ver = tonumber(f[11]) or 0
     if e and (ver < (e.ver or 0) or (e.deleted and ver <= (e.ver or 0))) then return end
-    if not e then CF.netLog("raid reçu de " .. sender .. " : " .. raid .. " " .. date("%d/%m %H:%M", t)) end
+    if not e then CF.netLog(Tr"raid reçu de " .. sender .. Tr" : " .. raid .. " " .. date("%d/%m %H:%M", t)) end
     e = e or newEvent(id)
     e.ver, e.heard = ver, GetTime()
     local lt = tonumber(f[12]); if lt then e.lockT = lt > 0 and lt or nil end
@@ -915,7 +917,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
       if e.sign[sender] or not (e.gone and e.gone[sender]) then
         local held = G.lineState(e, sender) == "in"
         dropSign(e, sender, t or now())
-        if held and G.canLead() and (e.t or 0) > now() then print("|cffe8c26aCompagnon Forever|r : " .. short(sender) .. " avait une place et retire son inscription (" .. G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. ").") end
+        if held and G.canLead() and (e.t or 0) > now() then print(Tr"|cffe8c26aCompagnon Forever|r : " .. short(sender) .. Tr" avait une place et retire son inscription (" .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m", e.t) .. ").") end
         G.changed()
       end
       return
@@ -1068,7 +1070,7 @@ local function onBeat(list, sender)
     end
   end
   if miss then
-    CF.netLog("il me manque des informations sur un raid, demandées")
+    CF.netLog(Tr"il me manque des informations sur un raid, demandées")
     C_Timer.After(1 + math.random() * 8, function() if GetTime() - askedAt > 25 then askedAt = GetTime(); post("S|1", { "GUILD" }) end end)
   end
 end
@@ -1093,31 +1095,31 @@ end
 -- /cf diag : pourquoi un raid ou un joueur n'apparaît pas
 function G.diag()
   local L, n = {}, CF.net
-  local function P(k, v) L[#L + 1] = k .. " : " .. tostring(v) end
+  local function P(k, v) L[#L + 1] = k .. Tr" : " .. tostring(v) end
   local g, gn = G.myGrade()
-  P("Version", CF.VERSION); P("Personnage", CF.me())
-  P("Guilde", (GetGuildInfo("player") or "aucune") .. ", grade " .. (g or "?") .. " " .. (gn or "")); P("Grades qui gèrent", "1 à " .. G.maxGrade())
-  P("Liste de guilde", G.roster.old .. " membres lus par l'ancienne source, " .. G.roster.club .. " par la nouvelle, exemple « " .. G.roster.sample .. " »")
+  P(Tr"Version", CF.VERSION); P(Tr"Personnage", CF.me())
+  P(Tr"Guilde", (GetGuildInfo("player") or Tr"aucune") .. Tr", grade " .. (g or "?") .. " " .. (gn or "")); P(Tr"Grades qui gèrent", Tr"1 à " .. G.maxGrade())
+  P(Tr"Liste de guilde", G.roster.old .. Tr" membres lus par l'ancienne source, " .. G.roster.club .. Tr" par la nouvelle, exemple « " .. G.roster.sample .. Tr" »")
   local worn = {}; for i = 1, 18 do local id = i ~= 4 and GetInventoryItemID("player", i); if id then worn[#worn + 1] = id .. " " .. CF.itemName(id) end end
-  P("Pièces portées", #worn > 0 and table.concat(worn, ", ") or "aucune lue")
-  P("En attente", #held .. " messages dont l'expéditeur n'a pas de grade connu")
+  P(Tr"Pièces portées", #worn > 0 and table.concat(worn, ", ") or Tr"aucune lue")
+  P(Tr"En attente", #held .. Tr" messages dont l'expéditeur n'a pas de grade connu")
   local codes = {}; for c, k in pairs(n.codes) do codes[#codes + 1] = "code " .. c .. " x" .. k end
-  P("Messages", n.ok .. " envoyés, " .. n.late .. " remis à plus tard" .. (#codes > 0 and (", REFUSÉS : " .. table.concat(codes, ", ")) or ""))
+  P("Messages", n.ok .. Tr" envoyés, " .. n.late .. Tr" remis à plus tard" .. (#codes > 0 and (Tr", REFUSÉS : " .. table.concat(codes, ", ")) or ""))
   local spec = CF.spec()
   if spec and D.opt[spec] then
     local th, t = CF.opt.talentHit(spec), {}
-    for slot, id in pairs(CF.opt.worn(spec)) do local h = CF.opt.vecOf(spec, id).hit or 0; if h ~= 0 then t[#t + 1] = CF.itemName(id) .. " " .. slot .. " " .. string.format("%.1f", h) .. (D.items[id] and "" or " (lu dans le jeu)") end end
-    P("Toucher", "talents " .. th .. (#t > 0 and (", " .. table.concat(t, ", ")) or ", aucune pièce"))
+    for slot, id in pairs(CF.opt.worn(spec)) do local h = CF.opt.vecOf(spec, id).hit or 0; if h ~= 0 then t[#t + 1] = CF.itemName(id) .. " " .. slot .. " " .. string.format("%.1f", h) .. (D.items[id] and "" or Tr" (lu dans le jeu)") end end
+    P(Tr"Toucher", Tr"talents " .. th .. (#t > 0 and (", " .. table.concat(t, ", ")) or Tr", aucune pièce"))
   end
   local rx = {}; for k, c in pairs(n.rx) do rx[#rx + 1] = k .. " x" .. c end; table.sort(rx)
-  P("Messages reçus", #rx > 0 and table.concat(rx, ", ") or "AUCUN"); P("Demandes de membres", n.asked .. ", " .. CF.heardCount() .. " membres ont répondu depuis la connexion" .. (n.errs and (", ERREURS x" .. n.errs) or ""))
-  local seen = {}; for who, e in pairs(CF.roster()) do if not e.self then seen[#seen + 1] = who .. " (" .. (e.prep and e.prep.ver or "?") .. ", " .. math.floor((now() - (e.t or 0)) / 60) .. " min, grade " .. ((G.rankOf(who) or -2) + 1) .. (G.rankOf(who, true) == nil and claims[who] and " annoncé" or "") .. ")" end end
+  P(Tr"Messages reçus", #rx > 0 and table.concat(rx, ", ") or "AUCUN"); P(Tr"Demandes de membres", n.asked .. ", " .. CF.heardCount() .. Tr" membres ont répondu depuis la connexion" .. (n.errs and (Tr", ERREURS x" .. n.errs) or ""))
+  local seen = {}; for who, e in pairs(CF.roster()) do if not e.self then seen[#seen + 1] = who .. " (" .. (e.prep and e.prep.ver or "?") .. ", " .. math.floor((now() - (e.t or 0)) / 60) .. Tr" min, grade " .. ((G.rankOf(who) or -2) + 1) .. (G.rankOf(who, true) == nil and claims[who] and Tr" annoncé" or "") .. ")" end end
   local on, no = 0, {}; for who, m in pairs(G.members) do if m.online and who ~= CF.me() then on = on + 1; if not CF.hasHeard(who) then no[#no + 1] = who end end end
-  P("Connectés selon le jeu", on .. " autres membres" .. (#no > 0 and (", sans réponse : " .. table.concat(no, ", ")) or ", tous ont répondu"))
-  P("Membres vus avec l'addon", #seen > 0 and table.concat(seen, " ; ") or "aucun")
-  for _, e in pairs(evts()) do P("Raid", (e.raid or "?") .. " " .. date("%d/%m %H:%M", e.t or 0) .. " par " .. (e.owner or "?") .. (e.deleted and " SUPPRIMÉ" or "")) end
-  P("Journal", #n.log == 0 and "vide" or ""); for _, l in ipairs(n.log) do L[#L + 1] = "  " .. l end
-  CF.showText("Diagnostic de la synchronisation", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", table.concat(L, "\n"))
+  P(Tr"Connectés selon le jeu", on .. Tr" autres membres" .. (#no > 0 and (Tr", sans réponse : " .. table.concat(no, ", ")) or Tr", tous ont répondu"))
+  P(Tr"Membres vus avec l'addon", #seen > 0 and table.concat(seen, " ; ") or Tr"aucun")
+  for _, e in pairs(evts()) do P(Tr"Raid", (e.raid or "?") .. " " .. date("%d/%m %H:%M", e.t or 0) .. Tr" par " .. (e.owner or "?") .. (e.deleted and Tr" SUPPRIMÉ" or "")) end
+  P("Journal", #n.log == 0 and Tr"vide" or ""); for _, l in ipairs(n.log) do L[#L + 1] = "  " .. l end
+  CF.showText(Tr"Diagnostic de la synchronisation", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", table.concat(L, "\n"))
 end
 function G.setRank(r)
   if not G.isGM() then return end
@@ -1192,7 +1194,7 @@ function G.chatEvent()
 end
 -- Aide aux joueurs sans l'addon : pièces numérotées à choisir. menus[nom] = { raid, ids, t }
 local menus = {}
-local ROLE_FR = { tank = "Tank", healer = "Soins", melee = "Dégâts mêlée", ranged = "Dégâts distance", caster = "Dégâts magiques" }
+local ROLE_FR = CF.late{ tank = "Tank", healer = "Soins", melee = "Dégâts mêlée", ranged = "Dégâts distance", caster = "Dégâts magiques" }
 local ROLE_ORDER = { "tank", "healer", "melee", "ranged", "caster" }
 local function classInRaid(name)
   for i = 1, GetNumGroupMembers() do
@@ -1228,12 +1230,12 @@ local function sendIdeas(raid, name, sender, e)
     for _, id in ipairs(g.ids) do
       if not have[id] and #t < cap then ids[#ids + 1] = id; t[#t + 1] = #ids .. " = " .. CF.itemName(id) end
     end
-    if #t > 0 then lines[#lines + 1] = (#groups > 1 and ROLE_FR[g.role] or "Pièces conseillées") .. " : " .. table.concat(t, ", ") .. "." end
+    if #t > 0 then lines[#lines + 1] = (#groups > 1 and ROLE_FR[g.role] or Tr"Pièces conseillées") .. Tr" : " .. table.concat(t, ", ") .. "." end
   end
-  if #ids == 0 then whisper(sender, "écrivez !sr suivi du nom de la pièce voulue, même incomplet."); return end
+  if #ids == 0 then whisper(sender, Tr"écrivez !sr suivi du nom de la pièce voulue, même incomplet."); return end
   menus[name] = { raid = raid, ids = ids, t = now() }
   for _, l in ipairs(lines) do whisper(sender, l) end
-  whisper(sender, "répondez avec les numéros, la priorité d'abord. Exemple : !sr 3 1. Autre pièce : !sr et son nom, même incomplet.")
+  whisper(sender, Tr"répondez avec les numéros, la priorité d'abord. Exemple : !sr 3 1. Autre pièce : !sr et son nom, même incomplet.")
 end
 -- pièces du raid dont le nom contient le texte ; un nom exact l'emporte
 local function findItems(raid, text)
@@ -1273,17 +1275,17 @@ function G.onChatSR(msg, sender)
     return #t > 0 and table.concat(t, ", ") or nil
   end
   local low = string.lower(body)
-  if low:match("^annul") or low:match("^effac") or low:match("^reset") then
-    if S.locked(raid) then whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus."); return end
+  if low:match("^annul") or low:match("^effac") or low:match("^cancel") or low:match("^clear") or low:match("^reset") then
+    if S.locked(raid) then whisper(sender, Tr"les Smart SR sont verrouillées, votre liste ne change plus."); return end
     S.setPug(raid, name, {})
-    whisper(sender, "liste Smart SR effacée pour " .. G.raidName(raid) .. ". Vous pouvez la refaire avec !sr.")
+    whisper(sender, Tr"liste Smart SR effacée pour " .. G.raidName(raid) .. Tr". Vous pouvez la refaire avec !sr.")
     return
   end
   local ids = {}
   for id in string.gmatch(body, "item:(%d+)") do ids[#ids + 1] = tonumber(id) end
   if #ids == 0 and body == "" then
     local t, n = listText(), #S.effective(raid, name)
-    if t then whisper(sender, "votre liste (" .. n .. " / " .. max .. ") : " .. t .. "." .. (S.locked(raid) and " Les Smart SR sont verrouillées." or " !sr annuler pour recommencer.")) end
+    if t then whisper(sender, Tr"votre liste (" .. n .. " / " .. max .. Tr") : " .. t .. "." .. (S.locked(raid) and Tr" Les Smart SR sont verrouillées." or Tr" !sr annuler pour recommencer.")) end
     if n < max and not (t and S.locked(raid)) then sendIdeas(raid, name, sender, e) end
     return
   elseif #ids == 0 and numbersOnly(body) then
@@ -1291,7 +1293,7 @@ function G.onChatSR(msg, sender)
     if not m or m.raid ~= raid then sendIdeas(raid, name, sender, e); return end
     for x in string.gmatch(body, "%d+") do
       local id = m.ids[tonumber(x)]
-      if id then ids[#ids + 1] = id else whisper(sender, "le numéro " .. string.sub(x, 1, 6) .. " n'est pas dans la proposition.") end
+      if id then ids[#ids + 1] = id else whisper(sender, Tr"le numéro " .. string.sub(x, 1, 6) .. Tr" n'est pas dans la proposition.") end
     end
     if #ids == 0 then return end
   elseif #ids == 0 then
@@ -1305,53 +1307,53 @@ function G.onChatSR(msg, sender)
       if #x > 60 then x = string.gsub(string.sub(x, 1, 60), "[\192-\247][\128-\191]*$", "") end
       local l = findItems(raid, x)
       if #l == 1 then ids[#ids + 1] = l[1]
-      elseif #l == 0 then whisper(sender, "aucune pièce « " .. x .. " » dans " .. G.raidName(raid) .. ". Écrivez !sr seul pour voir les pièces conseillées.")
-      elseif #l > 10 then whisper(sender, #l .. " pièces contiennent « " .. x .. " », précisez le nom.")
+      elseif #l == 0 then whisper(sender, Tr"aucune pièce « " .. x .. Tr" » dans " .. G.raidName(raid) .. Tr". Écrivez !sr seul pour voir les pièces conseillées.")
+      elseif #l > 10 then whisper(sender, #l .. Tr" pièces contiennent « " .. x .. Tr" », précisez le nom.")
       elseif not many then many = { x = x, ids = l } end
     end
     if many then
       local t = {}; for i, id in ipairs(many.ids) do t[i] = i .. " = " .. CF.itemName(id) end
       menus[name] = { raid = raid, ids = many.ids, t = now() }
-      whisper(sender, "plusieurs pièces pour « " .. many.x .. " ». " .. table.concat(t, ", ") .. ". Répondez avec le numéro, par exemple !sr 1.")
+      whisper(sender, Tr"plusieurs pièces pour « " .. many.x .. " ». " .. table.concat(t, ", ") .. Tr". Répondez avec le numéro, par exemple !sr 1.")
     end
     if #ids == 0 then return end
   end
   if e and e.locked and G.lineState(e, name) ~= "in" then
-    whisper(sender, "composition verrouillée : demandez à un officier de vous retenir."); return
+    whisper(sender, Tr"composition verrouillée : demandez à un officier de vous retenir."); return
   end
   -- après le verrou : seulement une première liste, que l'on peut donner en plusieurs messages pendant 3 minutes
   if S.locked(raid) then
     G.late = G.late or {}
     local k = raid .. name
     if #(S.listOf(raid, name) or {}) > 0 and not (G.late[k] and now() - G.late[k] < 180) then
-      whisper(sender, "les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : " .. (listText() or "vide") .. "."); return
+      whisper(sender, Tr"les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : " .. (listText() or Tr"vide") .. "."); return
     end
     G.late[k] = G.late[k] or now()
   end
   local ok, bad, dup, over = S.chatAdd(raid, name, ids)
   if e and ok > 0 and not (e.sign[name] and e.sign[name].s ~= "no") then G.proxySign(e, name, "yes") end
-  for _, id in ipairs(bad) do whisper(sender, CF.itemName(id) .. " ne tombe pas dans " .. G.raidName(raid) .. ", je ne l'ai pas ajoutée.") end
+  for _, id in ipairs(bad) do whisper(sender, CF.itemName(id) .. Tr" ne tombe pas dans " .. G.raidName(raid) .. Tr", je ne l'ai pas ajoutée.") end
   local n = #S.effective(raid, name)
-  if ok > 0 then whisper(sender, "ajouté. Votre liste (" .. n .. " / " .. max .. ") : " .. (listText() or "") .. ".")
-  elseif dup > 0 and over == 0 then whisper(sender, "déjà dans votre liste : " .. (listText() or "") .. ".") end
-  if over > 0 then whisper(sender, max .. " pièces au maximum pour ce raid : " .. over .. " non ajoutée" .. (over > 1 and "s" or "") .. ". !sr annuler pour recommencer.") end
+  if ok > 0 then whisper(sender, Tr"ajouté. Votre liste (" .. n .. " / " .. max .. Tr") : " .. (listText() or "") .. ".")
+  elseif dup > 0 and over == 0 then whisper(sender, Tr"déjà dans votre liste : " .. (listText() or "") .. ".") end
+  if over > 0 then whisper(sender, max .. Tr" pièces au maximum pour ce raid : " .. over .. Tr" non ajoutée" .. (over > 1 and "s" or "") .. Tr". !sr annuler pour recommencer.") end
 end
 
 local function say(text)
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
-  if not chan then print("|cffe8c26aCompagnon Forever|r : " .. text); return end
+  if not chan then print(Tr"|cffe8c26aCompagnon Forever|r : " .. text); return end
   for _, t in ipairs(pieces(text)) do SendChatMessage(t, chan) end
 end
 G.say = function(t) say(t) end
 function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
 function G.announcePug()
-  if not G.canAnnounce() then return false, "Réservé au chef du raid et aux officiers, en raid." end
+  if not G.canAnnounce() then return false, Tr"Réservé au chef du raid et aux officiers, en raid." end
   local e = G.chatEvent()
   local raid = (e and e.raid) or G.currentRaid()
-  if not raid then say("Pas de raid en cours pour les Smart SR."); return true end
+  if not raid then say(Tr"Pas de raid en cours pour les Smart SR."); return true end
   local who = G.handlerName(e or {})
-  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, " .. (who and ("chuchotez !sr à " .. who) or "écrivez !sr") .. ". Vous recevez les pièces conseillées pour votre classe, répondez avec les numéros. Autre pièce : !sr et son nom. Joueurs hors guilde : " .. CF.smart.limit("pu") .. " pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
-  if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
+  say("Smart SR " .. G.raidName(raid) .. Tr" : sans l'addon, " .. (who and (Tr"chuchotez !sr à " .. who) or Tr"écrivez !sr") .. Tr". Vous recevez les pièces conseillées pour votre classe, répondez avec les numéros. Autre pièce : !sr et son nom. Joueurs hors guilde : " .. CF.smart.limit("pu") .. Tr" pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
+  if not who then print(Tr"|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
   return true
 end
 
@@ -1367,12 +1369,12 @@ function G.announceEvent(e)
       end
     end
     local lc = G.lineCounts(e)
-    say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : composition arrêtée, " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. " retenus" .. (lc.bench > 0 and (", " .. lc.bench .. " remplaçant" .. (lc.bench > 1 and "s" or "")) or "") .. ".")
+    say(G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr" : composition arrêtée, " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. Tr" retenus" .. (lc.bench > 0 and (", " .. lc.bench .. Tr" remplaçant" .. (lc.bench > 1 and "s" or "")) or "") .. ".")
     local line = ""
     for _, cls in ipairs(G.CLASS_ORDER) do
       if by[cls] then
         table.sort(by[cls])
-        local part = ((D.classes[cls] and D.classes[cls].n) or cls) .. " : " .. table.concat(by[cls], ", ")
+        local part = ((D.classes[cls] and D.classes[cls].n) or cls) .. Tr" : " .. table.concat(by[cls], ", ")
         if #line + #part > 230 then say(line); line = "" end
         line = line .. (line ~= "" and " · " or "") .. part
       end
@@ -1380,7 +1382,7 @@ function G.announceEvent(e)
     if line ~= "" then say(line) end
     return
   end
-  say(G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. " : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Raids), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. " tanks, " .. c.healer .. " soigneurs).")
+  say(G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr" : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Raids), pensez à votre liste Smart SR. Inscrits : " .. c.yes .. " (" .. c.tank .. Tr" tanks, " .. c.healer .. Tr" soigneurs).")
 end
 function G.announceItem(id, link)
   if CF.smart then say(CF.smart.announceText(id, link)); if CF.loot then CF.loot.announced(id) end; return end
@@ -1392,7 +1394,7 @@ function G.announceItem(id, link)
   local parts = { link .. " :" }
   if #sr > 0 then parts[#parts + 1] = "SR " .. table.concat(sr, ", ") end
   if #bis > 0 then parts[#parts + 1] = (#sr > 0 and "· " or "") .. "BiS " .. table.concat(bis, ", ") end
-  if #sr == 0 and #bis == 0 then parts[#parts + 1] = "personne ne l'a réservée, jet libre" end
+  if #sr == 0 and #bis == 0 then parts[#parts + 1] = Tr"personne ne l'a réservée, jet libre" end
   say(table.concat(parts, " "))
 end
 

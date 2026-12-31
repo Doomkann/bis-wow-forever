@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Compagnon Forever
-## Notes: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
+## Notes: Your WoW Forever BiS lists in game, guild raids, Smart SR, professions and boss strategies. In English and French. Type /cf.
 ## Notes-frFR: Vos listes BiS de WoW Forever en jeu, et les besoins BiS de votre guilde pour répartir le butin. Tapez /cf.
 ## Author: Doomkann
-## Version: 0.33.1
+## Version: 0.34.0
 ## SavedVariables: CompagnonForeverDB
 ## IconTexture: Interface\AddOns\CompagnonForever\media\logo
 ## X-Website: https://doomkann.github.io/bis-wow-forever/
@@ -11,6 +11,7 @@
 Data.lua
 Strats.lua
 Talents.lua
+English.lua
 Core.lua
 Opt.lua
 Guild.lua

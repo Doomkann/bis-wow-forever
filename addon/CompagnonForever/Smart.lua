@@ -9,6 +9,7 @@
 --   W|1|raid|joueur|version|partie|parties|id.id.id     liste d'un joueur, envoyée par lui-même
 --   V|1|raid|joueur|version|partie|parties|id.id.id     liste d'un PU, envoyée par un officier (canal de guilde)
 local CF = CompagnonForever
+local Tr = CF.Tr
 local D = CompagnonForeverData
 local G = CF.guild
 local S = {}
@@ -168,8 +169,8 @@ function S.setMine(raid, ids)
 end
 -- liste d'un PU (officier)
 function S.setPug(raid, name, ids)
-  if not G.canLead() then return false, "Seuls les officiers saisissent la liste d'un PU." end
-  if not name or name == "" then return false, "Indiquez le nom du joueur." end
+  if not G.canLead() then return false, Tr"Seuls les officiers saisissent la liste d'un PU." end
+  if not name or name == "" then return false, Tr"Indiquez le nom du joueur." end
   name = full(name)
   local e = { ids = ids, ver = now(), pug = true, editor = CF.me(), guild = G.rankOf(name) ~= nil or nil }
   bucket(raid)[name] = e
@@ -190,7 +191,7 @@ function S.onMsg(tag, f, chan, sender)
   -- liste modifiée après le verrou : refusée, la précédente reste (2 min de marge pour les horloges décalées)
   local lk = tag == "W" and S.locked(raid)
   if lk and ver > lk + 120 then
-    if part == 1 then CF.netLog("Smart SR de " .. short(name) .. " refusées : modifiées après le verrou") end
+    if part == 1 then CF.netLog(Tr"Smart SR de " .. short(name) .. Tr" refusées : modifiées après le verrou") end
     return true
   end
   local k = tag .. raid .. name .. ver
@@ -249,14 +250,14 @@ function S.announceText(id, link)
   if not best then
     local bis = {}
     for _, n in ipairs(CF.needers(id)) do if not n.has and CF.inGroup(n.name) then bis[#bis + 1] = short(n.name) end end
-    return link .. " : aucune Smart SR, jet libre" .. (#bis > 0 and (" (BiS pour " .. table.concat(bis, ", ") .. ")") or "") .. "."
+    return link .. Tr" : aucune Smart SR, jet libre" .. (#bis > 0 and (Tr" (BiS pour " .. table.concat(bis, ", ") .. ")") or "") .. "."
   end
   local names = {}; for _, x in ipairs(win) do names[#names + 1] = short(x.name) end
-  local txt = link .. " : SR" .. best .. " " .. table.concat(names, ", ")
-  if #win == 1 then txt = txt .. " remporte la pièce."
-  else txt = txt .. ", /rand entre " .. (#win == 2 and "les deux" or ("les " .. #win)) .. "." end
+  local txt = link .. Tr" : SR" .. best .. " " .. table.concat(names, ", ")
+  if #win == 1 then txt = txt .. Tr" remporte la pièce."
+  else txt = txt .. Tr", /rand entre " .. (#win == 2 and Tr"les deux" or (Tr"les " .. #win)) .. "." end
   local others = {}
   for _, x in ipairs(all) do if x.rank > best and #others < 4 then others[#others + 1] = short(x.name) .. " SR" .. x.rank end end
-  if #others > 0 then txt = txt .. " Ensuite : " .. table.concat(others, ", ") .. "." end
+  if #others > 0 then txt = txt .. Tr" Ensuite : " .. table.concat(others, ", ") .. "." end
   return txt
 end

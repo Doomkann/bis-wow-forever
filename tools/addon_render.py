@@ -81,7 +81,7 @@ CreateColor = function(r, g, b, a) return { r, g, b, a } end
 GameTooltip_Hide = function() end; UISpecialFrames = {}
 local CC = { WARRIOR = "c69b6d", PALADIN = "f48cba", HUNTER = "aad372", ROGUE = "fff468", PRIEST = "ffffff", SHAMAN = "0070dd", MAGE = "3fc7eb", WARLOCK = "8788ee", DRUID = "ff7c0a" }
 RAID_CLASS_COLORS = {}; for k, v in pairs(CC) do RAID_CLASS_COLORS[k] = { colorStr = "ff" .. v } end
-function GetLocale() return "frFR" end
+function GetLocale() return LOCALE or "frFR" end; function ReloadUI() RELOADED = true end
 local function two(n) if not n then return nil end; local a, b = n:match("^(%S+) (.+)$"); return a or n, b end
 function UnitName(u) if u == "player" then return two(ME) end; local i = tonumber((u or ""):match("^raid(%d+)$")); return two(i and RAID[i] or nil) end
 function UnitClass(u) return CLASS, CLASS end
@@ -141,6 +141,7 @@ NAMES = [('Sajang Nim', 'DRUID', 'rdru', 2), ('Brakk Fendroc', 'WARRIOR', 'prot'
 def client(me='Sajang Nim', rank=2, raid=False):
     L = LuaRuntime(unpack_returned_tuples=True); g = L.globals()
     L.execute('table.unpack = table.unpack or unpack'); L.execute(LUA)
+    g.LOCALE = os.environ.get('LOCALE')
     g.ME, g.RANK, g.CLASS = me, rank, next(c for n, c, _, _ in NAMES if n == me)
     g.VERSION = re.search(r'## Version: *(\S+)', open(ADDON + 'CompagnonForever.toc', encoding='utf-8').read())[1]
     g.GUILD = L.table_from([L.table_from([n, r]) for n, _, _, r in NAMES])

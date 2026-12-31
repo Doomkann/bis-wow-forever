@@ -1,0 +1,45 @@
+Hache-Tripes Est⇒Dire Maul East
+Hache-Tripes Nord⇒Dire Maul North
+Hache-Tripes Ouest⇒Dire Maul West
+Hache-Tripes⇒Dire Maul
+Pic Rochenoire inférieur⇒Lower Blackrock Spire
+Pic Rochenoire supérieur⇒Upper Blackrock Spire
+Profondeurs de Rochenoire⇒Blackrock Depths
+Profondeurs des Saisons (raid)⇒Barrow Deeps (raid)
+Sommet d'Hyjal (raid)⇒Hyjal Summit (raid)
+Repaire d'Onyxia (raid)⇒Onyxia's Lair (raid)
+Temple englouti⇒Sunken Temple
+Maleterres de l'Ouest⇒Western Plaguelands
+Butin mondial⇒World drop
+Source inconnue⇒Unknown source
+Artisanat⇒Crafted
+Travail du cuir⇒Leatherworking
+Couture⇒Tailoring
+Enchantement⇒Enchanting
+Forge⇒Blacksmithing
+Ingénierie⇒Engineering
+Arme de rang JcJ⇒PvP rank weapon
+Équipement de rang JcJ⇒PvP rank gear
+Objet de rang JcJ⇒PvP rank item
+Suite T0.5⇒T0.5 questline
+étape 1⇒step 1
+étape 2⇒step 2
+étape 3⇒step 3
+étape 4⇒step 4
+rang amical⇒friendly
+rang honoré⇒honored
+rang révéré⇒revered
+rang exalté⇒exalted
+50 Réals⇒50 Reals
+75 Réals⇒75 Reals
+100 Réals⇒100 Reals
+125 Réals⇒125 Reals
+Quête de classe « The Tempest's Weapons » (niveau 40)⇒Class quest "The Tempest's Weapons" (level 40)
+Réputation de la vallée d'Alterac⇒Alterac Valley reputation
+Réputation des îles Sombrelances⇒Darkspear Isles reputation
+Réputation du bassin Arathi⇒Arathi Basin reputation
+Réputation du goulet des Chanteguerres⇒Warsong Gulch reputation
+Réputation Darkspear Raiders : intendant Creeg Bothunk (The Barrens)⇒Darkspear Raiders reputation: quartermaster Creeg Bothunk (The Barrens)
+Vendeur JcJ : PvP⇒PvP vendor
+Vendeurs JcJ Captain Dirgehammer (Hurlevent) et Blazik Fireclaw : 6 350 points d'honneur et 10 marques d'honneur de champ de bataille⇒PvP vendors Captain Dirgehammer (Stormwind) and Blazik Fireclaw: 6,350 honor and 10 battleground marks of honor
+Vendeurs JcJ Captain Dirgehammer (Hurlevent) et Blazik Fireclaw : 7 500 points d'honneur et 10 marques d'honneur de champ de bataille⇒PvP vendors Captain Dirgehammer (Stormwind) and Blazik Fireclaw: 7,500 honor and 10 battleground marks of honor

@@ -131,7 +131,7 @@ function O.suits(spec)
   end
   return suitCache[spec], suitGap[spec]
 end
-O.SUIT_SRC = { "BiS de votre spé : wowtbc.gg", "BiS de votre spé : ConquestCapped", "BiS de votre spé : wowtbc.gg et ConquestCapped", "Intéressante pour votre spé : dans le classement de wowtbc.gg" }
+O.SUIT_SRC = CF.late{ "BiS de votre spé : wowtbc.gg", "BiS de votre spé : ConquestCapped", "BiS de votre spé : wowtbc.gg et ConquestCapped", "Intéressante pour votre spé : dans le classement de wowtbc.gg" }
 
 local setIndex = {}
 local function setsOf(spec)

@@ -2,6 +2,15 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.34.0
+
+- Restart the game after updating: this version adds a file, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute un fichier, /reload ne suffit pas.
+- English version: the whole addon is now in English for every non-French game client (interface, help, talents, boss strategies, item sources, chat messages). The website stays in French.
+- Switch language at any time: button at the bottom of Options, or /cf language.
+- English commands: /cf help, loot, center, minimap, tooltip, check, professions, rank, theme modern. Raid members can also write "!sr cancel".
+- Version anglaise : l'addon est en anglais sur les jeux qui ne sont pas en français. Rien ne change pour un jeu en français. Pour changer de langue : bouton en bas des Options, ou /cf langue.
+- Les talents d'un joueur dont le jeu est en anglais sont maintenant reconnus par leur nom anglais.
+
 ## 0.33.1
 
 - Ma liste BiS : une pièce portée est cochée toute seule dès que vous l'équipez, même si le jeu lui donne un autre identifiant (version de l'autre faction, ou même pièce améliorée à une étape supérieure). Une version plus faible ne compte pas.

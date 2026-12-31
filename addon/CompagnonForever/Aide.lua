@@ -1,12 +1,13 @@
 -- Compagnon Forever : aide en jeu (bouton « Aide » de l'en-tête, /cf aide). Sujets à gauche, texte à droite.
 -- Mise en forme des textes : « # » titre, « - » puce, « 1. » étape, `texte` en doré (commandes et boutons), {pu} {max} {grades} valeurs réglées par la guilde.
 local CF = CompagnonForever
+local Tr = CF.Tr
 local U = CF._ui
 local C, text, skinButton, card, up = U.C, U.text, U.skinButton, U.card, U.up
 local GOLD, GREEN, MUTED = U.GOLD, U.GREEN, U.MUTED
 
 -- { id, titre, onglet concerné, texte }
-local T = {
+local T = CF.late{
   { "debut", "Bien commencer", 1, [[
 Compagnon Forever montre les pièces à viser pour votre personnage et aide la guilde à organiser ses raids et à répartir le butin.
 
@@ -25,7 +26,8 @@ C'est tout. Le reste se fait tout seul.
 - Bouton de la minicarte : clic gauche pour ouvrir l'addon, clic droit pour le butin du raid, glisser pour le déplacer.
 - Trois apparences au choix dans `Options` : Moderne (ardoise sombre et filets dorés), Classique et Compagnon.
 - Moderne montre votre personnage en 3D : molette sur le portrait pour le rapprocher. Les animations se coupent dans `Options`.
-- Une question sur un bouton : laissez la souris dessus.]] },
+- Une question sur un bouton : laissez la souris dessus.
+- L'addon existe aussi en anglais : bouton en bas des `Options`, ou `/cf langue`.]] },
   { "bis", "Ma liste BiS", 1, [[
 « BiS » veut dire la meilleure pièce pour un emplacement. L'onglet montre une pièce par emplacement, où la trouver et l'enchantement conseillé.
 
@@ -194,6 +196,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 - `/cf site` : l'adresse du site.
 
 # Réglages
+- `/cf langue` : passer de l'anglais au français.
 - `/cf theme moderne` : changer d'apparence (moderne, classique ou compagnon).
 - `/cf centrer` : remettre la fenêtre au centre, à sa taille normale.
 - `/cf minicarte` : afficher ou masquer le bouton de la minicarte.
@@ -245,7 +248,7 @@ local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5
 local function vars()
   local v = { pu = "2", max = "15", grades = "1 à 2" }
   if CF.smart then v.pu = tostring(CF.smart.limit("pu")); v.max = tostring(CF.smart.limit(CF.guild.currentRaid() or "hyjal")) end
-  if CF.guild then v.grades = "1 à " .. CF.guild.maxGrade() end
+  if CF.guild then v.grades = Tr"1 à " .. CF.guild.maxGrade() end
   return v
 end
 local function format_(body)
@@ -267,7 +270,7 @@ local function show(id)
   for i, t in ipairs(T) do
     F.b[i]:Style(t[1] == id and "ribbon" or "dark")
     if t[1] == id then
-      F.at = i; F.right.title:SetText(up(t[2])); F.body:Fill(format_(t[4]))
+      F.at = i; F.right.title:SetText(up(t[2])); F.body:Fill(format_(CF.english and CompagnonForeverEnglish.help[t[1]] or t[4]))
       F.go.page = t[3]
       if t[3] then F.go:Show() else F.go:Hide() end
     end
@@ -278,18 +281,18 @@ end
 function CF.openHelp(id)
   if F and F:IsShown() and not id then F:Hide(); return end
   if not F then
-    F = U.window("CompagnonForeverAide", 760, 560, "Aide")
+    F = U.window("CompagnonForeverAide", 760, 560, Tr"Aide")
     F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10); F.b = {}
-    F.left = card(F, "Sujets"); F.left:SetPoint("TOPLEFT", 12, -44); F.left:SetSize(200, 464)
+    F.left = card(F, Tr"Sujets"); F.left:SetPoint("TOPLEFT", 12, -44); F.left:SetSize(200, 464)
     for i, t in ipairs(T) do
       local b = skinButton(F.left, 180, 32, t[2], function() show(t[1]) end, 12); b:SetPoint("TOPLEFT", 10, -36 - (i - 1) * 38); F.b[i] = b
     end
     F.right = card(F, " "); F.right:SetPoint("TOPLEFT", 220, -44); F.right:SetSize(528, 464)
     F.body = U.scrollText(F.right, 500, 400); F.body:SetPoint("TOPLEFT", 14, -40)
-    F.prev = skinButton(F, 34, 28, "<", function() if F.at > 1 then show(T[F.at - 1][1]) end end, 14); F.prev:SetPoint("BOTTOMLEFT", 220, 12); F.prev.tip = "Sujet précédent"
-    F.next = skinButton(F, 34, 28, ">", function() if F.at < #T then show(T[F.at + 1][1]) end end, 14); F.next:SetPoint("LEFT", F.prev, "RIGHT", 4, 0); F.next.tip = "Sujet suivant"
-    F.go = skinButton(F, 170, 28, "Voir l'onglet", function(self) local p = F.go.page; F:Hide(); CF.showTab(p) end, 12, U.TITLE7); F.go:SetPoint("BOTTOMRIGHT", -12, 12)
-    F.foot = text(F, 10, C.muted); F.foot:SetPoint("BOTTOMLEFT", 14, 20); F.foot:SetText("Pour revenir ici : /cf aide")
+    F.prev = skinButton(F, 34, 28, "<", function() if F.at > 1 then show(T[F.at - 1][1]) end end, 14); F.prev:SetPoint("BOTTOMLEFT", 220, 12); F.prev.tip = Tr"Sujet précédent"
+    F.next = skinButton(F, 34, 28, ">", function() if F.at < #T then show(T[F.at + 1][1]) end end, 14); F.next:SetPoint("LEFT", F.prev, "RIGHT", 4, 0); F.next.tip = Tr"Sujet suivant"
+    F.go = skinButton(F, 170, 28, Tr"Voir l'onglet", function(self) local p = F.go.page; F:Hide(); CF.showTab(p) end, 12, U.TITLE7); F.go:SetPoint("BOTTOMRIGHT", -12, 12)
+    F.foot = text(F, 10, C.muted); F.foot:SetPoint("BOTTOMLEFT", 14, 20); F.foot:SetText(Tr"Pour revenir ici : /cf aide")
     tinsert(UISpecialFrames, "CompagnonForeverAide")
   end
   CF.db.helpSeen = true

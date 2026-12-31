@@ -5,6 +5,7 @@
 --   B|1|corps|id:n.id:n     pièces d'un corps, envoyées par le maître du butin
 --   J|1|id                  jet demandé pour cette pièce (annonce d'une égalité ou d'un jet libre)
 local CF = CompagnonForever
+local Tr = CF.Tr
 local G = CF.guild
 local L = {}
 CF.loot = L
@@ -52,7 +53,7 @@ function L.add(src, items, quiet)
   if not any then return end
   if quiet then
     if CF.lootShown and CF.lootShown() then CF.showLoot()
-    elseif not hinted then hinted = true; print("|cffe8c26aCompagnon Forever|r : des pièces réservées sont tombées. Tapez /cf butin pour voir le classement des Smart SR.") end
+    elseif not hinted then hinted = true; print(Tr"|cffe8c26aCompagnon Forever|r : des pièces réservées sont tombées. Tapez /cf butin pour voir le classement des Smart SR.") end
   elseif CF.db.lootFrame ~= false or (CF.lootShown and CF.lootShown()) then CF.showLoot() end
 end
 function CF.clearLoot() wipe(CF.lootItems) end
@@ -111,7 +112,7 @@ end
 -- /rand : « X obtient un 87 (1-100) »
 -------------------------------------------------------------------------------
 local function rollPattern()
-  local fmt = RANDOM_ROLL_RESULT or "%s obtient un %d (%d-%d)."
+  local fmt = RANDOM_ROLL_RESULT or Tr"%s obtient un %d (%d-%d)."
   fmt = fmt:gsub("%%%d%$", "%%"):gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
   return "^" .. fmt
 end

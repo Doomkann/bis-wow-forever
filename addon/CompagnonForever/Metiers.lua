@@ -8,6 +8,7 @@
 --   T|1|nom|métier|version|niveau|max|partie|parties|… recettes : identifiants de sorts triés, écarts en base 36
 --   Y|1|nombre|somme                                   ce que je connais, en résumé : le relais répond si cela diffère de ce qu'il a
 local CF = CompagnonForever
+local Tr = CF.Tr
 local D = CompagnonForeverData
 local G, U = CF.guild, CF._ui
 local C, text, skinButton, card, up, solid = U.C, U.text, U.skinButton, U.card, U.up, U.solid
@@ -17,7 +18,7 @@ CF.craft = K
 
 -- identifiant de métier du jeu -> { nom, icône, a des recettes à partager, métier principal }
 local I = "Interface\\Icons\\"
-K.LINES = {
+K.LINES = CF.late{
   [333] = { "Enchantement", I .. "Trade_Engraving", true, true }, [171] = { "Alchimie", I .. "Trade_Alchemy", true, true }, [164] = { "Forge", I .. "Trade_BlackSmithing", true, true },
   [165] = { "Travail du cuir", I .. "Trade_LeatherWorking", true, true }, [197] = { "Couture", I .. "Trade_Tailoring", true, true }, [202] = { "Ingénierie", I .. "Trade_Engineering", true, true },
   [185] = { "Cuisine", I .. "INV_Misc_Food_15", true }, [129] = { "Secourisme", I .. "Spell_Holy_SealOfSacrifice", true },
@@ -120,7 +121,7 @@ function K.scanRecipes()
   if t ~= p.ids or (r and r > 0 and r ~= p.r) then
     local new = t ~= p.ids; p.ids, p.n = t, n; if r and r > 0 then p.r, p.m = r, m or p.m end
     touched(p, new)
-    if first and IsInGuild() then print(GOLD .. "Compagnon Forever|r : " .. n .. " recettes (" .. K.LINES[line][1] .. ") partagées avec la guilde.") end
+    if first and IsInGuild() then print(GOLD .. Tr"Compagnon Forever|r : " .. n .. Tr" recettes (" .. K.LINES[line][1] .. Tr") partagées avec la guilde.") end
   end
 end
 -- métiers dont je n'ai pas encore partagé les recettes
@@ -280,19 +281,19 @@ function K.spell(id)
   if C_Spell and C_Spell.GetSpellInfo then local s = C_Spell.GetSpellInfo(id); if s then n, ic = s.name, s.iconID end
   elseif GetSpellInfo then local a, _, c = GetSpellInfo(id); n, ic = a, c end
   if n then names[id] = { n, ic } end
-  return n or ("Recette " .. id), ic
+  return n or (Tr"Recette " .. id), ic
 end
 -- enchantements conseillés à ma spé : identifiant -> emplacement
-local SLOT_FR = {}; for _, s in ipairs(D.slots) do SLOT_FR[s[1]] = s[2] end
+local SLOT_FR = CF.late{}; for _, s in ipairs(D.slots) do SLOT_FR[s[1]] = s[2] end
 function K.spellOf(e) return e and e[3] and tonumber(string.match(e[3], "^spell=(%d+)")) end
 function K.advised()
   local out, e = {}, D.specs[CF.mainSpec() or ""]; e = e and e.ench or {}
-  for slot, x in pairs(e) do for _, y in ipairs(x.two and { x.two, x.one } or { x }) do local id = K.spellOf(y); if id then out[id] = SLOT_FR[slot] or (slot == "ring" and "Doigt") or slot end end end
+  for slot, x in pairs(e) do for _, y in ipairs(x.two and { x.two, x.one } or { x }) do local id = K.spellOf(y); if id then out[id] = SLOT_FR[slot] or (slot == "ring" and Tr"Doigt") or slot end end end
   return out
 end
 -- « Klea Furtado, Nëlle Moonveil » : connectés en vert, les autres en gris
 function K.namesText(l, max)
-  local t = {}; for i, n in ipairs(l) do if i > (max or 6) then t[#t + 1] = MUTED .. "et " .. (#l - i + 1) .. " autres|r"; break end; t[#t + 1] = (online(n) and GREEN or MUTED) .. n .. "|r" end
+  local t = {}; for i, n in ipairs(l) do if i > (max or 6) then t[#t + 1] = MUTED .. Tr"et " .. (#l - i + 1) .. Tr" autres|r"; break end; t[#t + 1] = (online(n) and GREEN or MUTED) .. n .. "|r" end
   return table.concat(t, ", ")
 end
 -- texte court pour la liste des membres : icône et niveau des métiers principaux
@@ -316,29 +317,29 @@ local function ask(name, id)
   local tell = ChatFrame_SendTell or (ChatFrameUtil and ChatFrameUtil.SendTell)
   if not tell then return end
   tell(name); local l = link(id)
-  C_Timer.After(0.05, function() if ChatEdit_InsertLink then ChatEdit_InsertLink("Tu peux me faire ça ? " .. l) end end)
+  C_Timer.After(0.05, function() if ChatEdit_InsertLink then ChatEdit_InsertLink(Tr"Tu peux me faire ça ? " .. l) end end)
 end
 local function build()
   local rows, nameCol = CF.guildUI.rows, CF.guildUI.nameCol
-  win = U.window("CompagnonForeverMetiers", 800, 590, "Métiers de la guilde"); win:SetFrameStrata("DIALOG"); win:SetPoint("CENTER", 0, 10); win.st = {}
-  local a = card(win, "Métiers"); a:SetPoint("TOPLEFT", 12, -44); a:SetSize(180, 500); win.a = a
+  win = U.window("CompagnonForeverMetiers", 800, 590, Tr"Métiers de la guilde"); win:SetFrameStrata("DIALOG"); win:SetPoint("CENTER", 0, 10); win.st = {}
+  local a = card(win, Tr"Métiers"); a:SetPoint("TOPLEFT", 12, -44); a:SetSize(180, 500); win.a = a
   win.al = rows(a, 12, 37, 164, function(r)
     r.mark = r:CreateTexture(nil, "ARTWORK"); solid(r.mark, C.bronzeL); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
     r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(24, 24); r.ic:SetPoint("LEFT", 9, 0); r.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 40, 0); r.n:SetWidth(98); r.c = text(r, 11, C.muted); r.c:SetPoint("RIGHT", -7, 0); r.c:SetJustifyH("RIGHT")
     r:SetScript("OnClick", function(self) win.st.line = self.x.line; win.st.name = nil; win.bl.off, win.cl.off = 0, 0; K.fill() end)
   end); win.al.f:SetPoint("TOPLEFT", 8, -28)
-  local b = card(win, "Joueurs"); b:SetPoint("TOPLEFT", 200, -44); b:SetSize(232, 500); win.b = b
+  local b = card(win, Tr"Joueurs"); b:SetPoint("TOPLEFT", 200, -44); b:SetSize(232, 500); win.b = b
   win.bl = rows(b, 14, 32, 216, function(r)
     r.mark = r:CreateTexture(nil, "ARTWORK"); solid(r.mark, C.bronzeL); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
     r.n = text(r, 12, C.ink); r.n:SetPoint("TOPLEFT", 10, -4); r.n:SetWidth(148); r.s = text(r, 10, C.muted); r.s:SetPoint("TOPLEFT", 10, -19); r.s:SetWidth(148)
     r.v = text(r, 12, C.gold); r.v:SetPoint("RIGHT", -7, 0); r.v:SetJustifyH("RIGHT")
     r:SetScript("OnClick", function(self) local st = win.st; if self.x.name then st.name = self.x.name else st.name = nil end; win.cl.off = 0; K.fill() end)
   end); win.bl.f:SetPoint("TOPLEFT", 8, -28)
-  local c = card(win, "Recettes"); c:SetPoint("TOPLEFT", 440, -44); c:SetSize(348, 500); win.c = c
+  local c = card(win, Tr"Recettes"); c:SetPoint("TOPLEFT", 440, -44); c:SetSize(348, 500); win.c = c
   local sb = CreateFrame("Frame", nil, c); sb:SetPoint("TOPLEFT", 8, -28); sb:SetSize(332, 22); U.panel(sb, "input")
   local eb = CreateFrame("EditBox", nil, sb); eb:SetPoint("TOPLEFT", 6, 0); eb:SetPoint("BOTTOMRIGHT", -4, 0); eb:SetAutoFocus(false); U.setFont(eb, "body", 11); eb:SetTextColor(0.95, 0.9, 0.8)
-  eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText("Rechercher : flacon, bottes, arme"); eb:SetScript("OnEscapePressed", function(s) s:ClearFocus() end); eb:SetScript("OnEnterPressed", function(s) s:ClearFocus() end)
+  eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText(Tr"Rechercher : flacon, bottes, arme"); eb:SetScript("OnEscapePressed", function(s) s:ClearFocus() end); eb:SetScript("OnEnterPressed", function(s) s:ClearFocus() end)
   eb:SetScript("OnTextChanged", function(s) if (s:GetText() or "") == "" then s.ph:Show() else s.ph:Hide() end; win.cl.off = 0; K.fill() end); win.search = eb
   win.cl = rows(c, 13, 32, 332, function(r)
     r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(24, 24); r.ic:SetPoint("LEFT", 3, 0); r.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -346,15 +347,15 @@ local function build()
     r.tip = function(self)
       local id = self.x.id; GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       if not pcall(GameTooltip.SetHyperlink, GameTooltip, "enchant:" .. id) and GameTooltip.SetSpellByID then pcall(GameTooltip.SetSpellByID, GameTooltip, id) end
-      GameTooltip:AddLine(" "); GameTooltip:AddLine("Dans la guilde : " .. K.namesText(K.who(id), 10), 1, 1, 1, true)
-      GameTooltip:AddLine(MUTED .. "Clic : préparer un message au premier joueur connecté. Maj+clic : lien dans la discussion.|r", 1, 1, 1, true); GameTooltip:Show()
+      GameTooltip:AddLine(" "); GameTooltip:AddLine(Tr"Dans la guilde : " .. K.namesText(K.who(id), 10), 1, 1, 1, true)
+      GameTooltip:AddLine(MUTED .. Tr"Clic : préparer un message au premier joueur connecté. Maj+clic : lien dans la discussion.|r", 1, 1, 1, true); GameTooltip:Show()
     end
     r:SetScript("OnClick", function(self)
       local id = self.x.id
       if IsShiftKeyDown() then if ChatEdit_InsertLink then ChatEdit_InsertLink(link(id)) end return end
       local to = win.st.name and win.st.name ~= me() and online(win.st.name) and win.st.name
       if not to then for _, n in ipairs(K.who(id)) do if n ~= me() and online(n) then to = n; break end end end
-      if to then ask(to, id) else print(GOLD .. "Compagnon Forever|r : aucun joueur qui connaît " .. K.spell(id) .. " n'est connecté.") end
+      if to then ask(to, id) else print(GOLD .. Tr"Compagnon Forever|r : aucun joueur qui connaît " .. K.spell(id) .. Tr" n'est connecté.") end
     end)
   end); win.cl.f:SetPoint("TOPLEFT", 8, -56)
   win.aE = text(a, 11, C.muted); win.bE = text(b, 11, C.muted); win.cE = text(c, 11, C.muted)
@@ -370,16 +371,16 @@ function K.fill()
     r.ic:SetTexture(K.LINES[x.line][2]); r.n:SetText(K.LINES[x.line][1]); r.c:SetText(x.n)
     if x.line == st.line then r.mark:Show() else r.mark:Hide() end
   end)
-  win.aE:SetText(#lines == 0 and "Aucun métier connu pour l'instant. Chaque membre doit avoir la version " .. MINVER .. " ou plus." or "")
+  win.aE:SetText(#lines == 0 and Tr"Aucun métier connu pour l'instant. Chaque membre doit avoir la version " .. MINVER .. Tr" ou plus." or "")
   local L = K.LINES[st.line or 0]; local list = st.line and K.crafters(st.line) or {}
   if st.name then local ok; for _, x in ipairs(list) do ok = ok or x.name == st.name end; if not ok then st.name = nil end end
   local ps = {}; if L and L[3] and #list > 1 then ps[1] = { all = true } end; for _, x in ipairs(list) do ps[#ps + 1] = x end
-  win.b.title:SetText(up(L and L[1] or "Joueurs") .. "  " .. #list)
+  win.b.title:SetText(up(L and L[1] or Tr"Joueurs") .. "  " .. #list)
   win.bl:set(ps, function(r, x)
-    if x.all then r.n:SetText("Toute la guilde"); r.s:SetText(#K.recipes(st.line) .. " recettes différentes"); r.v:SetText("")
+    if x.all then r.n:SetText(Tr"Toute la guilde"); r.s:SetText(#K.recipes(st.line) .. Tr" recettes différentes"); r.v:SetText("")
     else
       r.n:SetText(nameCol(x.name)); r.v:SetText((x.m > 0 and x.r >= x.m and GREEN or "") .. x.r .. (x.m > 0 and x.r >= x.m and "|r" or "") .. (x.m > 0 and (MUTED .. "/" .. x.m .. "|r") or ""))
-      r.s:SetText((x.on and (GREEN .. "en ligne|r") or "hors ligne") .. (L[3] and (x.has and ("  ·  " .. x.n .. " recettes") or "  ·  recettes à venir") or ""))
+      r.s:SetText((x.on and (GREEN .. Tr"en ligne|r") or Tr"hors ligne") .. (L[3] and (x.has and ("  ·  " .. x.n .. Tr" recettes") or Tr"  ·  recettes à venir") or ""))
     end
     if (x.all and not st.name) or (st.name and x.name == st.name) then r.mark:Show() else r.mark:Hide() end
   end)
@@ -390,17 +391,17 @@ function K.fill()
     if q == "" or string.find(CF.norm(n), q, 1, true) then rs[#rs + 1] = { id = id, n = n, ic = ic, adv = adv[id] } end
   end end
   table.sort(rs, function(a, b) if (a.adv and 1 or 0) ~= (b.adv and 1 or 0) then return a.adv ~= nil end if a.n ~= b.n then return a.n < b.n end return a.id < b.id end)
-  win.c.title:SetText(up("Recettes") .. "  " .. #rs)
+  win.c.title:SetText(up(Tr"Recettes") .. "  " .. #rs)
   win.cl:set(rs, function(r, x)
     r.ic:SetTexture(x.ic or L[2]); r.t:SetText((x.adv and GOLD or "") .. x.n .. (x.adv and "|r" or ""))
-    r.s:SetText((x.adv and (GREEN .. "conseillé à votre spé (" .. string.lower(x.adv) .. ")|r  ·  ") or "") .. K.namesText(K.who(x.id), x.adv and 2 or 3))
+    r.s:SetText((x.adv and (GREEN .. Tr"conseillé à votre spé (" .. string.lower(x.adv) .. ")|r  ·  ") or "") .. K.namesText(K.who(x.id), x.adv and 2 or 3))
   end)
   local solo = st.name and list[1] and (function() for _, x in ipairs(list) do if x.name == st.name then return x end end end)()
-  win.cE:SetText(not L and "" or not L[3] and "Métier de récolte : seulement le niveau." or #rs > 0 and "" or q ~= "" and "Aucune recette ne correspond."
-    or solo and not solo.has and (st.name == me() and "Ouvrez une fois votre fenêtre " .. L[1] .. " : vos recettes seront partagées." or st.name .. " doit ouvrir une fois sa fenêtre " .. L[1] .. ", avec l'addon à jour.")
-    or "Personne n'a encore partagé ses recettes. Chacun doit ouvrir une fois la fenêtre de son métier.")
+  win.cE:SetText(not L and "" or not L[3] and Tr"Métier de récolte : seulement le niveau." or #rs > 0 and "" or q ~= "" and Tr"Aucune recette ne correspond."
+    or solo and not solo.has and (st.name == me() and Tr"Ouvrez une fois votre fenêtre " .. L[1] .. Tr" : vos recettes seront partagées." or st.name .. Tr" doit ouvrir une fois sa fenêtre " .. L[1] .. Tr", avec l'addon à jour.")
+    or Tr"Personne n'a encore partagé ses recettes. Chacun doit ouvrir une fois la fenêtre de son métier.")
   local todo = K.toOpen()
-  win.foot:SetText(#todo > 0 and (WARN .. "À faire une fois : ouvrez votre fenêtre " .. table.concat(todo, " et ") .. " pour partager vos recettes.|r") or "Clic sur une recette : préparer un message à celui qui sait la faire. Maj+clic : lien dans la discussion.")
+  win.foot:SetText(#todo > 0 and (WARN .. Tr"À faire une fois : ouvrez votre fenêtre " .. table.concat(todo, Tr" et ") .. Tr" pour partager vos recettes.|r") or Tr"Clic sur une recette : préparer un message à celui qui sait la faire. Maj+clic : lien dans la discussion.")
 end
 local drawWait
 function K.redraw()
@@ -418,10 +419,10 @@ end
 -- /cf metiers : ce que l'addon lit, à copier si quelque chose manque
 function K.diag()
   local L = {}
-  for l, p in pairs(K.mine()) do L[#L + 1] = (K.LINES[l] and K.LINES[l][1] or l) .. " : " .. tostring(p.r) .. "/" .. tostring(p.m) .. ", " .. (p.n or 0) .. " recettes" end
-  L[#L + 1] = "Fonctions : C_TradeSkillUI " .. tostring(C_TradeSkillUI ~= nil) .. ", GetAllRecipeIDs " .. tostring(C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs ~= nil) .. ", GetProfessions " .. tostring(GetProfessions ~= nil) .. ", GetNumTradeSkills " .. tostring(GetNumTradeSkills ~= nil) .. ", GetNumCrafts " .. tostring(GetNumCrafts ~= nil)
-  if K.last then L[#L + 1] = "Dernière fenêtre lue : métier " .. tostring(K.last.line) .. ", " .. K.last.n .. " recettes" .. (K.err and (", erreur : " .. K.err) or "") end
-  local n = 0; for _, b in pairs(everyone()) do if next(b) then n = n + 1 end end; L[#L + 1] = "Joueurs connus : " .. n
+  for l, p in pairs(K.mine()) do L[#L + 1] = (K.LINES[l] and K.LINES[l][1] or l) .. Tr" : " .. tostring(p.r) .. "/" .. tostring(p.m) .. ", " .. (p.n or 0) .. Tr" recettes" end
+  L[#L + 1] = Tr"Fonctions : C_TradeSkillUI " .. tostring(C_TradeSkillUI ~= nil) .. ", GetAllRecipeIDs " .. tostring(C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs ~= nil) .. ", GetProfessions " .. tostring(GetProfessions ~= nil) .. ", GetNumTradeSkills " .. tostring(GetNumTradeSkills ~= nil) .. ", GetNumCrafts " .. tostring(GetNumCrafts ~= nil)
+  if K.last then L[#L + 1] = Tr"Dernière fenêtre lue : métier " .. tostring(K.last.line) .. ", " .. K.last.n .. Tr" recettes" .. (K.err and (Tr", erreur : " .. K.err) or "") end
+  local n = 0; for _, b in pairs(everyone()) do if next(b) then n = n + 1 end end; L[#L + 1] = Tr"Joueurs connus : " .. n
   return table.concat(L, "\n")
 end
 

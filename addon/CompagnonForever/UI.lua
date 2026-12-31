@@ -1,5 +1,6 @@
 -- Compagnon Forever : interface, dans l'habillage du site (sarcelle profonde, cadres bronze, plaques dorées).
 local CF = CompagnonForever
+local Tr = CF.Tr
 local D = CompagnonForeverData
 
 -------------------------------------------------------------------------------
@@ -26,8 +27,8 @@ local function hex(h)
 end
 local painted, tinted, inked, fonts, raws, panels, buttons, closes = {}, {}, {}, {}, {}, {}, {}, {}
 
-local function fmt(v) local t = string.format("%.1f", v or 0):gsub("%.0$", ""); return (t:gsub("%.", ",")) end
-local function pct(v) return (v >= 0.05 and "+" or (v <= -0.05 and "-" or "")) .. fmt(math.abs(v)) .. " %" end
+local function fmt(v) local t = string.format("%.1f", v or 0):gsub("%.0$", ""); return CF.english and t or (t:gsub("%.", ",")) end
+local function pct(v) return (v >= 0.05 and "+" or (v <= -0.05 and "-" or "")) .. fmt(math.abs(v)) .. Tr" %" end
 
 -- couleurs -------------------------------------------------------------------
 local function paint(tex, p)
@@ -390,7 +391,7 @@ local function raidArt(name)
   return name and journal[name]
 end
 CF.THEMES = { "moderne", "classique", "site" }
-function CF.themeName(id) return THEMES[id].name end
+function CF.themeName(id) return Tr(THEMES[id].name) end
 function CF.theme() return T.id end
 T = THEMES.site
 
@@ -478,7 +479,7 @@ end
 local urlFrame
 function CF.showURL(url, what)
   if not urlFrame then
-    urlFrame = window("CompagnonForeverURL", 480, 124, "Ouvrir sur le site")
+    urlFrame = window("CompagnonForeverURL", 480, 124, Tr"Ouvrir sur le site")
     urlFrame:SetFrameStrata("DIALOG"); urlFrame:SetPoint("CENTER", 0, 160)
     urlFrame.what = text(urlFrame, 12, C.ink); urlFrame.what:SetPoint("TOPLEFT", 16, -46)
     local box = CreateFrame("Frame", nil, urlFrame); box:SetPoint("TOPLEFT", 14, -66); box:SetPoint("TOPRIGHT", -14, -66); box:SetHeight(26)
@@ -488,12 +489,12 @@ function CF.showURL(url, what)
     eb:SetScript("OnEscapePressed", function() urlFrame:Hide() end)
     eb:SetScript("OnEnterPressed", function() urlFrame:Hide() end)
     eb:SetScript("OnTextChanged", function(self, user) if user then self:SetText(self.url); self:HighlightText() end end)
-    eb:SetScript("OnKeyUp", function(_, key) if IsControlKeyDown() and (key == "C" or key == "X") then urlFrame.hint:SetText(GREEN .. "Copié !|r Collez l'adresse dans votre navigateur.") ; C_Timer.After(1.2, function() urlFrame:Hide() end) end end)
+    eb:SetScript("OnKeyUp", function(_, key) if IsControlKeyDown() and (key == "C" or key == "X") then urlFrame.hint:SetText(GREEN .. Tr"Copié !|r Collez l'adresse dans votre navigateur.") ; C_Timer.After(1.2, function() urlFrame:Hide() end) end end)
     urlFrame.eb = eb
     urlFrame.hint = text(urlFrame, 11, C.muted); urlFrame.hint:SetPoint("TOPLEFT", 16, -100)
   end
-  urlFrame.what:SetText(what or "Adresse de la page")
-  urlFrame.hint:SetText("Ctrl+C pour copier, puis collez l'adresse dans votre navigateur.")
+  urlFrame.what:SetText(what or Tr"Adresse de la page")
+  urlFrame.hint:SetText(Tr"Ctrl+C pour copier, puis collez l'adresse dans votre navigateur.")
   urlFrame.eb.url = url; urlFrame.eb:SetText(url); urlFrame:Show(); urlFrame.eb:SetFocus(); urlFrame.eb:HighlightText()
 end
 
@@ -529,7 +530,7 @@ local W, H = 860, 742
 -- Disposition de la feuille, comme sur le site : colonne gauche et colonne droite.
 local LEFT = { "head", "neck", "shoulder", "back", "chest", "wrist", "weapon", "offhand", "last" }
 local RIGHT = { "hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2" }
-local LABEL = {}
+local LABEL = CF.late{}
 for _, s in ipairs(D.slots) do LABEL[s[1]] = s[2] end
 
 local SLOTS = {}
@@ -557,10 +558,10 @@ local function slotCard(parent, right)
       GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.itemId)
       -- qui sait poser l'enchantement conseillé, dans la guilde
       local en = CF.craft and CF.craft.spellOf(self.enchE); local l = en and CF.craft.who(en) or {}
-      GameTooltip:AddLine(" "); if self.enchE then GameTooltip:AddLine(GREEN .. "Enchantement conseillé : " .. self.enchE[1] .. "|r", 1, 1, 1, true) end
-      if #l > 0 then GameTooltip:AddLine("Dans la guilde : " .. CF.craft.namesText(l), 1, 1, 1, true) end GameTooltip:AddLine(MUTED .. "Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
+      GameTooltip:AddLine(" "); if self.enchE then GameTooltip:AddLine(GREEN .. Tr"Enchantement conseillé : " .. self.enchE[1] .. "|r", 1, 1, 1, true) end
+      if #l > 0 then GameTooltip:AddLine(Tr"Dans la guilde : " .. CF.craft.namesText(l), 1, 1, 1, true) end GameTooltip:AddLine(MUTED .. Tr"Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
     elseif self.slotReal then
-      GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:AddLine(MUTED .. "Clic : choisir une pièce|r"); GameTooltip:Show()
+      GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:AddLine(MUTED .. Tr"Clic : choisir une pièce|r"); GameTooltip:Show()
     end
   end)
   s:SetScript("OnLeave", function(self) self.hl:SetAlpha(0); GameTooltip_Hide() end)
@@ -611,15 +612,15 @@ local function pickerFill()
     if x then
       r.id, r.reset = x.id, x.reset == true
       if x.reset then
-        r.icon:SetTexture("Interface\\Buttons\\UI-RefreshButton"); r.name:SetText(GOLD .. "Revenir au choix de la liste|r")
+        r.icon:SetTexture("Interface\\Buttons\\UI-RefreshButton"); r.name:SetText(GOLD .. Tr"Revenir au choix de la liste|r")
         r.src:SetText(MUTED .. (x.id and CF.itemName(x.id) or "") .. "|r"); r.d:SetText("")
       else
         r.icon:SetTexture(CF.itemIcon(x.id))
         local q = CF.itemQuality(x.id)
         local own = CF.ownState(x.id)
         r.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(x.id) .. "|r" .. (own and (" " .. CHECK) or ""))
-        r.src:SetText(MUTED .. (x.worn and "Portée · " or "") .. CF.itemSource(x.id) .. "|r")
-        if x.cur then r.d:SetText(GOLD .. "choisie|r")
+        r.src:SetText(MUTED .. (x.worn and Tr"Portée · " or "") .. CF.itemSource(x.id) .. "|r")
+        if x.cur then r.d:SetText(GOLD .. Tr"choisie|r")
         else r.d:SetText((x.d >= 0.05 and GREEN or (x.d <= -0.05 and "|cffff8a57" or MUTED)) .. pct(x.d) .. "|r") end
       end
       r.hl:SetAlpha(x.cur and 0.6 or 0); r.cur = x.cur == true
@@ -627,7 +628,7 @@ local function pickerFill()
     else r:Hide() end
   end
   local n = #P.items
-  P.more:SetText(n > PROWS and (MUTED .. (P.off + 1) .. "-" .. math.min(n, P.off + PROWS) .. " sur " .. n .. " · molette pour faire défiler|r") or "")
+  P.more:SetText(n > PROWS and (MUTED .. (P.off + 1) .. "-" .. math.min(n, P.off + PROWS) .. Tr" sur " .. n .. Tr" · molette pour faire défiler|r") or "")
 end
 function CF.openPicker(card, right)
   local slot = card.slotReal; if not slot then return end
@@ -698,8 +699,8 @@ function CF.openPicker(card, right)
   table.sort(items, function(a, b) if a.cur ~= b.cur then return a.cur end return a.d > b.d end)
   if CF.picks()[slot] then table.insert(items, 1, { reset = true, id = CF.listSelection()[slot] }) end
   picker.items, picker.off, picker.slot = items, 0, slot
-  picker.title:SetText(up("Choisir : " .. (LABEL[slot] or slot)))
-  picker.sub:SetText("Classées selon les poids des stats de " .. CF.specShort(spec) .. " et le cap de toucher. L'écart compare chaque pièce à celle de la liste.")
+  picker.title:SetText(up(Tr"Choisir : " .. (LABEL[slot] or slot)))
+  picker.sub:SetText(Tr"Classées selon les poids des stats de " .. CF.specShort(spec) .. Tr" et le cap de toucher. L'écart compare chaque pièce à celle de la liste.")
   local n = math.min(PROWS, #items)
   picker:SetHeight(44 + n * 33 + 24)
   picker:ClearAllPoints()
@@ -709,27 +710,27 @@ end
 
 local function buildMine(p)
   -- ligne 1 : spés de la classe (segment comme le sélecteur de phase du site), phase à droite
-  p.specLbl = text(p, 10, C.muted); p.specLbl:SetPoint("TOPLEFT", 14, -16); p.specLbl:SetText(up("Spé"))
+  p.specLbl = text(p, 10, C.muted); p.specLbl:SetPoint("TOPLEFT", 14, -16); p.specLbl:SetText(up(Tr"Spé"))
   p.specBtns = {}
   local specs = (D.classes[CF.classToken()] or {}).specs or {}
   for i, sp in ipairs(specs) do
     local b = skinButton(p, 118, 26, D.specs[sp].n, function() CF.setSpec(sp) end, 12, TITLE7)
     b:SetPoint("TOPLEFT", 46 + (i - 1) * 119, -8); b.spec = sp; p.specBtns[i] = b
   end
-  p.phaseLbl = text(p, 10, C.muted); p.phaseLbl:SetPoint("TOPRIGHT", -232, -16); p.phaseLbl:SetText(up("Phase de BiS"))
-  p.pre = skinButton(p, 104, 26, "Pré-raid", function() CF.setTier("pre") end, 12, TITLE7); p.pre:SetPoint("TOPRIGHT", -119, -8)
-  p.raid = skinButton(p, 104, 26, "Phase 1", function() CF.setTier("raid") end, 12, TITLE7); p.raid:SetPoint("TOPRIGHT", -14, -8)
+  p.phaseLbl = text(p, 10, C.muted); p.phaseLbl:SetPoint("TOPRIGHT", -232, -16); p.phaseLbl:SetText(up(Tr"Phase de BiS"))
+  p.pre = skinButton(p, 104, 26, Tr"Pré-raid", function() CF.setTier("pre") end, 12, TITLE7); p.pre:SetPoint("TOPRIGHT", -119, -8)
+  p.raid = skinButton(p, 104, 26, Tr"Phase 1", function() CF.setTier("raid") end, 12, TITLE7); p.raid:SetPoint("TOPRIGHT", -14, -8)
   -- ligne 2 : liste (menu déroulant)
   p.listBtn = CreateFrame("Button", nil, p); p.listBtn:SetSize(380, 28); p.listBtn:SetPoint("TOPLEFT", 14, -44)
   panel(p.listBtn, "field"); p.listBtn.hl = fill(p.listBtn, C.glow, nil, "BORDER"); p.listBtn.hl:SetAlpha(0)
-  p.listBtn.k = text(p.listBtn, 10, C.muted); p.listBtn.k:SetPoint("LEFT", 10, 0); p.listBtn.k:SetText(up("Liste"))
+  p.listBtn.k = text(p.listBtn, 10, C.muted); p.listBtn.k:SetPoint("LEFT", 10, 0); p.listBtn.k:SetText(up(Tr"Liste"))
   p.listBtn.v = text(p.listBtn, 12, C.ink); p.listBtn.v:SetPoint("LEFT", 54, 0); p.listBtn.v:SetWidth(300)
   p.listBtn.arrow = text(p.listBtn, 12, C.bronzeL); p.listBtn.arrow:SetPoint("RIGHT", -10, 0); p.listBtn.arrow:SetText(DOWN)
   p.listBtn:SetScript("OnEnter", function(self) self.hl:SetAlpha(1) end)
   p.listBtn:SetScript("OnLeave", function(self) self.hl:SetAlpha(0) end)
   p.listBtn:SetScript("OnClick", function(self) openListMenu(self) end)
   p.phaseSub = text(p, 11, C.muted); p.phaseSub:SetPoint("TOPRIGHT", -16, -53); p.phaseSub:SetJustifyH("RIGHT")
-  p.statsBtn = skinButton(p, 150, 28, "Stats de la liste", function() CF.db.statsHidden = not CF.db.statsHidden; CF.refresh() end, 11, TITLE7)
+  p.statsBtn = skinButton(p, 150, 28, Tr"Stats de la liste", function() CF.db.statsHidden = not CF.db.statsHidden; CF.refresh() end, 11, TITLE7)
   p.statsBtn:SetPoint("LEFT", p.listBtn, "RIGHT", 10, 0)
   -- la feuille : deux colonnes de pièces et une colonne centrale
   local doll = CreateFrame("Frame", nil, p); doll:SetPoint("TOPLEFT", 10, -80); doll:SetPoint("BOTTOMRIGHT", -10, 10)
@@ -737,14 +738,14 @@ local function buildMine(p)
   for i, id in ipairs(LEFT) do local s = slotCard(doll, false); s:SetPoint("TOPLEFT", 8, -18 - (i - 1) * 56); s.slotId = id; SLOTS[#SLOTS + 1] = s end
   for i, id in ipairs(RIGHT) do local s = slotCard(doll, true); s:SetPoint("TOPRIGHT", -8, -18 - (i - 1) * 56); s.slotId = id; SLOTS[#SLOTS + 1] = s end
   -- colonne centrale : progression et liens
-  local mid = card(doll, "Progression"); mid:SetPoint("TOP", 0, -18); mid:SetSize(196, 150)
+  local mid = card(doll, Tr"Progression"); mid:SetPoint("TOP", 0, -18); mid:SetSize(196, 150)
   p.count = text(mid, 26, C.ink, TITLE); p.count:SetPoint("TOPLEFT", 10, -26)
   p.countSub = text(mid, 11, C.muted); p.countSub:SetPoint("TOPLEFT", 10, -58)
   local bar = CreateFrame("Frame", nil, mid); bar:SetPoint("TOPLEFT", 10, -78); bar:SetSize(176, 10)
   panel(bar, "bar")
   p.barFill = bar:CreateTexture(nil, "ARTWORK"); p.barFill:SetPoint("TOPLEFT", 1, -1); p.barFill:SetHeight(8); gradient(p.barFill, C.tealL, C.teal)
   p.missing = text(mid, 11, C.ink); p.missing:SetPoint("TOPLEFT", 10, -98); p.missing:SetWidth(176); p.missing:SetWordWrap(true)
-  local todo = card(doll, "À obtenir"); todo:SetPoint("TOP", mid, "BOTTOM", 0, -10); todo:SetSize(196, 204)
+  local todo = card(doll, Tr"À obtenir"); todo:SetPoint("TOP", mid, "BOTTOM", 0, -10); todo:SetSize(196, 204)
   p.todo = {}
   for i = 1, 9 do
     local fs = text(todo, 11, C.ink); fs:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 19); fs:SetWidth(176)
@@ -752,7 +753,7 @@ local function buildMine(p)
   end
   local legend = card(doll); legend:SetPoint("TOP", todo, "BOTTOM", 0, -10); legend:SetSize(196, 124)
   local lg = text(legend, 10, C.muted); lg:SetPoint("TOPLEFT", 10, -10); lg:SetWidth(176); lg:SetWordWrap(true); lg:SetSpacing(3)
-  lg:SetText(CHECK .. " portée, dans vos sacs ou à la banque. |cff1eff00Vert|r : enchantement conseillé.\nClic : choisir une autre pièce.\nClic droit : marquer obtenue.\nMaj+clic : lier dans la discussion.\n|cff9db3aeDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", "%3/%2/%1") .. ".|r")
+  lg:SetText(CHECK .. Tr" portée, dans vos sacs ou à la banque. |cff1eff00Vert|r : enchantement conseillé.\nClic : choisir une autre pièce.\nClic droit : marquer obtenue.\nMaj+clic : lier dans la discussion.\n|cff9db3aeDonnées du site du " .. D.version:gsub("^(%d+)-(%d+)-(%d+).*$", CF.english and "%1-%2-%3" or "%3/%2/%1") .. ".|r")
 end
 
 local function setQuality(s, q)
@@ -765,7 +766,7 @@ local function refreshMine(p)
   for _, b in ipairs(p.specBtns) do b:Style(b.spec == spec and "ribbon" or "dark"); b:SetLabel((b.spec == spec and CHECK .. " " or "") .. D.specs[b.spec].n) end
   p.pre:Style(tier == "pre" and "ribbon" or "dark"); p.raid:Style(tier == "raid" and "ribbon" or "dark")
   p.statsBtn:Style(CF.db.statsHidden and "dark" or "ribbon")
-  p.phaseSub:SetText(tier == "raid" and "Sommet d'Hyjal, Profondeurs des Saisons, Onyxia" or "Donjons, artisanat, quêtes, réputations")
+  p.phaseSub:SetText(tier == "raid" and Tr"Sommet d'Hyjal, Profondeurs des Saisons, Onyxia" or Tr"Donjons, artisanat, quêtes, réputations")
   p.listBtn.v:SetText(CF.listName(list))
   local sel = CF.mySelection()
   local two = sel.weapon and CF.isTwoHand(sel.weapon)
@@ -781,9 +782,9 @@ local function refreshMine(p)
     local id = sel[slot]
     s.itemId = id; s.slotReal = slot
     local tag = ""
-    if picks[slot] then tag = GOLD .. "  ·  choix perso|r"
-    elseif info[slot] then tag = GOLD .. "  ·  n°" .. info[slot].rank .. "  " .. pct(info[slot].gain) .. "|r"
-    elseif list == "m" and id and worn[slot] == id then tag = GREEN .. "  ·  portée, à garder|r" end
+    if picks[slot] then tag = GOLD .. Tr"  ·  choix perso|r"
+    elseif info[slot] then tag = GOLD .. Tr"  ·  n°" .. info[slot].rank .. "  " .. pct(info[slot].gain) .. "|r"
+    elseif list == "m" and id and worn[slot] == id then tag = GREEN .. Tr"  ·  portée, à garder|r" end
     s.lbl:SetText(up(LABEL[slot] or slot) .. tag)
     if id then
       s.icon:SetTexture(CF.itemIcon(id)); s.icon:SetDesaturated(false); s.icon:SetAlpha(1)
@@ -791,17 +792,17 @@ local function refreshMine(p)
       s.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(id) .. "|r")
       s.src:SetText(CF.itemSource(id))
       local e = CF.enchant(spec, slot, two)
-      s.enchE = e; s.ench:SetText(e and ("Enchanté : " .. e[1]) or "")
+      s.enchE = e; s.ench:SetText(e and (Tr"Enchanté : " .. e[1]) or "")
       local st = CF.ownState(id)
       if st then s.done:Show() else s.done:Hide(); left[#left + 1] = id end
       s.name:SetAlpha(1)
     else
       s.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot"); s.icon:SetAlpha(0.5); s.qedge:color(C.edge)
-      s.name:SetText(MUTED .. (slot == "offhand" and two and "Libre avec une arme à deux mains" or "Aucune pièce dans cette liste") .. "|r")
+      s.name:SetText(MUTED .. (slot == "offhand" and two and Tr"Libre avec une arme à deux mains" or Tr"Aucune pièce dans cette liste") .. "|r")
       s.src:SetText(""); s.enchE = nil; s.ench:SetText(""); s.done:Hide()
     end
     end)
-    if not ok and not CF.warned then CF.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
+    if not ok and not CF.warned then CF.warned = true; print(GOLD .. Tr"Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. Tr"). Envoyez ce message pour correction.") end
   end
   -- liste « pour mon personnage » : les pièces qui rapportent le plus d'abord
   local gainOf = {}
@@ -810,16 +811,16 @@ local function refreshMine(p)
   for i, fs in ipairs(p.todo) do
     local id = left[i]
     fs:SetWordWrap(false)
-    if i == 9 and #left > 9 then fs:SetText(MUTED .. "et " .. (#left - 8) .. " autres...|r")
+    if i == 9 and #left > 9 then fs:SetText(MUTED .. Tr"et " .. (#left - 8) .. Tr" autres...|r")
     elseif id then fs:SetText((gainOf[id] and (GOLD .. pct(gainOf[id].gain) .. "|r ") or "") .. "|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r")
-    elseif i == 1 then fs:SetText(GREEN .. "Rien : liste complète !|r") else fs:SetText("") end
+    elseif i == 1 then fs:SetText(GREEN .. Tr"Rien : liste complète !|r") else fs:SetText("") end
   end
   local have, n = CF.myProgress()
   p.count:SetText(have .. " / " .. n)
-  p.countSub:SetText("pièces obtenues")
+  p.countSub:SetText(Tr"pièces obtenues")
   p.barFill:SetWidth(math.max(1, 174 * (n > 0 and have / n or 0)))
   local miss = n - have
-  p.missing:SetText(miss == 0 and (GREEN .. "Liste complète, bravo !|r") or ("Encore " .. GOLD .. miss .. "|r pièce" .. (miss > 1 and "s" or "") .. " à obtenir pour " .. CF.specShort(spec) .. "."))
+  p.missing:SetText(miss == 0 and (GREEN .. Tr"Liste complète, bravo !|r") or (Tr"Encore " .. GOLD .. miss .. Tr"|r pièce" .. (miss > 1 and "s" or "") .. Tr" à obtenir pour " .. CF.specShort(spec) .. "."))
 end
 
 -- Onglet Talents : les trois arbres comme dans le jeu, et le prochain talent à prendre pour suivre le build conseillé.
@@ -828,11 +829,11 @@ local TS, TX, TY = 38, 60, 58   -- icône, pas des colonnes, pas des rangées
 local function talTip(self)
   local x = self.x; if not x then return end
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(x.n, 1, 1, 1)
-  if x.want > 0 then GameTooltip:AddLine("Conseillé : " .. x.want .. (x.want < x.max and (" (sur " .. x.max .. " possibles)") or "") .. " · vous : " .. x.have, 0.95, 0.8, 0.5)
-  elseif x.have > 0 then GameTooltip:AddLine("Pas dans ce build · vous : " .. x.have, 1, 0.55, 0.45) else GameTooltip:AddLine("Pas dans ce build", 0.6, 0.6, 0.6) end
-  if x.d ~= "" then GameTooltip:AddLine((x.max > 1 and ("Rang " .. x.max .. " : ") or "") .. x.d, 1, 0.82, 0, true) end
-  if x.st == "todo" then GameTooltip:AddLine("À prendre : encore " .. (x.want - x.have) .. " point" .. (x.want - x.have > 1 and "s" or "") .. ".", 0.5, 0.9, 0.6, true)
-  elseif x.st == "bad" then GameTooltip:AddLine("Pour récupérer ces points : le maître de votre classe, en ville.", 1, 0.55, 0.45, true) end
+  if x.want > 0 then GameTooltip:AddLine(Tr"Conseillé : " .. x.want .. (x.want < x.max and (Tr" (sur " .. x.max .. Tr" possibles)") or "") .. Tr" · vous : " .. x.have, 0.95, 0.8, 0.5)
+  elseif x.have > 0 then GameTooltip:AddLine(Tr"Pas dans ce build · vous : " .. x.have, 1, 0.55, 0.45) else GameTooltip:AddLine(Tr"Pas dans ce build", 0.6, 0.6, 0.6) end
+  if x.d ~= "" then GameTooltip:AddLine((x.max > 1 and (Tr"Rang " .. x.max .. Tr" : ") or "") .. x.d, 1, 0.82, 0, true) end
+  if x.st == "todo" then GameTooltip:AddLine(Tr"À prendre : encore " .. (x.want - x.have) .. Tr" point" .. (x.want - x.have > 1 and "s" or "") .. ".", 0.5, 0.9, 0.6, true)
+  elseif x.st == "bad" then GameTooltip:AddLine(Tr"Pour récupérer ces points : le maître de votre classe, en ville.", 1, 0.55, 0.45, true) end
   GameTooltip:Show()
 end
 local function talCell(c)
@@ -873,11 +874,11 @@ local function buildTal(p)
   end
   -- légende
   p.legend = {}
-  for i, x in ipairs({ { "talWant", "à prendre", 14 }, { "green", "pris", 112 }, { "warn", "hors du build", 178 }, { "#5a5c64", "pas utile ici", 292 } }) do
+  for i, x in ipairs({ { "talWant", Tr"à prendre", 14 }, { "green", Tr"pris", 112 }, { "warn", Tr"hors du build", 178 }, { "#5a5c64", Tr"pas utile ici", 292 } }) do
     local q = p:CreateTexture(nil, "ARTWORK"); q:SetSize(12, 12); q:SetPoint("BOTTOMLEFT", x[3], 41); solid(q, x[1])
     local fs = text(p, 11, C.muted); fs:SetPoint("BOTTOMLEFT", x[3] + 18, 41); fs:SetText(x[2]); p.legend[i] = { q, fs }
   end
-  p.hint = text(p, 11, C.muted); p.hint:SetPoint("BOTTOMRIGHT", -14, 41); p.hint:SetJustifyH("RIGHT"); p.hint:SetText("Passez la souris sur un talent pour savoir ce qu'il fait.")
+  p.hint = text(p, 11, C.muted); p.hint:SetPoint("BOTTOMRIGHT", -14, 41); p.hint:SetJustifyH("RIGHT"); p.hint:SetText(Tr"Passez la souris sur un talent pour savoir ce qu'il fait.")
   p.desc = text(p, 11, C.ink); p.desc:SetPoint("BOTTOMLEFT", 14, 5); p.desc:SetWidth(W - 30); p.desc:SetWordWrap(true)
 end
 -- premier talent du build que l'on peut prendre : l'arbre principal d'abord, de haut en bas, selon les points déjà mis dans l'arbre
@@ -898,7 +899,7 @@ end
 local function refreshTal(p)
   local spec, cls = CF.spec(), CF.classToken(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
   local names, data = (D.classes[cls] or {}).trees or {}, CompagnonForeverTalents and CompagnonForeverTalents[cls]
-  p.title:SetText(up("Talents conseillés · " .. CF.specShort(spec)))
+  p.title:SetText(up(Tr"Talents conseillés · " .. CF.specShort(spec)))
   if p.spec ~= spec then p.sel = (CF.char.talB or {})[spec] or 1; p.spec = spec end   -- le choix raid ou JcJ est gardé par spé
   if not builds[p.sel] then p.sel = 1 end
   local b = builds[p.sel or 1] or builds[1]; p.cur = b
@@ -912,11 +913,11 @@ local function refreshTal(p)
   for _, x in ipairs(p.legend) do for _, o in ipairs(x) do if on then o:Show() else o:Hide() end end end
   if on then p.go:Show(); p.hint:Show() else p.go:Hide(); p.hint:Hide() end
   if not on then
-    p.sub:SetText(not b and "Pas de build relevé pour cette spé." or "Relancez le jeu une fois pour finir la mise à jour : les arbres de talents s'afficheront ici."); p.desc:SetText(""); return
+    p.sub:SetText(not b and Tr"Pas de build relevé pour cette spé." or Tr"Relancez le jeu une fois pour finir la mise à jour : les arbres de talents s'afficheront ici."); p.desc:SetText(""); return
   end
-  local day = (b.read or D.builds or ""):gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")
-  p.sub:SetText((b.pvp and "JcJ, champs de bataille" or b.n) .. " · d'après " .. (b.src or "wowtbc.gg") .. (day ~= "" and (b.pvp and ", guide du " or ", relevé le ") .. day or ""))
-  p.desc:SetText(b.d ~= "" and (GOLD .. (b.pvp and "En JcJ : |r" or "Conseil du guide : |r") .. b.d .. ((b.pop or "") ~= "" and ("  " .. GREEN .. b.pop .. "|r") or "")) or "")
+  local day = (b.read or D.builds or ""):gsub("^(%d+)-(%d+)-(%d+)$", CF.english and "%1-%2-%3" or "%3/%2/%1")
+  p.sub:SetText((b.pvp and Tr"JcJ, champs de bataille" or b.n) .. Tr" · d'après " .. (b.src or "wowtbc.gg") .. (day ~= "" and (b.pvp and Tr", guide du " or Tr", relevé le ") .. day or ""))
+  p.desc:SetText(b.d ~= "" and (GOLD .. (b.pvp and Tr"En JcJ : |r" or Tr"Conseil du guide : |r") .. b.d .. ((b.pop or "") ~= "" and ("  " .. GREEN .. b.pop .. "|r") or "")) or "")
   local mine, mpts, byName, icons = CF.myTalents()
   local want = {}; for _, x in ipairs(b.t) do want[x[1] * 100 + x[2] * 10 + x[3]] = x[4] end
   local L, all, tot, good, sum, out, readable = { {}, {}, {} }, {}, 0, 0, 0, 0, false
@@ -934,9 +935,9 @@ local function refreshTal(p)
   local nxt = talNext(L, all, b.pts, mpts)
   for t = 1, 3 do
     local c = p.trees[t]
-    talIcon(c.icon, cls, data.ic[t]); c.name:SetText(up(names[t] or ("Arbre " .. t)))
+    talIcon(c.icon, cls, data.ic[t]); c.name:SetText(up(names[t] or (Tr"Arbre " .. t)))
     local ok = 0; for _, x in ipairs(L[t]) do ok = ok + math.min(x.have, x.want) end
-    c.pts:SetText((b.pts[t] or 0) == 0 and (MUTED .. "aucun point ici|r") or (ok .. MUTED .. " / " .. b.pts[t] .. " points|r"))
+    c.pts:SetText((b.pts[t] or 0) == 0 and (MUTED .. Tr"aucun point ici|r") or (ok .. MUTED .. " / " .. b.pts[t] .. Tr" points|r"))
     local k = 0
     for i, x in ipairs(L[t]) do
       local cell = c.cells[i]; if not cell then cell = talCell(c); c.cells[i] = cell end
@@ -965,17 +966,17 @@ local function refreshTal(p)
   end
   -- la phrase du haut
   local g, lvl, free = p.go, (UnitLevel and UnitLevel("player")) or 0, CF.freeTalents()
-  g.n:SetText(good .. " / " .. sum); g.k:SetText("points du build pris")
+  g.n:SetText(good .. " / " .. sum); g.k:SetText(Tr"points du build pris")
   local function say(x, a, s2) if x then g.icon:Show(); talIcon(g.icon, cls, x.ic, x.game) else g.icon:Hide() end; g.t:SetText(a); g.s:SetText(s2) end
   if (tot == 0 and lvl >= 11 and free ~= lvl - 9) or (tot > 0 and not readable) then
-    say(nxt, "|cffff8a57Vos talents n'ont pas pu être lus.|r", "Les arbres montrent quand même le build conseillé. Pour aider à corriger : tapez /cf talents et envoyez le texte.")
+    say(nxt, Tr"|cffff8a57Vos talents n'ont pas pu être lus.|r", Tr"Les arbres montrent quand même le build conseillé. Pour aider à corriger : tapez /cf talents et envoyez le texte.")
   elseif not nxt then
-    say(nil, GREEN .. "Vous suivez ce build à la lettre.|r " .. CHECK, out > 0 and (out .. " point" .. (out > 1 and "s" or "") .. " en plus, hors du build.") or "Rien à changer.")
+    say(nil, GREEN .. Tr"Vous suivez ce build à la lettre.|r " .. CHECK, out > 0 and (out .. Tr" point" .. (out > 1 and "s" or "") .. Tr" en plus, hors du build.") or Tr"Rien à changer.")
   else
     local m = nxt.want - nxt.have
-    say(nxt, "Prochain talent : " .. GOLD .. nxt.n .. "|r", "Arbre " .. (names[nxt.t] or nxt.t) .. ", mettez " .. m .. " point" .. (m > 1 and "s" or "") .. "."
-      .. (free and free > 0 and ("  Il vous reste " .. free .. " point" .. (free > 1 and "s" or "") .. ".") or "")
-      .. (out > 0 and ("  |cffff8a57" .. out .. " de vos points " .. (out > 1 and "sont" or "est") .. " hors du build.|r") or ""))
+    say(nxt, Tr"Prochain talent : " .. GOLD .. nxt.n .. "|r", Tr"Arbre " .. (names[nxt.t] or nxt.t) .. Tr", mettez " .. m .. Tr" point" .. (m > 1 and "s" or "") .. "."
+      .. (free and free > 0 and (Tr"  Il vous reste " .. free .. Tr" point" .. (free > 1 and "s" or "") .. ".") or "")
+      .. (out > 0 and ("  |cffff8a57" .. out .. Tr" de vos points " .. (out > 1 and Tr"sont" or Tr"est") .. Tr" hors du build.|r") or ""))
   end
 end
 
@@ -984,7 +985,7 @@ local GROWS = {}
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -38, 0); head:SetHeight(24)
   panel(head, "head")
-  for _, h in ipairs({ { "Joueur", 10 }, { "Spé 1", 162 }, { "Spé 2", 280 }, { "BiS", 398 }, { "Métiers", 450 }, { "Présence", 570 }, { "Pièces", 632 }, { "Version", 680 }, { "Vu", 740 } }) do
+  for _, h in ipairs({ { Tr"Joueur", 10 }, { Tr"Spé 1", 162 }, { Tr"Spé 2", 280 }, { "BiS", 398 }, { Tr"Métiers", 450 }, { Tr"Présence", 570 }, { Tr"Pièces", 632 }, { Tr"Version", 680 }, { Tr"Vu", 740 } }) do
     local fs = text(head, 10, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1]))
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
@@ -996,10 +997,10 @@ end
 local function buildGuild(p)
   p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -12); p.title:SetWidth(560)
   p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -36); p.sub:SetWidth(W - 210)
-  p.sub:SetText("Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.")
-  p.jobs = skinButton(p, 180, 28, "Métiers de la guilde", function() if CF.craft then CF.craft.open() else print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.") end end, 12, TITLE7); p.jobs:SetPoint("TOPRIGHT", -12, -14)
-  p.jobs.tip = "Qui sait faire quoi : niveaux et recettes de chaque membre, même déconnecté."
-  p.only = skinButton(p, 180, 28, "Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -200, -14)
+  p.sub:SetText(Tr"Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.")
+  p.jobs = skinButton(p, 180, 28, Tr"Métiers de la guilde", function() if CF.craft then CF.craft.open() else print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.") end end, 12, TITLE7); p.jobs:SetPoint("TOPRIGHT", -12, -14)
+  p.jobs.tip = Tr"Qui sait faire quoi : niveaux et recettes de chaque membre, même déconnecté."
+  p.only = skinButton(p, 180, 28, Tr"Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -200, -14)
   p.members = CreateFrame("Frame", nil, p); p.members:SetPoint("TOPLEFT", 0, -58); p.members:SetPoint("BOTTOMRIGHT", 0, 0)
   buildMembers(p.members)
 end
@@ -1020,12 +1021,12 @@ local function openSpecMenu(anchor, n)
   for i, sp in ipairs(ls) do
     local b = specMenu.b[i]
     if not b then b = skinButton(specMenu, 140, 24, "", function(self) specMenu:Hide(); CF.setGuildSpec(specMenu.st.n, self.sp ~= "" and self.sp or nil) end, 11); b:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 26); specMenu.b[i] = b end
-    b.sp = sp; b:SetLabel(sp == "" and "Aucune" or CF.specShort(sp)); b:Style(sp == cur and "ribbon" or "dark"); b:Show()
+    b.sp = sp; b:SetLabel(sp == "" and Tr"Aucune" or CF.specShort(sp)); b:Style(sp == cur and "ribbon" or "dark"); b:Show()
   end
   for i = #ls + 1, #specMenu.b do specMenu.b[i]:Hide() end
   specMenu:SetHeight(6 + #ls * 26); specMenu:ClearAllPoints(); specMenu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2); specMenu:Show()
 end
-local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.max(1, math.floor(d / 60)) .. " min" elseif d < 86400 then return math.floor(d / 3600) .. " h" end return math.floor(d / 86400) .. " j" end
+local function ago(t) local d = time() - (t or 0); if d < 3600 then return math.max(1, math.floor(d / 60)) .. Tr" min" elseif d < 86400 then return math.floor(d / 3600) .. Tr" h" end return math.floor(d / 86400) .. Tr" j" end
 local function refreshMembers(p, m)
   local list = {}
   for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
@@ -1044,7 +1045,7 @@ local function refreshMembers(p, m)
   -- moi, puis les connectés avec l'addon, les connectés sans, et les absents
   local function rank(x) return x.e and x.e.self and 0 or x.on and x.e and 1 or x.on and 2 or 3 end
   table.sort(list, function(a, b) local p1, p2 = rank(a), rank(b); if p1 ~= p2 then return p1 < p2 end return a.who < b.who end)
-  p.sub:SetText((next(mem) and (GREEN .. onN .. " en ligne|r, dont " .. withN .. " avec l'addon.  ") or "") .. "Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR.")
+  p.sub:SetText((next(mem) and (GREEN .. onN .. Tr" en ligne|r, dont " .. withN .. Tr" avec l'addon.  ") or "") .. Tr"Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR.")
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
@@ -1053,8 +1054,8 @@ local function refreshMembers(p, m)
       r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(188)
       r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 162, 0); r.spec:SetWidth(114)
       r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 280, 0); r.spec2:SetWidth(114)
-      r.b1 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 158, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
-      r.b2 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 276, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
+      r.b1 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 158, 0); r.b1.tip = Tr"Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
+      r.b2 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 276, 0); r.b2.tip = Tr"Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
       r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 398, 0); r.count:SetWidth(50)
       r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 570, 0); r.att:SetWidth(58)
       r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 632, 0); r.items:SetWidth(44)
@@ -1066,11 +1067,11 @@ local function refreshMembers(p, m)
       r.job.t = text(r.job, 11, C.ink); r.job.t:SetPoint("LEFT", 2, 0); r.job.t:SetWidth(116)
       r.job:SetScript("OnEnter", function(self)
         self.bg:SetAlpha(1); local K = CF.craft; if not K or not r.who then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine("Métiers de " .. CF.short(r.who))
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(Tr"Métiers de " .. CF.short(r.who))
         local l = K.linesOf(r.who)
-        for _, x in ipairs(l) do GameTooltip:AddLine(K.LINES[x.line][1] .. " " .. x.r .. (x.m > 0 and (MUTED .. " / " .. x.m .. "|r") or "") .. (x.has and (MUTED .. "  ·  " .. x.n .. " recettes|r") or ""), 1, 1, 1) end
-        if #l == 0 then GameTooltip:AddLine("Pas encore connus : il lui faut la version 0.33 de l'addon.", 1, 1, 1, true) end
-        GameTooltip:AddLine(MUTED .. "Clic : voir ses recettes|r", 1, 1, 1); GameTooltip:Show()
+        for _, x in ipairs(l) do GameTooltip:AddLine(K.LINES[x.line][1] .. " " .. x.r .. (x.m > 0 and (MUTED .. " / " .. x.m .. "|r") or "") .. (x.has and (MUTED .. "  ·  " .. x.n .. Tr" recettes|r") or ""), 1, 1, 1) end
+        if #l == 0 then GameTooltip:AddLine(Tr"Pas encore connus : il lui faut la version 0.33 de l'addon.", 1, 1, 1, true) end
+        GameTooltip:AddLine(MUTED .. Tr"Clic : voir ses recettes|r", 1, 1, 1); GameTooltip:Show()
       end)
       r.job:SetScript("OnLeave", function(self) self.bg:SetAlpha(0); GameTooltip_Hide() end)
       r.job:SetScript("OnClick", function() if CF.craft and r.who then CF.craft.open({ player = r.who }) end end)
@@ -1079,15 +1080,15 @@ local function refreshMembers(p, m)
         local e = self.e
         if not e then
           GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who))
-          GameTooltip:AddLine("Connecté, mais son addon n'a pas répondu : il ne l'a pas, ou il doit le mettre à jour et relancer le jeu. S'il vient d'arriver, attendez une minute.", 1, 1, 1, true); GameTooltip:Show()
+          GameTooltip:AddLine(Tr"Connecté, mais son addon n'a pas répondu : il ne l'a pas, ou il doit le mettre à jour et relancer le jeu. S'il vient d'arriver, attendez une minute.", 1, 1, 1, true); GameTooltip:Show()
           return
         end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who) .. " · " .. CF.specShort(e.spec))
-        GameTooltip:AddLine(MUTED .. "Pièces manquantes, liste " .. CF.listName(e.list) .. (e.tier == "raid" and " · phase 1" or " · pré-raid") .. "|r", 1, 1, 1)
+        GameTooltip:AddLine(MUTED .. Tr"Pièces manquantes, liste " .. CF.listName(e.list) .. (e.tier == "raid" and Tr" · phase 1" or Tr" · pré-raid") .. "|r", 1, 1, 1)
         local any
         for _, slot in ipairs(CF.SLOT_ORDER) do local id = e.ids[slot]; if id and not e.own[slot] then any = true; GameTooltip:AddLine("|cff" .. (QUALITY[CF.itemQuality(id)] or "ffffff") .. CF.itemName(id) .. "|r  " .. MUTED .. CF.itemSource(id) .. "|r", 1, 1, 1) end end
-        if not any then GameTooltip:AddLine(GREEN .. "Liste complète|r") end
-        GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : voir sa liste Smart SR|r", 1, 1, 1)
+        if not any then GameTooltip:AddLine(GREEN .. Tr"Liste complète|r") end
+        GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. Tr"Clic : voir sa liste Smart SR|r", 1, 1, 1)
         GameTooltip:Show()
       end)
       r:SetScript("OnLeave", function(self) solid(self.bg, self.i % 2 == 0 and C.tile or C.tile2); GameTooltip_Hide() end)
@@ -1101,13 +1102,13 @@ local function refreshMembers(p, m)
       local col = RAID_CLASS_COLORS and x.g.cls and RAID_CLASS_COLORS[x.g.cls]
       r.who, r.e = x.who, nil; r.b1:Hide(); r.b2:Hide()
       r.name:SetText((col and col.colorStr and ("|c" .. col.colorStr) or "|cffffffff") .. CF.short(x.who) .. "|r")
-      r.spec:SetText(MUTED .. "addon non détecté|r"); r.spec2:SetText(""); r.count:SetText(MUTED .. "-|r"); r.ver:SetText(MUTED .. "-|r"); r.seen:SetText(GREEN .. "en ligne|r")
+      r.spec:SetText(MUTED .. Tr"addon non détecté|r"); r.spec2:SetText(""); r.count:SetText(MUTED .. "-|r"); r.ver:SetText(MUTED .. "-|r"); r.seen:SetText(GREEN .. Tr"en ligne|r")
     else
     for slot in pairs(x.e.ids) do n = n + 1; if x.e.own[slot] then have = have + 1 end end
     r.who, r.e = x.who, x.e
-    r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. "  (vous)|r") or ""))
+    r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. Tr"  (vous)|r") or ""))
     if x.e.self then
-      r.b1:SetLabel(CF.specShort(CF.mainSpec()) .. DOWN); r.b2:SetLabel((CF.offSpec() and CF.specShort(CF.offSpec()) or "Choisir") .. DOWN)
+      r.b1:SetLabel(CF.specShort(CF.mainSpec()) .. DOWN); r.b2:SetLabel((CF.offSpec() and CF.specShort(CF.offSpec()) or Tr"Choisir") .. DOWN)
       r.b1:Show(); r.b2:Show(); r.spec:SetText(""); r.spec2:SetText("")
     else
       r.b1:Hide(); r.b2:Hide(); r.spec:SetText(CF.specShort(x.e.spec)); r.spec2:SetText(x.e.s2 and CF.specShort(x.e.s2) or "-")
@@ -1116,7 +1117,7 @@ local function refreshMembers(p, m)
     -- version de l'addon : orange si elle est plus ancienne que la plus récente connue
     local v = x.e.self and CF.VERSION or (x.e.prep and x.e.prep.ver)
     r.ver:SetText(not v and (MUTED .. "?|r") or ((CF.newer(CF.update() or CF.VERSION, v) and "|cffff8a57" or GREEN) .. v .. "|r"))
-    r.seen:SetText(x.on and (GREEN .. "en ligne|r") or ago(x.e.t))
+    r.seen:SetText(x.on and (GREEN .. Tr"en ligne|r") or ago(x.e.t))
     end
     r.job.t:SetText(CF.craft and CF.craft.brief(x.who) or (MUTED .. "-|r"))
     local a = att[CF.short(x.who)]
@@ -1129,13 +1130,13 @@ local function refreshMembers(p, m)
   local bar = m.sf and rawget(m.sf, "ScrollBar")
   if type(bar) == "table" and bar.SetShown then pcall(bar.SetShown, bar, #list * 27 > 480) end
   if #list <= 1 then
-    m.empty:SetText(p.onlyGroup and "Personne de votre groupe n'a l'addon pour l'instant." or not IsInGuild() and "Vous n'êtes pas dans une guilde."
-      or "Aucun autre membre connecté pour l'instant.")
+    m.empty:SetText(p.onlyGroup and Tr"Personne de votre groupe n'a l'addon pour l'instant." or not IsInGuild() and Tr"Vous n'êtes pas dans une guilde."
+      or Tr"Aucun autre membre connecté pour l'instant.")
     m.empty:Show()
   else m.empty:Hide() end
 end
 local function refreshGuild(p)
-  p.title:SetText(GetGuildInfo("player") or "Sans guilde")
+  p.title:SetText(GetGuildInfo("player") or Tr"Sans guilde")
   if IsInGroup() or p.onlyGroup then p.only:Show() else p.only:Hide() end
   p.only:Style(p.onlyGroup and "ribbon" or "dark")
   refreshMembers(p, p.members)
@@ -1147,7 +1148,7 @@ end
 -- (Strats.lua, fait par tools/addon_strat.py). Le site reste à un clic pour les vidéos et le détail.
 -------------------------------------------------------------------------------
 local stratF
-local ROLE_FR = { tank = "Tank", heal = "Soins", dps = "DPS" }
+local ROLE_FR = CF.late{ tank = "Tank", heal = "Soins", dps = "DPS" }
 -- zone de texte qui défile à la molette
 local function scrollText(parent, w, h)
   local sf = CreateFrame("ScrollFrame", nil, parent); sf:SetSize(w, h); sf:EnableMouseWheel(true)
@@ -1155,7 +1156,7 @@ local function scrollText(parent, w, h)
   local fs = text(c, 12, C.ink); fs:SetPoint("TOPLEFT"); fs:SetWidth(w); fs:SetWordWrap(true); fs:SetSpacing(3)
   sf.more = text(parent, 10, C.muted); sf.more:SetPoint("TOPRIGHT", sf, "BOTTOMRIGHT", 0, -3)
   sf.st = { y = 0, max = 0 }
-  local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and "suite : molette" or "fin") or "") end
+  local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and Tr"suite : molette" or "fin") or "") end
   function sf:Fill(t)
     fs:SetText(t); local hh = (fs:GetStringHeight() or 0) + 4
     c:SetHeight(hh); self.st.y, self.st.max = 0, math.max(0, hh - h); show()
@@ -1175,25 +1176,25 @@ local function roleOf(spec) local r = D.specs[spec] and D.specs[spec].role; retu
 local function bossList() local l = {}; for _, R in ipairs(D.strats) do for _, B in ipairs(R.b) do l[#l + 1] = { id = B[1], n = B[2], raid = R.n } end end return l end
 function CF.openStrat(id)
   local data = CompagnonForeverStrats
-  if not data or not data.b[id] then CF.showURL(CF.url("strat", id), "Stratégie") return end
+  if not data or not data.b[id] then CF.showURL(CF.url("strat", id), Tr"Stratégie") return end
   if not stratF then
-    local f = window("CompagnonForeverStrat", 760, 560, "Stratégie"); stratF = f
+    local f = window("CompagnonForeverStrat", 760, 560, Tr"Stratégie"); stratF = f
     f:SetFrameStrata("DIALOG"); f:SetPoint("CENTER", 0, 10); f.st = {}
     f.raid = text(f, 11, C.muted); f.raid:SetPoint("TOPLEFT", 14, -44)
     f.sum = text(f, 12, C.ink); f.sum:SetPoint("TOPLEFT", 14, -62); f.sum:SetWidth(732); f.sum:SetWordWrap(true); f.sum:SetSpacing(2)
-    f.left = card(f, "Pour vous"); f.left:SetPoint("TOPLEFT", 12, -108); f.left:SetSize(362, 400)
-    f.right = card(f, "Le combat"); f.right:SetPoint("TOPLEFT", 382, -108); f.right:SetSize(366, 400)
+    f.left = card(f, Tr"Pour vous"); f.left:SetPoint("TOPLEFT", 12, -108); f.left:SetSize(362, 400)
+    f.right = card(f, Tr"Le combat"); f.right:SetPoint("TOPLEFT", 382, -108); f.right:SetSize(366, 400)
     f.roleB = {}
     for i, r in ipairs({ "tank", "heal", "dps" }) do
       local b = skinButton(f.left, 58, 20, ROLE_FR[r], function() f.st.role = r; CF.fillStrat() end, 10); b:SetPoint("TOPRIGHT", -8 - (3 - i) * 60, -6); b.r = r; f.roleB[i] = b
     end
     f.mine = scrollText(f.left, 340, 340); f.mine:SetPoint("TOPLEFT", 12, -36)
     f.all = scrollText(f.right, 344, 340); f.all:SetPoint("TOPLEFT", 12, -36)
-    f.prev = skinButton(f, 34, 28, "<", function() CF.stepStrat(-1) end, 14); f.prev:SetPoint("BOTTOMLEFT", 12, 12); f.prev.tip = "Boss précédent"
-    f.next = skinButton(f, 34, 28, ">", function() CF.stepStrat(1) end, 14); f.next:SetPoint("LEFT", f.prev, "RIGHT", 4, 0); f.next.tip = "Boss suivant"
+    f.prev = skinButton(f, 34, 28, "<", function() CF.stepStrat(-1) end, 14); f.prev:SetPoint("BOTTOMLEFT", 12, 12); f.prev.tip = Tr"Boss précédent"
+    f.next = skinButton(f, 34, 28, ">", function() CF.stepStrat(1) end, 14); f.next:SetPoint("LEFT", f.prev, "RIGHT", 4, 0); f.next.tip = Tr"Boss suivant"
     f.src = text(f, 10, C.muted); f.src:SetPoint("LEFT", f.next, "RIGHT", 12, 0); f.src:SetWidth(400)
-    f.site = skinButton(f, 230, 28, "Approfondir sur le site", function() CF.showURL(CF.url("strat", f.st.id), f.st.n) end, 12, TITLE7); f.site:SetPoint("BOTTOMRIGHT", -12, 12)
-    f.site.tip = "Vidéos, détails et sources de ce boss : une fenêtre donne l'adresse à copier."
+    f.site = skinButton(f, 230, 28, Tr"Approfondir sur le site", function() CF.showURL(CF.url("strat", f.st.id), f.st.n) end, 12, TITLE7); f.site:SetPoint("BOTTOMRIGHT", -12, 12)
+    f.site.tip = Tr"Vidéos, détails et sources de ce boss : une fenêtre donne l'adresse à copier."
     tinsert(UISpecialFrames, "CompagnonForeverStrat")
   end
   stratF.st = { id = id, role = roleOf(CF.mainSpec()) }
@@ -1219,7 +1220,7 @@ function CF.fillStrat()
     for _, i in ipairs(b.sp[spec] or {}) do tips[#tips + 1] = GREEN .. "-|r " .. data.tips[i] end
     local cls = D.classes[CF.classToken()]
     T[#T + 1] = "\n" .. headline((cls and cls.n or "") .. " · " .. CF.specShort(spec))
-    T[#T + 1] = #tips > 0 and table.concat(tips, "\n") or (MUTED .. "Rien de particulier pour votre classe : suivez les conseils de votre rôle.|r")
+    T[#T + 1] = #tips > 0 and table.concat(tips, "\n") or (MUTED .. Tr"Rien de particulier pour votre classe : suivez les conseils de votre rôle.|r")
   end
   f.mine:Fill(table.concat(T, "\n"))
   local A = {}
@@ -1228,20 +1229,20 @@ function CF.fillStrat()
     for _, l in ipairs(p[2]) do A[#A + 1] = GOLD .. "-|r " .. l end
     A[#A + 1] = ""
   end
-  A[#A + 1] = headline("Techniques du boss")
-  for _, x in ipairs(b.ab) do A[#A + 1] = "|cff5cc8d6" .. x[1] .. "|r : " .. x[2] end
+  A[#A + 1] = headline(Tr"Techniques du boss")
+  for _, x in ipairs(b.ab) do A[#A + 1] = "|cff5cc8d6" .. x[1] .. Tr"|r : " .. x[2] end
   f.all:Fill(table.concat(A, "\n"))
   f.site:Style("plate")
-  f.src:SetText((b.sure == "basse" and "Peu de sources. " or "") .. "Résumé du site, relevé le " .. data.read:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1") .. ".")
+  f.src:SetText((b.sure == "basse" and Tr"Peu de sources. " or "") .. Tr"Résumé du site, relevé le " .. data.read:gsub("^(%d+)-(%d+)-(%d+)$", CF.english and "%1-%2-%3" or "%3/%2/%1") .. ".")
 end
 local function buildStrat(p)
-  local t = text(p, 15, C.gold, TITLE7); t:SetPoint("TOPLEFT", 16, -14); t:SetText(up("Stratégies de boss"))
-  local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Cliquez sur un boss : l'essentiel pour votre classe et votre spé. Les vidéos et le détail sont sur le site.")
+  local t = text(p, 15, C.gold, TITLE7); t:SetPoint("TOPLEFT", 16, -14); t:SetText(up(Tr"Stratégies de boss"))
+  local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText(Tr"Cliquez sur un boss : l'essentiel pour votre classe et votre spé. Les vidéos et le détail sont sur le site.")
   CF._dup[#CF._dup + 1] = { t, s, 16, -34, -26 }
   local y = -60
   for _, R in ipairs(D.strats) do
     local c = card(p, R.n); c:SetPoint("TOPLEFT", 10, y); c:SetPoint("TOPRIGHT", -10, y)
-    local all = skinButton(c, 120, 22, "Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6); all:SetLabel("Voir sur le site")
+    local all = skinButton(c, 120, 22, Tr"Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6); all:SetLabel(Tr"Voir sur le site")
     local col, row = 0, 0
     for _, B in ipairs(R.b) do
       local b = skinButton(c, 202, 30, B[2], function() CF.openStrat(B[1]) end, 11)
@@ -1271,13 +1272,13 @@ local function buildStats()
   stats = CreateFrame("Frame", "CompagnonForeverStats", main)
   stats:SetSize(250, 520); stats:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, -86)
   panel(stats, "window")
-  stats.title = text(stats, 13, C.gold, TITLE7); stats.title:SetPoint("TOPLEFT", 12, -12); stats.title:SetText(up("Stats de la liste"))
+  stats.title = text(stats, 13, C.gold, TITLE7); stats.title:SetPoint("TOPLEFT", 12, -12); stats.title:SetText(up(Tr"Stats de la liste"))
   stats.sub = text(stats, 10, C.muted); stats.sub:SetPoint("TOPLEFT", 12, -30)
   local close = CreateFrame("Button", nil, stats); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
   closeSkin(close, 16)
   close:SetScript("OnClick", function() CF.db.statsHidden = true; stats:Hide(); if CF.refresh then CF.refresh() end end)
   -- caps
-  stats.capCard = card(stats, "Caps"); stats.capCard:SetPoint("TOPLEFT", 8, -48); stats.capCard:SetPoint("TOPRIGHT", -8, -48); stats.capCard:SetHeight(118)
+  stats.capCard = card(stats, Tr"Caps"); stats.capCard:SetPoint("TOPLEFT", 8, -48); stats.capCard:SetPoint("TOPRIGHT", -8, -48); stats.capCard:SetHeight(118)
   stats.caps = {}
   for i = 1, 2 do
     local l = text(stats.capCard, 12, C.ink); l:SetPoint("TOPLEFT", 10, -26 - (i - 1) * 46); l:SetWidth(214)
@@ -1303,8 +1304,8 @@ end
 local function capLine(slot, label, have, items, tal, cap, unit, extra)
   local l, d = slot[1], slot[2]
   local ok = have >= cap
-  l:SetText(label .. " : " .. (ok and GREEN or "|cffff8a57") .. fmt(have) .. unit .. "|r" .. MUTED .. " / " .. fmt(cap) .. unit .. "|r  " .. (ok and CHECK or ""))
-  d:SetText((ok and (GREEN .. "Cap atteint|r") or ("|cffff8a57Il manque " .. fmt(cap - have) .. unit .. "|r")) .. MUTED .. " · objets " .. fmt(items) .. unit .. (tal > 0 and (" + talents " .. fmt(tal) .. unit) or "") .. (extra or "") .. "|r")
+  l:SetText(label .. Tr" : " .. (ok and GREEN or "|cffff8a57") .. fmt(have) .. unit .. "|r" .. MUTED .. " / " .. fmt(cap) .. unit .. "|r  " .. (ok and CHECK or ""))
+  d:SetText((ok and (GREEN .. Tr"Cap atteint|r") or (Tr"|cffff8a57Il manque " .. fmt(cap - have) .. unit .. "|r")) .. MUTED .. Tr" · objets " .. fmt(items) .. unit .. (tal > 0 and (Tr" + talents " .. fmt(tal) .. unit) or "") .. (extra or "") .. "|r")
 end
 local function refreshStats()
   if not stats then buildStats() end
@@ -1315,16 +1316,16 @@ local function refreshStats()
   local _, realTal = CF.opt.talentHit(CF.spec())
   if CF.list() == "m" and sp.cap and role ~= "healer" and role ~= "tank" then
     local _, info = CF.opt.forMe(CF.spec(), CF.tier(), CF.faction())
-    stats.capBtn:SetLabel(CF.capFirst() and "Cap de toucher prioritaire : oui" or "Cap de toucher prioritaire : non")
+    stats.capBtn:SetLabel(CF.capFirst() and Tr"Cap de toucher prioritaire : oui" or Tr"Cap de toucher prioritaire : non")
     stats.capBtn:Style(CF.capFirst() and "ribbon" or "dark"); stats.capBtn:Show()
     local c = info.capCost
-    stats.capInfo:SetText(not CF.capFirst() and "Toucher compté selon son poids seulement : il peut rester sous le cap."
-      or (c and ("Pour atteindre le cap, la liste perd environ " .. fmt(c) .. " % de valeur selon les poids des stats.")
-      or (c == false and "Le cap n'est pas atteignable avec les pièces de ce palier." or "Le calcul atteint déjà le cap sans rien sacrifier.")))
+    stats.capInfo:SetText(not CF.capFirst() and Tr"Toucher compté selon son poids seulement : il peut rester sous le cap."
+      or (c and (Tr"Pour atteindre le cap, la liste perd environ " .. fmt(c) .. Tr" % de valeur selon les poids des stats.")
+      or (c == false and Tr"Le cap n'est pas atteignable avec les pièces de ce palier." or Tr"Le calcul atteint déjà le cap sans rien sacrifier.")))
     stats.capInfo:Show()
   else stats.capBtn:Hide(); stats.capInfo:Hide() end
-  stats.note:SetText("Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. " .. (realTal and "Toucher des talents lu sur votre personnage." or "Toucher des talents : celui du build conseillé (vos talents n'ont pas pu être lus)."))
-  stats.sub:SetText(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. (CF.tier() == "raid" and " · phase 1" or " · pré-raid"))
+  stats.note:SetText(Tr"Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. " .. (realTal and Tr"Toucher des talents lu sur votre personnage." or Tr"Toucher des talents : celui du build conseillé (vos talents n'ont pas pu être lus)."))
+  stats.sub:SetText(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. (CF.tier() == "raid" and Tr" · phase 1" or Tr" · pré-raid"))
   -- caps
   local caps = 0
   if role ~= "healer" then
@@ -1334,16 +1335,16 @@ local function refreshStats()
     local _, tot = O.score(spec, CF.mySelection(), th)
     local _, totW = O.score(spec, O.worn(spec), th)
     local hit, worn = tot.hit or 0, (totW.hit or 0) + th
-    capLine(stats.caps[caps], role == "caster" and "Toucher des sorts" or "Toucher", hit + th, hit, th, sp.cap, " %",
-      " · porté maintenant : " .. (worn >= sp.cap and GREEN or "|cffff8a57") .. fmt(worn) .. " %|r" .. MUTED)
+    capLine(stats.caps[caps], role == "caster" and Tr"Toucher des sorts" or Tr"Toucher", hit + th, hit, th, sp.cap, Tr" %",
+      Tr" · porté maintenant : " .. (worn >= sp.cap and GREEN or "|cffff8a57") .. fmt(worn) .. Tr" %|r" .. MUTED)
   end
   if role == "tank" then
     caps = caps + 1
     local def = 300 + t.def + (sp.tdef or 0)
-    capLine(stats.caps[caps], "Défense", def, 300 + t.def, sp.tdef or 0, 440, "", " · plus de coup critique d'un boss à 440")
+    capLine(stats.caps[caps], Tr"Défense", def, 300 + t.def, sp.tdef or 0, 440, "", Tr" · plus de coup critique d'un boss à 440")
   end
   if caps == 0 then
-    stats.caps[1][1]:SetText(GREEN .. "Pas de cap de toucher|r " .. CHECK); stats.caps[1][2]:SetText(MUTED .. "Un soin ne rate jamais : le toucher ne sert pas à un soigneur.|r"); caps = 1
+    stats.caps[1][1]:SetText(GREEN .. Tr"Pas de cap de toucher|r " .. CHECK); stats.caps[1][2]:SetText(MUTED .. Tr"Un soin ne rate jamais : le toucher ne sert pas à un soigneur.|r"); caps = 1
   end
   for i = 1, 2 do local on = i <= caps; if on then stats.caps[i][1]:Show(); stats.caps[i][2]:Show() else stats.caps[i][1]:Hide(); stats.caps[i][2]:Hide() end end
   local capH = caps == 1 and 76 or 118
@@ -1351,19 +1352,19 @@ local function refreshStats()
   -- lignes selon le rôle
   local L
   if role == "caster" then
-    L = { { "Puissance des sorts", fmt(t.sp + t.sd + t.dmag) }, { "Dégâts de Feu / Nature / Arcanes", fmt(t.dfir) .. " / " .. fmt(t.dnat) .. " / " .. fmt(t.darc) },
-      { "Critique des sorts", fmt(t.crit + t.scrit) .. " %" }, { "Intelligence", fmt(t.int) }, { "Esprit", fmt(t.spi) }, { "Mana toutes les 5 s", fmt(t.mp5) },
-      { "Endurance", fmt(t.sta) }, { "Pénétration des sorts", fmt(t.spen) }, { "Hâte", fmt(t.haste) .. " %" } }
+    L = { { Tr"Puissance des sorts", fmt(t.sp + t.sd + t.dmag) }, { Tr"Dégâts de Feu / Nature / Arcanes", fmt(t.dfir) .. " / " .. fmt(t.dnat) .. " / " .. fmt(t.darc) },
+      { Tr"Critique des sorts", fmt(t.crit + t.scrit) .. Tr" %" }, { Tr"Intelligence", fmt(t.int) }, { Tr"Esprit", fmt(t.spi) }, { Tr"Mana toutes les 5 s", fmt(t.mp5) },
+      { Tr"Endurance", fmt(t.sta) }, { Tr"Pénétration des sorts", fmt(t.spen) }, { Tr"Hâte", fmt(t.haste) .. Tr" %" } }
   elseif role == "healer" then
-    L = { { "Soins", fmt(t.sp + t.heal) }, { "Intelligence", fmt(t.int) }, { "Esprit", fmt(t.spi) }, { "Mana toutes les 5 s", fmt(t.mp5) },
-      { "Critique des sorts", fmt(t.crit + t.scrit) .. " %" }, { "Endurance", fmt(t.sta) }, { "Hâte", fmt(t.haste) .. " %" }, { "Armure", fmt(t.arm) } }
+    L = { { Tr"Soins", fmt(t.sp + t.heal) }, { Tr"Intelligence", fmt(t.int) }, { Tr"Esprit", fmt(t.spi) }, { Tr"Mana toutes les 5 s", fmt(t.mp5) },
+      { Tr"Critique des sorts", fmt(t.crit + t.scrit) .. Tr" %" }, { Tr"Endurance", fmt(t.sta) }, { Tr"Hâte", fmt(t.haste) .. Tr" %" }, { Tr"Armure", fmt(t.arm) } }
   elseif role == "tank" then
-    L = { { "Endurance", fmt(t.sta) }, { "Armure", fmt(t.arm) }, { "Défense (objets)", "+" .. fmt(t.def) }, { "Esquive", fmt(t.dodge) .. " %" }, { "Parade", fmt(t.parry) .. " %" },
-      { "Blocage", fmt(t.blkp) .. " %  ·  valeur " .. fmt(t.blk) }, { "Force", fmt(t.str) }, { "Agilité", fmt(t.agi) }, { "Expertise", fmt(t.exp) .. " %" }, { "Puissance des sorts", fmt(t.sp + t.sd) } }
+    L = { { Tr"Endurance", fmt(t.sta) }, { Tr"Armure", fmt(t.arm) }, { Tr"Défense (objets)", "+" .. fmt(t.def) }, { Tr"Esquive", fmt(t.dodge) .. Tr" %" }, { Tr"Parade", fmt(t.parry) .. Tr" %" },
+      { Tr"Blocage", fmt(t.blkp) .. Tr" %  ·  valeur " .. fmt(t.blk) }, { Tr"Force", fmt(t.str) }, { Tr"Agilité", fmt(t.agi) }, { Tr"Expertise", fmt(t.exp) .. Tr" %" }, { Tr"Puissance des sorts", fmt(t.sp + t.sd) } }
   else
-    L = { { "Force", fmt(t.str) }, { "Agilité", fmt(t.agi) }, { role == "ranged" and "Puissance d'attaque (distance)" or "Puissance d'attaque", fmt(t.ap + (role == "ranged" and t.rap or 0)) },
-      { "Critique", fmt(t.crit + t.mcrit) .. " %" }, { "Expertise", fmt(t.exp) .. " %" }, { "Hâte", fmt(t.haste) .. " %" }, { "Endurance", fmt(t.sta) },
-      { "Intelligence", fmt(t.int) }, { "Puissance des sorts", fmt(t.sp + t.sd) } }
+    L = { { Tr"Force", fmt(t.str) }, { Tr"Agilité", fmt(t.agi) }, { role == "ranged" and Tr"Puissance d'attaque (distance)" or Tr"Puissance d'attaque", fmt(t.ap + (role == "ranged" and t.rap or 0)) },
+      { Tr"Critique", fmt(t.crit + t.mcrit) .. Tr" %" }, { Tr"Expertise", fmt(t.exp) .. Tr" %" }, { Tr"Hâte", fmt(t.haste) .. Tr" %" }, { Tr"Endurance", fmt(t.sta) },
+      { Tr"Intelligence", fmt(t.int) }, { Tr"Puissance des sorts", fmt(t.sp + t.sd) } }
   end
   local y = -48 - capH - 10
   for i, r in ipairs(stats.lines) do
@@ -1425,26 +1426,26 @@ local function band()
 end
 
 local function build()
-  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", "Guides, stratégies et classements :")
+  main = window("CompagnonForeverFrame", W, H, "Compagnon Forever", Tr"Guides, stratégies et classements :")
   -- lien principal vers le site, juste sous le titre ; il ouvre la page qui correspond à l'onglet affiché
   local link = CreateFrame("Button", nil, main.head); link:SetHeight(14); link:SetPoint("TOPLEFT", main.sub, "BOTTOMLEFT", 0, -5)
-  link.t = text(link, 11, C.tealL); link.t:SetPoint("LEFT"); link.t:SetText("le site Compagnon Forever  »")
+  link.t = text(link, 11, C.tealL); link.t:SetPoint("LEFT"); link.t:SetText(Tr"le site Compagnon Forever  »")
   link:SetWidth(170)
   link.u = link:CreateTexture(nil, "OVERLAY"); solid(link.u, C.tealL); link.u:SetHeight(1); link.u:SetPoint("BOTTOMLEFT", link.t, "BOTTOMLEFT", 0, -1); link.u:SetPoint("BOTTOMRIGHT", link.t, "BOTTOMRIGHT", 0, -1); link.u:SetAlpha(0)
   link:SetScript("OnEnter", function(self) ink(self.t, C.bronzeL); solid(self.u, C.bronzeL); self.u:SetAlpha(1) end)
   link:SetScript("OnLeave", function(self) ink(self.t, C.tealL); self.u:SetAlpha(0) end)
   link:SetScript("OnClick", function()
     local pg, sp = main.page, CF.spec()
-    if pg == 2 then CF.showURL(CF.url("spec", sp) .. "-talents", "Talents conseillés : " .. CF.specShort(sp))
-    elseif pg == 4 then CF.showURL(CF.url("strat"), "Stratégies de boss")
+    if pg == 2 then CF.showURL(CF.url("spec", sp) .. "-talents", Tr"Talents conseillés : " .. CF.specShort(sp))
+    elseif pg == 4 then CF.showURL(CF.url("strat"), Tr"Stratégies de boss")
     elseif pg == 3 or pg == 5 or pg == 6 then CF.showURL(CF.url("site"), "Compagnon Forever")
-    else CF.showURL(CF.url("spec", sp), "Liste BiS : " .. CF.specShort(sp)) end
+    else CF.showURL(CF.url("spec", sp), Tr"Liste BiS : " .. CF.specShort(sp)) end
   end)
 
   main.ver = text(main.head, 12, C.gold); main.ver:SetPoint("BOTTOMRIGHT", -42, 7); main.ver:SetWidth(90); main.ver:SetJustifyH("CENTER")
   -- nouvelle version vue dans la guilde : bouton doré
-  main.upd = skinButton(main.head, 124, 40, "", function() CF.showURL(CF.CURSE, "Nouvelle version sur CurseForge") end, 11, TITLE7); main.upd:SetPoint("LEFT", 192, 0)
-  main.upd.tip = "Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis relancez le jeu. Cliquez pour l'adresse."
+  main.upd = skinButton(main.head, 124, 40, "", function() CF.showURL(CF.CURSE, Tr"Nouvelle version sur CurseForge") end, 11, TITLE7); main.upd:SetPoint("LEFT", 192, 0)
+  main.upd.tip = Tr"Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis relancez le jeu. Cliquez pour l'adresse."
   main.upd:Hide()
   main.word = text(main.head, 26, C.gold, TITLE); main.word:SetText("Compagnon Forever")
   main.link = link
@@ -1490,7 +1491,7 @@ local function build()
     who.load()
   end
   who.c = {}
-  for i, x in ipairs({ { 86, 8, -182, 1, "Pièces BiS", "Votre liste BiS. Clic : l'ouvrir." }, { 86, 100, -182, 5, "Smart SR", "Votre liste pour le prochain raid. Clic : la préparer." }, { 178, 8, -232, 6, "Prochain raid", "Le prochain raid et votre réponse. Clic : répondre." } }) do
+  for i, x in ipairs({ { 86, 8, -182, 1, Tr"Pièces BiS", Tr"Votre liste BiS. Clic : l'ouvrir." }, { 86, 100, -182, 5, "Smart SR", Tr"Votre liste pour le prochain raid. Clic : la préparer." }, { 178, 8, -232, 6, Tr"Prochain raid", Tr"Le prochain raid et votre réponse. Clic : répondre." } }) do
     local c = skinButton(who, x[1], 44, x[5], function() selectTab(x[4]) end, 10, nil, false, "chip"); c.tip = x[6]
     c:SetPoint("TOPLEFT", x[2], x[3]); c.label:ClearAllPoints(); c.label:SetPoint("TOPLEFT", 10, -7); c.label:SetJustifyH("LEFT")
     c.v = text(c, 14, "#ffffff"); c.v:SetPoint("TOPLEFT", 10, -21); c.v:SetWidth(x[1] - 14); who.c[i] = c
@@ -1500,7 +1501,7 @@ local function build()
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
-  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 2, "Talents" }, { 5, "Mes Smart SR" }, { 6, "Raids" }, { 3, "Guilde" }, { 4, "Stratégies" } }) do
+  for pos, t0 in ipairs({ { 1, Tr"Ma liste BiS" }, { 2, Tr"Talents" }, { 5, Tr"Mes Smart SR" }, { 6, Tr"Raids" }, { 3, Tr"Guilde" }, { 4, Tr"Stratégies" } }) do
     local i, name = t0[1], t0[2]
     local t = skinButton(main, 136, 30, up(name), function() selectTab(i) end, 13, TITLE7, true)
     t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)
@@ -1509,7 +1510,7 @@ local function build()
   -- menu : { titre de section } ou { page, nom, case de media/icones }
   local function icon(n, k, size, ...) n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(size, size); n.icon:SetPoint(...); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord((k % 8) / 8, (k % 8 + 1) / 8, k < 8 and 0 or 0.5, k < 8 and 0.5 or 1) end
   local y = -286
-  for _, x in ipairs({ { "Personnage" }, { 1, "Ma liste BiS", 0 }, { 2, "Talents", 1 }, { "Guilde" }, { 6, "Raids", 3 }, { 5, "Mes Smart SR", 2 }, { 3, "Membres", 4 }, { "Combat" }, { 4, "Stratégies", 5 } }) do
+  for _, x in ipairs({ { Tr"Personnage" }, { 1, Tr"Ma liste BiS", 0 }, { 2, Tr"Talents", 1 }, { Tr"Guilde" }, { 6, Tr"Raids", 3 }, { 5, Tr"Mes Smart SR", 2 }, { 3, Tr"Membres", 4 }, { Tr"Combat" }, { 4, Tr"Stratégies", 5 } }) do
     if not x[2] then
       local fs = text(main.who, 11, "#c3b48f"); fs:SetPoint("TOPLEFT", 16, y - 8); fs:SetText(x[1]); y = y - 26
     else
@@ -1519,15 +1520,15 @@ local function build()
       n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
     end
   end
-  for i, x in ipairs({ { 8, function() link:Click() end, "Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, "Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, "Options, et choix de l'apparence" } }) do
+  for i, x in ipairs({ { 8, function() link:Click() end, Tr"Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, Tr"Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, Tr"Options, et choix de l'apparence" } }) do
     local n = skinButton(main.who, 30, 30, "", x[2], 11, nil, false, "tab"); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
-  main.opt = skinButton(main.head, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
-  main.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
-  main.help = skinButton(main.head, 70, 26, "Aide", function() CF.help() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
-  main.help.tip = "Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
+  main.opt = skinButton(main.head, 90, 26, Tr"Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
+  main.opt.tip = Tr"Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
+  main.help = skinButton(main.head, 70, 26, Tr"Aide", function() CF.help() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
+  main.help.tip = Tr"Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
   CF._layout()
   main:Hide()
   main:SetScript("OnShow", function() CF.scan(); CF.refresh() end)
@@ -1562,7 +1563,7 @@ function CF.refresh()
   if not main or not main:IsShown() then return end
   local upd = CF.update()
   main.ver:SetText((upd and "|cffff8a57" or GREEN) .. "v" .. CF.VERSION .. "|r")
-  if upd then main.upd:SetLabel("Mise à jour" .. (T.layout == "dock" and " disponible : " or "\n") .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
+  if upd then main.upd:SetLabel(Tr"Mise à jour" .. (T.layout == "dock" and Tr" disponible : " or "\n") .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
   if T.layout == "dock" then band() end
   refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end
@@ -1587,7 +1588,7 @@ function CF.toggle() if not main then build() end; if main:IsShown() then main:H
     if not CF.db.helpSeen and CF.openHelp then CF.openHelp("debut") end end end
 -- Aide.lua est un fichier ajouté en 0.24 : après une mise à jour, /reload ne le charge pas, il faut relancer le jeu
 function CF.help(id)
-  if CF.openHelp then CF.openHelp(id) else print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour, l'aide sera alors disponible.") end
+  if CF.openHelp then CF.openHelp(id) else print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour, l'aide sera alors disponible.") end
 end
 function CF.page() return main and main:IsShown() and main.page or nil end
 
@@ -1597,11 +1598,11 @@ function CF.onLogin()
   local want, probe = CF.db.theme or "moderne", UIParent:CreateFontString(nil, "OVERLAY")
   probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:Hide()
   if want == "moderne" and probe.GetFont and not probe:GetFont() then
-    CF.setTheme("site", true, true); print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
+    CF.setTheme("site", true, true); print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
   else CF.setTheme(want, true, true) end
   CF.buildMinimap()
-  print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
-  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 32 then CF.db.themeSeen = 32; print(GOLD .. "Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
+  print(GOLD .. Tr"Compagnon Forever|r chargé (données du " .. D.version .. Tr"). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
+  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 32 then CF.db.themeSeen = 32; print(GOLD .. Tr"Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
 end
 
 -------------------------------------------------------------------------------
@@ -1634,10 +1635,10 @@ function CF.buildMinimap()
   mini:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:AddLine(GOLD .. "Compagnon Forever|r")
     local have, n = CF.myProgress()
-    GameTooltip:AddLine(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. " : " .. have .. " / " .. n .. " pièces", 1, 1, 1)
-    GameTooltip:AddLine("Clic gauche : ouvrir la fenêtre", 0.8, 0.8, 0.8)
-    GameTooltip:AddLine("Clic droit : butin du raid (à qui c'est BiS)", 0.8, 0.8, 0.8)
-    GameTooltip:AddLine("Glisser : déplacer le bouton", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(CF.specShort(CF.spec()) .. " · " .. CF.listName(CF.list()) .. Tr" : " .. have .. " / " .. n .. Tr" pièces", 1, 1, 1)
+    GameTooltip:AddLine(Tr"Clic gauche : ouvrir la fenêtre", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(Tr"Clic droit : butin du raid (à qui c'est BiS)", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(Tr"Glisser : déplacer le bouton", 0.8, 0.8, 0.8)
     GameTooltip:Show()
   end)
   mini:SetScript("OnLeave", GameTooltip_Hide)
@@ -1648,7 +1649,7 @@ function CF.toggleMinimap()
   CF.db.minimap = CF.db.minimap or {}; CF.db.minimap.hide = not CF.db.minimap.hide
   if not mini then CF.buildMinimap() end
   if CF.db.minimap.hide then mini:Hide() else mini:Show() end
-  print(GOLD .. "Compagnon Forever|r : bouton de la minicarte " .. (CF.db.minimap.hide and "masqué (/cf minicarte pour le remettre)." or "affiché."))
+  print(GOLD .. Tr"Compagnon Forever|r : bouton de la minicarte " .. (CF.db.minimap.hide and Tr"masqué (/cf minicarte pour le remettre)." or Tr"affiché."))
 end
 
 -- Outils de dessin partagés avec GuildUI.lua

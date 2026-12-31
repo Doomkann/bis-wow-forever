@@ -1,0 +1,797 @@
+ : ⇒: 
+erreur: ⇒error: 
+Points libres⇒Free points
+Groupe actif⇒Active group
+C_Spec.GetTalentInfo(arbre ⇒C_Spec.GetTalentInfo(tree 
+, rangée ⇒, row 
+, col ⇒, col 
+Config active⇒Active config
+Nœuds de l'arbre ⇒Tree nodes 
+Nœud ⇒Node 
+lu par l'addon⇒read by the addon
+méthodes en échec⇒failed methods
+Diagnostic des talents⇒Talent diagnostics
+Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.⇒Ctrl+A then Ctrl+C to copy, and send the text to Doomkann.
+|cffe8c26aCompagnon Forever|r : la version ⇒|cffe8c26aCompagnon Forever|r: version 
+ est disponible (vous avez la ⇒ is available (you have 
+). Mettez à jour avec l'application CurseForge, puis relancez le jeu.⇒). Update with the CurseForge app, then restart the game.
+guilde : ⇒guild: 
+ERREUR de lecture : ⇒READ ERROR: 
+BiS pour vous : ⇒BiS for you: 
+ |cffff8040à obtenir|r⇒ |cffff8040to get|r
+ |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t obtenue|r⇒ |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t owned|r
+ |cff808080(absent)|r⇒ |cff808080(not here)|r
+BiS dans la guilde : ⇒BiS in the guild: 
+inconnue du jeu ou pas un équipement : ⇒unknown to the game or not gear: 
+MAUVAIS EMPLACEMENT : ⇒WRONG SLOT: 
+) est ⇒) is 
+, rangée dans ⇒, listed under 
+liste ⇒list 
+choix ⇒choices 
+ pièces contrôlées, ⇒ items checked, 
+ au mauvais emplacement, ⇒ in the wrong slot, 
+ inconnues du jeu.⇒ unknown to the game.
+Contrôle des listes BiS⇒BiS list check
+Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.⇒Ctrl+A then Ctrl+C to copy, and send the text.
+|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.⇒|cffe3c27dCompagnon Forever|r: sync request sent to the guild.
+|cffe3c27dCompagnon Forever|r : /cf theme moderne, /cf theme classique ou /cf theme compagnon.⇒|cffe3c27dCompagnon Forever|r: /cf theme modern, /cf theme classic or /cf theme companion.
+|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.⇒|cffe3c27dCompagnon Forever|r: window centered, normal size.
+Métiers⇒Professions
+|cffe3c27dCompagnon Forever|r : lignes dans les infobulles ⇒|cffe3c27dCompagnon Forever|r: tooltip lines 
+désactivées.⇒off.
+activées.⇒on.
+|cffe3c27dCompagnon Forever|r : ⇒|cffe3c27dCompagnon Forever|r: 
+grades 1 à ⇒ranks 1 to 
+ (réglé par « CF:⇒ (set by "CF:
+ » dans les informations de guilde).⇒" in the guild information).
+les grades 1 à ⇒ranks 1 to 
+ gèrent les raids, la composition et les limites.⇒ manage raids, the line-up and the limits.
+ gèrent les raids. Votre grade : ⇒ manage raids. Your rank: 
+. Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.⇒. The guild master changes this with /cf rank N, or by writing CF:N in the guild information.
+BiS de votre spé : wowtbc.gg⇒BiS for your spec: wowtbc.gg
+BiS de votre spé : ConquestCapped⇒BiS for your spec: ConquestCapped
+BiS de votre spé : wowtbc.gg et ConquestCapped⇒BiS for your spec: wowtbc.gg and ConquestCapped
+Intéressante pour votre spé : dans le classement de wowtbc.gg⇒Useful for your spec: ranked on wowtbc.gg
+Présent⇒Attending
+Peut-être⇒Maybe
+En retard⇒Late
+Absent⇒Absent
+Aucune soirée choisie.⇒No raid night selected.
+La soft réserve de cette soirée est fermée.⇒Soft reserves are closed for this raid night.
+Inscrivez-vous à la soirée avant de réserver.⇒Sign up for the raid before reserving.
+Composition verrouillée : seuls les joueurs retenus réservent.⇒Line-up locked: only selected players can reserve.
+Déjà réservée.⇒Already reserved.
+Seuls les officiers inscrivent les PU.⇒Only officers can sign up PUGs.
+Indiquez le nom du joueur.⇒Enter the player's name.
+Seuls les officiers enregistrent les réserves des PU.⇒Only officers can record PUG reserves.
+|cffe8c26aCompagnon Forever|r : ⇒|cffe8c26aCompagnon Forever|r: 
+: vous n'avez pas encore répondu. Tapez /cf, onglet Raids.⇒: you have not answered yet. Type /cf, Raids tab.
+%d/%m à %H:%M⇒%b %d, %H:%M
+%d/%m⇒%b %d
+Robustesse⇒Fortitude
+Intelligence des Arcanes⇒Arcane Intellect
+Marque du fauve⇒Mark of the Wild
+Cri de guerre⇒Battle Shout
+Pierres de soins⇒Healthstones
+Aura de précision⇒Trueshot Aura
+Bénédictions⇒Blessings
+Totems⇒Totems
+ : grade pas encore connu, gardé⇒: rank not known yet, kept
+ refusé : grade ⇒ refused: rank 
+, autorisés 1 à ⇒, allowed 1 to 
+raid reçu de ⇒raid received from 
+ avait une place et retire son inscription (⇒ had a spot and withdrew (
+il me manque des informations sur un raid, demandées⇒raid information missing, requested
+, grade ⇒, rank 
+Personnage⇒Character
+Guilde⇒Guild
+Grades qui gèrent⇒Managing ranks
+1 à ⇒1 to 
+Liste de guilde⇒Guild roster
+ membres lus par l'ancienne source, ⇒ members read from the old source, 
+ par la nouvelle, exemple « ⇒ from the new one, example "
+ »⇒"
+Pièces portées⇒Worn items
+aucune lue⇒none read
+En attente⇒Pending
+ messages dont l'expéditeur n'a pas de grade connu⇒ messages whose sender has no known rank
+ envoyés, ⇒ sent, 
+ remis à plus tard⇒ postponed
+, REFUSÉS : ⇒, REFUSED: 
+ (lu dans le jeu)⇒ (read in game)
+talents ⇒talents 
+, aucune pièce⇒, no item
+Messages reçus⇒Messages received
+Demandes de membres⇒Member requests
+ membres ont répondu depuis la connexion⇒ members answered since login
+, ERREURS x⇒, ERRORS x
+ min, grade ⇒ min, rank 
+ annoncé⇒ announced
+Connectés selon le jeu⇒Online according to the game
+ autres membres⇒ other members
+, sans réponse : ⇒, no answer: 
+, tous ont répondu⇒, all answered
+Membres vus avec l'addon⇒Members seen with the addon
+ par ⇒ by 
+ SUPPRIMÉ⇒ DELETED
+vide⇒empty
+aucun⇒none
+aucune⇒none
+Diagnostic de la synchronisation⇒Sync diagnostics
+Tank⇒Tank
+Soins⇒Healer
+Dégâts mêlée⇒Melee DPS
+Dégâts distance⇒Ranged DPS
+Dégâts magiques⇒Caster DPS
+Pièces conseillées⇒Suggested items
+écrivez !sr suivi du nom de la pièce voulue, même incomplet.⇒write !sr followed by the item name, even partial.
+répondez avec les numéros, la priorité d'abord. Exemple : !sr 3 1. Autre pièce : !sr et son nom, même incomplet.⇒reply with the numbers, top priority first. Example: !sr 3 1. Other item: !sr and its name, even partial.
+les Smart SR sont verrouillées, votre liste ne change plus.⇒Smart SRs are locked, your list can't change anymore.
+liste Smart SR effacée pour ⇒Smart SR list cleared for 
+. Vous pouvez la refaire avec !sr.⇒. You can make a new one with !sr.
+votre liste (⇒your list (
+ Les Smart SR sont verrouillées.⇒ Smart SRs are locked.
+ !sr annuler pour recommencer.⇒ !sr cancel to start over.
+le numéro ⇒number 
+ n'est pas dans la proposition.⇒ is not in the suggestions.
+aucune pièce « ⇒no item "
+ » dans ⇒" in 
+. Écrivez !sr seul pour voir les pièces conseillées.⇒. Write !sr alone to see the suggested items.
+ pièces contiennent « ⇒ items contain "
+ », précisez le nom.⇒", please be more specific.
+plusieurs pièces pour « ⇒several items for "
+. Répondez avec le numéro, par exemple !sr 1.⇒. Reply with the number, for example !sr 1.
+composition verrouillée : demandez à un officier de vous retenir.⇒line-up locked: ask an officer to select you.
+les Smart SR sont verrouillées, votre liste ne change plus. Votre liste : ⇒Smart SRs are locked, your list can't change anymore. Your list: 
+ ne tombe pas dans ⇒ does not drop in 
+, je ne l'ai pas ajoutée.⇒, I did not add it.
+ajouté. Votre liste (⇒added. Your list (
+déjà dans votre liste : ⇒already in your list: 
+ pièces au maximum pour ce raid : ⇒ items at most for this raid: 
+ non ajoutée⇒ not added
+. !sr annuler pour recommencer.⇒. !sr cancel to start over.
+Réservé au chef du raid et aux officiers, en raid.⇒For the raid leader and officers, in a raid.
+Pas de raid en cours pour les Smart SR.⇒No current raid for Smart SR.
+ : sans l'addon, ⇒: without the addon, 
+chuchotez !sr à ⇒whisper !sr to 
+écrivez !sr⇒write !sr
+. Vous recevez les pièces conseillées pour votre classe, répondez avec les numéros. Autre pièce : !sr et son nom. Joueurs hors guilde : ⇒. You get the suggested items for your class, reply with the numbers. Other item: !sr and its name. Players outside the guild: 
+ pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.⇒ items at most. !sr alone to check, !sr cancel to start over. Loot: best SR wins, ties /roll.
+|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.⇒|cffe8c26aCompagnon Forever|r: no officer with the addon in the raid, !sr will not be recorded.
+ : composition arrêtée, ⇒: line-up set, 
+ retenus⇒ selected
+ remplaçant⇒ on the bench
+ : inscriptions ouvertes dans l'addon Compagnon Forever (/cf, onglet Raids), pensez à votre liste Smart SR. Inscrits : ⇒: sign-ups open in the Compagnon Forever addon (/cf, Raids tab), don't forget your Smart SR list. Signed up: 
+ tanks, ⇒ tanks, 
+ soigneurs).⇒ healers).
+personne ne l'a réservée, jet libre⇒nobody reserved it, free roll
+Seuls les officiers saisissent la liste d'un PU.⇒Only officers can enter a PUG's list.
+Smart SR de ⇒Smart SR of 
+ refusées : modifiées après le verrou⇒ refused: changed after the lock
+ : aucune Smart SR, jet libre⇒: no Smart SR, free roll
+ (BiS pour ⇒ (BiS for 
+ : SR⇒: SR
+ remporte la pièce.⇒ wins the item.
+, /rand entre ⇒, /roll between 
+les deux⇒both
+les ⇒the 
+ Ensuite : ⇒ Next: 
+|cffe8c26aCompagnon Forever|r : des pièces réservées sont tombées. Tapez /cf butin pour voir le classement des Smart SR.⇒|cffe8c26aCompagnon Forever|r: reserved items dropped. Type /cf loot to see the Smart SR ranking.
+%s obtient un %d (%d-%d).⇒%s rolls %d (%d-%d)
+Compagnon⇒Companion
+Classique⇒Classic
+Moderne⇒Modern
+Ouvrir sur le site⇒Open on the website
+Copié !|r Collez l'adresse dans votre navigateur.⇒Copied!|r Paste the address in your browser.
+Adresse de la page⇒Page address
+Ctrl+C pour copier, puis collez l'adresse dans votre navigateur.⇒Ctrl+C to copy, then paste the address in your browser.
+Doigt⇒Finger
+Enchantement conseillé : ⇒Suggested enchant: 
+Dans la guilde : ⇒In the guild: 
+Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r⇒Click: pick another item · Right-click: mark as owned · Shift+click: link in chat|r
+Clic : choisir une pièce|r⇒Click: pick an item|r
+Revenir au choix de la liste|r⇒Back to the list's choice|r
+Portée · ⇒Worn · 
+choisie|r⇒selected|r
+ sur ⇒ of 
+ · molette pour faire défiler|r⇒ · scroll for more|r
+Choisir : ⇒Choose: 
+Classées selon les poids des stats de ⇒Ranked by the stat weights of 
+ et le cap de toucher. L'écart compare chaque pièce à celle de la liste.⇒ and the hit cap. The difference compares each item to the one in the list.
+Spé⇒Spec
+Liste⇒List
+Phase de BiS⇒BiS phase
+Pré-raid⇒Pre-raid
+Phase 1⇒Phase 1
+Stats de la liste⇒List stats
+À obtenir⇒To get
+Progression⇒Progress
+ portée, dans vos sacs ou à la banque. |cff1eff00Vert|r : enchantement conseillé.\nClic : choisir une autre pièce.\nClic droit : marquer obtenue.\nMaj+clic : lier dans la discussion.\n|cff9db3aeDonnées du site du ⇒ worn, in your bags or in the bank. |cff1eff00Green|r: suggested enchant.\nClick: pick another item.\nRight-click: mark as owned.\nShift+click: link in chat.\n|cff9db3aeWebsite data from 
+Sommet d'Hyjal, Profondeurs des Saisons, Onyxia⇒Hyjal Summit, Barrow Deeps, Onyxia
+Donjons, artisanat, quêtes, réputations⇒Dungeons, crafting, quests, reputations
+  ·  choix perso|r⇒  ·  your pick|r
+  ·  portée, à garder|r⇒  ·  worn, keep it|r
+Enchanté : ⇒Enchant: 
+Libre avec une arme à deux mains⇒Empty with a two-handed weapon
+Aucune pièce dans cette liste⇒No item in this list
+Compagnon Forever|r : erreur d'affichage (⇒Compagnon Forever|r: display error (
+). Envoyez ce message pour correction.⇒). Please report this message.
+et ⇒and 
+ autres...|r⇒ more...|r
+Rien : liste complète !|r⇒Nothing: list complete!|r
+pièces obtenues⇒items owned
+Liste complète, bravo !|r⇒List complete, well done!|r
+Encore ⇒
+|r pièce⇒|r more item
+ à obtenir pour ⇒ to get for 
+Conseillé : ⇒Suggested: 
+ (sur ⇒ (of 
+ possibles)⇒ possible)
+ · vous : ⇒ · you: 
+Pas dans ce build · vous : ⇒Not in this build · you: 
+Pas dans ce build⇒Not in this build
+Rang ⇒Rank 
+À prendre : encore ⇒To take: 
+ point⇒ point
+Pour récupérer ces points : le maître de votre classe, en ville.⇒To get these points back: your class trainer, in a city.
+à prendre⇒to take
+pris⇒taken
+hors du build⇒outside the build
+pas utile ici⇒not needed here
+Passez la souris sur un talent pour savoir ce qu'il fait.⇒Hover a talent to see what it does.
+Talents conseillés · ⇒Suggested talents · 
+Pas de build relevé pour cette spé.⇒No build recorded for this spec.
+Relancez le jeu une fois pour finir la mise à jour : les arbres de talents s'afficheront ici.⇒Restart the game once to finish the update: the talent trees will show here.
+JcJ, champs de bataille⇒PvP, battlegrounds
+ · d'après ⇒ · from 
+, guide du ⇒, guide dated 
+, relevé le ⇒, read on 
+En JcJ : |r⇒In PvP: |r
+Conseil du guide : |r⇒Guide's advice: |r
+Arbre ⇒Tree: 
+aucun point ici|r⇒no points here|r
+ points|r⇒ points|r
+points du build pris⇒build points taken
+|cffff8a57Vos talents n'ont pas pu être lus.|r⇒|cffff8a57Your talents could not be read.|r
+Les arbres montrent quand même le build conseillé. Pour aider à corriger : tapez /cf talents et envoyez le texte.⇒The trees still show the suggested build. To help fix this: type /cf talents and send the text.
+Vous suivez ce build à la lettre.|r ⇒You follow this build exactly.|r 
+ en plus, hors du build.⇒ extra, outside the build.
+Rien à changer.⇒Nothing to change.
+Prochain talent : ⇒Next talent: 
+, mettez ⇒, spend 
+  Il vous reste ⇒  You have 
+ de vos points ⇒ of your points 
+sont⇒are
+est⇒is
+ hors du build.|r⇒ outside the build.|r
+Joueur⇒Player
+Spé 1⇒Spec 1
+Spé 2⇒Spec 2
+Présence⇒Attended
+Pièces⇒Items
+Version⇒Version
+Vu⇒Seen
+Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.⇒Pick your specs on your own row. Click a player: their Smart SRs. Hover: their missing BiS items.
+Métiers de la guilde⇒Guild professions
+Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.⇒Compagnon Forever|r: restart the game once to finish the update.
+Qui sait faire quoi : niveaux et recettes de chaque membre, même déconnecté.⇒Who can craft what: skill levels and recipes of every member, even offline.
+Seulement mon groupe⇒Only my group
+ min⇒ min
+ h⇒ h
+ j⇒ d
+ en ligne|r, dont ⇒ online|r, 
+ avec l'addon.  ⇒ with the addon.  
+Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR.⇒Pick your specs on your own row. Click a player: their Smart SRs.
+Choisir⇒Choose
+Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer.⇒Your main spec: the one the guild sees, with its BiS progress. Click to change it.
+Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir.⇒Your second spec, if you can fill another role. Click to choose it.
+Métiers de ⇒Professions of 
+ recettes|r⇒ recipes|r
+Pas encore connus : il lui faut la version 0.33 de l'addon.⇒Not known yet: they need version 0.33 of the addon.
+Clic : voir ses recettes|r⇒Click: see their recipes|r
+Connecté, mais son addon n'a pas répondu : il ne l'a pas, ou il doit le mettre à jour et relancer le jeu. S'il vient d'arriver, attendez une minute.⇒Online, but their addon did not answer: they don't have it, or need to update it and restart the game. If they just logged in, wait a minute.
+Pièces manquantes, liste ⇒Missing items, list 
+ · phase 1⇒ · phase 1
+ · pré-raid⇒ · pre-raid
+Liste complète|r⇒List complete|r
+Clic : voir sa liste Smart SR|r⇒Click: see their Smart SR list|r
+addon non détecté|r⇒addon not detected|r
+en ligne|r⇒online|r
+  (vous)|r⇒  (you)|r
+Personne de votre groupe n'a l'addon pour l'instant.⇒Nobody in your group has the addon yet.
+Vous n'êtes pas dans une guilde.⇒You are not in a guild.
+Aucun autre membre connecté pour l'instant.⇒No other member online right now.
+Sans guilde⇒No guild
+suite : molette⇒scroll for more
+Stratégie⇒Strategy
+Pour vous⇒For you
+Le combat⇒The fight
+Boss précédent⇒Previous boss
+Boss suivant⇒Next boss
+Approfondir sur le site⇒More on the website
+Vidéos, détails et sources de ce boss : une fenêtre donne l'adresse à copier.⇒Videos, details and sources for this boss: a window gives the address to copy.
+Rien de particulier pour votre classe : suivez les conseils de votre rôle.|r⇒Nothing specific to your class: follow your role's advice.|r
+Techniques du boss⇒Boss abilities
+Peu de sources. ⇒Few sources. 
+Résumé du site, relevé le ⇒Website summary, read on 
+Stratégies de boss⇒Boss strategies
+Cliquez sur un boss : l'essentiel pour votre classe et votre spé. Les vidéos et le détail sont sur le site.⇒Click a boss: the essentials for your class and spec. Videos and details are on the website (in French).
+Tout le raid⇒Whole raid
+Voir sur le site⇒See on website
+Cap atteint|r⇒Cap reached|r
+|cffff8a57Il manque ⇒|cffff8a57Missing 
+ · objets ⇒ · gear 
+ + talents ⇒ + talents 
+Caps⇒Caps
+Cap de toucher prioritaire : oui⇒Hit cap first: yes
+Cap de toucher prioritaire : non⇒Hit cap first: no
+Toucher compté selon son poids seulement : il peut rester sous le cap.⇒Hit only counts by its weight: it may stay under the cap.
+Pour atteindre le cap, la liste perd environ ⇒To reach the cap, the list loses about 
+ % de valeur selon les poids des stats.⇒% of its value by stat weights.
+Le cap n'est pas atteignable avec les pièces de ce palier.⇒The cap can't be reached with this phase's items.
+Le calcul atteint déjà le cap sans rien sacrifier.⇒The calculation already reaches the cap without giving anything up.
+Pièces de la liste seules : sans enchantements, buffs ni bonus raciaux. ⇒List items only: no enchants, buffs or racial bonuses. 
+Toucher des talents lu sur votre personnage.⇒Talent hit read from your character.
+Toucher des talents : celui du build conseillé (vos talents n'ont pas pu être lus).⇒Talent hit: from the suggested build (your talents could not be read).
+Toucher des sorts⇒Spell hit
+Toucher⇒Hit
+ · porté maintenant : ⇒ · worn now: 
+Défense⇒Defense
+ · plus de coup critique d'un boss à 440⇒ · no boss crits at 440
+Pas de cap de toucher|r ⇒No hit cap|r 
+Un soin ne rate jamais : le toucher ne sert pas à un soigneur.|r⇒Heals never miss: hit is useless to a healer.|r
+Endurance⇒Stamina
+Armure⇒Armor
+Intelligence⇒Intellect
+Esprit⇒Spirit
+Force⇒Strength
+Expertise⇒Expertise
+Critique⇒Crit
+Esquive⇒Dodge
+Parade⇒Parry
+Blocage⇒Block
+Puissance des sorts⇒Spell power
+Dégâts de Feu / Nature / Arcanes⇒Fire / Nature / Arcane damage
+Critique des sorts⇒Spell crit
+Mana toutes les 5 s⇒Mana per 5 sec
+Pénétration des sorts⇒Spell penetration
+Hâte⇒Haste
+Défense (objets)⇒Defense (gear)
+ %  ·  valeur ⇒%  ·  value 
+Agilité⇒Agility
+Puissance d'attaque (distance)⇒Attack power (ranged)
+Puissance d'attaque⇒Attack power
+Guides, stratégies et classements :⇒Guides, strategies and rankings:
+le site Compagnon Forever  »⇒the Compagnon Forever website  »
+Talents conseillés : ⇒Suggested talents: 
+Liste BiS : ⇒BiS list: 
+Nouvelle version sur CurseForge⇒New version on CurseForge
+Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis relancez le jeu. Cliquez pour l'adresse.⇒A guild member has a newer version. Update with the CurseForge app, then restart the game. Click for the address.
+Pièces BiS⇒BiS items
+Votre liste BiS. Clic : l'ouvrir.⇒Your BiS list. Click: open it.
+Votre liste pour le prochain raid. Clic : la préparer.⇒Your list for the next raid. Click: prepare it.
+Prochain raid⇒Next raid
+Le prochain raid et votre réponse. Clic : répondre.⇒The next raid and your answer. Click: answer.
+Ma liste BiS⇒My BiS list
+Mes Smart SR⇒My Smart SR
+Stratégies⇒Strategies
+Membres⇒Members
+Combat⇒Combat
+Raids⇒Raids
+ %⇒%
+ %|r⇒%|r
+|r : ⇒|r: 
+  :  |r⇒:  |r
+) : ⇒): 
+ à %02d h %02d⇒, %02d:%02d
+ %)⇒%)
+  ·  n°⇒  ·  #
+Raid⇒Raid
+Options⇒Options
+Aide⇒Help
+Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier.⇒Open the matching website page: a window gives the address to copy.
+Aide : comment marche l'addon⇒Help: how the addon works
+Options, et choix de l'apparence⇒Options, and choice of theme
+Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde.⇒Your settings, the Smart SR limit and the ranks that manage the guild.
+Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes.⇒How the addon works: every tab, Smart SR, loot and all the commands.
+Mise à jour⇒Update
+ disponible : ⇒ available: 
+Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour, l'aide sera alors disponible.⇒Compagnon Forever|r: restart the game once to finish the update, the help will then be available.
+Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.⇒Compagnon Forever|r: restart the game once to finish the update and get the new look.
+Compagnon Forever|r chargé (données du ⇒Compagnon Forever|r loaded (data from 
+). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.⇒). Click the minimap button or type /cf to open the window, /cf help for the manual.
+Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.⇒Compagnon Forever|r: the Modern theme changed: dark slate and thin gold lines. To switch: Options button, or /cf theme.
+ pièces⇒ items
+Clic gauche : ouvrir la fenêtre⇒Left-click: open the window
+Clic droit : butin du raid (à qui c'est BiS)⇒Right-click: raid loot (who it is BiS for)
+Glisser : déplacer le bouton⇒Drag: move the button
+Compagnon Forever|r : bouton de la minicarte ⇒Compagnon Forever|r: minimap button 
+masqué (/cf minicarte pour le remettre).⇒hidden (/cf minimap to bring it back).
+affiché.⇒shown.
+ · molette|r⇒ · scroll|r
+dim.⇒Sun
+lun.⇒Mon
+mar.⇒Tue
+mer.⇒Wed
+jeu.⇒Thu
+ven.⇒Fri
+sam.⇒Sat
+dimanche⇒Sunday
+lundi⇒Monday
+mardi⇒Tuesday
+mercredi⇒Wednesday
+jeudi⇒Thursday
+vendredi⇒Friday
+samedi⇒Saturday
+janvier⇒January
+février⇒February
+mars⇒March
+avril⇒April
+mai⇒May
+juin⇒June
+juillet⇒July
+août⇒August
+septembre⇒September
+octobre⇒October
+novembre⇒November
+décembre⇒December
+ h ⇒:
+terminée|r⇒over|r
+en cours|r⇒in progress|r
+dans ⇒in 
+ min|r⇒ min|r
+ h|r⇒ h|r
+ j ⇒ d 
+à répondre|r⇒answer needed|r
+Profondeurs⇒Barrow
+Hyjal⇒Hyjal
+Mêlée⇒Melee
+Distance⇒Ranged
+Ajouter un PU⇒Add a PUG
+Écrivez son prénom et son nom, ou ciblez-le avant d'ouvrir cette fenêtre.⇒Type their first and last name, or target them before opening this window.
+Classe⇒Class
+Rôle⇒Role
+Compagnon Forever|r : indiquez le prénom et le nom du joueur.⇒Compagnon Forever|r: enter the player's first and last name.
+Compagnon Forever|r : ⇒Compagnon Forever|r: 
+Inscrire⇒Sign up
+Inscrire et faire sa liste⇒Sign up and make their list
+Compté dans la composition : ⇒Counted in the line-up: 
+Choisissez son rôle.⇒Choose their role.
+Classe et rôle facultatifs, mais utiles pour la composition.⇒Class and role are optional, but useful for the line-up.
+Smart SR du raid⇒Raid Smart SR
+Choisissez un joueur pour voir sa liste.⇒Choose a player to see their list.
+Joueurs⇒Players
+Inscrits⇒Signed up
+Modifier⇒Edit
+Ses métiers⇒Professions
+ PU|r⇒ PUG|r
+ SR|r⇒ SR|r
+pas de liste|r⇒no list|r
+Aucune liste pour ce raid.⇒No list for this raid.
+obtenue ce soir|r⇒received tonight|r
+Pas encore de liste pour ce raid.⇒No list for this raid yet.
+Modifier sa liste⇒Edit their list
+Butin : Smart SR⇒Loot: Smart SR
+Pièces tombées⇒Dropped items
+Qui la veut⇒Who wants it
+Clic : voir toute sa liste Smart SR|r⇒Click: see their whole Smart SR list|r
+Annoncer au raid⇒Announce to raid
+ l'emporte au jet avec ⇒ wins the roll with 
+Seuls les joueurs présents comptent.⇒Only players in the raid count.
+Compagnon Forever|r : aucune pièce demandée n'est tombée pour l'instant.⇒Compagnon Forever|r: no requested item has dropped yet.
+donnée à ⇒given to 
+jet ⇒roll 
+aucune SR : jet libre⇒no SR: free roll
+ · /rand à ⇒ · /roll among 
+ · en tête : ⇒ · leading: 
+Pièce donnée à ⇒Item given to 
+ l'emporte (SR⇒ wins (SR
+Égalité au jet (⇒Tied roll (
+) : relancez l'annonce.|r⇒): announce again.|r
+ en tête avec ⇒ leads with 
+ jet⇒ roll
+s attendus⇒s pending
+ attendu⇒ pending
+Égalité en SR⇒Tied on SR
+ : /rand entre les ⇒: /roll between the first 
+ premiers.|r⇒.|r
+Aucune SR parmi les présents : jet libre.|r⇒No SR among players present: free roll.|r
+BiS|r⇒BiS|r
+jet|r⇒roll|r
+  PU|r⇒  PUG|r
+sans SR⇒no SR
+gagne|r⇒wins|r
+/rand|r⇒/roll|r
+Annoncer le gagnant⇒Announce the winner
+Demander les /rand⇒Ask for /roll
+Ma liste⇒My list
+Flèches : monter ou descendre · Maj+clic sur la flèche du haut : passer en SR1|r⇒Arrows: move up or down · Shift+click the up arrow: make it SR1|r
+Pièces du raid⇒Raid items
+Rechercher : pièce ou boss⇒Search: item or boss
+Ma spé⇒My spec
+Toutes⇒All
+Vos pièces BiS (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé 1. « Toutes » montre le reste du raid.⇒Your BiS items (wowtbc.gg and ConquestCapped), then the other useful items for your spec 1. "All" shows the rest of the raid.
++ Ajouter⇒+ Add
+« + Ajouter » : la mettre dans votre liste|r⇒"+ Add": put it in your list|r
+Me proposer une liste⇒Suggest a list
+Ajoute vos pièces BiS de ce raid (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Celles qui vous apportent le plus passent en premier. Ce que vous avez déjà choisi reste en haut.⇒Adds your BiS items from this raid (wowtbc.gg and ConquestCapped), then the other useful items for your spec, up to the limit. The biggest upgrades come first. What you already picked stays on top.
+Vider⇒Clear
+Cliquez encore pour confirmer⇒Click again to confirm
+Enlève de votre liste les pièces qui ne sont ni BiS ni intéressantes pour votre spé 1. Vos autres choix gardent leur ordre.⇒Removes the items that are neither BiS nor useful for your spec 1. Your other picks keep their order.
+Trier⇒Sort
+Sûr ?⇒Sure?
+Remet votre liste dans l'ordre conseillé : les pièces BiS qui vous apportent le plus en premier. Un second clic confirme.⇒Puts your list in the suggested order: the BiS items that help you most first. A second click confirms.
+Terminé⇒Done
+Compagnon Forever|r : les Smart SR sont verrouillées pendant le raid.⇒Compagnon Forever|r: Smart SRs are locked during the raid.
+ pièces au maximum⇒ items at most
+ pour ce joueur⇒ for this player
+ pour ce raid⇒ for this raid
+. Retirez-en une avant d'en ajouter.⇒. Remove one before adding another.
+Ma liste Smart SR⇒My Smart SR list
+Ajoutez des pièces à droite, puis montez en haut celle que vous voulez le plus (SR1).⇒Add items on the right, then move the one you want most to the top (SR1).
+Sa liste⇒Their list
+hors limite⇒over limit
+au-delà de la limite : ne compte pas|r⇒over the limit: does not count|r
+obtenue le ⇒received on 
+ · garde son rang ce soir⇒ · keeps its rank tonight
+ · ne compte plus⇒ · no longer counts
+pas pour votre spé 1|r  ·  ⇒not for your spec 1|r  ·  
+Votre liste est vide et les Smart SR sont verrouillées.\n\nDemandez à un officier de les rouvrir.⇒Your list is empty and Smart SRs are locked.\n\nAsk an officer to reopen them.
+Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné.⇒Add their items on the right, in the order they gave you.
+Votre liste est vide.\n\nLe plus simple : l'addon y met vos pièces BiS, puis les autres pièces utiles à votre spé, et vous changez ce que vous voulez.⇒Your list is empty.\n\nThe easy way: the addon puts in your BiS items, then the other useful items for your spec, and you change what you want.
+Retirer ⇒Remove 
+ pièce⇒ item
+ hors spé⇒ off-spec
+Me proposer jusqu'à ⇒Suggest up to 
+Compléter jusqu'à ⇒Fill up to 
+Verrouillée depuis ⇒Locked since 
+ : le raid a commencé. Un officier peut rouvrir les listes.|r⇒: the raid has started. An officer can reopen the lists.|r
+Liste complète : ⇒List full: 
+ pièces au maximum|r⇒ items at most|r
+ Enregistré automatiquement|r⇒ Saved automatically|r
+Rien à ajouter : aucune autre pièce de ce raid ne vous est utile.⇒Nothing to add: no other item in this raid is useful to you.
+ pièces : ce sont toutes les pièces utiles à votre spé dans ce raid.⇒ items: these are all the items useful to your spec in this raid.
+Composition⇒Line-up
+Moins une place. Sous 0 : plus de limite pour la classe.⇒One spot less. Below 0: no limit for the class.
+Une place de plus pour la classe (0 : classe fermée).⇒One more spot for the class (0: class closed).
+Retenir automatiquement⇒Select automatically
+Retient les inscrits Présent, puis En retard, puis Peut-être, par ordre d'inscription, dans les places par classe et la taille du raid. Les autres passent remplaçants.⇒Selects players marked Attending, then Late, then Maybe, by sign-up order, within the class spots and raid size. The others go on the bench.
+Tout effacer⇒Clear all
+Places⇒Spots
+Place⇒Spot
+Retenus⇒Selected
+Composition · ⇒Line-up · 
+ retenus, ⇒ selected, 
+. Places vides : pas de limite pour la classe.⇒. Empty spots: no limit for the class.
+Choisir les retenus et les places⇒Choose players and spots
+Déverrouiller la composition⇒Unlock the line-up
+Verrouiller la composition⇒Lock the line-up
+Verrouiller les Smart SR maintenant⇒Lock Smart SRs now
+Rouvrir les Smart SR⇒Reopen Smart SRs
+Ajouter un joueur sans l'addon (PU)⇒Add a player without the addon (PUG)
+Annoncer le raid dans la discussion⇒Announce the raid in chat
+Expliquer !sr au groupe⇒Explain !sr to the group
+Annoncer enchantements et toucher⇒Announce enchants and hit
+Relever la présence maintenant⇒Record attendance now
+présence relevée (⇒attendance recorded (
+ joueurs).⇒ players).
+Limite de Smart SR et réglages⇒Smart SR limit and settings
+Supprimer ce raid⇒Delete this raid
+Répondre au raid⇒Answer the raid
+Vos boutons de réponse sont à droite.⇒Your answer buttons are on the right.
+Clic : ouvrir votre liste pour ce raid.⇒Click: open your list for this raid.
+Enchantements⇒Enchants
+complets⇒complete
+ manquant⇒ missing
+Toutes vos pièces portées sont enchantées.⇒All your worn items are enchanted.
+À enchanter : ⇒To enchant: 
+. Clic : voir les enchantements conseillés.⇒. Click: see the suggested enchants.
+Avec vos pièces portées et vos talents. Clic : voir votre liste.⇒With your worn items and talents. Click: see your list.
+Raids prévus⇒Upcoming raids
+Créer un raid⇒Create a raid
+Les événements de guilde du calendrier du jeu qui nomment un raid s'ajoutent tout seuls.⇒Guild events from the in-game calendar that name a raid are added on their own.
+À préparer⇒To prepare
+Gérer⇒Manage
+Retirer mon inscription⇒Withdraw my sign-up
+Confirmer le retrait⇒Confirm withdrawal
+Vous n'apparaissez plus dans les inscrits. Votre liste Smart SR est gardée.⇒You no longer show among the sign-ups. Your Smart SR list is kept.
+Préparer ma liste⇒Prepare my list
+Préparation⇒Preparation
+Butin et présence⇒Loot and attendance
+Voir les Smart SR⇒See Smart SRs
+La liste de chaque joueur. Vous pouvez aussi cliquer sur un nom ci-dessous.⇒Every player's list. You can also click a name below.
+Réponse⇒Answer
+Clic : retenu, puis remplaçant, puis sans place.⇒Click: selected, then bench, then no spot.
+Compagnon Forever|r : cliquez encore sur × pour retirer ⇒Compagnon Forever|r: click × again to remove 
+ du raid.⇒ from the raid.
+  (PU, sans l'addon)⇒  (PUG, without the addon)
+  ·  spé 2 : ⇒  ·  spec 2: 
+Clic : voir sa liste Smart SR.|r⇒Click: see their Smart SR list.|r
+Personne n'a encore répondu.⇒Nobody has answered yet.
+1. Quel raid ?⇒1. Which raid?
+2. Quel jour ?⇒2. Which day?
+3. Heure du premier combat⇒3. Time of the first pull
+Créer le raid⇒Create the raid
+Annuler⇒Cancel
+Apparence⇒Theme
+Mes réglages⇒My settings
+Oui⇒Yes
+Non⇒No
+oui⇒yes
+Ouvrir seule la fenêtre du butin (officiers, maître du butin)⇒Open the loot window on its own (officers, master looter)
+Afficher les besoins BiS dans les infobulles des objets⇒Show BiS needs in item tooltips
+Afficher le bouton de la minicarte⇒Show the minimap button
+Animations de l'apparence Moderne (portrait, reflet doré)⇒Modern theme animations (portrait, gold shine)
+Taille de la fenêtre⇒Window size
+La fenêtre ne dépasse jamais l'écran. Pour la remettre au centre : /cf centrer.⇒The window never goes off screen. To center it again: /cf center.
+Smart SR par joueur⇒Smart SRs per player
+PU, joueurs hors guilde (tous les raids)⇒PUGs, players outside the guild (all raids)
+Maj+clic : 5 de plus⇒Shift+click: 5 more
+Maj+clic : 5 de moins⇒Shift+click: 5 less
+Qui gère la guilde⇒Who manages the guild
+Autoriser un grade de plus.⇒Allow one more rank.
+Retirer le droit au dernier grade autorisé.⇒Remove the right from the last allowed rank.
+Synchroniser maintenant⇒Sync now
+Compagnon Forever|r : données envoyées et demandées à la guilde.⇒Compagnon Forever|r: data sent to and requested from the guild.
+Se fait tout seul, à la connexion puis toutes les 3 minutes. Ce bouton ne sert qu'en cas de doute.⇒Happens on its own, at login then every 3 minutes. This button is only there in case of doubt.
+aucun prévu|r⇒none planned|r
+retiré|r⇒withdrawn|r
+ à ⇒, 
+Le maître de guilde seulement⇒The guild master only
+Grades 1 à ⇒Ranks 1 to 
+Ils créent les raids, font la composition, ajoutent les PU et règlent la limite de SR. ⇒They create raids, set the line-up, add PUGs and set the SR limit. 
+Réglé par « CF:⇒Set by "CF:
+ » dans les informations de guilde.⇒" in the guild information.
+Vous seul pouvez changer ce réglage.⇒Only you can change this setting.
+Seul le maître de guilde peut changer ce réglage.⇒Only the guild master can change this setting.
+terminé|r⇒over|r
+ inscrit⇒ sign-up
+Aucun raid prévu. Cliquez sur « Créer un raid » en bas.⇒No raid planned. Click "Create a raid" below.
+Aucun raid prévu pour l'instant. Les officiers créent les raids ; ils apparaîtront ici.⇒No raid planned yet. Officers create the raids; they will show up here.
+Les grades 1 à ⇒Ranks 1 to 
+ créent les raids ; le vôtre est le ⇒ create raids; yours is 
+. Le maître de guilde peut changer cela dans ⇒. The guild master can change this in 
+Options|r⇒Options|r
+aujourd'hui⇒today
+Raid prévu : ⇒Raid planned: 
+. Les membres le voient aussitôt et peuvent répondre.⇒. Members see it right away and can answer.
+Aucun raid prévu.\n\nCréez-en un avec le bouton doré à gauche.⇒No raid planned.\n\nCreate one with the gold button on the left.
+Aucun raid prévu pour l'instant.⇒No raid planned yet.
+Événement du calendrier du jeu⇒In-game calendar event
+Créé par ⇒Created by 
+  ·  composition verrouillée|r⇒  ·  line-up locked|r
+Ce raid est passé.|r⇒This raid is over.|r
+Vous avez retiré votre inscription.⇒You withdrew your sign-up.
+  Un clic pour revenir :|r⇒  One click to come back:|r
+Viendrez-vous ?|r  Cliquez sur votre réponse :⇒Will you come?|r  Click your answer:
+Votre réponse : ⇒Your answer: 
+ vous êtes retenu|r⇒ you are selected|r
+  ·  vous êtes remplaçant|r⇒  ·  you are on the bench|r
+  ·  un clic pour changer|r⇒  ·  one click to change|r
+Voir ma liste⇒See my list
+Modifier ma liste⇒Edit my list
+Vos Smart SR : ⇒Your Smart SRs: 
+liste vide|r⇒empty list|r
+  ·  verrouillées|r⇒  ·  locked|r
+  ·  verrou à ⇒  ·  lock at 
+  ·  verrou au premier boss|r⇒  ·  lock at first boss|r
+|r inscrit⇒|r sign-up
+ tank⇒ tank
+ soin⇒ healer
+ mêlée, ⇒ melee, 
+ distance⇒ ranged
+pas venu|r⇒did not come|r
+Retenir⇒Select
+ Retenu⇒ Selected
+Remplaçant⇒Bench
+retenu|r⇒selected|r
+remplaçant|r⇒bench|r
+aucune|r⇒none|r
+SR|r⇒SR|r
+hors spé|r⇒off-spec|r
+Pièces attribuées⇒Items awarded
+Partager l'historique⇒Share history
+ attribution⇒ award
+s envoyées⇒s sent
+ envoyée⇒ sent
+ à la guilde.⇒ to the guild.
+Envoie les 60 dernières attributions aux membres qui ont l'addon (fusionnées avec les leurs).⇒Sends the last 60 awards to members with the addon (merged with theirs).
+Pièce⇒Item
+Type⇒Type
+Reçue le ⇒Received 
+Clic : changer le type (SR, BiS, hors spé) · Maj+clic droit : retirer la ligne|r⇒Click: change the type (SR, BiS, off-spec) · Shift+right-click: remove the row|r
+Le raid n'a pas encore eu lieu.\n\nChaque pièce reçue s'inscrira ici toute seule.⇒The raid has not happened yet.\n\nEvery item received will be listed here on its own.
+Aucune pièce relevée pour ce raid.⇒No item recorded for this raid.
+venu|r⇒came|r
+non inscrit|r⇒not signed up|r
+|r venus · ⇒|r came · 
+|r inscrits absents · ⇒|r signed up but absent · 
+|r sans inscription⇒|r without sign-up
+Relevée toute seule à chaque boss vaincu.⇒Recorded on its own at every boss kill.
+Pas de présence relevée ce jour-là.⇒No attendance recorded that day.
+tête⇒head
+épaules⇒shoulders
+dos⇒back
+torse⇒chest
+poignets⇒wrists
+mains⇒hands
+jambes⇒legs
+pieds⇒feet
+arme⇒weapon
+Enchantements manquants : ⇒Missing enchants: 
+Enchantements : tout est bon⇒Enchants: all good
+Sous le cap de toucher : ⇒Under the hit cap: 
+Buffs disponibles⇒Available buffs
+Tanks : ⇒Tanks: 
+|r · soigneurs : ⇒|r · healers: 
+Mêlée : ⇒Melee: 
+|r · distance : ⇒|r · ranged: 
+|r sans tous leurs enchantements⇒|r missing enchants
+|r sous le cap de toucher⇒|r under the hit cap
+Groupe de raid actuel⇒Current raid group
+ sans l'addon⇒ without the addon
+Addon⇒Addon
+ (hors ligne)|r⇒ (offline)|r
+non|r⇒no|r
+ complets|r⇒ complete|r
+sans cap|r⇒no cap|r
+Aucune⇒None
+Enchantement⇒Enchanting
+Alchimie⇒Alchemy
+Forge⇒Blacksmithing
+Travail du cuir⇒Leatherworking
+Couture⇒Tailoring
+Ingénierie⇒Engineering
+Cuisine⇒Cooking
+Secourisme⇒First Aid
+Herboristerie⇒Herbalism
+Minage⇒Mining
+Dépeçage⇒Skinning
+Pêche⇒Fishing
+ recettes (⇒ recipes (
+) partagées avec la guilde.⇒) shared with the guild.
+Recette ⇒Recipe 
+ autres|r⇒ more|r
+Tu peux me faire ça ? ⇒Could you craft this for me? 
+Rechercher : flacon, bottes, arme⇒Search: flask, boots, weapon
+Clic : préparer un message au premier joueur connecté. Maj+clic : lien dans la discussion.|r⇒Click: prepare a message to the first online player. Shift+click: link in chat.|r
+Compagnon Forever|r : aucun joueur qui connaît ⇒Compagnon Forever|r: no player who knows 
+ n'est connecté.⇒ is online.
+Aucun métier connu pour l'instant. Chaque membre doit avoir la version ⇒No profession known yet. Every member needs version 
+ ou plus.⇒ or newer.
+Recettes⇒Recipes
+Toute la guilde⇒Whole guild
+ recettes différentes⇒ different recipes
+hors ligne⇒offline
+ recettes⇒ recipes
+  ·  recettes à venir⇒  ·  recipes to come
+conseillé à votre spé (⇒suggested for your spec (
+Métier de récolte : seulement le niveau.⇒Gathering profession: skill level only.
+Aucune recette ne correspond.⇒No matching recipe.
+Ouvrez une fois votre fenêtre ⇒Open your window once: 
+ : vos recettes seront partagées.⇒. Your recipes will be shared.
+ doit ouvrir une fois sa fenêtre ⇒ must open this window once: 
+, avec l'addon à jour.⇒, with an up-to-date addon.
+Personne n'a encore partagé ses recettes. Chacun doit ouvrir une fois la fenêtre de son métier.⇒Nobody has shared recipes yet. Everyone must open their profession window once.
+À faire une fois : ouvrez votre fenêtre ⇒Do this once: open your window for 
+ et ⇒ and 
+ pour partager vos recettes.|r⇒ to share your recipes.|r
+Clic sur une recette : préparer un message à celui qui sait la faire. Maj+clic : lien dans la discussion.⇒Click a recipe: prepare a message to someone who can craft it. Shift+click: link in chat.
+Dernière fenêtre lue : métier ⇒Last window read: profession 
+, erreur : ⇒, error: 
+Fonctions : C_TradeSkillUI ⇒Functions: C_TradeSkillUI 
+Joueurs connus : ⇒Known players: 
+Sujets⇒Topics
+Sujet précédent⇒Previous topic
+Sujet suivant⇒Next topic
+Voir l'onglet⇒See the tab
+Pour revenir ici : /cf aide⇒To come back here: /cf help
+Bien commencer⇒Getting started
+Talents⇒Talents
+Le butin⇒Loot
+Sans l'addon (PU)⇒Without the addon (PUG)
+Pour les officiers⇒For officers
+Les commandes⇒Commands
+Un souci ?⇒A problem?
+Langue : français⇒Language: English
+Passe l'addon en anglais (English) et recharge l'interface.⇒Switches the addon to French and reloads the interface.

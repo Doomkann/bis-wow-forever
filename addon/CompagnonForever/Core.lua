@@ -4,6 +4,50 @@ local CF = {}
 _G.CompagnonForever = CF
 local D = CompagnonForeverData
 
+-------------------------------------------------------------------------------
+-- Langue : le code est écrit en français, Tr(texte) donne l'anglais quand l'addon est en anglais (English.lua, fait par
+-- tools/addon_english.py). Un client français est en français, les autres en anglais ; /cf langue change ce choix.
+-- Les tables écrites au chargement passent par CF.late : elles sont traduites une fois la langue connue.
+-------------------------------------------------------------------------------
+local EN, late = CompagnonForeverEnglish, {}
+local function Tr(s) return CF.english and EN.ui[s] or s end
+CF.Tr = Tr
+function CF.late(t) late[#late + 1] = t; return t end
+local function walk(t)
+  for k, v in pairs(t) do
+    if type(v) == "table" then walk(v)
+    elseif type(v) == "string" then
+      local c, rest = string.match(v, "^(|c%x%x%x%x%x%x%x%x)(.+)$")
+      local e = EN.ui[v] or (rest and EN.ui[rest] and c .. EN.ui[rest]); if e then t[k] = e end
+    end
+  end
+end
+local function source(s)
+  local base, p = string.match(s, "^(.-) %((%d[%d,]*) %%%)$"); base = base or s
+  base = EN.src[base] or base
+  return p and (base .. " (" .. string.gsub(p, ",", ".") .. "%)") or base
+end
+function CF.setLanguage(want)
+  CF.english = EN ~= nil and (want or (GetLocale() == "frFR" and "fr" or "en")) == "en"
+  if not CF.english then return end
+  for _, t in ipairs(late) do walk(t) end
+  walk(D.slots); walk(D.classes); walk(D.lists); walk(D.strats); walk(CompagnonForeverStrats or {})
+  for _, r in ipairs(D.raids or {}) do r.n = Tr(r.n) end
+  for _, sp in pairs(D.specs) do
+    sp.n = Tr(sp.n); walk(sp.ench or {})
+    for _, b in ipairs(sp.builds or {}) do b.n, b.d, b.pop = Tr(b.n), b.d and Tr(b.d), b.pop and Tr(b.pop) end
+  end
+  for _, it in pairs(D.items) do it[4] = source(it[4] or "") end
+  -- talents : noms et descriptions officiels en anglais, dans le même ordre
+  local at = {}
+  for cls, T in pairs(CompagnonForeverTalents or {}) do
+    at[cls] = {}
+    for i, x in ipairs(T.t) do local e = EN.tal[cls] and EN.tal[cls][i]; if e then x[6], x[8] = e[1], e[2]; at[cls][x[1] .. "." .. x[2] .. "." .. x[3]] = e[1] end end
+  end
+  for _, sp in pairs(D.specs) do for _, b in ipairs(sp.builds or {}) do for _, x in ipairs(b.t) do x[6] = at[sp.c] and at[sp.c][x[1] .. "." .. x[2] .. "." .. x[3]] or x[6] end end end
+  if CF.onLanguage then CF.onLanguage() end
+end
+
 CF.PREFIX = "CmpFvr1"          -- préfixe des messages d'addon (protocole version 1)
 CF.PROTO = "1"
 -- emplacements du site -> emplacements d'inventaire du jeu
@@ -12,7 +56,6 @@ CF.INV = { head = 1, neck = 2, shoulder = 3, back = 15, chest = 5, wrist = 9, ha
 CF.SLOT_ORDER = {}
 for i, s in ipairs(D.slots) do CF.SLOT_ORDER[i] = s[1] end
 
-local FR = GetLocale() == "frFR"
 -- Compatibilité : les clients récents rangent ces fonctions dans C_Item (GetItemIcon n'existe plus).
 local GetItemInfo = GetItemInfo or (C_Item and C_Item.GetItemInfo)
 local GetItemInfoInstant = GetItemInfoInstant or (C_Item and C_Item.GetItemInfoInstant)
@@ -133,7 +176,7 @@ function CF.itemName(id)
   local n = GetItemInfo and GetItemInfo(id)
   if n then return n end
   local it = D.items[id]; if not it then return "#" .. id end
-  return (FR and it[1] ~= "" and it[1]) or it[2] or it[1]
+  return (not CF.english and it[1] ~= "" and it[1]) or it[2] or it[1]
 end
 function CF.itemQuality(id) local it = D.items[id]; return it and it[3] or 1 end
 function CF.itemSource(id) local it = D.items[id]; return it and it[4] or "" end
@@ -246,6 +289,12 @@ end
 function CF.myTalents()
   local out, pts, byName = { {}, {}, {} }, { 0, 0, 0 }, { {}, {}, {} }
   local names = D.talNames and D.talNames[CF.classToken()] or {}
+  -- client anglais : noms officiels anglais, dans le même ordre que les noms français
+  local T, E = CompagnonForeverTalents and CompagnonForeverTalents[CF.classToken()], EN and EN.tal[CF.classToken()]
+  if GetLocale() ~= "frFR" and T and E then
+    if not CF.enNames then CF.enNames = {}; for i, x in ipairs(T.t) do if E[i] then CF.enNames[E[i][1]] = { x[1], x[2], x[3], x[4] } end end end
+    names = CF.enNames
+  end
   local seen, icons = {}, { {}, {}, {} }
   local function push(name, tab, tier, col, rank, icon)
     rank = tonumber(rank) or 0
@@ -295,29 +344,29 @@ function CF.talentDebug()
   local L = {}
   local P = function(...) local t = { ... }; for k = 1, select("#", ...) do t[k] = tostring(t[k]) end; L[#L + 1] = table.concat(t, " | ") end
   local function dump(v, d) d = d or 0; if type(v) ~= "table" or d > 1 then return tostring(v) end; local o = {}; for k, x in pairs(v) do o[#o + 1] = tostring(k) .. "=" .. dump(x, d + 1) end; return "{" .. table.concat(o, ", ") .. "}" end
-  local ok = function(f, ...) local r = { pcall(f, ...) }; if not r[1] then return "erreur: " .. tostring(r[2]) end; table.remove(r, 1); for k = 1, #r do r[k] = dump(r[k]) end; return table.concat(r, ", ") end
+  local ok = function(f, ...) local r = { pcall(f, ...) }; if not r[1] then return Tr"erreur: " .. tostring(r[2]) end; table.remove(r, 1); for k = 1, #r do r[k] = dump(r[k]) end; return table.concat(r, ", ") end
   P("version client", GetBuildInfo and ok(GetBuildInfo))
-  P("NumTabs", GetNumTalentTabs and ok(GetNumTalentTabs), "Points libres", UnitCharacterPoints and ok(UnitCharacterPoints, "player"), "niveau", UnitLevel and UnitLevel("player"))
-  P("Groupe actif", GetActiveTalentGroup and ok(GetActiveTalentGroup), C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup and ok(C_SpecializationInfo.GetActiveSpecGroup) or "-")
+  P("NumTabs", GetNumTalentTabs and ok(GetNumTalentTabs), Tr"Points libres", UnitCharacterPoints and ok(UnitCharacterPoints, "player"), "niveau", UnitLevel and UnitLevel("player"))
+  P(Tr"Groupe actif", GetActiveTalentGroup and ok(GetActiveTalentGroup), C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup and ok(C_SpecializationInfo.GetActiveSpecGroup) or "-")
   for tab = 1, 3 do P("TabInfo(" .. tab .. ")", GetTalentTabInfo and ok(GetTalentTabInfo, tab) or "absent", C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo and ok(C_SpecializationInfo.GetSpecializationInfo, tab) or "-") end
   P("NumTalents(1)", GetNumTalents and ok(GetNumTalents, 1) or "absent")
   for i = 1, 2 do P("TalentInfo(1," .. i .. ")", GetTalentInfo and ok(GetTalentInfo, 1, i) or "absent") end
   if C_SpecializationInfo and C_SpecializationInfo.GetTalentInfo then
     for _, q in ipairs({ { 1, 1, 1 }, { 1, 1, 2 }, { 2, 1, 1 }, { 3, 1, 1 } }) do
-      P("C_Spec.GetTalentInfo(arbre " .. q[1] .. ", rangée " .. q[2] .. ", col " .. q[3] .. ")", ok(C_SpecializationInfo.GetTalentInfo, { tier = q[2], column = q[3], specializationIndex = q[1], tabIndex = q[1], groupIndex = 1, isInspect = false }))
+      P(Tr"C_Spec.GetTalentInfo(arbre " .. q[1] .. Tr", rangée " .. q[2] .. Tr", col " .. q[3] .. ")", ok(C_SpecializationInfo.GetTalentInfo, { tier = q[2], column = q[3], specializationIndex = q[1], tabIndex = q[1], groupIndex = 1, isInspect = false }))
     end
   end
   if C_ClassTalents and C_ClassTalents.GetActiveConfigID then
     local cfgOk, cfg = pcall(C_ClassTalents.GetActiveConfigID)
-    P("Config active", cfgOk and tostring(cfg) or ("erreur: " .. tostring(cfg)), "C_Traits", tostring(C_Traits ~= nil))
+    P(Tr"Config active", cfgOk and tostring(cfg) or (Tr"erreur: " .. tostring(cfg)), "C_Traits", tostring(C_Traits ~= nil))
     if cfgOk and cfg and C_Traits and C_Traits.GetConfigInfo then
       local info = select(2, pcall(C_Traits.GetConfigInfo, cfg))
       P("ConfigInfo", dump(info))
       local tree = type(info) == "table" and info.treeIDs and info.treeIDs[1]
       if tree and C_Traits.GetTreeNodes then
         local nodes = select(2, pcall(C_Traits.GetTreeNodes, tree))
-        P("Nœuds de l'arbre " .. tree, type(nodes) == "table" and #nodes or tostring(nodes))
-        for k = 1, math.min(3, type(nodes) == "table" and #nodes or 0) do P("Nœud " .. nodes[k], ok(C_Traits.GetNodeInfo, cfg, nodes[k])) end
+        P(Tr"Nœuds de l'arbre " .. tree, type(nodes) == "table" and #nodes or tostring(nodes))
+        for k = 1, math.min(3, type(nodes) == "table" and #nodes or 0) do P(Tr"Nœud " .. nodes[k], ok(C_Traits.GetNodeInfo, cfg, nodes[k])) end
       end
     end
   end
@@ -325,12 +374,12 @@ function CF.talentDebug()
   for _, ns in ipairs({ "C_Traits", "C_Talent", "C_TalentInfo" }) do
     local t = _G[ns]; if type(t) == "table" then local n = {}; for k in pairs(t) do n[#n + 1] = k end; table.sort(n); fns[#fns + 1] = ns .. ": " .. table.concat(n, " ") end
   end
-  P("APIs", #fns > 0 and table.concat(fns, " ; ") or "aucune")
+  P("APIs", #fns > 0 and table.concat(fns, " ; ") or Tr"aucune")
   local _, pts = CF.myTalents()
-  P("lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0), "méthodes en échec", dump(CF.talentBroken))
+  P(Tr"lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0), Tr"méthodes en échec", dump(CF.talentBroken))
   local txt = table.concat(L, "\n")
   for _, l in ipairs(L) do print("|cffe8c26aCF|r " .. l) end
-  if CF.showText then CF.showText("Diagnostic des talents", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.", txt) end
+  if CF.showText then CF.showText(Tr"Diagnostic des talents", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.", txt) end
 end
 
 -- Enchantement conseillé : { effet, nom français, fiche Wowhead }.
@@ -572,7 +621,7 @@ local told
 local function tellUpdate()
   local v = CF.update(); if not v or told == v then return end
   told = v
-  print("|cffe8c26aCompagnon Forever|r : la version " .. v .. " est disponible (vous avez la " .. CF.VERSION .. "). Mettez à jour avec l'application CurseForge, puis relancez le jeu.")
+  print(Tr"|cffe8c26aCompagnon Forever|r : la version " .. v .. Tr" est disponible (vous avez la " .. CF.VERSION .. Tr"). Mettez à jour avec l'application CurseForge, puis relancez le jeu.")
   if CF.refresh then CF.refresh() end
 end
 CF.tellUpdate = tellUpdate
@@ -599,7 +648,7 @@ function CF.watch()
   local t, k = GetTime(), guildKey()
   if k ~= lastKey then
     if lastKey == "_sans_guilde" and db.roster then db.roster[lastKey] = nil end
-    if lastKey then CF.netLog("guilde : " .. k) end
+    if lastKey then CF.netLog(Tr"guilde : " .. k) end
     lastKey, heard, want, tries, askAt = k, {}, {}, 0, 0
     if IsInGuild() then sayAt = 0 end
   end
@@ -664,7 +713,7 @@ end
 -- une erreur de lecture est notée dans /cf diag au lieu de passer inaperçue
 local function onAddonMsg(...)
   local ok, err = pcall(readAddonMsg, ...)
-  if not ok then CF.net.errs = (CF.net.errs or 0) + 1; CF.netLog("ERREUR de lecture : " .. tostring(err)) end
+  if not ok then CF.net.errs = (CF.net.errs or 0) + 1; CF.netLog(Tr"ERREUR de lecture : " .. tostring(err)) end
 end
 
 -- Qui a besoin de cet objet ? { {nom, entrée, possédé}, ... }, les manquants d'abord.
@@ -710,19 +759,19 @@ local function addLines(tt, id)
   tt:AddLine("|cffe3c27dCompagnon Forever|r")
   if inMine then
     local st = CF.ownState(id)
-    tt:AddLine("BiS pour vous : " .. CF.specShort(CF.spec()) .. " (" .. CF.listName(CF.list()) .. ")" .. (st and " |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t obtenue|r" or " |cffff8040à obtenir|r"), 1, 1, 1, true)
+    tt:AddLine(Tr"BiS pour vous : " .. CF.specShort(CF.spec()) .. " (" .. CF.listName(CF.list()) .. ")" .. (st and Tr" |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t obtenue|r" or Tr" |cffff8040à obtenir|r"), 1, 1, 1, true)
   end
   local shown, parts = 0, {}
   for _, n in ipairs(needs) do
     if not n.e.self then
       shown = shown + 1
       if shown <= 8 then
-        parts[#parts + 1] = CF.classColor(n.e.spec) .. short(n.name) .. "|r" .. (n.has and " |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t|r" or "") .. (CF.inGroup(n.name) and "" or " |cff808080(absent)|r")
+        parts[#parts + 1] = CF.classColor(n.e.spec) .. short(n.name) .. "|r" .. (n.has and " |cff1eff00|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t|r" or "") .. (CF.inGroup(n.name) and "" or Tr" |cff808080(absent)|r")
       end
     end
   end
   if shown > 0 then
-    tt:AddLine("BiS dans la guilde : " .. table.concat(parts, ", ") .. (shown > 8 and (" +" .. (shown - 8)) or ""), 1, 1, 1, true)
+    tt:AddLine(Tr"BiS dans la guilde : " .. table.concat(parts, ", ") .. (shown > 8 and (" +" .. (shown - 8)) or ""), 1, 1, 1, true)
   end
   tt:Show()
 end
@@ -767,7 +816,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
   if ev == "ADDON_LOADED" and a1 == ADDON then
     CompagnonForeverDB = CompagnonForeverDB or {}
     db = CompagnonForeverDB; db.chars = db.chars or {}
-    CF.db = db
+    CF.db = db; CF.setLanguage(db.lang)
   elseif ev == "PLAYER_LOGIN" then
     CF.learnName(CF.me())
     local k = playerKey()
@@ -817,14 +866,14 @@ function CF.verify()
     seen[slot .. id] = true; n = n + 1
     local _, _, _, loc = GetItemInfoInstant(id)
     loc = loc and loc:gsub("^INVTYPE_", "") or ""
-    if loc == "" or loc == "NON_EQUIP_IGNORE" then none = none + 1; L[#L + 1] = "inconnue du jeu ou pas un équipement : " .. CF.itemName(id) .. " (" .. id .. "), " .. slot .. ", " .. where
-    elseif not string.find(" " .. EQUIP[slot] .. " ", " " .. loc .. " ", 1, true) then bad = bad + 1; L[#L + 1] = "MAUVAIS EMPLACEMENT : " .. CF.itemName(id) .. " (" .. id .. ") est " .. loc .. ", rangée dans " .. slot .. ", " .. where end
+    if loc == "" or loc == "NON_EQUIP_IGNORE" then none = none + 1; L[#L + 1] = Tr"inconnue du jeu ou pas un équipement : " .. CF.itemName(id) .. " (" .. id .. "), " .. slot .. ", " .. where
+    elseif not string.find(" " .. EQUIP[slot] .. " ", " " .. loc .. " ", 1, true) then bad = bad + 1; L[#L + 1] = Tr"MAUVAIS EMPLACEMENT : " .. CF.itemName(id) .. " (" .. id .. Tr") est " .. loc .. Tr", rangée dans " .. slot .. ", " .. where end
   end
-  for sp, s in pairs(D.sel) do for l, f in pairs(s) do for _, sel in pairs(f) do for slot, id in pairs(sel) do one(slot, id, "liste " .. sp .. " " .. l) end end end end
-  for sp, o in pairs(D.opt) do for _, P in pairs(o.pool) do for slot, ix in pairs(P) do for x in string.gmatch(D.pools[ix] or "", "%S+") do one(slot, tonumber(x), "choix " .. sp) end end end end
+  for sp, s in pairs(D.sel) do for l, f in pairs(s) do for _, sel in pairs(f) do for slot, id in pairs(sel) do one(slot, id, Tr"liste " .. sp .. " " .. l) end end end end
+  for sp, o in pairs(D.opt) do for _, P in pairs(o.pool) do for slot, ix in pairs(P) do for x in string.gmatch(D.pools[ix] or "", "%S+") do one(slot, tonumber(x), Tr"choix " .. sp) end end end end
   table.sort(L)
-  table.insert(L, 1, "Compagnon Forever " .. CF.VERSION .. " : " .. n .. " pièces contrôlées, " .. bad .. " au mauvais emplacement, " .. none .. " inconnues du jeu.")
-  if CF.showText then CF.showText("Contrôle des listes BiS", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", table.concat(L, "\n")) end
+  table.insert(L, 1, "Compagnon Forever " .. CF.VERSION .. Tr" : " .. n .. Tr" pièces contrôlées, " .. bad .. Tr" au mauvais emplacement, " .. none .. Tr" inconnues du jeu.")
+  if CF.showText then CF.showText(Tr"Contrôle des listes BiS", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", table.concat(L, "\n")) end
   return bad, none, n
 end
 
@@ -832,28 +881,36 @@ SLASH_COMPAGNONFOREVER1 = "/cf"
 SLASH_COMPAGNONFOREVER2 = "/compagnon"
 SlashCmdList.COMPAGNONFOREVER = function(msg)
   msg = strlower(strtrim(msg or ""))
+  -- mots anglais, quelle que soit la langue de l'addon
+  local w, rest = msg:match("^(%S+)(.*)$")
+  local fr = w and ({ loot = "butin", center = "centrer", tooltip = "infobulle", tooltips = "infobulle", check = "verif", professions = "metiers", rank = "grade", ranks = "grade", language = "langue", lang = "langue" })[w]
+  if fr then msg = fr .. rest end
+  if msg:match("^langue") then
+    local l = msg:match("^langue%s+(%S+)"); l = l and (l:match("^fr") or l:match("^en"))
+    db.lang = l or (CF.english and "fr" or "en"); ReloadUI(); return
+  end
   if msg == "butin" or msg == "loot" then if CF.showLoot then CF.showLoot(true) end
-  elseif msg == "sync" then CF.broadcast(true); CF.request(); print("|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
+  elseif msg == "sync" then CF.broadcast(true); CF.request(); print(Tr"|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
   elseif msg == "site" then if CF.showURL then CF.showURL(CF.url("spec", CF.spec())) end
   elseif msg:match("^th[^ ]-me") then
     local w = msg:match("^%S+%s+(%S+)"); local id = w and ((w:match("^mod") and "moderne") or (w:match("^cla") and "classique") or ((w:match("^comp") or w:match("^site")) and "site"))
-    if id and CF.setTheme then CF.setTheme(id) else print("|cffe3c27dCompagnon Forever|r : /cf theme moderne, /cf theme classique ou /cf theme compagnon.") end
-  elseif msg == "centrer" or msg == "centre" then db.scale = nil; if CF.placeMain then CF.placeMain(true); CF._layout() end; print("|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.")
+    if id and CF.setTheme then CF.setTheme(id) else print(Tr"|cffe3c27dCompagnon Forever|r : /cf theme moderne, /cf theme classique ou /cf theme compagnon.") end
+  elseif msg == "centrer" or msg == "centre" then db.scale = nil; if CF.placeMain then CF.placeMain(true); CF._layout() end; print(Tr"|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.")
   elseif msg == "metiers" or msg == "métiers" then if CF.craft then CF.craft.open() end
-  elseif msg == "metiers diag" or msg == "métiers diag" then if CF.craft then CF.showText("Métiers", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.craft.diag()) end
+  elseif msg == "metiers diag" or msg == "métiers diag" then if CF.craft then CF.showText(Tr"Métiers", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.craft.diag()) end
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "verif" then CF.verify()
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
-  elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))
+  elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print(Tr"|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and Tr"désactivées." or Tr"activées."))
   elseif msg == "sr" then
-    if CF.guild then local ok, err = CF.guild.announcePug(); if not ok and err then print("|cffe3c27dCompagnon Forever|r : " .. err) end end
+    if CF.guild then local ok, err = CF.guild.announcePug(); if not ok and err then print(Tr"|cffe3c27dCompagnon Forever|r : " .. err) end end
   elseif msg:match("^grade") or msg:match("^rang") then
     local G = CF.guild; if not G then return end
-    local n, P = tonumber(msg:match("(%d+)")), function(t) print("|cffe3c27dCompagnon Forever|r : " .. t) end
-    if G.gradeFromInfo() then P("grades 1 à " .. G.maxGrade() .. " (réglé par « CF:" .. G.maxGrade() .. " » dans les informations de guilde).")
-    elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids, la composition et les limites.")
-    else P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
+    local n, P = tonumber(msg:match("(%d+)")), function(t) print(Tr"|cffe3c27dCompagnon Forever|r : " .. t) end
+    if G.gradeFromInfo() then P(Tr"grades 1 à " .. G.maxGrade() .. Tr" (réglé par « CF:" .. G.maxGrade() .. Tr" » dans les informations de guilde).")
+    elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P(Tr"les grades 1 à " .. G.maxGrade() .. Tr" gèrent les raids, la composition et les limites.")
+    else P(Tr"les grades 1 à " .. G.maxGrade() .. Tr" gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. Tr". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
   elseif msg == "aide" or msg == "help" then
     if CF.help then CF.help("cmd") end
   elseif CF.toggle then CF.toggle() end

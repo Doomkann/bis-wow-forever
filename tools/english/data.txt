@@ -1,0 +1,206 @@
+Tête⇒Head
+Cou⇒Neck
+Épaules⇒Shoulders
+Dos⇒Back
+Torse⇒Chest
+Poignets⇒Wrists
+Mains⇒Hands
+Taille⇒Waist
+Jambes⇒Legs
+Pieds⇒Feet
+Doigt 1⇒Finger 1
+Doigt 2⇒Finger 2
+Bijou 1⇒Trinket 1
+Bijou 2⇒Trinket 2
+Arme⇒Weapon
+Main gauche⇒Off hand
+Relique⇒Relic
+Distance⇒Ranged
+Maîtrise des bêtes⇒Beast Mastery
+Précision⇒Marksmanship
+Survie⇒Survival
+Chasseur⇒Hunter
+Armes⇒Arms
+Fureur⇒Fury
+Guerrier⇒Warrior
+Élémentaire⇒Elemental
+Amélioration⇒Enhancement
+Restauration⇒Restoration
+Chaman⇒Shaman
+Arcanes⇒Arcane
+Feu⇒Fire
+Givre⇒Frost
+Sacré⇒Holy
+Ombre⇒Shadow
+Prêtre⇒Priest
+Démonologie⇒Demonology
+Démoniste⇒Warlock
+Équilibre⇒Balance
+Combat farouche⇒Feral Combat
+Farouche (félin)⇒Feral (cat)
+Farouche (ours)⇒Feral (bear)
+Druide⇒Druid
+Vindicte⇒Retribution
+Assassinat⇒Assassination
+Finesse⇒Subtlety
+Voleur⇒Rogue
+Choc sacré⇒Holy Shock
+phase 1, selon les poids des stats⇒phase 1, by stat weights
+Calcul selon les poids⇒Stat weight calculation
+meilleur pré-raid⇒best pre-raid
+pré-raid réaliste⇒realistic pre-raid
+pré-raid⇒pre-raid
+BiS phase 1 (raids T1)⇒phase 1 BiS (T1 raids)
+BiS phase 1⇒phase 1 BiS
+phase 1, la pièce la plus citée⇒phase 1, the most listed item
+la pièce la plus citée⇒the most listed item
+selon les poids des stats⇒by stat weights
+selon vos pièces portées, vos talents et le cap de toucher⇒from your worn items, your talents and the hit cap
+BiS list personnelle⇒Personal BiS list
+meilleurs joueurs⇒top players
+Build de raid⇒Raid build
+JcJ⇒PvP
+Attaque pernicieuse⇒Sinister Strike
+Attaque sournoise⇒Backstab
+Zone (AoE)⇒AoE
+Arcanes et Feu⇒Arcane and Fire
+Arcanes pur⇒Pure Arcane
+Courroux sans sceau⇒Unsealed Wrath
+Châtiment (DPS)⇒Smite (DPS)
+Diablotin de feu⇒Fire Imp
+Succube (Ombre)⇒Succubus (Shadow)
+Mêlée à deux armes⇒Dual-wield melee
+Arme à deux mains (mêlée et tir)⇒Two-hander (melee and shots)
+Boule de feu⇒Fireball
+Éclair de givrefeu⇒Frostfire Bolt
+La variante avec Poussée d'adrénaline est meilleure si les combats durent moins de 90 s.⇒The Adrenaline Rush variant is better if fights last less than 90 sec.
+Vous pouvez jouer sans familier pour une très légère perte de DPS.⇒You can play without a pet for a very small DPS loss.
+Pour avoir les 30 % de vitesse en forme de félin (arbre Combat farouche), prenez les points de Focalisation de la nature et de Tranquillité améliorée.⇒For the 30% Cat Form speed (Feral Combat tree), take the points from Nature's Focus and Improved Tranquility.
+Si Loup fantôme amélioré ne vous sert pas, mettez ses 2 points dans Focalisation des flots (2 % de toucher en plus).⇒If you don't need Improved Ghost Wolf, put its 2 points in Tidal Focus (2% more hit).
+Gros critiques de Feu stellaire avec [Vengeance] et [Éclipse], [Prompte guérison] pour se soigner. À jouer quand l'équipe a déjà de quoi contrôler.⇒Big Starfire crits with [Vengeance] and [Eclipse], [Swiftmend] to heal yourself. Play it when the team already has crowd control.
+Très dur à tuer : [Réaction naturelle] et [Cuir épais]. [Impact brutal] allonge la Sonnerie, [Charge farouche] interrompt. Bon défenseur de base.⇒Very hard to kill: [Natural Reaction] and [Thick Hide]. [Brutal Impact] extends Bash, [Feral Charge] interrupts. Good base defender.
+Passe du félin à l'ours sans perdre de ressources. [Charge farouche] et [Impact brutal] pour contrôler, [Puissance changeante] pour les pics de dégâts. Peut porter le drapeau.⇒Switches from cat to bear without losing resources. [Feral Charge] and [Brutal Impact] for control, [Shifting Power] for burst. Can carry the flag.
+Soins sur la durée plus longs et plus forts : [Splendeur de la nature], [Don de la nature], [Croissance sauvage]. À jouer avec un groupe qui vous protège.⇒Longer and stronger heals over time: [Nature's Splendor], [Gift of Nature], [Wild Growth]. Play it with a group that protects you.
+[Intimidation] et [Courroux bestial] pour tuer vite, [Dissuasion] et [Piégeage] pour tenir la mêlée à distance.⇒[Intimidation] and [Bestial Wrath] to kill fast, [Deterrence] and [Entrapment] to keep melee away.
+Tire de très loin : [Tir de précision] et [Tirs mortels]. [Flèche de dispersion] et [Dissuasion] quand la mêlée arrive.⇒Shoots from very far: [Sniper Shot] and [Mortal Shots]. [Scatter Shot] and [Deterrence] when melee arrives.
+Immobilise tout le monde : [Piégeage], [Contre-attaque] et pièges plus fréquents avec [Discipline du survivant]. Fort en défense de base.⇒Roots everyone: [Entrapment], [Counterattack] and more frequent traps with [Survivalist's Discipline]. Strong at base defense.
+Pic de dégâts avec [Pouvoir des Arcanes] et [Présence spirituelle], [Contresort amélioré] pour réduire au silence, [Bloc de glace] pour survivre.⇒Burst with [Arcane Power] and [Presence of Mind], [Improved Counterspell] to silence, [Ice Block] to survive.
+Beaucoup de dégâts avec [Brûlure améliorée] et [Puissance du feu], mais pas de Bloc de glace : restez derrière votre équipe.⇒Lots of damage with [Improved Scorch] and [Fire Power], but no Ice Block: stay behind your team.
+Lance ses sorts de plus loin avec [Allonge arctique]. [Doigts de givre] et [Fracasser] pour les critiques, [Bloc de glace] et [Barrière de glace] pour survivre.⇒Casts from further away with [Arctic Reach]. [Fingers of Frost] and [Shatter] for crits, [Ice Block] and [Ice Barrier] to survive.
+[Horion sacré] et [Veille de la Lumière] pour soigner vite, [Rempart du templier] pour encaisser, [Faveur du gardien] pour protéger un allié plus souvent.⇒[Holy Shock] and [Light's Vigil] to heal fast, [Templar's Bulwark] to take hits, [Guardian's Favor] to protect an ally more often.
+Tient une base seul : [Lié par le bouclier], [Rempart du templier], [Credo de fer]. Gardez Fureur vertueuse active en permanence.⇒Holds a base alone: [Shieldsworn], [Templar's Bulwark], [Iron Creed]. Keep Righteous Fury up at all times.
+Sceaux et jugements plus forts avec [Sceaux améliorés] et [Courroux sans sceau], [Repentir] pour contrôler. Idéal avec un soigneur.⇒Stronger seals and judgements with [Improved Seals] and [Unsealed Wrath], [Repentance] for control. Best with a healer.
+Boucliers moins chers et sans attente avec [Protection de l'âme], [Pénitence] pour soigner ou frapper, [Infusion de puissance] pour les moments clés.⇒Cheaper shields without delay with [Soul Warding], [Penance] to heal or hit, [Power Infusion] for key moments.
+[Prière de guérison] saute sur 5 alliés, [Lien sacré] vous soigne en soignant les autres, [Esprit de rédemption] quand vous mourez.⇒[Prayer of Mending] jumps to 5 allies, [Holy Binding] heals you while healing others, [Spirit of Redemption] when you die.
+Continue d'incanter sous les coups grâce à [Martyre] et au bouclier renforcé. [Silence] et [Cri psychique amélioré] pour contrôler.⇒Keeps casting while hit thanks to [Martyrdom] and the stronger shield. [Silence] and [Improved Psychic Scream] for control.
+[Mutilation] et [Scelle le destin] montent les points de combo, puis Éviscération plus forte avec [Agressivité]. Bon quand la cible survit à l'étourdissement.⇒[Mutilate] and [Seal Fate] build combo points, then a stronger Eviscerate with [Aggression]. Good when the target survives the stun.
+[Poussée d'adrénaline] et [Déluge de lames] pour les pics de dégâts. [Endurance] et [Sprint amélioré] : Sprint et Évasion reviennent plus vite.⇒[Adrenaline Rush] and [Blade Flurry] for burst. [Endurance] and [Improved Sprint]: Sprint and Evasion come back faster.
+[Préméditation] et [Initiative] pour ouvrir fort, [Agressivité] pour l'Éviscération, [Sprint amélioré] et [Préparation] pour s'échapper.⇒[Premeditation] and [Initiative] to open strong, [Aggression] for Eviscerate, [Improved Sprint] and [Preparation] to escape.
+[Maîtrise de la foudre] et [Surcharge de foudre] pour les pics de dégâts, [Lien terrestre] immobilise ceux qui approchent.⇒[Lightning Mastery] and [Lightning Overload] for burst, [Earthbound] roots those who come close.
+[Frappe-tempête] et Horions plus fréquents avec [Réverbération], [Lien terrestre] pour immobiliser. Idéal avec un soigneur.⇒[Stormstrike] and more frequent Shocks with [Reverberation], [Earthbound] to root. Best with a healer.
+[Remous] et [Rapidité de la nature] pour soigner dans l'instant, [Focalisation des soins] contre les interruptions, [Totem de Vague de mana] pour durer.⇒[Riptide] and [Nature's Swiftness] for instant heals, [Healing Focus] against interrupts, [Mana Tide Totem] to last.
+[Supplice] et [Siphon de vie] usent la cible, [Malédiction d'épuisement] la ralentit. Sacrifiez le diablotin : +15 % de dégâts d'Ombre.⇒[Wrack] and [Siphon Life] wear the target down, [Curse of Exhaustion] slows it. Sacrifice the imp: +15% Shadow damage.
+Très résistant avec [Lien spirituel] et [Maître démonologue]. Sacrifiez le diablotin avant le combat ([Pacte démoniaque]), puis invoquez le chasseur corrompu.⇒Very tough with [Soul Link] and [Master Demonologist]. Sacrifice the imp before the fight ([Demonic Pact]), then summon the felhunter.
+Tue vite avec [Conflagration], [Brûlure de l'ombre] et [Incinérer]. [Peau en fusion] pour mieux encaisser.⇒Kills fast with [Conflagrate], [Shadowburn] and [Incinerate]. [Molten Skin] to take less damage.
+[Frappe transperçante] donne de la rage et fait tomber les cavaliers, [Frappe mortelle] réduit les soins, [Hurlement perçant] et [Brise-genou amélioré] ralentissent.⇒[Spearing Strike] gives rage and dismounts riders, [Mortal Strike] reduces healing, [Piercing Howl] and [Improved Hamstring] slow.
+Critiques à deux armes : [Empaler], [Blessures profondes] et [Sanguinaire]. Un seul ralentissement (Brise-genou) : comptez sur l'équipe pour contrôler.⇒Dual-wield crits: [Impale], [Deep Wounds] and [Bloodthirst]. Only one slow (Hamstring): rely on the team for control.
+Défenseur de base : [Heurt de bouclier] et [Bourrasque] pour contrôler, [Coup de bouclier amélioré] réduit au silence, [Mur protecteur amélioré] plus souvent.⇒Base defender: [Shield Slam] and [Concussion Blow] for control, [Improved Shield Bash] silences, [Improved Shield Wall] more often.
++8 Agilité⇒+8 Agility
+Arcanum inférieur de voracité⇒Lesser Arcanum of Voracity
++5 Agilité⇒+5 Agility
+Enchantement de collier (Agilité)⇒Enchant Necklace - Agility
+Croisé : soin et +100 Force pendant 15 s (souvent en mêlée)⇒Crusader: heal and +100 Strength for 15 sec (often in melee)
+Ench. d'arme (Croisé)⇒Enchant Weapon - Crusader
+Enchantement de cape (Agilité)⇒Enchant Cloak - Agility
++4 à toutes les caractéristiques⇒+4 to all stats
+Ench. de plastron (Caract. supérieures)⇒Enchant Chest - Greater Stats
++7 Agilité⇒+7 Agility
+Ench. de bottes (Agilité supérieure)⇒Enchant Boots - Greater Agility
++10 Agilité⇒+10 Agility
+Ench. de gants (Agilité supérieure)⇒Enchant Gloves - Greater Agility
++9 Agilité⇒+9 Agility
+Enchantement de brassards (Agilité excellente)⇒Enchant Bracer - Superior Agility
++150 mana⇒+150 mana
+Arcanum inférieur de rumination⇒Lesser Arcanum of Rumination
++11 soins, +4 dégâts des sorts⇒+11 healing, +4 spell damage
+Enchantement de collier (Pouvoir de guérison)⇒Enchant Necklace - Healing Power
++9 Esprit⇒+9 Spirit
+Ench. de bouclier (Esprit excellent)⇒Enchant Shield - Superior Spirit
++5 à toutes les résistances⇒+5 to all resistances
+Ench. de cape (Résistance supérieure)⇒Enchant Cloak - Greater Resistance
++10 Intelligence⇒+10 Intellect
+Enchantement de plastron (Intelligence majeure)⇒Enchant Chest - Major Intellect
++1 % de vitesse d'attaque et d'incantation⇒+1% attack and casting speed
+Ench. de gants (Hâte mineure)⇒Enchant Gloves - Minor Haste
++24 soins, +8 dégâts des sorts⇒+24 healing, +8 spell damage
+Ench. de bracelets (Pouvoir de guérison)⇒Enchant Bracer - Healing Power
++7 Endurance⇒+7 Stamina
+Ench. de bottes (Endurance supérieure)⇒Enchant Boots - Greater Stamina
++55 soins, +19 dégâts des sorts⇒+55 healing, +19 spell damage
+Ench. d'arme (Pouvoir de guérison)⇒Enchant Weapon - Healing Power
++100 soins, +34 dégâts des sorts⇒+100 healing, +34 spell damage
++225 points de vie⇒+225 health
+Arcanum inférieur de constitution⇒Lesser Arcanum of Constitution
++5 Défense⇒+5 Defense
+Enchantement de collier (Déviation)⇒Enchant Necklace - Deflection
++9 Endurance⇒+9 Stamina
+Ench. de bouclier (Endurance supérieure)⇒Enchant Shield - Greater Stamina
++10 Endurance⇒+10 Stamina
+Enchantement de plastron (Endurance majeure)⇒Enchant Chest - Major Stamina
++20 dégâts du Sacré⇒+20 Holy damage
+Enchantement de gants (Puissance sacrée)⇒Enchant Gloves - Holy Power
+Ench. de bracelets (Endurance excellente)⇒Enchant Bracer - Superior Stamina
++22 Intelligence⇒+22 Intellect
+Ench. d'arme (Intelligence renforcée)⇒Enchant Weapon - Mighty Intellect
++2 % de critique à distance⇒+2% ranged crit
+Lunettes d’ultra-précision SUR-T⇒Biznicks 247x128 Accurascope
++1 % de hâte⇒+1% haste
+Arcanum de rapidité⇒Arcanum of Rapidity
++15 Agilité⇒+15 Agility
+Ench. d'arme (Agilité)⇒Enchant Weapon - Agility
++25 Agilité⇒+25 Agility
+Ench. d'arme 2M (Agilité)⇒Enchant 2H Weapon - Agility
++8 dégâts et soins des sorts⇒+8 spell damage and healing
+Arcanum de focalisation⇒Arcanum of Focus
++6 dégâts et soins des sorts⇒+6 spell damage and healing
+Enchantement de collier (Puissance des sorts)⇒Enchant Necklace - Spell Power
++9 Intelligence⇒+9 Intellect
+Enchantement d’objet en main gauche (Intelligence excellente)⇒Enchant Off-Hand - Superior Intellect
++8 % de vitesse de déplacement⇒+8% movement speed
+Enchantement de bottes – Vitesse⇒Enchant Boots - Speed
++20 dégâts des Arcanes⇒+20 Arcane damage
+Enchantement de gants (Pouvoir des arcanes)⇒Enchant Gloves - Arcane Power
++16 puissance des sorts⇒+16 spell power
+Enchantement de brassards (Puissance des sorts supérieure)⇒Enchant Bracer - Greater Spell Power
+Révélation : sort suivant critique après un sort non critique⇒Revelation: next spell crits after a non-crit spell
+Enchantement d’arme (Révélation)⇒Enchant Weapon - Revelation
++8 Force⇒+8 Strength
++5 Force⇒+5 Strength
+Enchantement de collier (Force)⇒Enchant Necklace - Strength
++15 Force⇒+15 Strength
+Enchantement de gants (Force excellente)⇒Enchant Gloves - Superior Strength
++65 puissance des sorts⇒+65 spell power
+Enchantement d’arme 2M (Explosion de sort)⇒Enchant 2H Weapon - Spellblasting
++6 Intelligence, +5 Esprit⇒+6 Intellect, +5 Spirit
+Enchantement d’objet en main gauche (Sagesse)⇒Enchant Off-Hand - Wisdom
++6 puissance des sorts, +40 armure⇒+6 spell power, +40 armor
+Renfort d’armure robuste mystique⇒Mystic Rugged Armor Kit
++20 dégâts de Nature⇒+20 Nature damage
+Enchantement de gants (Puissance naturelle)⇒Enchant Gloves - Nature Power
++8 Intelligence⇒+8 Intellect
++5 Esprit⇒+5 Spirit
+Ench. de bottes (Esprit)⇒Enchant Boots - Spirit
++20 dégâts d'Ombre⇒+20 Shadow damage
+Enchantement de gants (Puissance de l'ombre)⇒Enchant Gloves - Shadow Power
++125 armure⇒+125 armor
+Arcanum inférieur de ténacité⇒Lesser Arcanum of Tenacity
++9 Force⇒+9 Strength
+Ench. de bracelets (Force excellente)⇒Enchant Bracer - Superior Strength
++20 dégâts de Feu⇒+20 Fire damage
+Enchantement de gants (Puissance du feu)⇒Enchant Gloves - Fire Power
+Profondeurs des Saisons⇒Barrow Deeps
+Sommet d'Hyjal⇒Hyjal Summit
+Repaire d'Onyxia⇒Onyxia's Lair
+Khalith la Tisseffroi (et Arrax)⇒Khalith the Dreadspinner (and Arrax)
+Khalith la Tisseffroi et Arrax⇒Khalith the Dreadspinner and Arrax
+Ravus et Darlissa⇒Ravus and Darlissa
