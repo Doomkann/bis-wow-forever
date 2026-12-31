@@ -1229,6 +1229,8 @@ local function prepRows(e)
       local th = CF.opt.talentHit(spec); local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
       p = { ench = #en, encl = en, hit = (tot.hit or 0) + th, cap = D.specs[spec].role == "healer" and 0 or D.specs[spec].cap, ver = CF.VERSION }
     end
+    -- avant la 0.29.2, une pièce inconnue de l'addon comptait dix fois trop : un total impossible n'est pas affiché
+    if p and p.hit and (p.cap or 0) > 0 and p.hit > p.cap + 5 and (not p.ver or CF.newer("0.29.2", p.ver)) then p = { ench = p.ench, encl = p.encl, cap = p.cap, ver = p.ver } end
     out[#out + 1] = { x = x, e = x.e, p = p }
   end
   return out, fromGroup
@@ -1296,6 +1298,7 @@ function UI.refreshPrep(S, e)
       elseif p.encl then local t = {}; for _, s2 in ipairs(p.encl) do t[#t + 1] = ENCH_FR[s2] or s2 end; r.e:SetText(WARN .. table.concat(t, ", ") .. "|r")
       else r.e:SetText(WARN .. p.ench .. " manquant" .. (p.ench > 1 and "s" or "") .. "|r") end
       if (p.cap or 0) == 0 then r.h:SetText(MUTED .. "sans cap|r")
+      elseif not p.hit then r.h:SetText(WARN .. "?|r" .. MUTED .. "/" .. p.cap .. "|r")
       else r.h:SetText((p.hit >= p.cap - 0.05 and GREEN or WARN) .. fmt(p.hit) .. "|r" .. MUTED .. "/" .. p.cap .. "|r") end
     end
     if x.e and x.e.ids then

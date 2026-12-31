@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.29.2
+
+- Correction : le toucher affiché pouvait être beaucoup trop haut (18 % par exemple). Pour une pièce que l'addon ne connaît pas, il lisait dans le jeu 10 points de score et les prenait pour 10 %, au lieu de 1 %. Même correction pour le critique, la hâte, l'expertise, l'esquive, la parade et le blocage.
+- La liste « Pour mon personnage » surestimait aussi ces pièces : elle est recalculée correctement.
+- Onglet Raids, Préparation : un toucher impossible envoyé par une ancienne version s'affiche « ? ».
+- /cf diag montre le toucher de chaque pièce portée.
+
 ## 0.29.1
 
 - Mes Smart SR : « Ma spé » et « Me proposer » se basent uniquement sur les listes BiS phase 1 de wowtbc.gg et ConquestCapped, pour votre spé exacte. Plus de calcul de l'addon, plus de pièces de remplacement. La liste proposée est donc plus courte.

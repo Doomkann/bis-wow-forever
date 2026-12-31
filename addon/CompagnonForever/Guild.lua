@@ -1092,6 +1092,12 @@ function G.diag()
   P("En attente", #held .. " messages dont l'expéditeur n'a pas de grade connu")
   local codes = {}; for c, k in pairs(n.codes) do codes[#codes + 1] = "code " .. c .. " x" .. k end
   P("Messages", n.ok .. " envoyés, " .. n.late .. " remis à plus tard" .. (#codes > 0 and (", REFUSÉS : " .. table.concat(codes, ", ")) or ""))
+  local spec = CF.spec()
+  if spec and D.opt[spec] then
+    local th, t = CF.opt.talentHit(spec), {}
+    for slot, id in pairs(CF.opt.worn(spec)) do local h = CF.opt.vecOf(spec, id).hit or 0; if h ~= 0 then t[#t + 1] = CF.itemName(id) .. " " .. slot .. " " .. string.format("%.1f", h) .. (D.items[id] and "" or " (lu dans le jeu)") end end
+    P("Toucher", "talents " .. th .. (#t > 0 and (", " .. table.concat(t, ", ")) or ", aucune pièce"))
+  end
   local rx = {}; for k, c in pairs(n.rx) do rx[#rx + 1] = k .. " x" .. c end; table.sort(rx)
   P("Messages reçus", #rx > 0 and table.concat(rx, ", ") or "AUCUN"); P("Demandes de membres", n.asked .. ", " .. CF.heardCount() .. " membres ont répondu depuis la connexion" .. (n.errs and (", ERREURS x" .. n.errs) or ""))
   local seen = {}; for who, e in pairs(CF.roster()) do if not e.self then seen[#seen + 1] = who .. " (" .. (e.prep and e.prep.ver or "?") .. ", " .. math.floor((now() - (e.t or 0)) / 60) .. " min, grade " .. ((G.rankOf(who) or -2) + 1) .. (G.rankOf(who, true) == nil and claims[who] and " annoncé" or "") .. ")" end end

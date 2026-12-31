@@ -45,6 +45,9 @@ local STAT_KEY = {
   PARRY_RATING = "parry", BLOCK_RATING = "blkp", BLOCK_VALUE = "blk", HASTE_RATING = "haste", EXPERTISE_RATING = "exp",
   SPELL_PENETRATION = "spen", DAMAGE_PER_SECOND = "dps",
 }
+-- le jeu donne ces stats en points de score, nos poids et nos données sont en pourcentage : points pour 1 % au niveau 60
+-- (la défense, elle, est déjà en points de compétence)
+local PER_PCT = { hit = 10, shit = 10, crit = 14, scrit = 14, haste = 10, exp = 10, dodge = 12, parry = 15, blkp = 5 }
 local liveRaw = {}
 local function rawOf(id)
   local it = D.items[id]
@@ -58,7 +61,7 @@ local function rawOf(id)
       if k == "RESISTANCE0_NAME" then raw.arm = (raw.arm or 0) + x
       else
         local key = STAT_KEY[(k:gsub("^ITEM_MOD_", ""):gsub("_SHORT$", ""))]
-        if key == "dps" then dps = x elseif key then raw[key] = (raw[key] or 0) + x end
+        if key == "dps" then dps = x elseif key then raw[key] = (raw[key] or 0) + x / (PER_PCT[key] or 1) end
       end
     end
   end
