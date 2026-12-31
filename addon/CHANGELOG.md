@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.32.2
+
+- Relancez le jeu après la mise à jour : cette version ajoute une image, /reload ne suffit pas.
+- Apparence Moderne : le logo n'est plus pixelisé, et il est un peu plus grand.
+
 ## 0.32.1
 
 - Mes Smart SR : les pièces proposées sont classées par ce qu'elles vous apportent vraiment. Un chasseur a maintenant son arc ou son arbalète en SR1, et non plus une hache portée pour ses stats.

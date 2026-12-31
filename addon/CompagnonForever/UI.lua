@@ -1381,10 +1381,10 @@ function CF._layout()
   for _, x in ipairs({ m.sub, m.link, m.opt, m.help }) do show(x, not dock) end
   show(m.title, dock or T.id == "site"); show(m.word, not dock and T.id ~= "site")
   if dock then
-    at(m.title, "TOP", m, "TOPLEFT", SIDE / 2, -8); m.title:SetSize(112, 34); at(m.close, "TOPRIGHT", m, "TOPRIGHT", -8, -8)
+    m.title:SetTexture(MEDIA .. "title_petit"); m.title:SetTexCoord(24 / 256, 232 / 256, 1 / 64, 63 / 64); at(m.title, "TOP", m, "TOPLEFT", SIDE / 2 + 1, -8); m.title:SetSize(134, 40); at(m.close, "TOPRIGHT", m, "TOPRIGHT", -8, -8)
     at(m.ver, "BOTTOMLEFT", m, "BOTTOMLEFT", 14, 19); m.ver:SetJustifyH("LEFT"); setFont(m.ver, FONT, 12); at(m.upd, "TOPRIGHT", m, "TOPRIGHT", -40, -5); m.upd:SetSize(190, 28)
   else
-    at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, 0)
+    m.title:SetTexture(MEDIA .. "title"); m.title:SetTexCoord(0, 1, 0.2, 0.8); at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, 0)
     at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 192, 0); m.upd:SetSize(124, 40)
     at(m.ver, "BOTTOMRIGHT", h, "BOTTOMRIGHT", -42, 7); m.ver:SetJustifyH("CENTER"); setFont(m.ver, FONT, 12)
   end
@@ -1450,7 +1450,7 @@ local function build()
   who.n = text(over, 16, "class", TITLE); who.n:SetPoint("TOP", 1, -132); who.n:SetWidth(SIDE - 12); who.n:SetJustifyH("CENTER")
   who.s = text(over, 12, C.ink); who.s:SetPoint("TOP", 1, -153); who.s:SetWidth(SIDE - 12); who.s:SetJustifyH("CENTER")
   if ok and mod and mod.SetUnit and mod.SetPortraitZoom then
-    who.mod = mod; mod:SetPoint("TOPLEFT", 3, -34); mod:SetPoint("TOPRIGHT", -3, -34); mod:SetHeight(118)
+    who.mod = mod; mod:SetPoint("TOPLEFT", 3, -48); mod:SetPoint("TOPRIGHT", -3, -48); mod:SetHeight(106)
     local lv = who.GetFrameLevel and who:GetFrameLevel(); if type(lv) == "number" then mod:SetFrameLevel(lv + 1); over:SetFrameLevel(lv + 2) end
     local function frame3d() mod:SetPortraitZoom(CF.db.zoom or 0.9); if mod.SetCamDistanceScale then mod:SetCamDistanceScale(1) end; if mod.SetFacing then mod:SetFacing(0.25) end end
     local function flat(on) if on then who.ring:Show(); who.face:Show() else who.ring:Hide(); who.face:Hide() end end
