@@ -296,13 +296,18 @@ local function dropSign(e, who, t)
   e.sign[who] = nil; e.res[who] = nil
   if e.lineup then e.lineup[short(who)] = nil end
 end
+-- date d'une réponse : celle du joueur lui-même, toujours plus récente que sa réponse ou son retrait précédents
+local function stamp(e, who)
+  local last = math.max(e.sign[who] and e.sign[who].t or 0, e.gone and e.gone[who] or 0)
+  return math.max(now(), last + 1)
+end
 local function backSign(e, who) if e.gone then e.gone[who] = nil end end
 local function sendSign(e)
   local me = CF.playerKey(); local x = e.sign[me]
   -- le « x » final veut dire « retirée » ; les versions d'avant 0.28 ne le lisent pas et affichent Absent
-  if not x and e.gone and e.gone[me] then post(table.concat({ "I", "1", e.id, me, "no", "", "x" }, "|"), chansFor(true)) end
+  if not x and e.gone and e.gone[me] then post(table.concat({ "I", "1", e.id, me, "no", "", "x", math.floor(e.gone[me]) }, "|"), chansFor(true)) end
   if not x then return end
-  post(table.concat({ "I", "1", e.id, me, x.s, x.spec or "" }, "|"), chansFor(true))
+  post(table.concat({ "I", "1", e.id, me, x.s, x.spec or "", "", math.floor(x.t or now()) }, "|"), chansFor(true))
 end
 local function sendMine(e)
   local me = CF.playerKey()
@@ -402,8 +407,8 @@ end
 -- s'inscrire
 function G.sign(e, status)
   if not e then return end
-  backSign(e, CF.playerKey())
-  e.sign[CF.playerKey()] = { s = status, spec = CF.mainSpec(), t = now() }
+  local t = stamp(e, CF.playerKey()); backSign(e, CF.playerKey())
+  e.sign[CF.playerKey()] = { s = status, spec = CF.mainSpec(), t = t }
   if status == "no" and e.res[CF.playerKey()] then e.res[CF.playerKey()] = {}; sendMine(e) end
   sendSign(e); G.changed()
 end
@@ -411,7 +416,7 @@ end
 function G.unsign(e)
   local me = CF.playerKey()
   if not e or not e.sign[me] then return end
-  dropSign(e, me, now()); sendSign(e); G.changed()
+  dropSign(e, me, stamp(e, me)); sendSign(e); G.changed()
 end
 function G.withdrew(e) return e and e.gone and e.gone[CF.playerKey()] ~= nil or false end
 -- ma spé 1 a changé : mes inscriptions aux soirées à venir suivent
@@ -494,9 +499,9 @@ function G.proxySign(e, name, status, spec)
   if not name or name == "" then return false, "Indiquez le nom du joueur." end
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
-  local old = e.sign[name] or {}
+  local old, t = e.sign[name] or {}, stamp(e, name)
   backSign(e, name)
-  e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = old.t or now(), pug = true }
+  e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = old.t or t, pug = true }
   sendProxy(e, name); G.changed()
   return true
 end
@@ -515,8 +520,8 @@ function G.proxyReserve(e, name, id, remove)
   if not name or name == "" then return false, "Indiquez le nom du joueur." end
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
-  backSign(e, name)
-  e.sign[name] = e.sign[name] or { s = "yes", t = now(), pug = true }
+  local t = stamp(e, name); backSign(e, name)
+  e.sign[name] = e.sign[name] or { s = "yes", t = t, pug = true }
   e.res[name] = e.res[name] or {}
   local l = e.res[name]
   if remove then
@@ -903,17 +908,19 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
   elseif tag == "I" then
     local e, who = G.event(f[3]), f[4]
     if not e or not who or not G.STATUS[f[5]] then return end   -- inscrit sous le nom de l'expéditeur, jamais celui du message
+    -- date donnée par le joueur (0.30 et plus) ; sinon, ou si son horloge est folle, celle de la réception
+    local t = tonumber(f[8]); if not t or math.abs(t - now()) > 90 * 86400 or t > now() + 3600 then t = nil end
     if f[7] == "x" then
       if e.sign[sender] or not (e.gone and e.gone[sender]) then
         local held = G.lineState(e, sender) == "in"
-        dropSign(e, sender, now())
+        dropSign(e, sender, t or now())
         if held and G.canLead() and (e.t or 0) > now() then print("|cffe8c26aCompagnon Forever|r : " .. short(sender) .. " avait une place et retire son inscription (" .. G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. ").") end
         G.changed()
       end
       return
     end
     backSign(e, sender)
-    e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = now() }
+    e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = t or now() }
     G.changed()
   elseif tag == "R" then
     local e, who, ids = G.event(f[3]), f[4], f[5]
@@ -947,9 +954,9 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
       G.changed(); return
     end
     e.pug[who] = true
-    local old = e.sign[who] or {}
+    local old, t = e.sign[who] or {}, stamp(e, who)
     backSign(e, who)
-    e.sign[who] = { s = G.STATUS[f[6] or ""] and f[6] or old.s or "yes", spec = (f[7] and f[7] ~= "" and D.specs[f[7]]) and f[7] or old.spec, t = old.t or now(), pug = true }
+    e.sign[who] = { s = G.STATUS[f[6] or ""] and f[6] or old.s or "yes", spec = (f[7] and f[7] ~= "" and D.specs[f[7]]) and f[7] or old.spec, t = old.t or t, pug = true }
     local l = {}
     for x in string.gmatch(f[5] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
     e.res[who] = l
@@ -965,7 +972,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
       local g0 = e.gone and e.gone[who]
       if who == CF.me() or t > now() + 3600 then   -- ma réponse ne vient que de moi
       elseif st == "gone" then
-        if t > (g0 or 0) and t >= (e.sign[who] and e.sign[who].t or 0) then dropSign(e, who, t) end
+        if t > (g0 or 0) and t > (e.sign[who] and e.sign[who].t or 0) then dropSign(e, who, t) end
       -- un officier resté sur une ancienne version relaie un retrait comme une absence, datée de sa réception
       elseif g0 and (t <= g0 or (st == "no" and spec == "" and t < g0 + 300)) then
       elseif G.STATUS[st] and (not e.sign[who] or (e.sign[who].t or 0) < t) then

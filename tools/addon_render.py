@@ -45,7 +45,7 @@ function M:SetWordWrap(w) self._wrap = w end
 function M:SetSpacing(s) self._sp = s end
 function M:SetColorTexture(r, g, b, a) self._col = { r, g, b, a or 1 }; self._gr = nil; self._tex = nil end
 function M:SetGradient(o, lo, hi) self._gr = o == "HORIZONTAL" and { lo, hi } or { hi, lo }; self._grh = o == "HORIZONTAL" end
-function M:SetTexture(t, w) self._tex = t and tostring(t); self._wrapT = w; self._col = nil; self._gr = nil end
+function M:SetTexture(t, w) self._tex = t and tostring(t); self._wrapT = w; self._col = nil; self._gr = nil; return true end
 function M:GetTexture() return self._tex end
 function M:GetFont() return self._f end
 function M:SetVertexColor(r, g, b, a) self._vc = { r, g, b, a or 1 } end
@@ -252,7 +252,9 @@ def image(t, f, w, h):
         im = _src.get(t) or (art(t) if 'TalentFrame' in t else stand_in(t)); _src[t] = im
         if im is None: return None
     tc = list(f['_tc'].values()) if f['_tc'] else [0, 1, 0, 1]; vc = [f['_vc'][i] for i in (1, 2, 3, 4)] if f['_vc'] else [1, 1, 1, 1]
-    key = hashlib.md5(repr((t, bool(f['_ds']), [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
+    gr = [[g[i] for i in (1, 2, 3, 4)] for g in (f['_gr'][1], f['_gr'][2])] if f['_gr'] else None
+    if gr: vc = [1, 1, 1, 1]
+    key = hashlib.md5(repr((t, os.path.getmtime(ADDON + 'media/' + t.split('\\')[-1] + '.tga') if 'media' in t else 0, gr, bool(f['_ds']), [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
     if os.path.exists(path): return path
     W_, H_ = im.size; sc = 2
     if t.endswith('Rock'):
@@ -262,6 +264,9 @@ def image(t, f, w, h):
     else:
         im = im.crop((int(round(tc[0] * W_)), int(round(tc[2] * H_)) if tc[2] <= 1 else 0, max(int(round(tc[1] * W_)), int(round(tc[0] * W_)) + 1), int(round(min(tc[3], 1) * H_))))
     if not t.endswith('Rock'): im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.BICUBIC)
+    if gr:      # SetGradient : l'image multipliée par un dégradé du haut vers le bas
+        import numpy as np
+        m = np.linspace(gr[0], gr[1], im.size[1])[:, None, :]; im = Image.fromarray(np.clip(np.asarray(im) * m, 0, 255).astype('u1'))
     if vc != [1, 1, 1, 1]: im = Image.merge('RGBA', [b.point(lambda v, k=k: int(min(255, v * k))) for b, k in zip(im.split(), vc)])
     if f['_ds']: a_ = im.getchannel('A'); im = im.convert('L').convert('RGBA'); im.putalpha(a_)
     im.save(path); return path
@@ -323,7 +328,7 @@ def draw(L, path, pad=16, tooltip=None):
         s = f'left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px;opacity:{a};'
         rgb = lambda c: f'rgba({c[1]*255:.0f},{c[2]*255:.0f},{c[3]*255:.0f},{c[4] if c[4] is not None else 1})'
         if k == 'Texture':
-            if f['_gr']: s += f'background:linear-gradient({"to right," if f["_grh"] else ""}{rgb(f["_gr"][1])},{rgb(f["_gr"][2])});'
+            if f['_gr'] and not f['_tex']: s += f'background:linear-gradient({"to right," if f["_grh"] else ""}{rgb(f["_gr"][1])},{rgb(f["_gr"][2])});'
             elif f['_tex']:
                 t = f['_tex']
                 src = image(t, f, w, h)

@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.30.0
+
+- Relancez le jeu après la mise à jour : cette version ajoute des images, /reload ne suffit pas.
+- Apparence Moderne redessinée : fond bleu nuit en dégradé, cadres dorés aux coins ouvragés, boutons bleus et or. La couleur de votre classe reste sur le nom de votre personnage.
+- Classique et Compagnon ne changent pas. Le choix se fait dans Options, ou avec /cf theme.
+- Correction : après un retrait d'inscription suivi aussitôt d'une nouvelle réponse, certains joueurs pouvaient garder l'ancien état. Chaque réponse porte maintenant l'heure du joueur, et tout le monde finit d'accord.
+
 ## 0.29.2
 
 - Correction : le toucher affiché pouvait être beaucoup trop haut (18 % par exemple). Pour une pièce que l'addon ne connaît pas, il lisait dans le jeu 10 points de score et les prenait pour 10 %, au lieu de 1 %. Même correction pour le critique, la hâte, l'expertise, l'esquive, la parade et le blocage.
