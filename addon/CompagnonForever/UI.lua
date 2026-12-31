@@ -243,7 +243,7 @@ THEMES.classique = { id = "classique", name = "Classique", shadow = true,
 
 -------------------------------------------------------------------------------
 -- Thème « Moderne » : graphite neutre et couleur de la classe du joueur (tune). À gauche, la fiche du personnage : portrait sur
--- l'illustration de sa spé (lue dans le client), pièces BiS, Smart SR, prochain raid, puis les pages en tuiles.
+-- l'illustration de sa spé (lue dans le client), pièces BiS, Smart SR, prochain raid, puis le menu.
 -- Icônes : Lucide (licence ISC), texte : Figtree (OFL), titres : police du jeu.
 -------------------------------------------------------------------------------
 local function mix(a, b, k)
@@ -292,9 +292,9 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   end,
   button = function(b, s, kind, over)
     if b.tab then return end
-    if b.nav then      -- tuiles des pages, boutons ronds et cases de la fiche
+    if b.nav then      -- lignes du menu, boutons ronds et cases de la fiche
       local on = kind == "plate"
-      for k = 1, 9 do if b.nav == "chip" then tint(s[k], over and "#3a3d45" or "#26282d", over and 0.95 or 0.85) else tint(s[k], on and "accent" or "#ffffff", on and 0.20 or over and 0.12 or b.nav == "tile" and 0.045 or 0) end end
+      for k = 1, 9 do if b.nav == "chip" then tint(s[k], over and "#3a3d45" or "#26282d", over and 0.95 or 0.85) else tint(s[k], on and "accent" or "#ffffff", on and 0.20 or over and 0.12 or 0) end end
       ink(b.label, on and "#ffffff" or over and "#ffffff" or "#b3b5bd"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#a2a4ad") end
       return
     end
@@ -1293,13 +1293,18 @@ local function build()
     t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)
     pages[i] = CreateFrame("Frame", nil, main)
   end
-  -- pages en tuiles : { page, nom, case de media/icones }
+  -- menu : { titre de section } ou { page, nom, case de media/icones }
   local function icon(n, k, size, ...) n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(size, size); n.icon:SetPoint(...); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord((k % 8) / 8, (k % 8 + 1) / 8, k < 8 and 0 or 0.5, k < 8 and 0.5 or 1) end
-  for pos, x in ipairs({ { 1, "Liste BiS", 0 }, { 2, "Talents", 1 }, { 5, "Smart SR", 2 }, { 6, "Raids", 3 }, { 3, "Guilde", 4 }, { 4, "Stratégies", 5 } }) do
-    local n = skinButton(main, 86, 74, x[2], function() selectTab(x[1]) end, 12, nil, false, "tile"); n:SetPoint("TOPLEFT", 8 + ((pos - 1) % 2) * 92, -294 - math.floor((pos - 1) / 2) * 80); navs[x[1]] = n
-    n.label:ClearAllPoints(); n.label:SetPoint("BOTTOM", 0, 12); icon(n, x[3], 26, "TOP", 0, -13); n:Style("dark")
-    n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(18, 16); n.pill:SetPoint("TOPRIGHT", -8, -7); nine({}, n.pill, "rond", 7, 0, "BACKGROUND", 0, "warn")
-    n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
+  local y = -286
+  for _, x in ipairs({ { "Personnage" }, { 1, "Ma liste BiS", 0 }, { 2, "Talents", 1 }, { "Guilde" }, { 6, "Raids", 3 }, { 5, "Mes Smart SR", 2 }, { 3, "Membres", 4 }, { "Combat" }, { 4, "Stratégies", 5 } }) do
+    if not x[2] then
+      local fs = own(text(main, 11, "#73757e")); fs:SetPoint("TOPLEFT", 16, y - 8); fs:SetText(x[1]); y = y - 26
+    else
+      local n = skinButton(main, SIDE - 16, 32, x[2], function() selectTab(x[1]) end, 14, nil, false, "row"); n:SetPoint("TOPLEFT", 8, y); navs[x[1]] = n; y = y - 34
+      n.label:ClearAllPoints(); n.label:SetPoint("LEFT", 40, 0); n.label:SetJustifyH("LEFT"); icon(n, x[3], 20, "LEFT", 10, 0); n:Style("dark")
+      n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(20, 17); n.pill:SetPoint("RIGHT", -9, 0); nine({}, n.pill, "rond", 8, 0, "BACKGROUND", 0, "warn")
+      n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
+    end
   end
   for i, x in ipairs({ { 8, function() link:Click() end, "Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, "Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, "Options, et choix de l'apparence" } }) do
     local n = own(skinButton(main, 30, 30, "", x[2], 11, nil, false, "tab")); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
