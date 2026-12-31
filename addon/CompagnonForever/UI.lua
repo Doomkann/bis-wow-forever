@@ -1268,6 +1268,7 @@ local function build()
   main.dock = {}
   local function own(x) main.dock[#main.dock + 1] = x; return x end
   local who = own(CreateFrame("Frame", nil, main)); who:SetPoint("TOPLEFT", 0, 0); who:SetPoint("BOTTOMLEFT", 0, 0); who:SetWidth(SIDE); main.who = who
+  if main.head.GetFrameLevel then local l = who:GetFrameLevel(); if type(l) == "number" then main.head:SetFrameLevel(l + 3) end end   -- logo et version au-dessus de la fiche
   nine({}, who, "rond", 12, 0, "BACKGROUND", -5, "#101114")
   local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 4, -4); art:SetPoint("TOPRIGHT", 0, -4); art:SetHeight(190); main.art = art
   local wash = who:CreateTexture(nil, "BACKGROUND", nil, 2); wash:SetAllPoints(art); solid(wash, "accent", 0.13)
@@ -1298,16 +1299,16 @@ local function build()
   local y = -286
   for _, x in ipairs({ { "Personnage" }, { 1, "Ma liste BiS", 0 }, { 2, "Talents", 1 }, { "Guilde" }, { 6, "Raids", 3 }, { 5, "Mes Smart SR", 2 }, { 3, "Membres", 4 }, { "Combat" }, { 4, "Stratégies", 5 } }) do
     if not x[2] then
-      local fs = own(text(main, 11, "#73757e")); fs:SetPoint("TOPLEFT", 16, y - 8); fs:SetText(x[1]); y = y - 26
+      local fs = text(main.who, 11, "#8b8d96"); fs:SetPoint("TOPLEFT", 16, y - 8); fs:SetText(x[1]); y = y - 26
     else
-      local n = skinButton(main, SIDE - 16, 32, x[2], function() selectTab(x[1]) end, 14, nil, false, "row"); n:SetPoint("TOPLEFT", 8, y); navs[x[1]] = n; y = y - 34
+      local n = skinButton(main.who, SIDE - 16, 32, x[2], function() selectTab(x[1]) end, 14, nil, false, "row"); n:SetPoint("TOPLEFT", 8, y); navs[x[1]] = n; y = y - 34
       n.label:ClearAllPoints(); n.label:SetPoint("LEFT", 40, 0); n.label:SetJustifyH("LEFT"); icon(n, x[3], 20, "LEFT", 10, 0); n:Style("dark")
       n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(20, 17); n.pill:SetPoint("RIGHT", -9, 0); nine({}, n.pill, "rond", 8, 0, "BACKGROUND", 0, "warn")
       n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
     end
   end
   for i, x in ipairs({ { 8, function() link:Click() end, "Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, "Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, "Options, et choix de l'apparence" } }) do
-    local n = own(skinButton(main, 30, 30, "", x[2], 11, nil, false, "tab")); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
+    local n = skinButton(main.who, 30, 30, "", x[2], 11, nil, false, "tab"); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
