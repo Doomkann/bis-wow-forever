@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.22.2
+
+- Les PU (joueurs hors guilde) ont leur propre limite de Smart SR : 2 pièces par défaut, réglable par un officier dans Options. Les membres de la guilde sans l'addon gardent la limite normale.
+
 ## 0.22.1
 
 - Joueurs sans l'addon : les !sr s'ajoutent maintenant les uns aux autres, au lieu d'effacer la liste précédente. Un message de discussion ne peut contenir que quelques liens, la liste complète se donne donc en plusieurs fois. « !sr annuler » pour recommencer.

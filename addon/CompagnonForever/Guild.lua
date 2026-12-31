@@ -1123,7 +1123,7 @@ function G.onChatSR(msg, sender)
   if not raid or not handlesChat(e or {}) then return end
   local S = CF.smart
   local name = full(sender)
-  local max = S.limit(raid)
+  local max = S.limit(raid, name)
   local function listText()
     local t = {}
     for _, x in ipairs(S.effective(raid, name)) do t[#t + 1] = "SR" .. x.rank .. " " .. CF.itemName(x.id) end
@@ -1141,7 +1141,7 @@ function G.onChatSR(msg, sender)
   if #ids == 0 then
     local t = listText()
     whisper(sender, (t and ("votre liste : " .. t .. ". ") or "vous n'avez pas encore de liste. ") ..
-      "Pour ajouter des pièces : !sr puis leurs liens (Maj+clic), en un ou plusieurs messages. La première est votre SR1, la suivante votre SR2... !sr annuler pour recommencer.")
+      "Pour ajouter des pièces (" .. max .. " au maximum) : !sr puis leurs liens (Maj+clic). La première est votre SR1, la suivante votre SR2. !sr annuler pour recommencer.")
     return
   end
   if e and e.locked and G.lineState(e, name) ~= "in" then
@@ -1178,8 +1178,8 @@ function G.announcePug()
   local raid = (e and e.raid) or G.currentRaid()
   if not raid then say("Pas de raid en cours pour les Smart SR."); return true end
   local who = G.handlerName(e or {})
-  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, en un ou plusieurs messages, ici dans le raid" ..
-    (who and (" ou en chuchotement à " .. who) or "") .. ". La première est votre SR1. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
+  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, ici dans le raid" ..
+    (who and (" ou en chuchotement à " .. who) or "") .. ". La première est votre SR1. Joueurs hors guilde : " .. CF.smart.limit("pu") .. " pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
   if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
   return true
 end

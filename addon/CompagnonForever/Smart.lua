@@ -41,6 +41,13 @@ function S.listOf(raid, name)
   local e = bucket(raid)[full(name)]
   return e and e.ids or nil
 end
+-- PU hors guilde : l'officier qui enregistre la liste le note, pour que tous les addons comptent pareil
+function S.outsider(raid, name)
+  if isMe(name) then return false end
+  local e = bucket(raid)[full(name)]
+  if e then return e.pug and not e.guild or false end
+  return G.rosterLoaded and G.rankOf(name) == nil
+end
 function S.isPug(raid, name) local e = bucket(raid)[full(name)]; return e and e.pug or false end
 -- joueurs connus qui ont une liste pour ce raid
 function S.players(raid)
@@ -53,11 +60,16 @@ end
 
 -- Nombre de Smart SR par joueur et par raid (15 par défaut), réglable à tout moment par un officier. Ce qui dépasse reste dans la
 -- liste du joueur mais ne compte pas ; ces pièces reviennent si la limite remonte.
-S.DEFAULT_MAX = 15
-function S.limit(raid) local m = G.data().cfg.srMax; m = m and m[raid]; return m and m.n or S.DEFAULT_MAX end
+S.DEFAULT_MAX, S.PUG_MAX = 15, 2
+-- Avec un nom : la limite de ce joueur. Un PU (saisi par un officier ou par !sr, et hors de la guilde) a la sienne, la même pour tous les raids.
+function S.limit(raid, name)
+  local m = G.data().cfg.srMax or {}
+  if raid == "pu" or (name and S.outsider(raid, name)) then return m.pu and m.pu.n or S.PUG_MAX end
+  return m[raid] and m[raid].n or S.DEFAULT_MAX
+end
 local function sendLimit(raid) local m = G.data().cfg.srMax[raid]; G.post(table.concat({ "M", "1", raid, m.n, m.t }, "|"), { "GUILD" }) end
 function S.setLimit(raid, n)
-  if not G.canLead() or not G.RAIDS[raid] then return false end
+  if not G.canLead() or not (G.RAIDS[raid] or raid == "pu") then return false end
   n = math.max(1, math.min(50, math.floor(n)))
   local c = G.data().cfg; c.srMax = c.srMax or {}
   c.srMax[raid] = { n = n, t = now() }
@@ -67,7 +79,7 @@ function S.setLimit(raid, n)
   return true
 end
 function S.onLimit(raid, n, t)
-  if not G.RAIDS[raid] or not n or not t or n < 1 or n > 50 or t > now() + 3600 then return end
+  if not (G.RAIDS[raid] or raid == "pu") or not n or not t or n < 1 or n > 50 or t > now() + 3600 then return end
   local c = G.data().cfg; c.srMax = c.srMax or {}
   if c.srMax[raid] and c.srMax[raid].t > t then return end
   c.srMax[raid] = { n = math.floor(n), t = t }; G.changed()
@@ -99,7 +111,7 @@ function S.gotAt(name, id)
 end
 -- liste effective : les pièces obtenues avant la soirée en cours sont retirées ; celles obtenues pendant gardent leur rang
 function S.effective(raid, name)
-  local l, max = S.listOf(raid, name) or {}, S.limit(raid)
+  local l, max = S.listOf(raid, name) or {}, S.limit(raid, name)
   local out = {}
   for _, id in ipairs(l) do
     if #out >= max then break end
@@ -146,7 +158,7 @@ local function send(tag, raid, name, entry)
   for _, id in ipairs(entry.ids or {}) do cur[#cur + 1] = id; if #cur == 26 then parts[#parts + 1] = table.concat(cur, "."); cur = {} end end
   if #cur > 0 or #parts == 0 then parts[#parts + 1] = (#cur > 0) and table.concat(cur, ".") or "0" end
   local chans = tag == "V" and { "GUILD" } or G.chansFor(true)
-  for i, p in ipairs(parts) do G.post(table.concat({ tag, "1", raid, name, entry.ver or 0, i, #parts, p }, "|"), chans) end
+  for i, p in ipairs(parts) do G.post(table.concat({ tag, "1", raid, name, entry.ver or 0, i, #parts, p, entry.guild and "g" or "" }, "|"), chans) end
 end
 function S.setMine(raid, ids)
   if S.locked(raid) then return false end
@@ -159,7 +171,7 @@ function S.setPug(raid, name, ids)
   if not G.canLead() then return false, "Seuls les officiers saisissent la liste d'un PU." end
   if not name or name == "" then return false, "Indiquez le nom du joueur." end
   name = full(name)
-  local e = { ids = ids, ver = now(), pug = true, editor = CF.me() }
+  local e = { ids = ids, ver = now(), pug = true, editor = CF.me(), guild = G.rankOf(name) ~= nil or nil }
   bucket(raid)[name] = e
   send("V", raid, name, e); G.changed()
   return true
@@ -187,7 +199,7 @@ function S.onMsg(tag, f, chan, sender)
   if p.n >= total then
     local ids = {}
     for i = 1, total do for x in string.gmatch(p.parts[i] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 then ids[#ids + 1] = n end end end
-    bucket(raid)[name] = { ids = ids, ver = ver, pug = tag == "V" or nil, editor = tag == "V" and short(sender) or nil }
+    bucket(raid)[name] = { ids = ids, ver = ver, pug = tag == "V" or nil, guild = (tag == "V" and f[9] == "g") or nil, editor = tag == "V" and short(sender) or nil }
     pending[k] = nil
     G.changed()
   end
@@ -214,7 +226,7 @@ end
 -- ajoute les pièces à la fin de la liste du PU, dans l'ordre : un message ne peut contenir que quelques liens.
 -- Renvoie le nombre ajouté, les pièces d'un autre raid, le nombre de doublons et le nombre au-delà de la limite
 function S.chatAdd(raid, name, ids)
-  local R, max = G.RAIDS[raid], S.limit(raid)
+  local R, max = G.RAIDS[raid], S.limit(raid, name)
   local list, have, n, bad, dup, over = {}, {}, 0, {}, 0, 0
   for _, id in ipairs(S.listOf(raid, name) or {}) do list[#list + 1] = id; have[id] = true end
   local count = #S.effective(raid, name)

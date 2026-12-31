@@ -501,7 +501,7 @@ function UI.addSmart(F, id)
   local st = F.st
   if frozen(F) then return end
   for _, x in ipairs(st.ids) do if x == id then return end end
-  if st.full then print(GOLD .. "Compagnon Forever|r : " .. CF.smart.limit(st.raid) .. " pièces au maximum pour ce raid. Retirez-en une avant d'en ajouter."); return end
+  if st.full then print(GOLD .. "Compagnon Forever|r : " .. CF.smart.limit(st.raid, st.pug) .. " pièces au maximum" .. (st.pug and " pour ce joueur" or " pour ce raid") .. ". Retirez-en une avant d'en ajouter."); return end
   st.ids[#st.ids + 1] = id; st.dirty = true; UI.fillSmart(F)
 end
 function UI.removeSmart(F, i) if frozen(F) then return end; F.st.note = nil; table.remove(F.st.ids, i); F.st.dirty = true; UI.fillSmart(F) end
@@ -521,7 +521,7 @@ function UI.fillSmart(F)
   -- liste : rangs comme au butin (une pièce obtenue avant la soirée en cours ne compte plus)
   local name = st.pug or CF.me()
   local rows_, rank, rankOf = {}, 0, {}
-  local max = CF.smart.limit(st.raid)
+  local max = CF.smart.limit(st.raid, st.pug)
   for i, id in ipairs(st.ids) do
     local got = CF.smart.gotAt(name, id)
     local old = got and got < time() - 12 * 3600
@@ -859,7 +859,7 @@ end
 function UI.openOptions()
   if optF and optF:IsShown() then optF:Hide(); return end
   if not optF then
-    optF = U.window("CompagnonForeverOptions", 420, 460, "Options")
+    optF = U.window("CompagnonForeverOptions", 420, 487, "Options")
     optF:SetFrameStrata("DIALOG"); optF:SetPoint("CENTER", 0, 30)
     -- mes réglages
     local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -44); A:SetSize(396, 116)
@@ -874,11 +874,11 @@ function UI.openOptions()
       b.get = o[2]; optF.tog[i] = b
     end
     -- limite de SR
-    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -168); B:SetSize(396, 116)
+    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -168); B:SetSize(396, 143)
     optF.lim = {}
-    for i, k in ipairs(G.RAID_ORDER) do
+    for i, k in ipairs({ G.RAID_ORDER[1], G.RAID_ORDER[2], G.RAID_ORDER[3], "pu" }) do
       local y = -29 - (i - 1) * 27
-      local l = text(B, 11, C.ink); l:SetPoint("TOPLEFT", 10, y - 4); l:SetWidth(270); l:SetText(G.raidName(k))
+      local l = text(B, 11, C.ink); l:SetPoint("TOPLEFT", 10, y - 4); l:SetWidth(270); l:SetText(k == "pu" and "PU, joueurs hors guilde (tous les raids)" or G.raidName(k))
       local function bump(d) CF.smart.setLimit(k, CF.smart.limit(k) + d * (IsShiftKeyDown() and 5 or 1)) end
       local r = { k = k }
       r.p = skinButton(B, 22, 20, "+", function() bump(1) end, 12); r.p:SetPoint("TOPRIGHT", -10, y)
@@ -888,7 +888,7 @@ function UI.openOptions()
       optF.lim[i] = r
     end
     -- grades
-    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -292); Z:SetSize(396, 120)
+    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -319); Z:SetSize(396, 120)
     optF.gt = text(Z, 12, C.ink); optF.gt:SetPoint("TOPLEFT", 10, -32); optF.gt:SetWidth(300)
     optF.gp = skinButton(Z, 22, 20, "+", function() G.setRank(G.maxGrade()) end, 12); optF.gp:SetPoint("TOPRIGHT", -10, -28)
     optF.gm = skinButton(Z, 22, 20, "-", function() G.setRank(G.maxGrade() - 2) end, 12); optF.gm:SetPoint("TOPRIGHT", -36, -28)
