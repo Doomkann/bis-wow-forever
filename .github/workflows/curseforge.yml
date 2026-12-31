@@ -1,12 +1,9 @@
-# Publie l'addon Compagnon Forever sur CurseForge quand sa version (## Version du .toc) change.
+# Publie l'addon Compagnon Forever sur CurseForge. Lancé à la main seulement : Doomkann donne son feu vert pour chaque version.
 # Secret à créer dans le dépôt : CF_API_TOKEN (clé d'envoi CurseForge, Paramètres > API Tokens).
 # Une version déjà publiée porte l'étiquette git addon-v<version> : elle n'est pas renvoyée.
 name: Addon sur CurseForge
 
 on:
-  push:
-    branches: [main]
-    paths: ["addon/CompagnonForever/**", "addon/CHANGELOG.md", ".github/workflows/curseforge.yml"]
   workflow_dispatch:
 
 permissions:
