@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.28.0
+
+- Onglet Raids : nouveau bouton « Retirer mon inscription ». Vous n'apparaissez plus du tout dans les inscrits, comme si vous n'aviez pas répondu. Un second clic confirme, et vous pouvez vous réinscrire quand vous voulez.
+- Votre liste Smart SR est gardée. Si les officiers vous avaient retenu, votre place est libérée et ils en sont prévenus dans la discussion.
+- Les joueurs restés sur une version plus ancienne voient « Absent » à la place.
+
 ## 0.27.0
 
 - Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.

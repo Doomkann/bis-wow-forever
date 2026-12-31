@@ -734,7 +734,7 @@ end
 
 -- réponse, Smart SR, enchantements et toucher : fait ou à faire
 function UI.fillTodo(T, e)
-  if not e or e.t < time() - 6 * 3600 or G.myStatus(e) == "no" then T:Hide(); return end
+  if not e or e.t < time() - 6 * 3600 or G.myStatus(e) == "no" or G.withdrew(e) then T:Hide(); return end
   local L, st = {}, G.myStatus(e)
   L[1] = { st ~= nil, "Répondre au raid", stTag(st), "Vos boutons de réponse sont à droite." }
   local n, max = #CF.smart.effective(e.raid, CF.me()), CF.smart.limit(e.raid)
@@ -802,6 +802,15 @@ local function buildSR(v)
     local b = skinButton(R.head, 122, 32, ANSWER[k][1], function() G.sign(G.selected(), k) end, 13, TITLE7)
     b:SetPoint("TOPLEFT", 12 + (i - 1) * 126, -100); b.k = k; R.signB[i] = b
   end
+  -- retirer mon inscription : un second clic confirme
+  R.quit = skinButton(R.head, 158, 18, "Retirer mon inscription", function(self)
+    local e = G.selected(); if not e then return end
+    if self.armed ~= e.id then
+      self.armed = e.id; self:SetLabel("Confirmer le retrait"); self:Style("red")
+      C_Timer.After(6, function() if self.armed == e.id then self.armed = nil; self:SetLabel("Retirer mon inscription"); self:Style("dark") end end)
+    else self.armed = nil; G.unsign(e) end
+  end, 10); R.quit:SetPoint("TOPRIGHT", -10, -78)
+  R.quit.tip = "Vous n'apparaissez plus dans les inscrits. Votre liste Smart SR est gardée."
   -- 2. mes Smart SR
   R.srT = text(R.head, 12, C.ink); R.srT:SetPoint("TOPLEFT", 12, -149); R.srT:SetWidth(330)
   R.srB = skinButton(R.head, 154, 26, "Préparer ma liste", function() local e = G.selected(); if e then UI.openSmart(e.raid) end end, 11, TITLE7); R.srB:SetPoint("TOPRIGHT", -10, -142)
@@ -967,7 +976,7 @@ function UI.glance()
   local e; for _, x in ipairs(G.events()) do if not e and x.t > time() - 3 * 3600 then e = x end end
   local raid = e and e.raid or "hyjal"
   local n = #CF.smart.effective(raid, CF.me())
-  return e and (dayShort(e.t) .. " à " .. hm(e.t)) or (MUTED .. "aucun prévu|r"), e and stTag(G.myStatus(e)) or "", (n == 0 and WARN .. "0|r" or n) .. " / " .. CF.smart.limit(raid)
+  return e and (dayShort(e.t) .. " à " .. hm(e.t)) or (MUTED .. "aucun prévu|r"), e and (G.withdrew(e) and (MUTED .. "retiré|r") or stTag(G.myStatus(e))) or "", (n == 0 and WARN .. "0|r" or n) .. " / " .. CF.smart.limit(raid)
 end
 function UI.fillOptions()
   optF.size:SetText(math.floor((CF.db.scale or 1) * 100 + 0.5) .. " %")
@@ -1000,7 +1009,7 @@ local function refreshSR(v)
     local next = e.t > time() and e == list[1]
     r.d:SetText((next and GOLD or "") .. dayShort(e.t) .. " · " .. hm(e.t) .. (next and "|r" or ""))
     r.r:SetText(G.raidName(e.raid))
-    r.s:SetText((e.t < time() - 6 * 3600) and (MUTED .. "terminé|r") or stTag(G.myStatus(e)))
+    r.s:SetText((e.t < time() - 6 * 3600) and (MUTED .. "terminé|r") or G.withdrew(e) and (MUTED .. "retiré|r") or stTag(G.myStatus(e)))
     local c = G.planned(e)
     r.n:SetText(c.yes .. " inscrit" .. (c.yes > 1 and "s" or "") .. (c.maybe > 0 and (" · " .. c.maybe .. " ?") or ""))
     if sel and e.id == sel.id and v.mode ~= "new" then r.mark:Show() else r.mark:Hide() end
@@ -1051,12 +1060,16 @@ local function refreshSR(v)
   if #raidActions(e) > 0 then R.manage:Show() else R.manage:Hide() end
   -- 1. ma réponse
   local ans = G.myStatus(e)
-  R.ask:SetText(past and (MUTED .. "Ce raid est passé.|r") or not ans and (WARN .. "Viendrez-vous ?|r  Cliquez sur votre réponse :")
+  R.ask:SetText(past and (MUTED .. "Ce raid est passé.|r") or not ans and G.withdrew(e) and "Vous avez retiré votre inscription." .. MUTED .. "  Un clic pour revenir :|r" or not ans and (WARN .. "Viendrez-vous ?|r  Cliquez sur votre réponse :")
     or ("Votre réponse : " .. (ST_COL[ans] or "") .. ANSWER[ans][1] .. "|r" .. (myLine == "in" and (GREEN .. "  ·  " .. CHECK .. " vous êtes retenu|r") or (myLine == "bench" and (GOLD .. "  ·  vous êtes remplaçant|r") or (MUTED .. "  ·  un clic pour changer|r")))))
   for _, b in ipairs(R.signB) do
     if past then b:Hide() else b:Show() end
-    b:Style(ans == b.k and ANSWER[b.k][2] or (not ans and b.k == "yes" and "plate" or "dark"))
+    b:Style(ans == b.k and ANSWER[b.k][2] or (not ans and not G.withdrew(e) and b.k == "yes" and "plate" or "dark"))
   end
+  if ans and not past then
+    R.quit:Show(); R.ask:SetWidth(340)
+    if R.quit.armed ~= e.id then R.quit.armed = nil; R.quit:SetLabel("Retirer mon inscription"); R.quit:Style("dark") end
+  else R.quit:Hide(); R.quit.armed = nil; R.ask:SetWidth(500) end
   -- 2. mes Smart SR
   local n, max = #CF.smart.effective(e.raid, CF.me()), CF.smart.limit(e.raid)
   if past or ans == "no" then R.srT:SetText(""); R.srB:Hide()
@@ -1101,7 +1114,7 @@ function UI.badges()
   for _, e in ipairs(G.events()) do
     if e.t > time() then
       local st = G.myStatus(e)
-      if not st then ask = ask + 1 elseif st ~= "no" and #CF.smart.effective(e.raid, CF.me()) == 0 then empty = true end
+      if not st then if not G.withdrew(e) then ask = ask + 1 end elseif st ~= "no" and #CF.smart.effective(e.raid, CF.me()) == 0 then empty = true end
     end
   end
   return ask, empty

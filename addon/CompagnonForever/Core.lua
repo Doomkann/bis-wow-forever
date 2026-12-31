@@ -629,7 +629,7 @@ local function readAddonMsg(prefix, msg, chan, sender)
       local wait = math.max(0, 30 - (GetTime() - answered)) + 1 + math.random() * 4
       C_Timer.After(wait, function() CF.answering = nil; answered = GetTime(); if CF.onQuery then CF.onQuery() end; CF.broadcast(true) end)
     end
-  elseif tag == "R" then
+  elseif tag == "R" and not string.match(msg, "^R|%d+|[^|]*|") then   -- avec un champ de plus, c'est une réserve (Guild.lua)
     local list = select(3, strsplit("|", msg)); local mine
     for n in string.gmatch(list or "", "[^;]+") do if short(n) == playerKey() then mine = true end end
     if mine and not CF.answering and GetTime() - answered > 20 then

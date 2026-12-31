@@ -86,6 +86,8 @@ Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et L
 # Répondre
 Choisissez un raid à gauche, puis `Présent`, `En retard`, `Peut-être` ou `Absent`. Un clic suffit et vous pouvez changer d'avis.
 
+`Retirer mon inscription` vous enlève complètement de la liste des inscrits, comme si vous n'aviez pas répondu. Si vous étiez retenu, vous perdez votre place. Votre liste Smart SR est gardée.
+
 L'addon vous le rappelle à la connexion si un raid prévu dans les 48 heures attend votre réponse.
 
 # À préparer

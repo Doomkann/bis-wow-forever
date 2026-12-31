@@ -182,7 +182,7 @@ function G.rekey(force)
   end
   for _, g in pairs(CF.db.guilds or {}) do
     for _, e in pairs(g.events or {}) do
-      move(e.sign, "t"); move(e.res); move(e.pug); move(e.lineup)
+      move(e.sign, "t"); move(e.gone); move(e.res); move(e.pug); move(e.lineup)
       if e.owner and e.owner ~= "" then e.owner = key(e.owner) end
       if e.editor then e.editor = key(e.editor) end
     end
@@ -290,8 +290,18 @@ function G.select(id) G.data().sel = id; G.changed() end
 local function sendEvent(e)
   post(table.concat({ "E", "1", e.id, e.raid, e.t, e.max or 1, e.plus or 0, e.owner or "", e.lock or "auto", (e.title or ""):gsub("|", "/"):sub(1, 60), e.ver or 0, e.lockT or 0 }, "|"), { "GUILD" })
 end
+-- Inscription retirée : la date reste dans e.gone, sinon la copie plus ancienne d'un autre joueur réinscrirait l'absent
+local function dropSign(e, who, t)
+  e.gone = e.gone or {}; e.gone[who] = t
+  e.sign[who] = nil; e.res[who] = nil
+  if e.lineup then e.lineup[short(who)] = nil end
+end
+local function backSign(e, who) if e.gone then e.gone[who] = nil end end
 local function sendSign(e)
-  local me = CF.playerKey(); local x = e.sign[me]; if not x then return end
+  local me = CF.playerKey(); local x = e.sign[me]
+  -- le « x » final veut dire « retirée » ; les versions d'avant 0.28 ne le lisent pas et affichent Absent
+  if not x and e.gone and e.gone[me] then post(table.concat({ "I", "1", e.id, me, "no", "", "x" }, "|"), chansFor(true)) end
+  if not x then return end
   post(table.concat({ "I", "1", e.id, me, x.s, x.spec or "" }, "|"), chansFor(true))
 end
 local function sendMine(e)
@@ -392,10 +402,18 @@ end
 -- s'inscrire
 function G.sign(e, status)
   if not e then return end
+  backSign(e, CF.playerKey())
   e.sign[CF.playerKey()] = { s = status, spec = CF.mainSpec(), t = now() }
   if status == "no" and e.res[CF.playerKey()] then e.res[CF.playerKey()] = {}; sendMine(e) end
   sendSign(e); G.changed()
 end
+-- retirer mon inscription : comme si je n'avais pas répondu (la place donnée par les officiers est perdue, ma liste Smart SR reste)
+function G.unsign(e)
+  local me = CF.playerKey()
+  if not e or not e.sign[me] then return end
+  dropSign(e, me, now()); sendSign(e); G.changed()
+end
+function G.withdrew(e) return e and e.gone and e.gone[CF.playerKey()] ~= nil or false end
 -- ma spé 1 a changé : mes inscriptions aux soirées à venir suivent
 function G.respec()
   local me, sp = CF.me(), CF.mainSpec()
@@ -477,6 +495,7 @@ function G.proxySign(e, name, status, spec)
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
   local old = e.sign[name] or {}
+  backSign(e, name)
   e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = old.t or now(), pug = true }
   sendProxy(e, name); G.changed()
   return true
@@ -496,6 +515,7 @@ function G.proxyReserve(e, name, id, remove)
   if not name or name == "" then return false, "Indiquez le nom du joueur." end
   name = full(name)
   e.pug = e.pug or {}; e.pug[name] = true
+  backSign(e, name)
   e.sign[name] = e.sign[name] or { s = "yes", t = now(), pug = true }
   e.res[name] = e.res[name] or {}
   local l = e.res[name]
@@ -636,7 +656,7 @@ function G.readCalendar()
                   e.raid, e.t, e.title, e.cal = raid, t, ev.title, true
                   e.owner = by or e.owner or ""
                   local mine = CAL_STATUS[ev.inviteStatus or -1]
-                  if mine and not e.sign[CF.playerKey()] then e.sign[CF.playerKey()] = { s = mine, spec = CF.mainSpec(), t = now(), cal = true } end
+                  if mine and not e.sign[CF.playerKey()] and not G.withdrew(e) then e.sign[CF.playerKey()] = { s = mine, spec = CF.mainSpec(), t = now(), cal = true } end
                   found = found + 1
                 end
               end
@@ -659,7 +679,7 @@ end
 -- rappel à la connexion : soirée dans les 48 h sans inscription
 function G.remind()
   for _, e in ipairs(G.events()) do
-    if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) then
+    if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) and not G.withdrew(e) then
       print("|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date("%d/%m à %H:%M", e.t) .. ": vous n'avez pas encore répondu. Tapez /cf, onglet Raids.")
       return
     end
@@ -883,6 +903,16 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
   elseif tag == "I" then
     local e, who = G.event(f[3]), f[4]
     if not e or not who or not G.STATUS[f[5]] then return end   -- inscrit sous le nom de l'expéditeur, jamais celui du message
+    if f[7] == "x" then
+      if e.sign[sender] or not (e.gone and e.gone[sender]) then
+        local held = G.lineState(e, sender) == "in"
+        dropSign(e, sender, now())
+        if held and G.canLead() and (e.t or 0) > now() then print("|cffe8c26aCompagnon Forever|r : " .. short(sender) .. " avait une place et retire son inscription (" .. G.raidName(e.raid) .. " " .. date("%d/%m", e.t) .. ").") end
+        G.changed()
+      end
+      return
+    end
+    backSign(e, sender)
     e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = now() }
     G.changed()
   elseif tag == "R" then
@@ -918,6 +948,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     end
     e.pug[who] = true
     local old = e.sign[who] or {}
+    backSign(e, who)
     e.sign[who] = { s = G.STATUS[f[6] or ""] and f[6] or old.s or "yes", spec = (f[7] and f[7] ~= "" and D.specs[f[7]]) and f[7] or old.spec, t = old.t or now(), pug = true }
     local l = {}
     for x in string.gmatch(f[5] or "", "[^%.]+") do local n = tonumber(x); if n and n > 0 and #l < (e.max or 1) then l[#l + 1] = n end end
@@ -931,7 +962,14 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     local e = G.event(f[3]); if not e or not G.canLead(sender) then return end
     for name, st, spec, t0, pug in string.gmatch(f[4] or "", "([^:;]+):(%a+):([^:;]*):(%d+):(%d)") do
       local who, t = full(name), tonumber(t0)
-      if who ~= CF.me() and G.STATUS[st] and t <= now() + 3600 and (not e.sign[who] or (e.sign[who].t or 0) < t) then
+      local g0 = e.gone and e.gone[who]
+      if who == CF.me() or t > now() + 3600 then   -- ma réponse ne vient que de moi
+      elseif st == "gone" then
+        if t > (g0 or 0) and t >= (e.sign[who] and e.sign[who].t or 0) then dropSign(e, who, t) end
+      -- un officier resté sur une ancienne version relaie un retrait comme une absence, datée de sa réception
+      elseif g0 and (t <= g0 or (st == "no" and spec == "" and t < g0 + 300)) then
+      elseif G.STATUS[st] and (not e.sign[who] or (e.sign[who].t or 0) < t) then
+        backSign(e, who)
         e.sign[who] = { s = st, spec = D.specs[spec] and spec or nil, t = t, pug = pug == "1" or nil }
         if pug == "1" then e.pug = e.pug or {}; e.pug[who] = true end
       end
@@ -957,9 +995,10 @@ end
 local function sendAll(e)
   sendEvent(e); e.heard = GetTime()
   if e.cver or (e.lineup and next(e.lineup)) then sendComp(e, true); for name in pairs(fix(e).lineup) do sendLine(e, name) end end
-  local cur = ""
-  for who, x in pairs(e.sign) do
-    local part = who .. ":" .. x.s .. ":" .. (x.spec or "") .. ":" .. math.floor(x.t or 0) .. ":" .. (x.pug and 1 or 0)
+  local cur, parts = "", {}
+  for who, x in pairs(e.sign) do parts[#parts + 1] = who .. ":" .. x.s .. ":" .. (x.spec or "") .. ":" .. math.floor(x.t or 0) .. ":" .. (x.pug and 1 or 0) end
+  for who, t in pairs(e.gone or {}) do parts[#parts + 1] = who .. ":gone::" .. math.floor(t) .. ":0" end
+  for _, part in ipairs(parts) do
     if #cur + #part > 190 then post("N|1|" .. e.id .. "|" .. cur, { "GUILD" }); cur = "" end
     cur = cur .. (cur ~= "" and ";" or "") .. part
   end
@@ -990,17 +1029,18 @@ end
 -------------------------------------------------------------------------------
 -- Synchronisation automatique : toutes les 3 minutes, un officier connecté (un seul, les autres l'entendent et se taisent) envoie un
 -- résumé D des raids à venir. Celui à qui il manque un raid, une composition ou des réponses les demande (S), sans rien cliquer.
---   D|1|raid~version~version de la composition~réponses~supprimé;…
+--   D|1|raid~version~version de la composition~réponses~supprimé~retraits;…   (retraits : 0.28 et plus)
 -------------------------------------------------------------------------------
 local BEAT = 180
 local beatAt = 0
 local function countSigns(e) local n = 0; for _ in pairs(e.sign) do n = n + 1 end return n end
+local function countGone(e) local n = 0; for _ in pairs(e.gone or {}) do n = n + 1 end return n end
 function G.beat()
   if not IsInGuild() or not G.canLead() or GetTime() - beatAt < BEAT - 20 then return end
   local cur = ""
   for _, e in pairs(evts()) do
     if not e.cal and (e.t or 0) > now() - 6 * 3600 then
-      local part = table.concat({ e.id, e.ver or 0, e.cver or 0, countSigns(e), e.deleted and 1 or 0 }, "~")
+      local part = table.concat({ e.id, e.ver or 0, e.cver or 0, countSigns(e), e.deleted and 1 or 0, countGone(e) }, "~")
       if #cur + #part > 230 then post("D|1|" .. cur, { "GUILD" }); cur = "" end
       cur = cur .. (cur ~= "" and ";" or "") .. part
     end
@@ -1010,10 +1050,10 @@ end
 local function onBeat(list, sender)
   if G.canLead(sender) then beatAt = GetTime() end
   local miss
-  for id, ver, cver, n, del in string.gmatch(list or "", "([^~;]+)~(%d+)~(%d+)~(%d+)~(%d)") do
+  for id, ver, cver, n, del, gone in string.gmatch(list or "", "([^~;]+)~(%d+)~(%d+)~(%d+)~(%d)~?(%d*)") do
     local e = G.event(id)
     if not e then if del == "0" then miss = true end
-    elseif tonumber(ver) > (e.ver or 0) or (del == "0" and not e.deleted and (tonumber(cver) > (e.cver or 0) or tonumber(n) > countSigns(e))) then miss = true
+    elseif tonumber(ver) > (e.ver or 0) or (del == "0" and not e.deleted and (tonumber(cver) > (e.cver or 0) or tonumber(n) > countSigns(e) or (tonumber(gone) or 0) > countGone(e))) then miss = true
     elseif G.canLead() and tonumber(ver) < (e.ver or 0) then
       -- c'est lui qui est en retard : je lui envoie ma version
       C_Timer.After(2 + math.random() * 4, function() if GetTime() - (e.heard or -99) > 15 then e.heard = GetTime(); if e.deleted then post("X|1|" .. e.id .. "|" .. e.ver, { "GUILD" }) else sendAll(e) end end end)
@@ -1035,7 +1075,7 @@ function CF.onQuery()
   for i, e in ipairs(G.events()) do
     if i > 6 then break end
     if e.cal and G.canLead() and e.editor and short(e.editor) == me then sendComp(e, true); for name in pairs(fix(e).lineup) do sendLine(e, name) end end
-    if e.sign[me] then sendSign(e) end
+    sendSign(e)
   end
   local cfg = G.data().cfg
   if G.isGM() or (cfg.rankT and G.canLead()) then post("C|1|" .. (G.gradeFromInfo() and cfg.rank or G.maxGrade() - 1) .. (cfg.rankT and ("|" .. cfg.rankT) or ""), { "GUILD" }) end
