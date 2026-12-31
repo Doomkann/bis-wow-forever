@@ -879,6 +879,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
   local g = G.data()
   -- gestion (soirées, composition, historique, rang) : seulement par le canal de guilde, donc d'un membre de la guilde
   if (tag == "W" or tag == "V") and CF.smart then CF.smart.onMsg(tag, f, chan, sender); return end
+  if tag == "O" or tag == "U" or tag == "T" or tag == "Y" then if CF.craft then CF.craft.onMsg(tag, f, chan, sender) end return end
   if (tag == "B" or tag == "J") and CF.loot then CF.loot.onMsg(tag, f, chan, sender); return end
   if tag == "S" then if chan == "GUILD" then G.heardAsk(); G.answerRaids() end return end
   if tag == "D" then if chan == "GUILD" then G.onBeat(f[3], sender) end return end
@@ -1087,6 +1088,7 @@ function CF.onQuery()
   local cfg = G.data().cfg
   if G.isGM() or (cfg.rankT and G.canLead()) then post("C|1|" .. (G.gradeFromInfo() and cfg.rank or G.maxGrade() - 1) .. (cfg.rankT and ("|" .. cfg.rankT) or ""), { "GUILD" }) end
   if CF.smart then CF.smart.onQuery() end
+  if CF.craft then CF.craft.announce() end
 end
 -- /cf diag : pourquoi un raid ou un joueur n'apparaît pas
 function G.diag()

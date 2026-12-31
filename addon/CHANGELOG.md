@@ -2,6 +2,16 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.33.0
+
+- Relancez le jeu après la mise à jour : cette version ajoute un fichier, /reload ne suffit pas.
+- Nouveau : « Métiers de la guilde », dans l'onglet Membres. On y voit le niveau et les recettes de chaque membre, même déconnecté, avec une recherche. Les enchantements conseillés à votre spé sont en haut de la liste.
+- À faire une fois : ouvrez la fenêtre de chacun de vos métiers pour partager vos recettes. Le jeu ne les donne qu'à ce moment-là.
+- Clic sur une recette : prépare un message à un joueur connecté qui sait la faire. Maj+clic : lien dans la discussion.
+- Membres : nouvelle colonne « Métiers ». La liste Smart SR d'un joueur a aussi un bouton « Ses métiers ».
+- Ma liste BiS : l'infobulle d'une pièce indique qui, dans la guilde, sait poser l'enchantement conseillé.
+- La liste « Pour mon personnage » s'appelle maintenant « BiS list personnelle ».
+
 ## 0.32.2
 
 - Relancez le jeu après la mise à jour : cette version ajoute une image, /reload ne suffit pas.

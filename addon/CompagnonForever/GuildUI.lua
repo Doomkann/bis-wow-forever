@@ -55,6 +55,8 @@ local function rows(parent, n, h, w, make)
   return L
 end
 
+UI.rows, UI.nameCol, UI.iconBox = rows, nameCol, iconBox   -- pour les autres fenêtres (Metiers.lua)
+
 -------------------------------------------------------------------------------
 -- Soft réserve
 -------------------------------------------------------------------------------
@@ -221,6 +223,7 @@ function UI.openBoard(o)
     board.edit = skinButton(board, 150, 24, "Modifier", function()
       local st = board.st; UI.openSmart(st.raid, st.player)
     end, 11); board.edit:SetPoint("BOTTOMRIGHT", -12, 10)
+    board.jobs = skinButton(board, 150, 24, "Ses métiers", function() CF.craft.open({ player = board.st.player }) end, 11); board.jobs:SetPoint("BOTTOMRIGHT", -12, 10)
   end
   local e = o.event
   local ev = G.active(G.currentRaid()) or G.selected()
@@ -258,6 +261,7 @@ function UI.fillBoard()
   if #l == 0 then board.rE:Show() else board.rE:Hide() end
   local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
   if st.player ~= CF.me() and pug and G.canLead() then board.edit:Show(); board.edit:SetLabel("Modifier sa liste") end
+  if st.player and not pug and CF.craft then board.jobs:Show() else board.jobs:Hide() end
 end
 
 -------------------------------------------------------------------------------

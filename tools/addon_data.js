@@ -213,7 +213,7 @@ const TREES = { SHAMAN: ['elem', 'enh', 'resto'], WARRIOR: ['arms', 'fury', 'pro
 const classes = {}; for (const [c, x] of Object.entries(CLASSES)) classes[CLASS_TOKEN[c]] = { n: x.n, specs: x.specs, trees: treesOut[c] || (TAL[c] && TAL[c].trees) || [] };
 for (const s of Object.values(specOut)) s.c = CLASS_TOKEN[s.c];
 const listsOut = {}; for (const [k, v] of Object.entries(LISTS)) if (OPT || !['c', 'C'].includes(k)) listsOut[k] = { n: k === 'c' || k === 'C' ? 'Calcul selon les poids' : v.name, s: v.sub, raid: TIER_LISTS.raid.includes(k) && !TIER_LISTS.pre.includes(k) };
-if (OPT) listsOut.m = { n: 'Pour mon personnage', s: 'selon vos pièces portées, vos talents et le cap de toucher' };
+if (OPT) listsOut.m = { n: 'BiS list personnelle', s: 'selon vos pièces portées, vos talents et le cap de toucher' };
 const slotsOut = SLOTS.map(s => [s.id, s.label]);
 const stratOut = strats.raids.map(R => ({ id: R.id, n: R.n, b: R.b.map(B => [B.id, B.n]) }));
 const out = `-- Fichier généré par tools/addon_data.js à partir du site Compagnon Forever (build ${BUILD}). Ne pas modifier à la main.

@@ -31,7 +31,7 @@ C'est tout. Le reste se fait tout seul.
 
 # Choisir sa liste
 - `Spé` et `Phase de BiS` en haut : pré-raid ou phase 1.
-- `Pour mon personnage` est la liste conseillée. Elle tient compte des pièces que vous portez, de vos talents et du cap de toucher.
+- `BiS list personnelle` est la liste conseillée. Elle tient compte des pièces que vous portez, de vos talents et du cap de toucher.
 - Les autres listes viennent du site : consensus, calcul selon les poids des stats, et les guides connus.
 
 # Lire la liste
@@ -137,6 +137,12 @@ L'onglet montre les membres connectés, puis les absents déjà vus avec l'addon
 - `Version` en orange : ce joueur doit mettre à jour son addon.
 - Souris sur un nom : les pièces qui lui manquent. Clic : sa liste Smart SR.
 
+# Les métiers
+- `Métiers de la guilde` : qui sait faire quoi, même parmi les joueurs déconnectés. Choisissez un métier, puis un joueur ou `Toute la guilde`.
+- Ouvrez une fois la fenêtre de chacun de vos métiers : le jeu ne donne vos recettes qu'à ce moment-là. Ensuite, tout se met à jour tout seul.
+- Clic sur une recette : prépare un message à un joueur connecté qui sait la faire. Rien n'est envoyé sans vous.
+- En jaune, tout en haut : les enchantements conseillés à votre spé.
+
 # Mise à jour
 Un bouton `Mise à jour` apparaît en haut de la fenêtre quand un membre a une version plus récente. Prenez-la sur CurseForge.]] },
   { "pu", "Sans l'addon (PU)", 6, [[
@@ -200,6 +206,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 
 # En cas de souci
 - `/cf sync` : forcer une synchronisation.
+- `/cf metiers` : ouvrir les métiers de la guilde. `/cf metiers diag` : ce que l'addon lit de vos métiers, à copier et à envoyer.
 - `/cf diag` : l'état de la synchronisation, à copier et à envoyer.
 - `/cf verif` : contrôler que chaque pièce des listes est au bon emplacement.
 - `/cf talents` : ce que l'addon lit de vos talents, à copier et à envoyer.

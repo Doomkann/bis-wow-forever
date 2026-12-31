@@ -555,7 +555,10 @@ local function slotCard(parent, right)
     self.hl:SetAlpha(0.9)
     if self.itemId then
       GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.itemId)
-      GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
+      -- qui sait poser l'enchantement conseillé, dans la guilde
+      local en = CF.craft and CF.craft.spellOf(self.enchE); local l = en and CF.craft.who(en) or {}
+      GameTooltip:AddLine(" "); if self.enchE then GameTooltip:AddLine(GREEN .. "Enchantement conseillé : " .. self.enchE[1] .. "|r", 1, 1, 1, true) end
+      if #l > 0 then GameTooltip:AddLine("Dans la guilde : " .. CF.craft.namesText(l), 1, 1, 1, true) end GameTooltip:AddLine(MUTED .. "Clic : choisir une autre pièce · Clic droit : marquer comme obtenue · Maj+clic : lien dans la discussion|r", 1, 1, 1, true); GameTooltip:Show()
     elseif self.slotReal then
       GameTooltip:SetOwner(self, right and "ANCHOR_LEFT" or "ANCHOR_RIGHT"); GameTooltip:AddLine(MUTED .. "Clic : choisir une pièce|r"); GameTooltip:Show()
     end
@@ -788,14 +791,14 @@ local function refreshMine(p)
       s.name:SetText("|cff" .. (QUALITY[q] or "ffffff") .. CF.itemName(id) .. "|r")
       s.src:SetText(CF.itemSource(id))
       local e = CF.enchant(spec, slot, two)
-      s.ench:SetText(e and ("Enchanté : " .. e[1]) or "")
+      s.enchE = e; s.ench:SetText(e and ("Enchanté : " .. e[1]) or "")
       local st = CF.ownState(id)
       if st then s.done:Show() else s.done:Hide(); left[#left + 1] = id end
       s.name:SetAlpha(1)
     else
       s.icon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot"); s.icon:SetAlpha(0.5); s.qedge:color(C.edge)
       s.name:SetText(MUTED .. (slot == "offhand" and two and "Libre avec une arme à deux mains" or "Aucune pièce dans cette liste") .. "|r")
-      s.src:SetText(""); s.ench:SetText(""); s.done:Hide()
+      s.src:SetText(""); s.enchE = nil; s.ench:SetText(""); s.done:Hide()
     end
     end)
     if not ok and not CF.warned then CF.warned = true; print(GOLD .. "Compagnon Forever|r : erreur d'affichage (" .. tostring(err) .. "). Envoyez ce message pour correction.") end
@@ -981,7 +984,7 @@ local GROWS = {}
 local function buildMembers(p)
   local head = CreateFrame("Frame", nil, p); head:SetPoint("TOPLEFT", 10, 0); head:SetPoint("TOPRIGHT", -38, 0); head:SetHeight(24)
   panel(head, "head")
-  for _, h in ipairs({ { "Joueur", 10 }, { "Spé 1", 206 }, { "Spé 2", 352 }, { "BiS", 498 }, { "Présence", 558 }, { "Pièces", 628 }, { "Version", 684 }, { "Vu", 748 } }) do
+  for _, h in ipairs({ { "Joueur", 10 }, { "Spé 1", 162 }, { "Spé 2", 280 }, { "BiS", 398 }, { "Métiers", 450 }, { "Présence", 570 }, { "Pièces", 632 }, { "Version", 680 }, { "Vu", 740 } }) do
     local fs = text(head, 10, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1]))
   end
   local sf = CreateFrame("ScrollFrame", nil, p, "UIPanelScrollFrameTemplate")
@@ -992,9 +995,11 @@ local function buildMembers(p)
 end
 local function buildGuild(p)
   p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -12); p.title:SetWidth(560)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -36); p.sub:SetWidth(W - 230)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -36); p.sub:SetWidth(W - 210)
   p.sub:SetText("Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.")
-  p.only = skinButton(p, 180, 28, "Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -12, -14)
+  p.jobs = skinButton(p, 180, 28, "Métiers de la guilde", function() if CF.craft then CF.craft.open() else print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.") end end, 12, TITLE7); p.jobs:SetPoint("TOPRIGHT", -12, -14)
+  p.jobs.tip = "Qui sait faire quoi : niveaux et recettes de chaque membre, même déconnecté."
+  p.only = skinButton(p, 180, 28, "Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -200, -14)
   p.members = CreateFrame("Frame", nil, p); p.members:SetPoint("TOPLEFT", 0, -58); p.members:SetPoint("BOTTOMRIGHT", 0, 0)
   buildMembers(p.members)
 end
@@ -1046,15 +1051,29 @@ local function refreshMembers(p, m)
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); solid(r.bg, i % 2 == 0 and C.tile or C.tile2)
       r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(188)
-      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 206, 0); r.spec:SetWidth(138)
-      r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 352, 0); r.spec2:SetWidth(138)
-      r.b1 = skinButton(r, 138, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 202, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
-      r.b2 = skinButton(r, 138, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 346, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
-      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 498, 0); r.count:SetWidth(58)
-      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 558, 0); r.att:SetWidth(64)
-      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 628, 0); r.items:SetWidth(50)
-      r.ver = text(r, 11, C.ink); r.ver:SetPoint("LEFT", 684, 0); r.ver:SetWidth(60)
-      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 748, 0); r.seen:SetWidth(60)
+      r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 162, 0); r.spec:SetWidth(114)
+      r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 280, 0); r.spec2:SetWidth(114)
+      r.b1 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 158, 0); r.b1.tip = "Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
+      r.b2 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 2) end, 11); r.b2:SetPoint("LEFT", 276, 0); r.b2.tip = "Votre seconde spé, si vous pouvez dépanner dans un autre rôle. Cliquez pour la choisir."
+      r.count = text(r, 11, C.ink); r.count:SetPoint("LEFT", 398, 0); r.count:SetWidth(50)
+      r.att = text(r, 11, C.ink); r.att:SetPoint("LEFT", 570, 0); r.att:SetWidth(58)
+      r.items = text(r, 11, C.ink); r.items:SetPoint("LEFT", 632, 0); r.items:SetWidth(44)
+      r.ver = text(r, 11, C.ink); r.ver:SetPoint("LEFT", 680, 0); r.ver:SetWidth(56)
+      r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 740, 0); r.seen:SetWidth(64)
+      -- métiers : icône et niveau ; la case ouvre la fenêtre des métiers sur ce joueur
+      r.job = CreateFrame("Button", nil, r); r.job:SetSize(118, 24); r.job:SetPoint("LEFT", 448, 0)
+      r.job.bg = r.job:CreateTexture(nil, "BACKGROUND", nil, 1); r.job.bg:SetAllPoints(); solid(r.job.bg, C.tileH); r.job.bg:SetAlpha(0)
+      r.job.t = text(r.job, 11, C.ink); r.job.t:SetPoint("LEFT", 2, 0); r.job.t:SetWidth(116)
+      r.job:SetScript("OnEnter", function(self)
+        self.bg:SetAlpha(1); local K = CF.craft; if not K or not r.who then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine("Métiers de " .. CF.short(r.who))
+        local l = K.linesOf(r.who)
+        for _, x in ipairs(l) do GameTooltip:AddLine(K.LINES[x.line][1] .. " " .. x.r .. (x.m > 0 and (MUTED .. " / " .. x.m .. "|r") or "") .. (x.has and (MUTED .. "  ·  " .. x.n .. " recettes|r") or ""), 1, 1, 1) end
+        if #l == 0 then GameTooltip:AddLine("Pas encore connus : il lui faut la version 0.33 de l'addon.", 1, 1, 1, true) end
+        GameTooltip:AddLine(MUTED .. "Clic : voir ses recettes|r", 1, 1, 1); GameTooltip:Show()
+      end)
+      r.job:SetScript("OnLeave", function(self) self.bg:SetAlpha(0); GameTooltip_Hide() end)
+      r.job:SetScript("OnClick", function() if CF.craft and r.who then CF.craft.open({ player = r.who }) end end)
       r:SetScript("OnEnter", function(self)
         solid(self.bg, C.tileH)
         local e = self.e
@@ -1099,6 +1118,7 @@ local function refreshMembers(p, m)
     r.ver:SetText(not v and (MUTED .. "?|r") or ((CF.newer(CF.update() or CF.VERSION, v) and "|cffff8a57" or GREEN) .. v .. "|r"))
     r.seen:SetText(x.on and (GREEN .. "en ligne|r") or ago(x.e.t))
     end
+    r.job.t:SetText(CF.craft and CF.craft.brief(x.who) or (MUTED .. "-|r"))
     local a = att[CF.short(x.who)]
     r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
     r.items:SetText(a and (((a.items == 0 and a.n >= 3) and GOLD or "") .. a.items .. ((a.items == 0 and a.n >= 3) and "|r" or "")) or (MUTED .. "0|r"))

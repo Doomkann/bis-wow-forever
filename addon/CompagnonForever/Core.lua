@@ -822,6 +822,8 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     local w = msg:match("^%S+%s+(%S+)"); local id = w and ((w:match("^mod") and "moderne") or (w:match("^cla") and "classique") or ((w:match("^comp") or w:match("^site")) and "site"))
     if id and CF.setTheme then CF.setTheme(id) else print("|cffe3c27dCompagnon Forever|r : /cf theme moderne, /cf theme classique ou /cf theme compagnon.") end
   elseif msg == "centrer" or msg == "centre" then db.scale = nil; if CF.placeMain then CF.placeMain(true); CF._layout() end; print("|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.")
+  elseif msg == "metiers" or msg == "métiers" then if CF.craft then CF.craft.open() end
+  elseif msg == "metiers diag" or msg == "métiers diag" then if CF.craft then CF.showText("Métiers", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.craft.diag()) end
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "verif" then CF.verify()
   elseif msg == "talents" then CF.talentDebug()
