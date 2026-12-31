@@ -143,7 +143,7 @@ if (!OPT) console.warn('tools/addon_opt.json absent : lancez d\'abord node tools
 const optOut = {}, poolStr = [], poolIx = {};
 const poolRef = l => { const k = l.slice().sort((a, b) => Math.abs(a) - Math.abs(b)).join(' '); if (poolIx[k] == null) { poolIx[k] = poolStr.length + 1; poolStr.push(k); } return poolIx[k]; };
 const optIds = new Set();
-const { bisOf, ARMOR, OWN } = require('./addon_suit.js');
+const { bisOf, useful, ARMOR, OWN } = require('./addon_suit.js');
 if (OPT) for (const [spec, o] of Object.entries(OPT.specs)) {
   if (!specOut[spec]) continue;
   for (const p of ['c', 'C']) { sel[spec][p] = o[p]; if (!specOut[spec].lists.includes(p)) specOut[spec].lists.push(p); }
@@ -184,10 +184,13 @@ for (const r of catalog) if (raidIds[r.g]) for (const i of [r.i, r.ia]) if (i &&
 for (const it of items) if (it.d && bossRaid[it.d[0]]) raidIds[bossRaid[it.d[0]]].add(it.i);
 const raidsOut = RAIDS.map(([k, n, m]) => ({ k, n, m, ids: [...raidIds[k]].sort((a, b) => a - b) }));
 // pièces de raid des listes BiS phase 1 de chaque spé : wowtbc.gg (srw) et ConquestCapped (src)
-const bis1 = bisOf(catalog), RAID_ALL = new Set(raidsOut.flatMap(R => R.ids));
+const alt1 = read('sources/wowtbc_alt.json').specs, bis1 = bisOf(catalog), RAID_ALL = new Set(raidsOut.flatMap(R => R.ids));
 for (const spec of Object.keys(optOut)) {
   const o = bis1[spec] || { wt: [], cc: [] };
   optOut[spec].srw = poolRef(o.wt.filter(i => RAID_ALL.has(i))); optOut[spec].src = poolRef(o.cc.filter(i => RAID_ALL.has(i)));
+  // autres pièces intéressantes : { id, écart × 10, … }, de la meilleure à la moins bonne
+  optOut[spec].sra = (alt1[spec] || []).filter(([i, d]) => d >= -2 && RAID_ALL.has(i) && ITEMS[i] && !o.wt.includes(i) && !o.cc.includes(i)
+    && useful(spec, specOut[spec].c, specOut[spec].role, ITEMS[i], statsOf(ITEMS[i].st))).flatMap(([i, d]) => [i, Math.round(d * 10)]);
 }
 const talNames = {};
 for (const [c, T] of Object.entries(TAL)) { const k = CLASS_TOKEN_OF[c]; talNames[k] = {}; for (const t of T.talents) talNames[k][t.n] = [t.t + 1, t.r + 1, t.c + 1, t.m]; }

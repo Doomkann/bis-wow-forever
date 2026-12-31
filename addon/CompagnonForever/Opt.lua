@@ -117,18 +117,21 @@ function O.options(spec, slot, tier, fac)
   return out
 end
 
--- pièces de raid des listes BiS phase 1 de la spé : 1 = wowtbc.gg, 2 = ConquestCapped, 3 = les deux
-local suitCache = {}
+-- pièces de raid de la spé : 1 = BiS wowtbc.gg, 2 = BiS ConquestCapped, 3 = BiS des deux, 4 = intéressante (remplacement chez wowtbc.gg) ;
+-- deuxième valeur : écart des intéressantes à la pièce n° 1 (0 = équivalente, -2 = nettement en dessous)
+local suitCache, suitGap = {}, {}
 function O.suits(spec)
   if not suitCache[spec] then
     local m, o = {}, D.opt[spec] or {}
     for _, id in ipairs(poolList(o.srw or 0)) do m[id] = 1 end
     for _, id in ipairs(poolList(o.src or 0)) do m[id] = (m[id] or 0) + 2 end
-    suitCache[spec] = m
+    local g, l = {}, o.sra or {}
+    for i = 1, #l, 2 do if not m[l[i]] then m[l[i]] = 4; g[l[i]] = l[i + 1] / 10 end end
+    suitCache[spec], suitGap[spec] = m, g
   end
-  return suitCache[spec]
+  return suitCache[spec], suitGap[spec]
 end
-O.SUIT_SRC = { "wowtbc.gg", "ConquestCapped", "wowtbc.gg et ConquestCapped" }
+O.SUIT_SRC = { "BiS de votre spé : wowtbc.gg", "BiS de votre spé : ConquestCapped", "BiS de votre spé : wowtbc.gg et ConquestCapped", "Intéressante pour votre spé : dans le classement de wowtbc.gg" }
 
 local setIndex = {}
 local function setsOf(spec)

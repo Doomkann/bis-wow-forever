@@ -324,6 +324,7 @@ cnt = collections.Counter((r['s'], ch) for r in catalog for ch in r.get('p', '')
 print('listes wowtbc.gg relues', sorted(wt))
 print('nouvelles lignes', dict(added)); print('choix par liste', sorted(cnt.items()))
 
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'wowtbc_alt.py')], capture_output=True, text=True); print(r.stdout.strip() or r.stderr.strip()[-300:])
 # Sources inconnues complétées avec outof.games
 if os.environ.get('SKIP_FILL') != '1':
     r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'fill_sources.py')], capture_output=True, text=True)

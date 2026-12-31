@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.31.0
+
+- Mes Smart SR : « Ma spé » montre de nouveau plus de pièces. Vos pièces BiS (wowtbc.gg et ConquestCapped) sont en tête, avec la mention « BiS ». Viennent ensuite les autres pièces intéressantes, celles que wowtbc.gg classe juste derrière pour votre spé, à condition qu'elles soient de votre type d'armure et que leurs stats vous servent.
+- « Me proposer » remplit la liste dans cet ordre, jusqu'à la limite des officiers. Une pièce intéressante qui n'améliore pas ce que vous portez n'est pas proposée.
+- Même choix pour les joueurs sans l'addon avec !sr, les BiS en premier.
+
 ## 0.30.3
 
 - Apparence Moderne : l'illustration de votre spé est de nouveau bien visible derrière le portrait.
