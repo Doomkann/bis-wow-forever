@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.23.0
+
+- Joueurs sans l'addon : plus besoin de chercher les liens. Ils écrivent !sr, reçoivent les pièces conseillées pour leur classe avec des numéros, et répondent par exemple « 3 1 ».
+- Ils peuvent aussi écrire le nom d'une pièce, même incomplet : « !sr bough ». Les liens marchent toujours.
+
 ## 0.22.2
 
 - Les PU (joueurs hors guilde) ont leur propre limite de Smart SR : 2 pièces par défaut, réglable par un officier dans Options. Les membres de la guilde sans l'addon gardent la limite normale.

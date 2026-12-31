@@ -1113,6 +1113,73 @@ function G.chatEvent()
   end
   return best
 end
+-- Aide aux joueurs sans l'addon : pièces numérotées à choisir. menus[nom] = { raid, ids, t }
+local menus = {}
+local ROLE_FR = { tank = "Tank", healer = "Soins", melee = "Dégâts mêlée", ranged = "Dégâts distance", caster = "Dégâts magiques" }
+local ROLE_ORDER = { "tank", "healer", "melee", "ranged", "caster" }
+local function classInRaid(name)
+  for i = 1, GetNumGroupMembers() do
+    local n = CF.raidName(i)
+    if n and full(n) == full(name) then local _, _, _, _, _, cls = GetRaidRosterInfo(i); return cls end
+  end
+end
+-- pièces de ce raid présentes dans les listes BiS de la classe, par rôle, les plus souvent citées d'abord
+function G.srIdeas(raid, name, spec)
+  local cls, set, out = classInRaid(name), G.RAIDS[raid].set, {}
+  for _, role in ipairs(ROLE_ORDER) do
+    local n, l = {}, {}
+    for sp, d in pairs(D.specs) do
+      if d.role == role and ((spec and sp == spec) or (not spec and d.c == cls)) then
+        for _, p in ipairs(CF.listsFor(sp, "raid")) do
+          if p ~= "m" then for _, id in pairs(CF.selection(sp, p, nil, "raid")) do
+            if set[id] then if not n[id] then n[id] = 0; l[#l + 1] = id end; n[id] = n[id] + 1 end
+          end end
+        end
+      end
+    end
+    table.sort(l, function(a, b) if n[a] ~= n[b] then return n[a] > n[b] end return a < b end)
+    if #l > 0 then out[#out + 1] = { role = role, ids = l } end
+  end
+  return out
+end
+local function sendIdeas(raid, name, sender, e)
+  local x = e and e.sign[name]
+  local groups, have, ids, lines = G.srIdeas(raid, name, x and D.specs[x.spec or ""] and x.spec), {}, {}, {}
+  for _, id in ipairs(CF.smart.listOf(raid, name) or {}) do have[id] = true end
+  local cap = #groups > 2 and 6 or 10
+  for _, g in ipairs(groups) do
+    local t = {}
+    for _, id in ipairs(g.ids) do
+      if not have[id] and #t < cap then ids[#ids + 1] = id; t[#t + 1] = #ids .. " = " .. CF.itemName(id) end
+    end
+    if #t > 0 then lines[#lines + 1] = (#groups > 1 and ROLE_FR[g.role] or "Pièces conseillées") .. " : " .. table.concat(t, ", ") .. "." end
+  end
+  if #ids == 0 then whisper(sender, "écrivez !sr suivi du nom de la pièce voulue, même incomplet."); return end
+  menus[name] = { raid = raid, ids = ids, t = now() }
+  for _, l in ipairs(lines) do whisper(sender, l) end
+  whisper(sender, "répondez avec les numéros, la priorité d'abord. Exemple : !sr 3 1. Autre pièce : !sr et son nom, même incomplet.")
+end
+-- pièces du raid dont le nom contient le texte ; un nom exact l'emporte
+local function findItems(raid, text)
+  local q, out = CF.norm(text), {}
+  if #q < 3 then return out end
+  for _, id in ipairs(G.RAIDS[raid].ids) do
+    local it, hit = D.items[id] or {}, false
+    for _, nm in ipairs({ CF.itemName(id), it[1] or "", it[2] or "" }) do
+      nm = CF.norm(nm)
+      if nm == q then return { id } end
+      if string.find(nm, q, 1, true) then hit = true end
+    end
+    if hit then out[#out + 1] = id end
+  end
+  return out
+end
+local function numbersOnly(t) return string.find(t, "%d") and not string.find(string.gsub(string.lower(t), "%f[%a]et%f[%A]", ""), "[^%d%s,;%.%+%-/]") end
+-- réponse en chuchotement par de simples numéros, sans !sr, dans les 10 minutes qui suivent la proposition
+function G.isPick(msg, sender)
+  local m = sender and menus[full(sender)]
+  return m and now() - m.t < 600 and numbersOnly(msg or "") and true or false
+end
 function G.onChatSR(msg, sender)
   local body = string.match(msg or "", "^%s*![sS][rR]%s*(.-)%s*$")
   if not body or not sender then return end
@@ -1138,11 +1205,40 @@ function G.onChatSR(msg, sender)
   end
   local ids = {}
   for id in string.gmatch(body, "item:(%d+)") do ids[#ids + 1] = tonumber(id) end
-  if #ids == 0 then
-    local t = listText()
-    whisper(sender, (t and ("votre liste : " .. t .. ". ") or "vous n'avez pas encore de liste. ") ..
-      "Pour ajouter des pièces (" .. max .. " au maximum) : !sr puis leurs liens (Maj+clic). La première est votre SR1, la suivante votre SR2. !sr annuler pour recommencer.")
+  if #ids == 0 and body == "" then
+    local t, n = listText(), #S.effective(raid, name)
+    if t then whisper(sender, "votre liste (" .. n .. " / " .. max .. ") : " .. t .. "." .. (S.locked(raid) and " Les Smart SR sont verrouillées." or " !sr annuler pour recommencer.")) end
+    if n < max and not (t and S.locked(raid)) then sendIdeas(raid, name, sender, e) end
     return
+  elseif #ids == 0 and numbersOnly(body) then
+    local m = menus[name]
+    if not m or m.raid ~= raid then sendIdeas(raid, name, sender, e); return end
+    for x in string.gmatch(body, "%d+") do
+      local id = m.ids[tonumber(x)]
+      if id then ids[#ids + 1] = id else whisper(sender, "le numéro " .. string.sub(x, 1, 6) .. " n'est pas dans la proposition.") end
+    end
+    if #ids == 0 then return end
+  elseif #ids == 0 then
+    -- noms écrits à la main, séparés par des virgules
+    local parts = {}
+    if #findItems(raid, body) > 0 then parts[1] = body else for x in string.gmatch(body, "[^,;]+") do parts[#parts + 1] = x end end
+    local many
+    for i, x in ipairs(parts) do
+      if i > 5 then break end
+      x = string.gsub(string.gsub(x, "|", ""), "^%s+", "")
+      if #x > 60 then x = string.gsub(string.sub(x, 1, 60), "[\192-\247][\128-\191]*$", "") end
+      local l = findItems(raid, x)
+      if #l == 1 then ids[#ids + 1] = l[1]
+      elseif #l == 0 then whisper(sender, "aucune pièce « " .. x .. " » dans " .. G.raidName(raid) .. ". Écrivez !sr seul pour voir les pièces conseillées.")
+      elseif #l > 10 then whisper(sender, #l .. " pièces contiennent « " .. x .. " », précisez le nom.")
+      elseif not many then many = { x = x, ids = l } end
+    end
+    if many then
+      local t = {}; for i, id in ipairs(many.ids) do t[i] = i .. " = " .. CF.itemName(id) end
+      menus[name] = { raid = raid, ids = many.ids, t = now() }
+      whisper(sender, "plusieurs pièces pour « " .. many.x .. " ». " .. table.concat(t, ", ") .. ". Répondez avec le numéro, par exemple !sr 1.")
+    end
+    if #ids == 0 then return end
   end
   if e and e.locked and G.lineState(e, name) ~= "in" then
     whisper(sender, "composition verrouillée : demandez à un officier de vous retenir."); return
@@ -1178,8 +1274,7 @@ function G.announcePug()
   local raid = (e and e.raid) or G.currentRaid()
   if not raid then say("Pas de raid en cours pour les Smart SR."); return true end
   local who = G.handlerName(e or {})
-  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, écrivez !sr puis les liens de vos pièces (Maj+clic) dans votre ordre de priorité, ici dans le raid" ..
-    (who and (" ou en chuchotement à " .. who) or "") .. ". La première est votre SR1. Joueurs hors guilde : " .. CF.smart.limit("pu") .. " pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
+  say("Smart SR " .. G.raidName(raid) .. " : sans l'addon, " .. (who and ("chuchotez !sr à " .. who) or "écrivez !sr") .. ". Vous recevez les pièces conseillées pour votre classe, répondez avec les numéros. Autre pièce : !sr et son nom. Joueurs hors guilde : " .. CF.smart.limit("pu") .. " pièces au maximum. !sr seul pour vérifier, !sr annuler pour recommencer. Au butin : la meilleure SR gagne, à égalité /rand.")
   if not who then print("|cffe8c26aCompagnon Forever|r : aucun officier avec l'addon dans le raid, les !sr ne seront pas enregistrés.") end
   return true
 end
@@ -1244,7 +1339,8 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
   elseif ev == "GUILD_ROSTER_UPDATE" then local was, g0 = G.rosterLoaded, infoGrade; G.readInfoText(); G.scanRoster(); G.rekey(); if #held > 0 then release() end; if g0 ~= infoGrade then G.changed() end; if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
-    if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2) end
+    if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2)
+    elseif ev == "CHAT_MSG_WHISPER" and G.isPick(a1, a2) then pcall(G.onChatSR, "!sr " .. a1, a2) end
   elseif ev == "ENCOUNTER_START" then
     -- raid commencé en avance : le premier boss engagé verrouille
     local e = G.currentRaid() and G.active(G.currentRaid())

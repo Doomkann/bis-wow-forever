@@ -77,6 +77,7 @@ function UI.norm(t)
   for k, v in pairs(ACC) do t = t:gsub(k, v) end
   return (t:gsub("’", "'"):gsub("^%s+", ""):gsub("%s+$", ""))
 end
+CF.norm = UI.norm
 local JOURS = { "dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam." }
 local JOURS_L = { "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi" }
 local MOIS = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" }
