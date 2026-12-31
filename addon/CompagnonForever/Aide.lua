@@ -24,6 +24,7 @@ C'est tout. Le reste se fait tout seul.
 - La guilde se synchronise toute seule, à la connexion puis toutes les 3 minutes. Seuls les membres connectés qui ont l'addon échangent leurs données.
 - Bouton de la minicarte : clic gauche pour ouvrir l'addon, clic droit pour le butin du raid, glisser pour le déplacer.
 - Trois apparences au choix dans `Options` : Moderne (ardoise sombre et filets dorés), Classique et Compagnon.
+- Moderne montre votre personnage en 3D : molette sur le portrait pour le rapprocher. Les animations se coupent dans `Options`.
 - Une question sur un bouton : laissez la souris dessus.]] },
   { "bis", "Ma liste BiS", 1, [[
 « BiS » veut dire la meilleure pièce pour un emplacement. L'onglet montre une pièce par emplacement, où la trouver et l'enchantement conseillé.

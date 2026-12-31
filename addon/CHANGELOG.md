@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.32.0
+
+- Relancez le jeu après la mise à jour : une image a changé.
+- Apparence Moderne : votre personnage apparaît en 3D animé à la place du portrait fixe, devant l'illustration de votre spé. Molette sur le portrait pour le rapprocher ou l'éloigner.
+- Apparence Moderne : un reflet court de temps en temps le long du filet doré.
+- Les deux se coupent dans Options, « Animations de l'apparence Moderne ».
+
 ## 0.31.0
 
 - Mes Smart SR : « Ma spé » montre de nouveau plus de pièces. Vos pièces BiS (wowtbc.gg et ConquestCapped) sont en tête, avec la mention « BiS ». Viennent ensuite les autres pièces intéressantes, celles que wowtbc.gg classe juste derrière pour votre spé, à condition qu'elles soient de votre type d'armure et que leurs stats vous servent.

@@ -920,7 +920,7 @@ end
 function UI.openOptions()
   if optF and optF:IsShown() then optF:Hide(); return end
   if not optF then
-    optF = U.window("CompagnonForeverOptions", 420, 653, "Options")
+    optF = U.window("CompagnonForeverOptions", 420, 680, "Options")
     optF:SetFrameStrata("DIALOG"); optF:SetPoint("CENTER", 0, 30)
     -- apparence : un aperçu par thème, appliqué dès le clic
     local X = card(optF, "Apparence"); X:SetPoint("TOPLEFT", 12, -44); X:SetSize(396, 131)
@@ -935,25 +935,26 @@ function UI.openOptions()
       optF.th[i] = b
     end
     -- mes réglages
-    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -183); A:SetSize(396, 143)
+    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -183); A:SetSize(396, 170)
     optF.tog = {}
     for i, o in ipairs({
       { "Ouvrir seule la fenêtre du butin (officiers, maître du butin)", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
       { "Afficher les besoins BiS dans les infobulles des objets", function() return CF.db.tooltip ~= false end, function() CF.db.tooltip = CF.db.tooltip == false end },
       { "Afficher le bouton de la minicarte", function() return not (CF.db.minimap and CF.db.minimap.hide) end, function() CF.toggleMinimap() end },
+      { "Animations de l'apparence Moderne (portrait, reflet doré)", CF.animOn, function() CF.db.noAnim = CF.animOn() or nil; CF.animate() end },
     }) do
       local l = text(A, 11, C.ink); l:SetPoint("TOPLEFT", 10, -33 - (i - 1) * 27); l:SetWidth(314); l:SetText(o[1])
       local b = skinButton(A, 54, 20, "", function() o[3](); UI.fillOptions() end, 11); b:SetPoint("TOPRIGHT", -10, -29 - (i - 1) * 27)
       b.get = o[2]; optF.tog[i] = b
     end
-    local sl = text(A, 11, C.ink); sl:SetPoint("TOPLEFT", 10, -114); sl:SetText("Taille de la fenêtre")
+    local sl = text(A, 11, C.ink); sl:SetPoint("TOPLEFT", 10, -141); sl:SetText("Taille de la fenêtre")
     local function size(d) CF.db.scale = math.max(0.7, math.min(1.4, math.floor(((CF.db.scale or 1) + d) * 20 + 0.5) / 20)); CF._layout(); UI.fillOptions() end
-    local sp = skinButton(A, 22, 20, "+", function() size(0.05) end, 12); sp:SetPoint("TOPRIGHT", -10, -110)
-    optF.size = text(A, 12, C.gold); optF.size:SetPoint("TOPRIGHT", -34, -114); optF.size:SetWidth(44); optF.size:SetJustifyH("CENTER")
-    local sm = skinButton(A, 22, 20, "-", function() size(-0.05) end, 12); sm:SetPoint("TOPRIGHT", -80, -110)
+    local sp = skinButton(A, 22, 20, "+", function() size(0.05) end, 12); sp:SetPoint("TOPRIGHT", -10, -137)
+    optF.size = text(A, 12, C.gold); optF.size:SetPoint("TOPRIGHT", -34, -141); optF.size:SetWidth(44); optF.size:SetJustifyH("CENTER")
+    local sm = skinButton(A, 22, 20, "-", function() size(-0.05) end, 12); sm:SetPoint("TOPRIGHT", -80, -137)
     sp.tip = "La fenêtre ne dépasse jamais l'écran. Pour la remettre au centre : /cf centrer."
     -- limite de SR
-    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -334); B:SetSize(396, 143)
+    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -361); B:SetSize(396, 143)
     optF.lim = {}
     for i, k in ipairs({ G.RAID_ORDER[1], G.RAID_ORDER[2], G.RAID_ORDER[3], "pu" }) do
       local y = -29 - (i - 1) * 27
@@ -967,7 +968,7 @@ function UI.openOptions()
       optF.lim[i] = r
     end
     -- grades
-    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -485); Z:SetSize(396, 120)
+    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -512); Z:SetSize(396, 120)
     optF.gt = text(Z, 12, C.ink); optF.gt:SetPoint("TOPLEFT", 10, -32); optF.gt:SetWidth(300)
     optF.gp = skinButton(Z, 22, 20, "+", function() G.setRank(G.maxGrade()) end, 12); optF.gp:SetPoint("TOPRIGHT", -10, -28)
     optF.gm = skinButton(Z, 22, 20, "-", function() G.setRank(G.maxGrade() - 2) end, 12); optF.gm:SetPoint("TOPRIGHT", -36, -28)

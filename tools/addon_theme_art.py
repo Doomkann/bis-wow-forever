@@ -41,6 +41,13 @@ def cadre_fin():
     """blocs : 128 px, coins de 32 px affichés sur 16, rayon 10"""
     save(_filet(128, 1, 19, 1.7, .62, .16), 'cadre_fin')
 
+def eclat():
+    """point lumineux du reflet, rangé dans la dernière case d'icones.tga (pas de fichier en plus : rien à relancer pour le voir)"""
+    f = os.path.join(OUT, 'icones.tga'); im = Image.open(f).convert('RGBA'); c = Image.new('RGBA', (64, 64), (255, 255, 255, 0)); px = c.load()
+    for y in range(64):
+        for x in range(64): r = min(1, ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** .5 / 30); px[x, y] = (255, 255, 255, round(255 * (1 - r * r) * 2.718 ** (-(r * 1.6) ** 2)))
+    im.paste(c, (448, 64)); im.save(f); print('éclat dans icones.tga')
+
 def thumbs():
     """vignettes du choix de thème : la vraie fenêtre, dessinée par addon_render"""
     import addon_render as a, tempfile
@@ -50,5 +57,5 @@ def thumbs():
         im = im.crop((m, m, im.width - m, im.height - m)); h = int(im.width * .65); save(im.crop((0, 0, im.width, h)).resize((256, 256), Image.LANCZOS), 'theme_' + t)
 if __name__ == '__main__':
     import sys
-    ombre(); rond(); cadre(); cadre_fin()
+    ombre(); rond(); cadre(); cadre_fin(); eclat()
     if 'vignettes' in sys.argv: thumbs()

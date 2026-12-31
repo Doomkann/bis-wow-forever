@@ -343,6 +343,10 @@ def draw(L, path, pad=16, tooltip=None):
             elif f['_col']: s += f'background:{rgb(f["_col"])};'
             else: continue
             out.append(f'<div style="{s}"></div>')
+        elif k == 'PlayerModel' and os.environ.get('MODELE'):      # buste de remplacement : en jeu, c'est le personnage en 3D
+            from PIL import ImageDraw, ImageFilter
+            fn = TMP + '/buste.png'; m = Image.new('RGBA', (600, 380)); d = ImageDraw.Draw(m); d.ellipse((90, 250, 510, 640), fill=(74, 58, 104, 255)); d.ellipse((60, 235, 220, 380), fill=(150, 122, 60, 255)); d.ellipse((380, 235, 540, 380), fill=(150, 122, 60, 255)); d.rectangle((262, 200, 338, 290), fill=(150, 112, 90, 255)); d.ellipse((215, 40, 385, 250), fill=(176, 134, 108, 255)); d.pieslice((200, 20, 400, 230), 180, 360, fill=(52, 40, 34, 255)); d.ellipse((255, 135, 278, 150), fill=(120, 220, 255, 255)); d.ellipse((322, 135, 345, 150), fill=(120, 220, 255, 255)); m.filter(ImageFilter.GaussianBlur(2)).save(fn)
+            out.append(f'<img src="file://{fn}" style="position:absolute;{s}object-fit:cover;object-position:top">')
         elif k in ('FontString', 'EditBox') and f['_t']:
             t = f['_t']; fnt = fontfile(f['_f']); sz = f['_fs'] or 12; tw = f['_tw'] or width(t, fnt, sz)
             if f['_w'] and not f['_wrap'] and tw > w + 1 and k == 'FontString': warn.append(f'coupé ({tw:.0f}>{w:.0f}) : {strip(t)}')

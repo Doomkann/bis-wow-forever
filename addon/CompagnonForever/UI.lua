@@ -270,6 +270,44 @@ local function nineShade(s, from, px, h, top, bot)
   local k = math.min(0.5, px / (h and h > 1 and h or 260)); local a, b = mix(top, bot, k), mix(top, bot, 1 - k)
   for i, x in ipairs({ { top, a }, { top, a }, { b, bot }, { b, bot }, { top, a }, { b, bot }, { a, b }, { a, b }, { a, b } }) do shade(s[from + i], x[1], x[2]) end
 end
+-- Reflet qui court le long du filet doré : deux traînées partent du coin haut gauche, chacune de son côté, et se rejoignent en bas à
+-- droite. 2,6 s toutes les 9 s, rien n'est calculé entre deux passages. Point lumineux : case 15 de media/icones.
+CF.animOn = function() return not (CF.db and CF.db.noAnim) end
+local function shine(rim, f)
+  local R, N, LAP, WAIT = 14, 34, 2.8, 9
+  local dots, clock, busy = {}, WAIT - 0.7, false
+  for c = 1, 2 do dots[c] = {}; for i = 1, N do
+    local x = rim:CreateTexture(nil, "OVERLAY", nil, 2); x:SetTexture(MEDIA .. "icones"); x:SetTexCoord(0.875, 1, 0.5, 1); if x.SetBlendMode then x:SetBlendMode("ADD") end
+    local k = (i - 1) / (N - 1); local z = 13 - 6 * k; x:SetSize(z, z); x:SetVertexColor(1, 0.9 - 0.14 * k, 0.62 - 0.27 * k); x:Hide(); dots[c][i] = x
+  end end
+  local function off() busy = false; for c = 1, 2 do for i = 1, N do dots[c][i]:Hide() end end end
+  local function at(c, d, w, h)
+    local a, q = (c == 1 and w or h) - 2 * R, R * math.pi / 2; local x, y
+    if d < a then x, y = R + d, 0
+    elseif d < a + q then local g = (d - a) / R; x, y = a + R + R * math.sin(g), R - R * math.cos(g)
+    else x, y = a + 2 * R, R + d - a - q end
+    if c == 1 then return x, -y end
+    return y, -x
+  end
+  function rim.sweep(p)      -- p : avancement de 0 à 1
+    local w, h = f:GetWidth(), f:GetHeight(); local len = w + h - 4 * R + R * math.pi / 2
+    local d0, glow = len * p * p * (3 - 2 * p), math.min(1, p * 8, (1 - p) * 6)
+    for c = 1, 2 do for i = 1, N do
+      local d, x = d0 - (i - 1) * 3.5, dots[c][i]
+      if d < 0 or d > len then x:Hide() else
+        local px, py = at(c, d, w, h); x:ClearAllPoints(); x:SetPoint("CENTER", f, "TOPLEFT", px, py); x:SetAlpha(glow * 0.46 * (1 - (i - 1) / N) ^ 1.4); x:Show()
+      end
+    end end
+  end
+  rim:SetScript("OnUpdate", function(_, dt)
+    clock = clock + (dt or 0)
+    if clock < WAIT then return end
+    local p = (clock - WAIT) / LAP
+    if p >= 1 or not CF.animOn() then clock = 0; if busy then off() end; return end
+    busy = true; rim.sweep(p)
+  end)
+  rim:SetScript("OnShow", function() clock = WAIT - 0.7; off() end)
+end
 THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   font = { body = { MEDIA .. "Figtree-600.ttf" }, title = { FONT0 }, title7 = { FONT0 } },
   esc = { ["|cffe8c26a"] = "|cffe6cd98", ["|cff9db3ae"] = "|cffb4bfc2", ["|cffff8a57"] = "|cfff0957c", ["|cff5cc8d6"] = "|cffb9cbd6", ["|cff1eff00"] = "|cff8fd3a4", ["|cff3d8cff"] = "|cff78b0f2", ["|cffb55cff"] = "|cffc79bf5", ["|cff0070dd"] = "|cff4fa0ee" },
@@ -291,7 +329,7 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
       -- le filet est posé sur un calque au-dessus de la fiche de gauche, sans gêner la souris
       local rim = CreateFrame("Frame", nil, f); rim:SetAllPoints(); if rim.EnableMouse then rim:EnableMouse(false) end
       local l = f.GetFrameLevel and f:GetFrameLevel(); if type(l) == "number" then rim:SetFrameLevel(l + 8) end
-      gilt({}, rim, "cadre", 32, 8, 7); add(s, rim)
+      gilt({}, rim, "cadre", 32, 8, 7); shine(rim, f); CF._rim = rim; add(s, rim)
     elseif kind == "window" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(14, "#1e2f3b", "#07131a"); gilt(s, f, "cadre", 32, 8, 7)
     elseif kind == "pop" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(10, "#263846", "#0e1c26"); gilt(s, f, "cadre_fin", 16, 0)
     elseif kind == "card" or kind == "doll" then sheet(10, "#3a4b5838", "#0b171f59", -6); gilt(s, f, "cadre_fin", 16, 0)
@@ -1398,15 +1436,39 @@ local function build()
   -- voile sombre à gauche, arrondi du côté de la fenêtre seulement (coins droits : morceaux pris au milieu de l'image)
   local base = nine({}, who, "rond", 14, 0, "BACKGROUND", -5, "side", 0.5); for _, k in ipairs({ 2, 4, 8 }) do base[k]:SetTexCoord(0.4, 0.6, 0.4, 0.6) end
   local rule = who:CreateTexture(nil, "BACKGROUND", nil, 7); rule:SetPoint("TOPRIGHT", 0, -1); rule:SetPoint("BOTTOMRIGHT", 0, 1); rule:SetWidth(1); gradient(rule, "#d9bd8466", "#d9bd8414")
-  local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 4, -4); art:SetPoint("TOPRIGHT", -1, -4); art:SetHeight(190); main.art = art
+  local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 4, -4); art:SetPoint("TOPRIGHT", -1, -4); art:SetHeight(178); main.art = art
   local wash = who:CreateTexture(nil, "BACKGROUND", nil, 2); wash:SetAllPoints(art); solid(wash, "#11212d", 0.12)
-  -- l'image reste claire autour du portrait et se fond dans le voile en bas, sous le nom
-  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetPoint("TOPLEFT", art, "TOPLEFT", 0, -70); veil:SetPoint("BOTTOMRIGHT", art); gradient(veil, "#0a161e00", "#0a161e")
   local top = who:CreateTexture(nil, "BACKGROUND", nil, 3); top:SetPoint("TOPLEFT", art); top:SetPoint("TOPRIGHT", art); top:SetHeight(48); gradient(top, "#0a161e99", "#0a161e00")
+  -- portrait rond (image fixe), remplacé par le personnage en 3D dès que son modèle est chargé
   who.ring = who:CreateTexture(nil, "BACKGROUND", nil, 6); who.ring:SetTexture(MEDIA .. "disque"); who.ring:SetSize(76, 76); who.ring:SetPoint("TOP", 0, -52); tint(who.ring, "accent")
   who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(70, 70); who.face:SetPoint("CENTER", who.ring)
-  who.n = text(who, 16, "class", TITLE); who.n:SetPoint("TOP", 0, -136); who.n:SetWidth(SIDE - 12); who.n:SetJustifyH("CENTER")
-  who.s = text(who, 12, C.ink); who.s:SetPoint("TOP", 0, -157); who.s:SetWidth(SIDE - 12); who.s:SetJustifyH("CENTER")
+  local ok, mod = pcall(CreateFrame, "PlayerModel", nil, who)
+  -- voile et nom sur un calque au-dessus du modèle : le buste se fond dans le sombre, sous le nom
+  local over = CreateFrame("Frame", nil, who); over:SetPoint("TOPLEFT", art); over:SetPoint("BOTTOMRIGHT", art); if over.EnableMouse then over:EnableMouse(false) end
+  local veil = over:CreateTexture(nil, "BACKGROUND"); veil:SetPoint("TOPLEFT", 0, -76); veil:SetPoint("TOPRIGHT", 0, -76); veil:SetHeight(74); gradient(veil, "#0a161e00", "#0a161e")
+  local floor = over:CreateTexture(nil, "BACKGROUND"); floor:SetPoint("TOPLEFT", veil, "BOTTOMLEFT"); floor:SetPoint("BOTTOMRIGHT"); gradient(floor, "#0a161e", "#08131b")
+  who.n = text(over, 16, "class", TITLE); who.n:SetPoint("TOP", 1, -132); who.n:SetWidth(SIDE - 12); who.n:SetJustifyH("CENTER")
+  who.s = text(over, 12, C.ink); who.s:SetPoint("TOP", 1, -153); who.s:SetWidth(SIDE - 12); who.s:SetJustifyH("CENTER")
+  if ok and mod and mod.SetUnit and mod.SetPortraitZoom then
+    who.mod = mod; mod:SetPoint("TOPLEFT", 3, -34); mod:SetPoint("TOPRIGHT", -3, -34); mod:SetHeight(118)
+    local lv = who.GetFrameLevel and who:GetFrameLevel(); if type(lv) == "number" then mod:SetFrameLevel(lv + 1); over:SetFrameLevel(lv + 2) end
+    local function frame3d() mod:SetPortraitZoom(CF.db.zoom or 0.9); if mod.SetCamDistanceScale then mod:SetCamDistanceScale(1) end; if mod.SetFacing then mod:SetFacing(0.25) end end
+    local function flat(on) if on then who.ring:Show(); who.face:Show() else who.ring:Hide(); who.face:Hide() end end
+    local function loaded() if CF.animOn() and mod:IsShown() then pcall(frame3d); flat(false); who.has3d = true end end
+    -- le jeu oublie le modèle quand la fenêtre se ferme : on le redemande à chaque ouverture
+    function who.load()
+      if not CF.animOn() then mod:Hide(); flat(true); return end
+      if not who.has3d then flat(true) end; mod:Show()
+      if not pcall(function() if mod.ClearModel then mod:ClearModel() end; mod:SetUnit("player"); frame3d() end) then mod:Hide(); flat(true); return end
+      C_Timer.After(0.4, function() local id = mod.GetModelFileID and mod:GetModelFileID(); if type(id) == "number" and id > 0 then loaded() end end)
+    end
+    pcall(mod.SetScript, mod, "OnModelLoaded", loaded)
+    who:HookScript("OnShow", function() who.load() end)
+    mod:RegisterEvent("UNIT_MODEL_CHANGED"); mod:SetScript("OnEvent", function(_, _, u) if u == "player" and mod:IsVisible() then who.load() end end)
+    -- molette sur le portrait : plus près ou plus loin (les races n'ont pas la même taille)
+    if mod.EnableMouseWheel then mod:EnableMouseWheel(true); mod:SetScript("OnMouseWheel", function(_, d) CF.db.zoom = math.max(0.4, math.min(1, (CF.db.zoom or 0.9) + d * 0.05)); pcall(frame3d) end) end
+    who.load()
+  end
   who.c = {}
   for i, x in ipairs({ { 86, 8, -182, 1, "Pièces BiS", "Votre liste BiS. Clic : l'ouvrir." }, { 86, 100, -182, 5, "Smart SR", "Votre liste pour le prochain raid. Clic : la préparer." }, { 178, 8, -232, 6, "Prochain raid", "Le prochain raid et votre réponse. Clic : répondre." } }) do
     local c = skinButton(who, x[1], 44, x[5], function() selectTab(x[4]) end, 10, nil, false, "chip"); c.tip = x[6]
@@ -1458,6 +1520,8 @@ local function build()
   CF.placeMain()
   selectTab(pages[CF.db.page or 1] and CF.db.page or 1)
 end
+-- animations coupées ou remises dans Options
+function CF.animate() if main and main.who and main.who.load then main.who.load() end end
 function CF.placeMain(reset)
   if reset then CF.db.pos = nil end
   if not main then return end
