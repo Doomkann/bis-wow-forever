@@ -867,7 +867,7 @@ function UI.openOptions()
     local X = card(optF, "Apparence"); X:SetPoint("TOPLEFT", 12, -44); X:SetSize(396, 131)
     optF.th = {}
     for i, id in ipairs(CF.THEMES) do
-      local b = CreateFrame("Button", nil, X); b:SetSize(88, 66); b:SetPoint("TOPLEFT", 11 + (i - 1) * 95.5, -34); b.id = id
+      local b = CreateFrame("Button", nil, X); b:SetSize(120, 78); b:SetPoint("TOPLEFT", 10 + (i - 1) * 128, -28); b.id = id
       b.ring = b:CreateTexture(nil, "BACKGROUND"); b.ring:SetPoint("TOPLEFT", -2, 2); b.ring:SetPoint("BOTTOMRIGHT", 2, -2); solid(b.ring, C.gold)
       b.im = b:CreateTexture(nil, "ARTWORK"); b.im:SetAllPoints(); b.im:SetTexture(U.MEDIA .. "theme_" .. id)
       b.n = text(X, 11, C.ink); b.n:SetPoint("TOP", b, "BOTTOM", 0, -5); b.n:SetText(CF.themeName(id))
@@ -920,6 +920,13 @@ end
 function UI.shownRaid()
   local e = G.selected(); local k = mineF and mineF:IsVisible() and mineF.st.raid or (e and e.raid)
   return k and G.raidName(k)
+end
+-- bandeau du thème Moderne : prochain raid et réponse, Smart SR de ce raid
+function UI.glance()
+  local e; for _, x in ipairs(G.events()) do if not e and x.t > time() - 3 * 3600 then e = x end end
+  local raid = e and e.raid or "hyjal"
+  local n = #CF.smart.effective(raid, CF.me())
+  return e and (dayShort(e.t) .. " " .. date("%H:%M", e.t) .. "  " .. stTag(G.myStatus(e))) or (MUTED .. "aucun prévu|r"), (n == 0 and WARN .. "0|r" or n) .. " / " .. CF.smart.limit(raid)
 end
 function UI.fillOptions()
   for _, b in ipairs(optF.th) do local on = b.id == CF.theme(); b.ring:SetAlpha(on and 1 or 0); ink(b.n, on and C.gold or C.muted) end

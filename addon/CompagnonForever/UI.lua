@@ -3,7 +3,7 @@ local CF = CompagnonForever
 local D = CompagnonForeverData
 
 -------------------------------------------------------------------------------
--- Thèmes : « site » (sarcelle et bronze), « classique » (textures du jeu), « midnight » (nuit prune et or), « moderne » (plat, menu à gauche, images du jeu).
+-- Thèmes : « site » (sarcelle et bronze), « classique » (textures du jeu), « moderne » (graphite et couleur de classe, images du jeu).
 -- Tout ce qui est dessiné passe par les outils ci-dessous, qui gardent la trace des couleurs, polices et cadres :
 -- CF.setTheme(id) repeint les fenêtres ouvertes sans recharger l'interface.
 -- Une couleur est soit "#rrggbb" ou "#rrggbbaa", soit un nom de la palette du thème (C.gold vaut "gold").
@@ -18,7 +18,6 @@ local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
 local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
 local THEMES, T = {}, nil
-local RAIL = 196   -- largeur du menu de gauche (thème Moderne)
 local C = setmetatable({}, { __index = function(_, k) return k end })
 local function hex(h)
   if h:byte(1) ~= 35 then h = T.c[h] or "#ff00ff" end
@@ -242,112 +241,71 @@ THEMES.classique = { id = "classique", name = "Classique", shadow = true,
   end }
 
 -------------------------------------------------------------------------------
--- Thème « Midnight » : nuit prune, or du Puits de soleil, bouton rouge pour l'action principale. Police du jeu partout.
--- Images : tools/addon_theme_art.py
+-- Thème « Moderne » : graphite neutre et couleur de la classe du joueur (tune). Barre d'icônes en haut, puis bandeau du personnage
+-- (portrait, pièces BiS, prochain raid, Smart SR) sur l'illustration de sa spé, lue dans le client.
+-- Icônes : Lucide (licence ISC), texte : Figtree (OFL), titres : police du jeu.
 -------------------------------------------------------------------------------
-THEMES.midnight = { id = "midnight", name = "Midnight", shadow = true,
-  font = { body = { FONT0 }, title = { FONT0 }, title7 = { FONT0 } },
-  esc = { ["|cffe8c26a"] = "|cfff5c964", ["|cff9db3ae"] = "|cffa99db3", ["|cffff8a57"] = "|cffff8f5e", ["|cff5cc8d6"] = "|cffc7a2ff", ["|cff1eff00"] = "|cff74df78", ["|cff3d8cff"] = "|cff5b9dff", ["|cffb55cff"] = "|cffbd7bff", ["|cff0070dd"] = "|cff3f97f5" },
-  c = { bgTop = "#1b1326", bgBot = "#0b0810", headTop = "#00000000", headBot = "#00000000", frame = "#0b0810", edge = "#3a2f42", navedge = "#4d3f50",
-    bronze = "#8a6231", bronzeL = "#f5c964", gold = "#f5c964", ink = "#f0e8da", muted = "#a99db3", plA = "#2a2035", plB = "#181220", plHA = "#3a2c4a", plHB = "#221930",
-    plateA = "#a3271f", plateB = "#560f10", plateInk = "#ffe3a3", ribA = "#4c3270", ribB = "#291a40", ribInk = "#fff1cc", headInk = "#d3b373",
-    tile = "#ffffff07", tile2 = "#00000000", tileH = "#9a62ff2b", teal = "#5a2fa6", tealL = "#c7a2ff", green = "#74df78", warn = "#ff8f5e", glow = "#9a62ff24", input = "#060409cc" },
-  panel = function(f, kind)
-    local s = {}
-    local function line(p1, p2, h, y) local l = f:CreateTexture(nil, "BORDER"); solid(l, h); l:SetHeight(1); l:SetPoint(p1, f, p1, 1, y); l:SetPoint(p2, f, p2, -1, y); add(s, l) end
-    if kind == "main" or kind == "window" or kind == "pop" then
-      nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.9, 0.375)
-      local x = f:CreateTexture(nil, "BACKGROUND", nil, -6); x:SetTexture(MEDIA .. "mid_fond"); x:SetAllPoints(); add(s, x)
-      if kind == "pop" then lines(s, border(f, "bronze")); lines(s, border(f, "#000000", 0.8, 1))
-      else nine(s, f, "mid_cadre", 32, 6, "BORDER", 3, "#ffffff") end
-    elseif kind == "card" then add(s, fill(f, "#0705099e")); lines(s, border(f, "edge", 0.75))
-    elseif kind == "field" then add(s, fill(f, "plA", "plB")); lines(s, border(f, "navedge"))
-    elseif kind == "input" or kind == "bar" then add(s, fill(f, "input")); lines(s, border(f, "navedge"))
-    elseif kind == "head" then add(s, fill(f, "#2b2036", "#1d1527")); line("BOTTOMLEFT", "BOTTOMRIGHT", "bronze", 0)
-    elseif kind == "title" and f:GetHeight() < 60 then
-      local x = f:CreateTexture(nil, "ARTWORK"); x:SetTexture(MEDIA .. "mid_filet"); x:SetPoint("BOTTOM", 0, -10); x:SetSize(330, 20); add(s, x)
-    end
-    return s
+local function mix(a, b, k)
+  local r1, g1, b1 = hex(a); local r2, g2, b2 = hex(b)
+  local function n(x, y) return math.floor((x + (y - x) * k) * 255 + 0.5) end
+  return string.format("#%02x%02x%02x", n(r1, r2), n(g1, g2), n(b1, b2))
+end
+THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
+  font = { body = { MEDIA .. "Figtree-600.ttf" }, title = { FONT0 }, title7 = { FONT0 } },
+  esc = { ["|cffe8c26a"] = "|cfff0cd86", ["|cff9db3ae"] = "|cff9c9ea6", ["|cffff8a57"] = "|cffff8a70", ["|cff5cc8d6"] = "|cffd9dbe2", ["|cff1eff00"] = "|cff7bd88f", ["|cff3d8cff"] = "|cff6aa9ff", ["|cffb55cff"] = "|cffc28aff", ["|cff0070dd"] = "|cff3f97f5" },
+  c = { bgTop = "#1d1e22", bgBot = "#17181b", headTop = "#00000000", headBot = "#00000000", frame = "#17181b", edge = "#ffffff14", navedge = "#ffffff14",
+    bronze = "#ffffff26", gold = "#f4f1ea", ink = "#eceaf0", muted = "#9c9ea6", plA = "#33353c", plB = "#2c2e34", plHA = "#42454e", plHB = "#383b43", headInk = "#9c9ea6",
+    tile = "#ffffff08", tile2 = "#ffffff00", green = "#7bd88f", warn = "#ff8a70", glow = "#ffffff12", input = "#0f1012" },
+  -- la couleur de la classe donne l'accent, et ce qui en découle
+  tune = function(c)
+    local col = RAID_CLASS_COLORS and RAID_CLASS_COLORS[CF.classToken() or ""]; local s = col and col.colorStr
+    local a = s and ("#" .. s:sub(3)) or "#f0cd86"
+    if CF.classToken() == "SHAMAN" then a = "#3f97f5" end
+    local r, g, b = hex(a); local lum = 0.3 * r + 0.59 * g + 0.11 * b
+    c.accent, c.bronzeL, c.tealL = a, a, mix(a, "#ffffff", 0.25)
+    c.teal = mix(a, "#17181b", 0.25)
+    c.plateA, c.plateB, c.plateInk = mix(a, "#ffffff", 0.08), mix(a, "#17181b", 0.14), lum > 0.42 and "#17140f" or "#ffffff"
+    c.ribA, c.ribB, c.ribInk = mix("#26282d", a, 0.24), mix("#26282d", a, 0.24), mix(a, "#ffffff", 0.55)
+    c.tileH = a .. "26"
   end,
-  makeButton = function(b)
-    local s = {}
-    if b.tab then      -- onglet : le nom seul, souligné de lumière quand il est ouvert
-      s.glow = b:CreateTexture(nil, "BACKGROUND"); s.glow:SetTexture(MEDIA .. "mid_lueur"); s.glow:SetAllPoints(); if s.glow.SetBlendMode then s.glow:SetBlendMode("ADD") end
-      return add(s, s.glow)
-    end
-    s.bg = b:CreateTexture(nil, "BACKGROUND"); s.bg:SetAllPoints()
-    s.edge = border(b, "navedge"); add(s, s.bg); lines(s, s.edge)
-    s.top = b:CreateTexture(nil, "ARTWORK"); s.top:SetHeight(1); s.top:SetPoint("TOPLEFT", 1, -1); s.top:SetPoint("TOPRIGHT", -1, -1); solid(s.top, "#ffffff", 0.08)
-    return add(s, s.top)
-  end,
-  button = function(b, s, kind, over)
-    if b.tab then
-      local on = kind == "plate"
-      tint(s.glow, on and "gold" or "#a978ff", on and 1 or over and 0.7 or 0); ink(b.label, on and "gold" or over and "#ffffff" or "#c9bdb0"); return
-    end
-    local A, B, e, i = "plA", "plB", "navedge", "#e2d6c0"
-    if kind == "plate" then A, B, e, i = "plateA", "plateB", "#d9a052", "plateInk"
-    elseif kind == "ribbon" then A, B, e, i = "ribA", "ribB", "#d9a052", "ribInk"
-    elseif kind == "green" then A, B, e, i = "#2f7d41", "#164322", "#8fdc8a", "#ffffff"
-    elseif kind == "red" then A, B, e, i = "#8f2420", "#4a0d0d", "#ff9a7a", "#ffffff"
-    elseif over then A, B, e, i = "plHA", "plHB", "#b98a4a", "#ffffff" end
-    gradient(s.bg, A, B); s.edge:color(e); ink(b.label, i)
-  end }
--------------------------------------------------------------------------------
--- Thème « Moderne » : ardoise plate, menu à gauche avec icônes et sections, bannière tirée des images du jeu (T.art).
--- Icônes : Lucide (licence ISC), police : Urbanist (OFL).
--------------------------------------------------------------------------------
-THEMES.moderne = { id = "moderne", name = "Moderne", layout = "rail",
-  font = { body = { MEDIA .. "Urbanist-600.ttf", 1.06 }, title = { MEDIA .. "Urbanist-600.ttf", 1.1 }, title7 = { MEDIA .. "Urbanist-600.ttf", 1.1 } },
-  esc = { ["|cffe8c26a"] = "|cfff2c572", ["|cff9db3ae"] = "|cff93a1b1", ["|cffff8a57"] = "|cffff8d6b", ["|cff5cc8d6"] = "|cff5fd4e6", ["|cff1eff00"] = "|cff62dc9a", ["|cff3d8cff"] = "|cff58a6ff", ["|cffb55cff"] = "|cffc083ff", ["|cff0070dd"] = "|cff3f97f5" },
-  c = { bgTop = "#1b222c", bgBot = "#1b222c", headTop = "#00000000", headBot = "#00000000", frame = "#1b222c", edge = "#ffffff12", navedge = "#ffffff14",
-    bronze = "#3a4757", bronzeL = "#35c3d6", gold = "#ffffff", ink = "#eef3f8", muted = "#93a1b1", plA = "#2f3b4a", plB = "#2f3b4a", plHA = "#3b4a5c", plHB = "#3b4a5c",
-    plateA = "#35c3d6", plateB = "#35c3d6", plateInk = "#06252b", ribA = "#1d5a68", ribB = "#1d5a68", ribInk = "#ffffff", headInk = "#93a1b1", accent = "#35c3d6",
-    tile = "#2a3542", tile2 = "#25303c", tileH = "#33445a", teal = "#35c3d6", tealL = "#5fd4e6", green = "#62dc9a", warn = "#ff8d6b", glow = "#ffffff14", input = "#12171e" },
   panel = function(f, kind)
     local s = {}
     if kind == "main" then
-      nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.9, 0.375); add(s, fill(f, "bgTop"))
-      local r = f:CreateTexture(nil, "BACKGROUND", nil, 2); solid(r, "#121820"); r:SetPoint("TOPLEFT"); r:SetPoint("BOTTOMLEFT"); r:SetWidth(RAIL); add(s, r)
-      local l = f:CreateTexture(nil, "BACKGROUND", nil, 3); solid(l, "#ffffff12"); l:SetPoint("TOPLEFT", RAIL, 0); l:SetPoint("BOTTOMLEFT", RAIL, 0); l:SetWidth(1); add(s, l)
+      nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.9, 0.375); nine(s, f, "rond", 12, 0, "BACKGROUND", -7, "bgBot")
     elseif kind == "window" or kind == "pop" then
-      nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); add(s, fill(f, kind == "pop" and "#26303d" or "bgTop")); lines(s, border(f, "#ffffff", 0.10))
-    elseif kind == "title" then
-      if f:GetHeight() < 60 then local x = fill(f, "#121820"); local l = f:CreateTexture(nil, "ARTWORK"); solid(l, "accent"); l:SetHeight(2); l:SetPoint("TOPLEFT"); l:SetPoint("TOPRIGHT"); add(s, x, l) end
-    elseif kind == "card" then add(s, fill(f, "#212a35"))
-    elseif kind == "slot" then local x = f:CreateTexture(nil, "BACKGROUND"); solid(x, "#232c38"); x:SetPoint("TOPLEFT", -2, 2); x:SetPoint("BOTTOMRIGHT", 2, -3); add(s, x)
-    elseif kind == "field" then nine(s, f, "rond", 5, 0, "BACKGROUND", 0, "plA")
-    elseif kind == "input" then nine(s, f, "rond", 5, 0, "BACKGROUND", 0, "input")
-    elseif kind == "bar" then add(s, fill(f, "input")) end
+      nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); nine(s, f, "rond", kind == "pop" and 8 or 12, 1, "BACKGROUND", -7, "#4a4c54"); nine(s, f, "rond", kind == "pop" and 8 or 12, 0, "BACKGROUND", -6, kind == "pop" and "#26282d" or "#1d1e22")
+    elseif kind == "card" then nine(s, f, "rond", 9, 0, "BACKGROUND", -6, "#222429")
+    elseif kind == "slot" then
+      local l = f:CreateTexture(nil, "BACKGROUND"); solid(l, "edge", 0.8); l:SetHeight(1); l:SetPoint("BOTTOMLEFT", 2, -3); l:SetPoint("BOTTOMRIGHT", -2, -3); add(s, l)
+    elseif kind == "field" then nine(s, f, "rond", 8, 0, "BACKGROUND", 0, "plB")
+    elseif kind == "input" then nine(s, f, "rond", 8, 0, "BACKGROUND", 0, "input")
+    elseif kind == "bar" then nine(s, f, "rond", 5, 0, "BACKGROUND", 0, "input")
+    elseif kind == "head" then local l = f:CreateTexture(nil, "BACKGROUND"); solid(l, "accent", 0.55); l:SetHeight(1); l:SetPoint("BOTTOMLEFT"); l:SetPoint("BOTTOMRIGHT"); add(s, l) end
     return s
   end,
   makeButton = function(b)
+    if b.tab then return {} end
     local s = {}
-    if b.nav then
-      s.bg = b:CreateTexture(nil, "BACKGROUND"); s.bg:SetAllPoints()
-      s.bar = b:CreateTexture(nil, "ARTWORK"); s.bar:SetWidth(3); s.bar:SetPoint("TOPLEFT"); s.bar:SetPoint("BOTTOMLEFT"); solid(s.bar, "accent")
-      return add(s, s.bg, s.bar)
-    end
-    if b.tab then return s end
-    return nine(s, b, "rond", math.min(5, (b:GetHeight() or 20) / 2), 0, "BACKGROUND", 0, "#ffffff")
+    if b.nav then nine(s, b, "rond", 9, 0, "BACKGROUND", 0, "accent"); return s end
+    return nine(s, b, "rond", math.min(8, (b:GetHeight() or 20) / 2.4), 0, "BACKGROUND", 0, "#ffffff")
   end,
   button = function(b, s, kind, over)
-    if b.nav then
+    if b.tab then return end
+    if b.nav then      -- barre d'icônes, boutons ronds et cases du bandeau
       local on = kind == "plate"
-      across(s.bg, on and "accent" or "#ffffff", on and 0.30 or over and 0.07 or 0, on and 0 or over and 0.03 or 0); s.bar:SetAlpha(on and 1 or 0)
-      ink(b.label, (on or over) and "#ffffff" or "#a9b6c4"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#7f8d9d") end
+      for k = 1, 9 do if b.nav == "chip" then tint(s[k], over and "#2c2e34" or "#0f1012", over and 0.9 or 0.62) else tint(s[k], on and "accent" or "#ffffff", on and 0.17 or over and 0.10 or 0) end end
+      ink(b.label, on and "#ffffff" or over and "#ffffff" or "#b3b5bd"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#a2a4ad") end
       return
     end
-    if b.tab then return end
-    local h, i = over and "plHA" or "plA", "#dce4ec"
+    local h, i = over and "plHA" or "plA", "#e6e4ea"
     if kind == "plate" then h, i = "plateA", "plateInk" elseif kind == "ribbon" then h, i = "ribA", "ribInk"
-    elseif kind == "green" then h, i = "#2a8f63", "#ffffff" elseif kind == "red" then h, i = "#b9493f", "#ffffff" end
+    elseif kind == "green" then h, i = "#3f9058", "#ffffff" elseif kind == "red" then h, i = "#b34a40", "#ffffff" end
     for k = 1, 9 do tint(s[k], h) end
     ink(b.label, i)
   end }
 
 -- Images du jeu pour la bannière : rien n'est embarqué dans l'addon, le client les a déjà.
--- D'abord l'illustration de l'onglet de talents de la spé ; pour les raids, celle du journal de donjons si le client en a un.
+-- L'illustration de l'onglet de talents de la spé ; pour les raids, celle du journal de donjons si le client en a un.
 local TALENT_ART = { arms = "WarriorArms", fury = "WarriorFury", prot = "WarriorProtection", hpal = "PaladinHoly", shock = "PaladinHoly", ppal = "PaladinProtection", ret = "PaladinCombat",
   bm = "HunterBeastMastery", mm = "HunterMarksmanship", sv = "HunterSurvival", assa = "RogueAssassination", combat = "RogueCombat", sub = "RogueSubtlety", disc = "PriestDiscipline", hpri = "PriestHoly", spri = "PriestShadow",
   elem = "ShamanElementalCombat", enh = "ShamanEnhancement", resto = "ShamanRestoration", arc = "MageArcane", fire = "MageFire", frost = "MageFrost", aff = "WarlockCurses", demo = "WarlockSummoning", destro = "WarlockDestruction",
@@ -368,7 +326,7 @@ local function raidArt(name)
   end
   return name and journal[name]
 end
-CF.THEMES = { "moderne", "midnight", "classique", "site" }
+CF.THEMES = { "moderne", "classique", "site" }
 function CF.themeName(id) return THEMES[id].name end
 function CF.theme() return T.id end
 T = THEMES.site
@@ -438,7 +396,7 @@ end
 -- Changer de thème : tout ce qui est déjà dessiné est repeint
 function CF.setTheme(id, quiet)
   if not THEMES[id] then return end
-  T = THEMES[id]; if CF.db then CF.db.theme = id end
+  T = THEMES[id]; if T.tune then T.tune(T.c) end; if CF.db then CF.db.theme = id end
   for f in pairs(panels) do dressPanel(f) end
   for b in pairs(buttons) do dressButton(b) end
   for b in pairs(closes) do dressClose(b) end
@@ -1237,46 +1195,44 @@ local function selectTab(i)
   main.page = i; CF.refresh()
 end
 
--- Place des éléments de la fenêtre principale : onglets en haut, ou menu à gauche et bannière (thème Moderne).
--- Les pages gardent la même taille (856 x 624), seul leur emplacement change.
+-- Place des éléments de la fenêtre principale : bandeau et onglets, ou barre d'icônes et bandeau du personnage (thème Moderne).
 function CF._layout()
   local m = main; if not m then return end
-  local rail, h = T.layout == "rail", m.head
+  local dock, h = T.layout == "dock", m.head
   local function at(f, ...) f:ClearAllPoints(); f:SetPoint(...) end
   local function show(f, on) if on then f:Show() else f:Hide() end end
-  local w, hh = rail and W + RAIL or W, rail and 716 or H
-  m:SetSize(w, hh)
   -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir
   local sh, sw = UIParent:GetHeight() or 768, UIParent:GetWidth() or 1366
-  m:SetScale(sh > 100 and sw > 100 and math.min(1, (sh - 24) / hh, (sw - 16) / w) or 1)
-  if m.SetClampRectInsets then m:SetClampRectInsets(0, rail and sw > w + 270 and 262 or 0, 0, 0) end   -- place des stats, à droite
-  h:ClearAllPoints(); h:SetPoint("TOPLEFT", rail and RAIL + 1 or 1, -1); h:SetPoint("TOPRIGHT", -1, -1); h:SetHeight(rail and 82 or 74)
-  for i, pg in pairs(pages) do
-    pg:ClearAllPoints(); pg:SetPoint("TOPLEFT", rail and RAIL + 2 or 2, rail and -84 or -116); pg:SetPoint("BOTTOMRIGHT", -2, rail and 8 or 2)
-    show(tabs[i], not rail); show(navs[i], rail)
-  end
-  for _, x in ipairs(m.rail) do show(x, rail) end
-  show(m.sub, not rail); show(m.link, not rail); show(m.opt, not rail); show(m.help, not rail)
-  show(m.title, rail or T.id == "site"); show(m.word, not rail and T.id ~= "site"); show(m.orn, T.id == "midnight")
-  if rail then
-    at(m.title, "TOP", m, "TOPLEFT", RAIL / 2, -12); m.title:SetSize(172, 52)
-    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -8, -8); at(m.ver, "BOTTOMRIGHT", m, "BOTTOMLEFT", RAIL - 12, 16); setFont(m.ver, FONT, 11); m.ver:SetJustifyH("RIGHT"); m.ver:SetWidth(50); at(m.upd, "TOPRIGHT", h, "TOPRIGHT", -150, -22)
+  m:SetScale(sh > 100 and sw > 100 and math.min(1, (sh - 24) / H, (sw - 16) / W) or 1)
+  for i in pairs(pages) do show(tabs[i], not dock); show(navs[i], dock) end
+  for _, x in ipairs(m.dock) do show(x, dock) end
+  for _, x in ipairs({ m.sub, m.link, m.opt, m.help }) do show(x, not dock) end
+  show(m.title, dock or T.id == "site"); show(m.word, not dock and T.id ~= "site");
+  if dock then
+    at(m.title, "TOPLEFT", m, "TOPLEFT", 14, -10); m.title:SetSize(112, 34); at(m.close, "TOPRIGHT", m, "TOPRIGHT", -10, -14)
+    at(m.ver, "TOPLEFT", m.who, "TOPLEFT", 66, -41); m.ver:SetJustifyH("LEFT"); setFont(m.ver, FONT, 11); at(m.upd, "TOPLEFT", m.who, "TOPLEFT", 200, -11)
   else
-    at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, T.id == "midnight" and 8 or 0)
-    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.ver, "BOTTOMRIGHT", h, "BOTTOMRIGHT", -42, 7); setFont(m.ver, FONT, 12); m.ver:SetJustifyH("CENTER"); m.ver:SetWidth(90); at(m.upd, "LEFT", h, "LEFT", 192, 0)
+    at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, 0)
+    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 192, 0)
+    at(m.ver, "BOTTOMRIGHT", h, "BOTTOMRIGHT", -42, 7); m.ver:SetJustifyH("CENTER"); setFont(m.ver, FONT, 12)
   end
 end
--- bannière : image du jeu selon la page, fondue dans le fond à gauche et en bas
-local PAGE_SUB = { [1] = "Ce qu'il vous faut, et où le trouver", [2] = "Votre build comparé au build conseillé", [3] = "Les membres, leurs spés et leur progression", [4] = "L'essentiel de chaque combat, pour votre rôle", [5] = "Vos priorités, raid par raid", [6] = "Inscriptions, composition, butin" }
-local function banner()
-  local a, spec = main.art, CF.mainSpec() or CF.spec()
-  if main.page <= 2 then spec = CF.spec() end
-  local t = main.page >= 5 and CF.guildUI and CF.guildUI.shownRaid and raidArt(CF.guildUI.shownRaid())
-  if t then a.l:SetTexture(t); a.l:SetTexCoord(0, 0.75, 0.14, 0.27); a.l:SetWidth(520); a.r:Hide()
+-- bandeau du personnage : illustration de la spé (ou du raid affiché), et les trois chiffres utiles
+local function band()
+  local a, w = main.art, main.who
+  local spec = main.page <= 2 and CF.spec() or CF.mainSpec() or CF.spec()
+  local t = main.page >= 5 and CF.guildUI and raidArt(CF.guildUI.shownRaid())
+  if t then a.l:SetTexture(t); a.l:SetTexCoord(0, 0.75, 0.14, 0.26); a.l:SetWidth(520); a.r:Hide()
   else
     local base = "Interface\\TalentFrame\\" .. (TALENT_ART[spec] or "DruidBalance")
-    a.l:SetTexture(base .. "-TopLeft"); a.l:SetTexCoord(0, 1, 0.30, 0.50); a.l:SetWidth(416); a.r:SetTexture(base .. "-TopRight"); a.r:SetTexCoord(0, 1, 0.30, 0.50); a.r:Show()
+    a.l:SetTexture(base .. "-TopLeft"); a.l:SetTexCoord(0, 1, 0.30, 0.47); a.l:SetWidth(416); a.r:SetTexture(base .. "-TopRight"); a.r:SetTexCoord(0, 1, 0.30, 0.47); a.r:Show()
   end
+  if SetPortraitTexture then pcall(SetPortraitTexture, w.face, "player") end
+  w.n:SetText(CF.me()); w.s:SetText(CF.specShort(spec))
+  local have, n = CF.myProgress()
+  local function chip(c, k, v) c.label:SetText(k); c.v:SetText(v) end
+  chip(w.c[1], "Pièces BiS", have .. " / " .. n)
+  if CF.guildUI then local r, sr = CF.guildUI.glance(); chip(w.c[2], "Prochain raid", r); chip(w.c[3], "Smart SR", sr) end
 end
 
 local function build()
@@ -1303,26 +1259,26 @@ local function build()
   main.upd:Hide()
   main.word = text(main.head, 26, C.gold, TITLE); main.word:SetText("Compagnon Forever")
   main.link = link
-  main.orn = main.head:CreateTexture(nil, "ARTWORK"); main.orn:SetTexture(MEDIA .. "mid_filet"); main.orn:SetSize(340, 21); main.orn:SetPoint("CENTER", 0, -18)
-  -- menu de gauche et bannière du thème Moderne
-  main.rail = {}
-  local function own(x) main.rail[#main.rail + 1] = x; return x end
-  local ban = own(CreateFrame("Frame", nil, main)); ban:SetPoint("TOPLEFT", RAIL + 1, 0); ban:SetPoint("TOPRIGHT", 0, 0); ban:SetHeight(82)
+  -- thème Moderne : barre d'icônes (H 54), puis bandeau du personnage (H 60)
+  main.dock = {}
+  local function own(x) main.dock[#main.dock + 1] = x; return x end
+  local who = own(CreateFrame("Frame", nil, main)); who:SetPoint("TOPLEFT", 0, -54); who:SetPoint("TOPRIGHT", 0, -54); who:SetHeight(60); main.who = who
   local a = {}; main.art = a
-  a.r = ban:CreateTexture(nil, "BACKGROUND", nil, 1); a.r:SetPoint("TOPRIGHT"); a.r:SetPoint("BOTTOMRIGHT"); a.r:SetWidth(104)
-  a.l = ban:CreateTexture(nil, "BACKGROUND", nil, 1); a.l:SetPoint("TOPRIGHT", -104, 0); a.l:SetPoint("BOTTOMRIGHT", -104, 0); a.l:SetWidth(416)
-  local function shade(x1, x2) local t = ban:CreateTexture(nil, "BACKGROUND", nil, 3); t:SetPoint("TOPLEFT", ban, "TOPRIGHT", x1, 0); t:SetPoint("BOTTOMRIGHT", x2, 0); return t end
-  across(shade(-522, -170), "bgTop", 1, 0); solid(shade(-522, 0), "bgTop", 0.18)
-  local low = ban:CreateTexture(nil, "BACKGROUND", nil, 4); low:SetPoint("BOTTOMLEFT"); low:SetPoint("BOTTOMRIGHT"); low:SetHeight(46); gradient(low, "#1b222c00", "bgTop")
-  main.pageT = text(ban, 23, "#ffffff", TITLE); main.pageT:SetPoint("TOPLEFT", 14, -20)
-  main.pageS = text(ban, 12, C.muted); main.pageS:SetPoint("TOPLEFT", 14, -50)
-  -- en bas du menu : portrait du personnage, nom, spé et version
-  local who = own(CreateFrame("Frame", nil, main)); who:SetPoint("BOTTOMLEFT", 0, 0); who:SetSize(RAIL, 60); main.who = who
-  local wl = who:CreateTexture(nil, "ARTWORK"); solid(wl, "#ffffff12"); wl:SetHeight(1); wl:SetPoint("TOPLEFT", 14, 0); wl:SetPoint("TOPRIGHT", -14, 0)
-  who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(36, 36); who.face:SetPoint("LEFT", 14, 0)
-  who.n = text(who, 13, C.ink); who.n:SetPoint("TOPLEFT", 60, -14); who.n:SetWidth(RAIL - 70)
-  who.s = text(who, 11, C.muted); who.s:SetPoint("TOPLEFT", 60, -32); who.s:SetWidth(84)
-  main.web = skinButton(ban, 104, 28, "Voir le site", function() link:Click() end, 12); main.web:SetPoint("TOPRIGHT", -40, -24); main.web.tip = "Ouvre la page du site qui correspond à cet onglet : une fenêtre donne l'adresse à copier."
+  a.r = who:CreateTexture(nil, "BACKGROUND", nil, 1); a.r:SetPoint("TOPRIGHT"); a.r:SetPoint("BOTTOMRIGHT"); a.r:SetWidth(104)
+  a.l = who:CreateTexture(nil, "BACKGROUND", nil, 1); a.l:SetPoint("TOPRIGHT", -104, 0); a.l:SetPoint("BOTTOMRIGHT", -104, 0); a.l:SetWidth(416)
+  local under = who:CreateTexture(nil, "BACKGROUND", nil, 4); under:SetPoint("TOPLEFT"); under:SetPoint("BOTTOMLEFT"); under:SetWidth(520); across(under, "accent", 0.26, 0)
+  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetPoint("TOPLEFT", who, "TOPRIGHT", -522, 0); veil:SetPoint("BOTTOMRIGHT"); across(veil, "bgBot", 1, 0.25)
+  local base = who:CreateTexture(nil, "BORDER"); base:SetHeight(2); base:SetPoint("BOTTOMLEFT"); base:SetPoint("BOTTOMRIGHT"); across(base, "accent", 1, 0.15)
+  who.ring = who:CreateTexture(nil, "BACKGROUND", nil, 6); who.ring:SetTexture(MEDIA .. "disque"); who.ring:SetSize(46, 46); who.ring:SetPoint("LEFT", 10, 1); tint(who.ring, "accent")
+  who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(42, 42); who.face:SetPoint("CENTER", who.ring)
+  who.n = text(who, 15, "accent", TITLE); who.n:SetPoint("TOPLEFT", 66, -7); who.n:SetWidth(180)
+  who.s = text(who, 11, C.ink); who.s:SetPoint("TOPLEFT", 66, -26); who.s:SetWidth(180)
+  who.c = {}
+  for i, x in ipairs({ { 104, 1, "Votre liste BiS. Clic : l'ouvrir." }, { 196, 6, "Le prochain raid et votre réponse. Clic : répondre." }, { 104, 5, "Votre liste pour ce raid. Clic : la préparer." } }) do
+    local c = skinButton(who, x[1], 42, "", function() selectTab(x[2]) end, 10, nil, false, "chip"); c.tip = x[3]
+    c:SetPoint("TOPRIGHT", ({ -320, -118, -8 })[i], -9); c.label:ClearAllPoints(); c.label:SetPoint("TOPLEFT", 11, -6); c.label:SetJustifyH("LEFT")
+    c.v = text(c, 14, "#ffffff"); c.v:SetPoint("TOPLEFT", 11, -20); c.v:SetWidth(x[1] - 16); who.c[i] = c
+  end
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
@@ -1330,25 +1286,18 @@ local function build()
     local i, name = t0[1], t0[2]
     local t = skinButton(main, 136, 30, up(name), function() selectTab(i) end, 13, TITLE7, true)
     t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)
-    pages[i] = CreateFrame("Frame", nil, main)
+    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -116); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
   end
-  -- { titre de section } ou { page, nom, icône (case de media/icones) }
-  local y = -84
-  for _, x in ipairs({ { "Personnage" }, { 1, "Ma liste BiS", 0 }, { 2, "Talents", 1 }, { "Guilde" }, { 6, "Raids", 3 }, { 5, "Mes Smart SR", 2 }, { 3, "Membres", 4 }, { "Combat" }, { 4, "Stratégies", 5 },
-    { "Addon" }, { "opt", "Options", 6 }, { "help", "Aide", 7 } }) do
-    if not x[2] then
-      local fs = own(text(main, 11, "#66768a")); fs:SetPoint("TOPLEFT", 16, y - 12); fs:SetText(x[1]); y = y - 32
-    else
-      local n = skinButton(main, RAIL, 34, x[2], function() if x[1] == "opt" then CF.guildUI.openOptions() elseif x[1] == "help" then CF.help() else selectTab(x[1]) end end, 14, nil, false, true)
-      n:SetPoint("TOPLEFT", 0, y); n.label:ClearAllPoints(); n.label:SetPoint("LEFT", 46, 0); n.label:SetJustifyH("LEFT")
-      n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(20, 20); n.icon:SetPoint("LEFT", 16, 0); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord(x[3] / 8, (x[3] + 1) / 8, 0, 0.5)
-      n:Style("dark"); y = y - 36
-      if type(x[1]) == "number" then
-        navs[x[1]] = n
-        n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(20, 18); n.pill:SetPoint("RIGHT", -14, 0); nine({}, n.pill, "rond", 8, 0, "BACKGROUND", 0, "warn")
-        n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
-      else own(n) end
-    end
+  -- barre d'icônes : { page, nom, case de media/icones }
+  local function icon(n, k, size, ...) n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(size, size); n.icon:SetPoint(...); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord((k % 8) / 8, (k % 8 + 1) / 8, k < 8 and 0 or 0.5, k < 8 and 0.5 or 1) end
+  for pos, x in ipairs({ { 1, "Liste BiS", 0 }, { 2, "Talents", 1 }, { 5, "Smart SR", 2 }, { 6, "Raids", 3 }, { 3, "Guilde", 4 }, { 4, "Stratégies", 5 } }) do
+    local n = skinButton(main, 86, 46, x[2], function() selectTab(x[1]) end, 11, nil, false, "tab"); n:SetPoint("TOPLEFT", 152 + (pos - 1) * 91, -4); navs[x[1]] = n
+    n.label:ClearAllPoints(); n.label:SetPoint("BOTTOM", 0, 5); icon(n, x[3], 20, "TOP", 0, -5); n:Style("dark")
+    n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(17, 15); n.pill:SetPoint("TOPLEFT", n, "TOP", 8, -2); nine({}, n.pill, "rond", 7, 0, "BACKGROUND", 0, "warn")
+    n.count = text(n.pill, 10, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
+  end
+  for i, x in ipairs({ { 8, function() link:Click() end, "Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, "Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, "Options, et choix de l'apparence" } }) do
+    local n = own(skinButton(main, 30, 30, "", x[2], 11, nil, false, "tab")); n:SetPoint("TOPRIGHT", -44 - (3 - i) * 32, -11); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
@@ -1377,11 +1326,7 @@ function CF.refresh()
   local upd = CF.update()
   main.ver:SetText((upd and "|cffff8a57" or GREEN) .. "v" .. CF.VERSION .. "|r")
   if upd then main.upd:SetLabel("Mise à jour\n" .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
-  if T.layout == "rail" then main.pageT:SetText(navs[main.page].label.plain); main.pageS:SetText(PAGE_SUB[main.page]); banner()
-    local w, sp = main.who, CF.mainSpec() or CF.spec()
-    if SetPortraitTexture then pcall(SetPortraitTexture, w.face, "player") end
-    w.n:SetText(CF.classColor(sp) .. CF.me() .. "|r"); w.s:SetText(CF.specShort(sp))
-  end
+  if T.layout == "dock" then band() end
   refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end
   tabBadges()
@@ -1403,11 +1348,11 @@ end
 function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()
-  if CF.db.theme == "hyjal" then CF.db.theme = "midnight" end   -- thème de la 0.25.0, remplacé
+  if CF.db.theme and not THEMES[CF.db.theme] then CF.db.theme = "moderne" end   -- thèmes retirés
   if CF.db.theme then CF.setTheme(CF.db.theme, true) end
   CF.buildMinimap()
   print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
-  if not CF.db.theme and not CF.db.themeSeen then CF.db.themeSeen = true; print(GOLD .. "Compagnon Forever|r : quatre apparences au choix, Moderne, Midnight, Classique ou Compagnon. Bouton Options, ou /cf theme.") end
+  if not CF.db.theme and not CF.db.themeSeen then CF.db.themeSeen = true; print(GOLD .. "Compagnon Forever|r : trois apparences au choix, Moderne, Classique ou Compagnon. Bouton Options, ou /cf theme.") end
 end
 
 -------------------------------------------------------------------------------

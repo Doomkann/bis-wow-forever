@@ -4,10 +4,10 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 
 ## 0.26.0
 
-- Nouvelle apparence Moderne : menu à gauche avec icônes et sections, panneaux plats, bannière tirée des illustrations du jeu (celle de votre spé), portrait de votre personnage.
-- Nouvelle apparence Midnight : fond prune presque noir, cadre doré, police du jeu. Elle remplace Nuit d'Hyjal.
+- Nouvelle apparence Moderne : fond graphite, et l'interface prend la couleur de votre classe. Barre d'icônes en haut, puis un bandeau avec votre portrait, vos pièces BiS, le prochain raid et vos Smart SR, sur l'illustration de votre spé.
+- Elle remplace Nuit d'Hyjal. Classique et Compagnon (le design du site) restent au choix dans Options, ou avec /cf theme.
 - Classique : cadres intérieurs plus discrets.
-- Quatre apparences au choix dans Options, ou avec /cf theme. Relancez le jeu après la mise à jour pour avoir les nouvelles images.
+- Relancez le jeu après la mise à jour pour avoir les nouvelles images.
 
 ## 0.25.0
 
