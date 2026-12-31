@@ -5,7 +5,7 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 ## 0.26.0
 
 - Nouvelle apparence Moderne : fond graphite, et l'interface prend la couleur de votre classe. À gauche, la fiche de votre personnage : portrait sur l'illustration de votre spé, pièces BiS, Smart SR et prochain raid, puis le menu avec ses icônes. La fenêtre est plus large et moins haute, pour les écrans 16/9.
-- Elle remplace Nuit d'Hyjal. Classique et Compagnon (le design du site) restent au choix dans Options, ou avec /cf theme.
+- Moderne est l'apparence par défaut si vous n'en avez pas choisi. Elle remplace Nuit d'Hyjal. Classique et Compagnon (le design du site) restent au choix dans Options, ou avec /cf theme.
 - Classique : cadres intérieurs plus discrets.
 - Onglet Raids : un pense-bête « À préparer » (réponse, Smart SR, enchantements, toucher).
 - La fenêtre garde sa place et la dernière page ouverte. Sa taille se règle dans Options ; /cf centrer la remet au centre.

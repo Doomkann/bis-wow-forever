@@ -395,9 +395,9 @@ local function card(parent, title)
 end
 
 -- Changer de thème : tout ce qui est déjà dessiné est repeint
-function CF.setTheme(id, quiet)
+function CF.setTheme(id, quiet, keep)   -- keep : appliquer sans enregistrer comme choix du joueur
   if not THEMES[id] then return end
-  T = THEMES[id]; if T.tune then T.tune(T.c) end; if CF.db then CF.db.theme = id end
+  T = THEMES[id]; if T.tune then T.tune(T.c) end; if CF.db and not keep then CF.db.theme = id end
   for f in pairs(panels) do dressPanel(f) end
   for b in pairs(buttons) do dressButton(b) end
   for b in pairs(closes) do dressClose(b) end
@@ -1375,10 +1375,15 @@ function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()
   if CF.db.theme and not THEMES[CF.db.theme] then CF.db.theme = "moderne" end   -- thèmes retirés
-  if CF.db.theme then CF.setTheme(CF.db.theme, true) end
+  -- Moderne par défaut. Ses fichiers sont nouveaux : après une mise à jour sans relancer le jeu, ils ne se chargent pas, on reste sur le thème du site.
+  local want, probe = CF.db.theme or "moderne", UIParent:CreateFontString(nil, "OVERLAY")
+  probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:Hide()
+  if want == "moderne" and probe.GetFont and not probe:GetFont() then
+    CF.setTheme("site", true, true); print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
+  else CF.setTheme(want, true, true) end
   CF.buildMinimap()
   print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
-  if not CF.db.theme and not CF.db.themeSeen then CF.db.themeSeen = true; print(GOLD .. "Compagnon Forever|r : trois apparences au choix, Moderne, Classique ou Compagnon. Bouton Options, ou /cf theme.") end
+  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 26 then CF.db.themeSeen = 26; print(GOLD .. "Compagnon Forever|r : nouvelle apparence Moderne, aux couleurs de votre classe. Pour revenir à l'ancienne ou à Classique : bouton Options, ou /cf theme.") end
 end
 
 -------------------------------------------------------------------------------
