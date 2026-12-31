@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.28.1
+
+- Correction : « Ma spé » et « Me proposer » dans Mes Smart SR proposaient les pièces de toute la classe, par exemple de la maille avec agilité et intelligence pour un guerrier tank. Le tri se fait maintenant par spé : votre type d'armure, des stats qui vous servent, et de l'endurance ou de la défense pour un tank.
+- Une pièce d'un autre type d'armure n'est gardée que si une liste BiS publiée la conseille pour votre spé, et jamais pour un tank.
+- Les pièces déjà dans votre liste qui ne conviennent pas sont signalées « pas pour votre spé 1 ». Rien n'est retiré à votre place.
+- Même tri pour les pièces proposées aux joueurs sans l'addon avec !sr, et pour la liste BiS « Pour mon personnage » des tanks.
+
 ## 0.28.0
 
 - Onglet Raids : nouveau bouton « Retirer mon inscription ». Vous n'apparaissez plus du tout dans les inscrits, comme si vous n'aviez pas répondu. Un second clic confirme, et vous pouvez vous réinscrire quand vous voulez.

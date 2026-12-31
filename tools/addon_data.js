@@ -141,11 +141,15 @@ if (!OPT) console.warn('tools/addon_opt.json absent : lancez d\'abord node tools
 const optOut = {}, poolStr = [], poolIx = {};
 const poolRef = l => { const k = l.slice().sort((a, b) => Math.abs(a) - Math.abs(b)).join(' '); if (poolIx[k] == null) { poolIx[k] = poolStr.length + 1; poolStr.push(k); } return poolIx[k]; };
 const optIds = new Set();
+const { suits, ARMOR, OWN } = require('./addon_suit.js');
 if (OPT) for (const [spec, o] of Object.entries(OPT.specs)) {
   if (!specOut[spec]) continue;
   for (const p of ['c', 'C']) { sel[spec][p] = o[p]; if (!specOut[spec].lists.includes(p)) specOut[spec].lists.push(p); }
   const pool = {};
-  for (const [f, P] of Object.entries(o.pool)) { pool[f] = {}; for (const [slot, l] of Object.entries(P)) { pool[f][slot] = poolRef(l); for (const i of l) optIds.add(Math.abs(i)); } }
+  for (const [f, P] of Object.entries(o.pool)) { pool[f] = {}; for (const [slot, l0] of Object.entries(P)) {
+    // un tank ne porte que son type d'armure : le calcul en jeu ne lui propose pas les pièces des autres spés de la classe
+    const cl = specOut[spec].c, l = specOut[spec].role !== 'tank' ? l0 : l0.filter(i => { const a = ARMOR[ITEMS[Math.abs(i)].t]; return a == null || a === OWN[cl]; });
+    pool[f][slot] = poolRef(l); for (const i of l) optIds.add(Math.abs(i)); } }
   const raid = {}; for (const i of o.raid) raid[i] = 1;
   optOut[spec] = { w: o.w, th: o.th, slots: o.slots.map(([a, b]) => b ? [a, b] : [a]), fx: o.fx, raid, pool,
     sets: o.sets.map(st => ({ n: st.n, ids: st.ids, b: st.b })) };
@@ -177,6 +181,14 @@ for (const [k] of RAIDS) raidIds[k] = new Set();
 for (const r of catalog) if (raidIds[r.g]) for (const i of [r.i, r.ia]) if (i && ITEMS[i]) { raidIds[r.g].add(i); const d = ITEMS[i].d; if (d) bossRaid[d[0]] = r.g; }
 for (const it of items) if (it.d && bossRaid[it.d[0]]) raidIds[bossRaid[it.d[0]]].add(it.i);
 const raidsOut = RAIDS.map(([k, n, m]) => ({ k, n, m, ids: [...raidIds[k]].sort((a, b) => a - b) }));
+// pièces de raid qui conviennent à chaque spé
+const cited = {};
+for (const r of catalog) for (const i of [r.i, r.ia]) if (i) { const c = cited[r.s] = cited[r.s] || {}; c[i] = c[i] || !!r.p; }
+const RAID_ALL = new Set(raidsOut.flatMap(R => R.ids));
+for (const spec of Object.keys(optOut)) {
+  const l = Object.keys(cited[spec] || {}).map(Number).filter(i => RAID_ALL.has(i) && suits(spec, specOut[spec].c, specOut[spec].role, ITEMS[i], statsOf(ITEMS[i].st), cited[spec][i]));
+  optOut[spec].sr = poolRef(l);
+}
 const talNames = {};
 for (const [c, T] of Object.entries(TAL)) { const k = CLASS_TOKEN_OF[c]; talNames[k] = {}; for (const t of T.talents) talNames[k][t.n] = [t.t + 1, t.r + 1, t.c + 1, t.m]; }
 for (const [c, v] of Object.entries(tal2)) for (const t of v.talents) if (t.hit) (hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] = hitTal[{ shaman: 'SHAMAN', warrior: 'WARRIOR', rogue: 'ROGUE', druid: 'DRUID', hunter: 'HUNTER', paladin: 'PALADIN', priest: 'PRIEST', warlock: 'WARLOCK', mage: 'MAGE' }[c]] || []).push([t.t + 1, t.r + 1, t.c + 1, t.hit]);

@@ -432,7 +432,7 @@ local function buildSmart(page)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; F.il.off = 0; UI.fillSmart(F) end)
     F.search = eb
-    F.mineB = skinButton(F.right, 52, 22, "Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
+    F.mineB = skinButton(F.right, 52, 22, "Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB.tip = "Les pièces qui conviennent à votre spé 1 : votre type d'armure et des stats utiles. « Toutes » montre le reste du raid."; F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
     F.allB = skinButton(F.right, 52, 22, "Toutes", function() F.st.all = true; UI.fillSmart(F) end, 10); F.allB:SetPoint("LEFT", F.mineB, "RIGHT", 2, 0)
     F.il = rows(F.right, K.il, 30, K.rw - 16, function(r)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 2, 0)
@@ -536,22 +536,23 @@ function UI.fillSmart(F)
   st.full = rank >= max
   local lk = not st.pug and CF.smart.locked(st.raid) or nil
   F.left.title:SetText(up(st.pug and "Sa liste" or "Ma liste") .. "  " .. rank .. " / " .. max)
+  local mySuits = not st.pug and D.opt[CF.mainSpec()] and CF.opt.suits(CF.mainSpec())
   F.ml:set(rows_, function(r, x)
     for _, b in ipairs({ r.upB, r.dnB, r.del }) do if lk then b:Hide() else b:Show() end end
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
     r.box:SetItem(x.id)
     r.t:SetText(((x.got or x.over) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
-    r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
+    r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (mySuits and not mySuits[x.id] and (WARN .. "pas pour votre spé 1|r  ·  ") or "") .. (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
   F.empty:SetText(lk and "Votre liste est vide et les Smart SR sont verrouillées.\n\nDemandez à un officier de les rouvrir." or st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nLe plus simple : l'addon choisit pour vous selon votre personnage, et vous changez ce que vous voulez.")
   if #st.ids == 0 then F.empty:Show() else F.empty:Hide() end
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
   local q = UI.norm(F.search:GetText() or "")
-  local spec = CF.mainSpec(); local slots = (not st.pug) and mySlotsOf(spec) or {}
+  local suits = (not st.pug) and CF.opt.suits(CF.mainSpec()) or {}
   local items = {}
   for _, id in ipairs(R.ids) do
-    local keep = st.all or st.pug or slots[id] ~= nil
+    local keep = st.all or st.pug or suits[id]
     if keep and q ~= "" then
       local it = D.items[id]; local src = CF.itemSource(id)
       local enc = ""; for npc, n2 in pairs(UI.ENCOUNTER) do if string.find(src, npc, 1, true) then enc = n2 end end
@@ -583,7 +584,7 @@ function UI.fillSmart(F)
     C_Timer.After(1, function() st.saving = false; if F.st == st then UI.saveSmart(F) end end)
   end
 end
--- Pièces de ce raid utiles à ma spé 1, de la plus à la moins utile, sans celles que j'ai déjà :
+-- Pièces de ce raid qui conviennent à ma spé 1 (O.suits), de la plus à la moins utile, sans celles que j'ai déjà :
 -- d'abord celles de ma liste calculée, puis la meilleure du raid pour chaque emplacement, puis la deuxième, etc.
 -- Une pièce qui n'améliore pas ce que je porte n'est jamais proposée.
 function UI.smartRanking(raid)
@@ -591,11 +592,11 @@ function UI.smartRanking(raid)
   if not D.opt[spec] then return {} end
   local sel, info = O.forMe(spec, "raid", CF.faction())
   local slots, worn, th = mySlotsOf(spec), O.worn(spec), (O.talentHit(spec))
-  local base = O.score(spec, worn, th)
+  local base, suits = O.score(spec, worn, th), O.suits(spec)
   local pick = {}; for slot, id in pairs(sel) do pick[id] = math.max(pick[id] or 0, info[slot] and info[slot].gain or 0) end
   local by, list = {}, {}
   for _, id in ipairs(R.ids) do
-    if slots[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
+    if slots[id] and suits[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
       local best, group
       for _, slot in ipairs(slots[id]) do
         if not (slot == "offhand" and O.isTwo(worn.weapon)) then
@@ -634,7 +635,7 @@ function UI.proposeSmart(F)
     if n >= max then break end
     if not have[x.id] then n = n + 1; added = added + 1; st.ids[#st.ids + 1] = x.id; st.dirty = true end
   end
-  st.note = n < max and (n .. " pièces : les autres de ce raid n'améliorent pas ce que vous portez.") or nil
+  st.note = n < max and (n .. " pièces : les autres ne conviennent pas à votre spé ou n'améliorent rien.") or nil
   UI.fillSmart(F)
 end
 

@@ -114,6 +114,17 @@ function O.options(spec, slot, tier, fac)
   return out
 end
 
+-- pièces de raid qui conviennent à la spé (type d'armure, stats utiles) : triées par tools/addon_suit.js
+local suitCache = {}
+function O.suits(spec)
+  if not suitCache[spec] then
+    local m = {}
+    for _, id in ipairs(poolList(D.opt[spec] and D.opt[spec].sr or 0)) do m[id] = true end
+    suitCache[spec] = m
+  end
+  return suitCache[spec]
+end
+
 local setIndex = {}
 local function setsOf(spec)
   if setIndex[spec] then return setIndex[spec] end

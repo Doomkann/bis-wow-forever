@@ -72,7 +72,8 @@ Vous classez à l'avance les pièces que vous voulez dans un raid : SR1 pour cel
 Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et Léa font /rand.
 
 # Faire sa liste
-- `Me proposer` remplit la liste selon votre personnage. Vos choix déjà faits restent en haut.
+- `Ma spé` montre les pièces faites pour votre spé 1 : votre type d'armure et des stats qui vous servent. `Toutes` montre tout le raid, pour une autre spé par exemple.
+- `Me proposer` remplit la liste selon votre personnage, avec les pièces de `Ma spé`. Vos choix déjà faits restent en haut.
 - `+ Ajouter` met une pièce à la fin. Les flèches changent l'ordre, Maj+clic sur la flèche du haut la met en SR1.
 - Tout est enregistré et envoyé à la guilde tout seul.
 - Une liste par raid, {max} pièces au maximum. Les officiers peuvent changer cette limite.

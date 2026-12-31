@@ -1192,7 +1192,7 @@ function G.srIdeas(raid, name, spec)
       if d.role == role and ((spec and sp == spec) or (not spec and d.c == cls)) then
         for _, p in ipairs(CF.listsFor(sp, "raid")) do
           if p ~= "m" then for _, id in pairs(CF.selection(sp, p, nil, "raid")) do
-            if set[id] then if not n[id] then n[id] = 0; l[#l + 1] = id end; n[id] = n[id] + 1 end
+            if set[id] and CF.opt.suits(sp)[id] then if not n[id] then n[id] = 0; l[#l + 1] = id end; n[id] = n[id] + 1 end
           end end
         end
       end
