@@ -461,6 +461,7 @@ end
 -- Fenêtre principale
 -------------------------------------------------------------------------------
 local main, tabs, navs, pages = nil, {}, {}, {}
+CF._dup = {}   -- titres de page que le thème Moderne affiche déjà en haut : { titre, sous-titre, x, y, y sans titre }
 local W, H = 860, 742
 
 -- Disposition de la feuille, comme sur le site : colonne gauche et colonne droite.
@@ -1055,19 +1056,20 @@ end
 local function buildStrat(p)
   local t = text(p, 15, C.gold, TITLE7); t:SetPoint("TOPLEFT", 16, -14); t:SetText(up("Stratégies de boss"))
   local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Cliquez sur un boss : l'essentiel pour votre classe et votre spé. Les vidéos et le détail sont sur le site.")
+  CF._dup[#CF._dup + 1] = { t, s, 16, -34, -26 }
   local y = -60
   for _, R in ipairs(D.strats) do
     local c = card(p, R.n); c:SetPoint("TOPLEFT", 10, y); c:SetPoint("TOPRIGHT", -10, y)
     local all = skinButton(c, 120, 22, "Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6); all:SetLabel("Voir sur le site")
     local col, row = 0, 0
     for _, B in ipairs(R.b) do
-      local b = skinButton(c, 202, 26, B[2], function() CF.openStrat(B[1]) end, 11)
+      local b = skinButton(c, 202, 30, B[2], function() CF.openStrat(B[1]) end, 11)
       b.label:SetWidth(190)
-      b:SetPoint("TOPLEFT", 8 + col * 206, -32 - row * 30)
+      b:SetPoint("TOPLEFT", 8 + col * 206, -34 - row * 34)
       col = col + 1; if col == 4 then col = 0; row = row + 1 end
     end
     if col == 0 then row = row - 1 end
-    local hgt = 32 + (row + 1) * 30 + 6
+    local hgt = 34 + (row + 1) * 34 + 6
     c:SetHeight(hgt); y = y - hgt - 10
   end
 end
@@ -1193,7 +1195,7 @@ local function selectTab(i)
   for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark"); navs[j]:Style(j == i and "plate" or "dark") end
   if menu then menu:Hide() end
   if picker then picker:Hide() end
-  main.page = i; CF.refresh()
+  main.page = i; CF.db.page = i; CF.refresh()
 end
 
 -- Place des éléments de la fenêtre principale : bandeau et onglets en haut, ou fiche du personnage à gauche (thème Moderne).
@@ -1207,7 +1209,8 @@ function CF._layout()
   m:SetSize(w, hh)
   -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir
   local sh, sw = UIParent:GetHeight() or 768, UIParent:GetWidth() or 1366
-  m:SetScale(sh > 100 and sw > 100 and math.min(1, (sh - 24) / hh, (sw - 16) / w) or 1)
+  m:SetScale(sh > 100 and sw > 100 and math.min(CF.db.scale or 1, (sh - 24) / hh, (sw - 16) / w) or 1)
+  for _, x in ipairs(CF._dup) do show(x[1], not dock); at(x[2], "TOPLEFT", x[3], dock and x[5] or x[4]) end
   if m.SetClampRectInsets then m:SetClampRectInsets(0, dock and sw > w + 270 and 262 or 0, 0, 0) end   -- place des stats, à droite
   for i, pg in pairs(pages) do
     show(tabs[i], not dock); show(navs[i], dock)
@@ -1320,7 +1323,19 @@ local function build()
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
-  selectTab(1)
+  -- la fenêtre garde sa place, et s'ouvre sur la dernière page vue
+  main:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    if self.GetPoint then local a, _, b, x, y = self:GetPoint(); if a and x then CF.db.pos = { a, b or a, x, y } end end
+  end)
+  CF.placeMain()
+  selectTab(pages[CF.db.page or 1] and CF.db.page or 1)
+end
+function CF.placeMain(reset)
+  if reset then CF.db.pos = nil end
+  if not main then return end
+  local p = CF.db.pos; main:ClearAllPoints()
+  if p then main:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else main:SetPoint("CENTER") end
 end
 
 CF._selectTab = function(i) selectTab(i) end

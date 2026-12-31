@@ -399,6 +399,7 @@ local function buildSmart(page)
     F.st = {}
     F.title = text(F, 14, C.gold, TITLE7); F.title:SetPoint("TOPLEFT", 14, -12)
     F.sub = text(F, 10, C.muted); F.sub:SetPoint("TOPLEFT", 14, -32); F.sub:SetWidth(page and 480 or 330); F.sub:SetWordWrap(true)
+    if page then CF._dup[#CF._dup + 1] = { F.title, F.sub, 14, -32, -18 } end
     local close = CreateFrame("Button", nil, F); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
     closeSkin(close, 16); close:SetScript("OnClick", function() F:Hide() end)
     if page then close:Hide() end
@@ -731,12 +732,32 @@ local function raidActions(e)
   return out
 end
 
+-- réponse, Smart SR, enchantements et toucher : fait ou à faire
+function UI.fillTodo(T, e)
+  if not e or e.t < time() - 6 * 3600 or G.myStatus(e) == "no" then T:Hide(); return end
+  local L, st = {}, G.myStatus(e)
+  L[1] = { st ~= nil, "Répondre au raid", stTag(st), "Vos boutons de réponse sont à droite." }
+  local n, max = #CF.smart.effective(e.raid, CF.me()), CF.smart.limit(e.raid)
+  L[2] = { n > 0, "Ma liste Smart SR", n .. " / " .. max, "Clic : ouvrir votre liste pour ce raid.", function() UI.openSmart(e.raid) end }
+  local ok, miss = pcall(G.missingEnchants); miss = ok and miss or {}
+  local names = {}; for _, s in ipairs(miss) do for _, x in ipairs(D.slots) do if x[1] == s then names[#names + 1] = x[2] end end end
+  L[3] = { #miss == 0, "Enchantements", #miss == 0 and "complets" or (#miss .. " manquant" .. (#miss > 1 and "s" or "")), #miss == 0 and "Toutes vos pièces portées sont enchantées." or ("À enchanter : " .. table.concat(names, ", ") .. ". Clic : voir les enchantements conseillés."), function() CF.showTab(1) end }
+  local _, hit, cap = string.match(CF.prepInfo and CF.prepInfo() or "", "^(%d+)%.(%-?%d+)%.(%d+)")
+  hit, cap = tonumber(hit), tonumber(cap)
+  if hit and cap and cap > 0 then L[4] = { hit / 10 >= cap, "Toucher", fmt(hit / 10) .. " / " .. cap .. " %", "Avec vos pièces portées et vos talents. Clic : voir votre liste.", function() CF.showTab(1) end } end
+  for i, r in ipairs(T.r) do
+    local x = L[i]
+    if x then r.m:SetText(x[1] and CHECK or (WARN .. "×|r")); r.k:SetText(x[2]); r.v:SetText(x[1] and (MUTED .. x[3]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "|r") or (WARN .. x[3]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "|r")); r.tip, r.go = x[4], x[5]; r:Show() else r:Hide() end
+  end
+  T:Show()
+end
+
 local ANSWER = { yes = { "Présent", "green" }, late = { "En retard", "plate" }, maybe = { "Peut-être", "ribbon" }, no = { "Absent", "red" } }
 local function buildSR(v)
   v.st = {}   -- choix du meneur pour un nouveau raid
   -- à gauche : les raids prévus
   v.listC = card(v, "Raids prévus"); v.listC:SetPoint("TOPLEFT", 10, -8); v.listC:SetSize(300, 606)
-  v.evl = rows(v.listC, 10, 46, 280, function(r)
+  v.evl = rows(v.listC, 7, 46, 280, function(r)
     r.d = text(r, 13, C.ink); r.d:SetPoint("TOPLEFT", 10, -6)
     r.r = text(r, 11, C.muted); r.r:SetPoint("TOPLEFT", 10, -26); r.r:SetWidth(170)
     r.s = text(r, 11, C.ink); r.s:SetPoint("TOPRIGHT", -8, -7); r.s:SetJustifyH("RIGHT")
@@ -752,13 +773,27 @@ local function buildSR(v)
   v.calHint = text(v.listC, 10, C.muted); v.calHint:SetPoint("BOTTOMLEFT", 10, 8); v.calHint:SetWidth(280); v.calHint:SetWordWrap(true)
   v.calHint:SetText("Les événements de guilde du calendrier du jeu qui nomment un raid s'ajoutent tout seuls.")
 
+  -- pense-bête : ce qu'il me reste à préparer pour le raid choisi
+  v.todo = CreateFrame("Frame", nil, v.listC); v.todo:SetPoint("BOTTOMLEFT", 10, 88); v.todo:SetSize(280, 138)
+  v.todo.t = text(v.todo, 11, C.gold, TITLE7); v.todo.t:SetPoint("TOPLEFT", 2, 0); v.todo.t:SetText(up("À préparer"))
+  v.todo.r = {}
+  for i = 1, 4 do
+    local r = CreateFrame("Button", nil, v.todo); r:SetSize(280, 27); r:SetPoint("TOPLEFT", 0, -20 - (i - 1) * 28)
+    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); solid(r.bg, C.tile)
+    r.m = text(r, 13, C.ink); r.m:SetPoint("LEFT", 8, 0); r.k = text(r, 11, C.ink); r.k:SetPoint("LEFT", 28, 0); r.v = text(r, 11, C.ink); r.v:SetPoint("RIGHT", -8, 0); r.v:SetJustifyH("RIGHT")
+    r:SetScript("OnEnter", function(self) solid(self.bg, C.tileH); if self.tip then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(self.tip, 1, 1, 1, true); GameTooltip:Show() end end)
+    r:SetScript("OnLeave", function(self) solid(self.bg, C.tile); GameTooltip_Hide() end)
+    r:SetScript("OnClick", function(self) if self.go then self.go() end end)
+    v.todo.r[i] = r
+  end
+
   -- à droite : le raid choisi
   local R = CreateFrame("Frame", nil, v); R:SetPoint("TOPLEFT", 320, -8); R:SetPoint("BOTTOMRIGHT", -10, 10); v.det = R
   R.head = card(R); R.head:SetPoint("TOPLEFT"); R.head:SetPoint("TOPRIGHT"); R.head:SetHeight(174)
   R.title = text(R.head, 17, C.gold, TITLE7); R.title:SetPoint("TOPLEFT", 12, -11); R.title:SetWidth(390)
   R.when = text(R.head, 13, C.ink); R.when:SetPoint("TOPLEFT", 12, -36); R.when:SetWidth(390)
   R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -56); R.by:SetWidth(500)
-  R.manage = skinButton(R.head, 100, 28, "Gérer" .. U.DOWN, function(self) local e = G.selected(); if e then UI.menu(self, raidActions(e)) end end, 12, TITLE7); R.manage:SetPoint("TOPRIGHT", -10, -10)
+  R.manage = skinButton(R.head, 100, 28, "Gérer" .. U.DOWN, function(self) local e = G.selected(); if e then UI.menu(self, raidActions(e)); actMenu.ev = e.id end end, 12, TITLE7); R.manage:SetPoint("TOPRIGHT", -10, -10)
   R.line = R.head:CreateTexture(nil, "ARTWORK"); solid(R.line, C.edge); R.line:SetHeight(1); R.line:SetPoint("TOPLEFT", 12, -74); R.line:SetPoint("TOPRIGHT", -12, -74)
   -- 1. ma réponse
   R.ask = text(R.head, 12, C.ink); R.ask:SetPoint("TOPLEFT", 12, -83); R.ask:SetWidth(500)
@@ -861,7 +896,7 @@ end
 function UI.openOptions()
   if optF and optF:IsShown() then optF:Hide(); return end
   if not optF then
-    optF = U.window("CompagnonForeverOptions", 420, 626, "Options")
+    optF = U.window("CompagnonForeverOptions", 420, 653, "Options")
     optF:SetFrameStrata("DIALOG"); optF:SetPoint("CENTER", 0, 30)
     -- apparence : un aperçu par thème, appliqué dès le clic
     local X = card(optF, "Apparence"); X:SetPoint("TOPLEFT", 12, -44); X:SetSize(396, 131)
@@ -876,7 +911,7 @@ function UI.openOptions()
       optF.th[i] = b
     end
     -- mes réglages
-    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -183); A:SetSize(396, 116)
+    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -183); A:SetSize(396, 143)
     optF.tog = {}
     for i, o in ipairs({
       { "Ouvrir seule la fenêtre du butin (officiers, maître du butin)", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
@@ -887,8 +922,14 @@ function UI.openOptions()
       local b = skinButton(A, 54, 20, "", function() o[3](); UI.fillOptions() end, 11); b:SetPoint("TOPRIGHT", -10, -29 - (i - 1) * 27)
       b.get = o[2]; optF.tog[i] = b
     end
+    local sl = text(A, 11, C.ink); sl:SetPoint("TOPLEFT", 10, -114); sl:SetText("Taille de la fenêtre")
+    local function size(d) CF.db.scale = math.max(0.7, math.min(1.4, math.floor(((CF.db.scale or 1) + d) * 20 + 0.5) / 20)); CF._layout(); UI.fillOptions() end
+    local sp = skinButton(A, 22, 20, "+", function() size(0.05) end, 12); sp:SetPoint("TOPRIGHT", -10, -110)
+    optF.size = text(A, 12, C.gold); optF.size:SetPoint("TOPRIGHT", -34, -114); optF.size:SetWidth(44); optF.size:SetJustifyH("CENTER")
+    local sm = skinButton(A, 22, 20, "-", function() size(-0.05) end, 12); sm:SetPoint("TOPRIGHT", -80, -110)
+    sp.tip = "La fenêtre ne dépasse jamais l'écran. Pour la remettre au centre : /cf centrer."
     -- limite de SR
-    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -307); B:SetSize(396, 143)
+    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -334); B:SetSize(396, 143)
     optF.lim = {}
     for i, k in ipairs({ G.RAID_ORDER[1], G.RAID_ORDER[2], G.RAID_ORDER[3], "pu" }) do
       local y = -29 - (i - 1) * 27
@@ -902,7 +943,7 @@ function UI.openOptions()
       optF.lim[i] = r
     end
     -- grades
-    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -458); Z:SetSize(396, 120)
+    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -485); Z:SetSize(396, 120)
     optF.gt = text(Z, 12, C.ink); optF.gt:SetPoint("TOPLEFT", 10, -32); optF.gt:SetWidth(300)
     optF.gp = skinButton(Z, 22, 20, "+", function() G.setRank(G.maxGrade()) end, 12); optF.gp:SetPoint("TOPRIGHT", -10, -28)
     optF.gm = skinButton(Z, 22, 20, "-", function() G.setRank(G.maxGrade() - 2) end, 12); optF.gm:SetPoint("TOPRIGHT", -36, -28)
@@ -929,6 +970,7 @@ function UI.glance()
   return e and (dayShort(e.t) .. " à " .. hm(e.t)) or (MUTED .. "aucun prévu|r"), e and stTag(G.myStatus(e)) or "", (n == 0 and WARN .. "0|r" or n) .. " / " .. CF.smart.limit(raid)
 end
 function UI.fillOptions()
+  optF.size:SetText(math.floor((CF.db.scale or 1) * 100 + 0.5) .. " %")
   for _, b in ipairs(optF.th) do local on = b.id == CF.theme(); b.ring:SetAlpha(on and 1 or 0); ink(b.n, on and C.gold or C.muted) end
   for _, b in ipairs(optF.tog) do local on = b.get(); b:SetLabel(on and "Oui" or "Non"); b:Style(on and "ribbon" or "dark") end
   local lead = G.canLead()
@@ -951,7 +993,7 @@ local function refreshSR(v)
   G.askRaids()
   local lead = G.canLead()
   if comp and comp:IsShown() then UI.fillComp() end
-  if actMenu then actMenu:Hide() end
+  if actMenu and (G.selected() or {}).id ~= actMenu.ev then actMenu:Hide() end   -- reste ouvert pendant les mises à jour de la guilde
   local list = G.events(true)
   local sel = G.selected()
   v.evl:set(list, function(r, e)
@@ -988,6 +1030,7 @@ local function refreshSR(v)
     return
   end
   v.newC:Hide(); v.det:Show()
+  UI.fillTodo(v.todo, sel)
   local R, e = v.det, sel
   local parts = { R.head, R.tabsF, R.subs.soiree, R.subs.prep, R.subs.loot }
   if not e then

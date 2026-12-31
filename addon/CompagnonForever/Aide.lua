@@ -83,6 +83,9 @@ Choisissez un raid à gauche, puis `Présent`, `En retard`, `Peut-être` ou `Abs
 
 L'addon vous le rappelle à la connexion si un raid prévu dans les 48 heures attend votre réponse.
 
+# À préparer
+À gauche, sous les raids : votre réponse, votre liste Smart SR, vos enchantements et votre toucher. Une croix : il reste quelque chose à faire, cliquez dessus.
+
 # Les trois vues
 - `Inscrits` : qui vient, avec quelle spé, et les Smart SR de chacun. Cliquez sur un nom pour voir sa liste.
 - `Préparation` : la composition, les buffs disponibles, les enchantements manquants et le toucher de chacun.
@@ -174,6 +177,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 
 # Réglages
 - `/cf theme moderne` : changer d'apparence (moderne, classique ou compagnon).
+- `/cf centrer` : remettre la fenêtre au centre, à sa taille normale.
 - `/cf minicarte` : afficher ou masquer le bouton de la minicarte.
 - `/cf infobulle` : afficher ou masquer les besoins BiS dans les infobulles.
 
