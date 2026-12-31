@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.29.0
+
+- Onglet Talents : un build JcJ pour chaque spé, à côté du build de raid (bouton « JcJ » en haut à droite). Votre choix est gardé pour chaque spé.
+- Quand le chiffre existe, le build choisi est celui que jouent le plus les joueurs du top des victoires honorables, et l'onglet l'indique. Sinon, c'est le build de champ de bataille conseillé par le guide de foreverbattlegrounds.com. Pas encore de build JcJ pour le paladin Choc sacré.
+- Volonté de fer (guerrier) passe à 3 points dans l'arbre, comme en jeu depuis le 15 décembre.
+
 ## 0.28.1
 
 - Correction : « Ma spé » et « Me proposer » dans Mes Smart SR proposaient les pièces de toute la classe, par exemple de la maille avec agilité et intelligence pour un guerrier tank. Le tri se fait maintenant par spé : votre type d'armure, des stats qui vous servent, et de l'endurance ou de la défense pour un tank.

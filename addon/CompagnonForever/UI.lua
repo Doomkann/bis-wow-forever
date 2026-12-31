@@ -789,7 +789,7 @@ local function buildTal(p)
   p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 14, -8)
   p.sub = text(p, 10, C.muted); p.sub:SetPoint("TOPLEFT", 14, -29)
   p.buildBtns = {}
-  for i = 1, 3 do local b = skinButton(p, 150, 26, "", function() p.sel = i; CF.refresh() end, 11, TITLE7); b:SetPoint("TOPRIGHT", -10 - (3 - i) * 154, -10); p.buildBtns[i] = b end
+  for i = 1, 3 do local b = skinButton(p, 150, 26, "", function() p.sel = i; CF.char.talB = CF.char.talB or {}; CF.char.talB[p.spec] = i; CF.refresh() end, 11, TITLE7); b:SetPoint("TOPRIGHT", -10 - (3 - i) * 154, -10); p.buildBtns[i] = b end
   -- ce qu'il faut faire maintenant
   local g = card(p); g:SetPoint("TOPLEFT", 10, -48); g:SetPoint("TOPRIGHT", -10, -48); g:SetHeight(54); p.go = g
   g.icon = g:CreateTexture(nil, "ARTWORK"); g.icon:SetSize(38, 38); g.icon:SetPoint("LEFT", 9, 0)
@@ -809,11 +809,11 @@ local function buildTal(p)
   -- légende
   p.legend = {}
   for i, x in ipairs({ { "talWant", "à prendre", 14 }, { "green", "pris", 112 }, { "warn", "hors du build", 178 }, { "#5a5c64", "pas utile ici", 292 } }) do
-    local q = p:CreateTexture(nil, "ARTWORK"); q:SetSize(12, 12); q:SetPoint("BOTTOMLEFT", x[3], 38); solid(q, x[1])
-    local fs = text(p, 11, C.muted); fs:SetPoint("BOTTOMLEFT", x[3] + 18, 38); fs:SetText(x[2]); p.legend[i] = { q, fs }
+    local q = p:CreateTexture(nil, "ARTWORK"); q:SetSize(12, 12); q:SetPoint("BOTTOMLEFT", x[3], 41); solid(q, x[1])
+    local fs = text(p, 11, C.muted); fs:SetPoint("BOTTOMLEFT", x[3] + 18, 41); fs:SetText(x[2]); p.legend[i] = { q, fs }
   end
-  p.hint = text(p, 11, C.muted); p.hint:SetPoint("BOTTOMRIGHT", -14, 38); p.hint:SetJustifyH("RIGHT"); p.hint:SetText("Passez la souris sur un talent pour savoir ce qu'il fait.")
-  p.desc = text(p, 11, C.ink); p.desc:SetPoint("BOTTOMLEFT", 14, 8); p.desc:SetWidth(W - 30); p.desc:SetWordWrap(true)
+  p.hint = text(p, 11, C.muted); p.hint:SetPoint("BOTTOMRIGHT", -14, 41); p.hint:SetJustifyH("RIGHT"); p.hint:SetText("Passez la souris sur un talent pour savoir ce qu'il fait.")
+  p.desc = text(p, 11, C.ink); p.desc:SetPoint("BOTTOMLEFT", 14, 5); p.desc:SetWidth(W - 30); p.desc:SetWordWrap(true)
 end
 -- premier talent du build que l'on peut prendre : l'arbre principal d'abord, de haut en bas, selon les points déjà mis dans l'arbre
 local function talNext(L, all, bpts, mpts)
@@ -834,9 +834,12 @@ local function refreshTal(p)
   local spec, cls = CF.spec(), CF.classToken(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
   local names, data = (D.classes[cls] or {}).trees or {}, CompagnonForeverTalents and CompagnonForeverTalents[cls]
   p.title:SetText(up("Talents conseillés · " .. CF.specShort(spec)))
-  if p.spec ~= spec then p.sel = 1; p.spec = spec end
+  if p.spec ~= spec then p.sel = (CF.char.talB or {})[spec] or 1; p.spec = spec end   -- le choix raid ou JcJ est gardé par spé
+  if not builds[p.sel] then p.sel = 1 end
   local b = builds[p.sel or 1] or builds[1]; p.cur = b
+  local nb = math.min(3, #builds)
   for i, btn in ipairs(p.buildBtns) do
+    btn:ClearAllPoints(); btn:SetPoint("TOPRIGHT", -10 - (nb - i) * 154, -10)
     if builds[i] and #builds > 1 then btn:SetLabel(builds[i].n); btn:Style(i == (p.sel or 1) and "ribbon" or "dark"); btn:Show() else btn:Hide() end
   end
   local on = b and data
@@ -846,8 +849,9 @@ local function refreshTal(p)
   if not on then
     p.sub:SetText(not b and "Pas de build relevé pour cette spé." or "Relancez le jeu une fois pour finir la mise à jour : les arbres de talents s'afficheront ici."); p.desc:SetText(""); return
   end
-  p.sub:SetText(b.n .. " · d'après wowtbc.gg" .. (D.builds ~= "" and (", relevé le " .. D.builds:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")) or ""))
-  p.desc:SetText(b.d ~= "" and (GOLD .. "Conseil du guide : |r" .. b.d) or "")
+  local day = (b.read or D.builds or ""):gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")
+  p.sub:SetText((b.pvp and "JcJ, champs de bataille" or b.n) .. " · d'après " .. (b.src or "wowtbc.gg") .. (day ~= "" and (b.pvp and ", guide du " or ", relevé le ") .. day or ""))
+  p.desc:SetText(b.d ~= "" and (GOLD .. (b.pvp and "En JcJ : |r" or "Conseil du guide : |r") .. b.d .. ((b.pop or "") ~= "" and ("  " .. GREEN .. b.pop .. "|r") or "")) or "")
   local mine, mpts, byName, icons = CF.myTalents()
   local want = {}; for _, x in ipairs(b.t) do want[x[1] * 100 + x[2] * 10 + x[3]] = x[4] end
   local L, all, tot, good, sum, out, readable = { {}, {}, {} }, {}, 0, 0, 0, 0, false

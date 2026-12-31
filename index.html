@@ -188,7 +188,7 @@ b.up { color: var(--good); } b.down { color: #d77a6a; }
 .ic {
   --qc: #5b5446; position: relative; width: var(--icon); height: var(--icon); padding: 0; cursor: pointer;
   border: 2px solid var(--qc); border-radius: 5px; background-color: #0b0e13;
-  background-image: url(icons.webp?v=2026-12-31-3); background-repeat: no-repeat;
+  background-image: url(icons.webp?v=2026-12-31-4); background-repeat: no-repeat;
   --is: calc(var(--icon) - 4px); --x: 0; --y: 0;
   background-size: calc(var(--is) * 16) auto; background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1);
   box-shadow: 0 0 0 1px #000, 0 0 8px color-mix(in srgb, var(--qc) 35%, transparent);
@@ -1166,7 +1166,7 @@ footer { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .35)); bor
 :root[data-theme="light"] .confirm { border-radius: 5px; }
 :root[data-theme="light"] .ic { border: 2px solid var(--qc); }
 :root[data-theme="light"] .ic { background-color: #eceff4; }
-:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-31-3); }
+:root[data-theme="light"] .ic { background-image: url(icons.webp?v=2026-12-31-4); }
 :root[data-theme="light"] .ic { background-repeat: no-repeat; }
 :root[data-theme="light"] .ic { background-size: calc(var(--is) * 16) auto; }
 :root[data-theme="light"] .ic { background-position: calc(var(--is) * var(--x) * -1) calc(var(--is) * var(--y) * -1); }
@@ -4660,15 +4660,16 @@ const sameTal = (a, b) => { const ka = Object.keys(a).filter(k => a[k]), kb = Ob
 function buildsHtml(spec) {
   const list = TBUILDS && TBUILDS.builds[spec]; if (!list || !list.length) return '';
   const cur = state.sp[spec].tal || {}, undo = ui.talUndo && ui.talUndo.spec === spec;
-  const d = TBUILDS.read.split('-');
+  const d = TBUILDS.read.split('-'), pvp = list.find(b => b.pvp);
   return `<section class="card tbuilds" aria-label="Builds conseillés">
     <h2>Builds conseillés${list.length > 1 ? ` · ${list.length} variantes` : ''}</h2>
     <div class="tb-list">${list.map((b, i) => { const on = sameTal(cur, b.tal); return `<div class="tb${on ? ' on' : ''}">
       <div class="tb-head"><b>${esc(b.n)}</b><span class="tb-pts">${b.pts.map((p, t) => `<span title="${esc(TREE_NAMES[t])}">${p}</span>`).join(' / ')}</span></div>
       ${b.d ? `<p>${esc(b.d)}</p>` : ''}
+      ${b.pop ? `<p><b>${esc(b.pop)}</b></p>` : ''}
       <button class="btn${on ? '' : ' primary'}" type="button" data-act="tal-build" data-i="${i}"${on ? ' disabled' : ''}>${on ? 'Appliqué' : 'Appliquer ce build'}</button>
     </div>`; }).join('')}</div>
-    <p class="hint">Builds de raid des guides de classe de <a href="${esc(list[0].url)}" target="_blank" rel="noopener">wowtbc.gg</a> (en anglais), relevés le ${+d[2]} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+d[1] - 1]} ${d[0]}. Appliquer remplace vos talents ; l'arbre et la carte Personnage se mettent à jour.${undo ? ' <button class="btn" type="button" data-act="tal-undo">Annuler : reprendre mes talents</button>' : ''}</p>
+    <p class="hint">Builds de raid des guides de classe de <a href="${esc(list[0].url)}" target="_blank" rel="noopener">wowtbc.gg</a> (en anglais), relevés le ${+d[2]} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+d[1] - 1]} ${d[0]}.${pvp ? ` Build JcJ : <a href="${esc(pvp.url)}" target="_blank" rel="noopener">foreverbattlegrounds.com</a> (en anglais), guide du ${pvp.read.split('-').reverse().join('/')}.` : ''} Appliquer remplace vos talents ; l'arbre et la carte Personnage se mettent à jour.${undo ? ' <button class="btn" type="button" data-act="tal-undo">Annuler : reprendre mes talents</button>' : ''}</p>
   </section>`;
 }
 const talOf = spec => TALS[SPEC_CLS[spec]] || TAL;
@@ -5565,12 +5566,13 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2026-12-31-3';
+const BUILD = '2026-12-31-4';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});
     fetch('ranking.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { SRANK = d; rankRefresh(); } }).catch(() => {});
-    fetch('builds.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { TBUILDS = d; if (state && ui.view === 'tal') render(); } }).catch(() => {});
+    const buildFile = f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    Promise.all([buildFile('builds.json'), buildFile('builds_pvp.json')]).then(([d, v]) => { if (d) { for (const [s, l] of Object.entries((v && v.builds) || {})) d.builds[s] = (d.builds[s] || []).concat(l); TBUILDS = d; if (state && ui.view === 'tal') render(); } }).catch(() => {});
     fetch('crafts.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { CRAFTS = d; if (state) render(); } }).catch(() => {});
     const [items, catalog, talents, cdata, tal2] = await Promise.all(['items.json', 'catalog.json', 'talents.json', 'classes.json', 'talents2.json'].map(f => fetch(f + '?v=' + BUILD, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     for (const it of items) ITEMS[it.i] = it;

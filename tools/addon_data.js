@@ -105,6 +105,8 @@ for (const spec of Object.keys(SPECS)) {
 }
 // builds de talents conseillés (builds.json, relevés sur wowtbc.gg) avec la place de chaque talent dans l'arbre
 const builds = fs.existsSync(path.join(ROOT, 'builds.json')) ? read('builds.json') : { builds: {} };
+// un build JcJ par spé, à la suite des builds de raid (builds_pvp.json, tools/pvp_builds.py)
+if (fs.existsSync(path.join(ROOT, 'builds_pvp.json'))) for (const [s, l] of Object.entries(read('builds_pvp.json').builds)) builds.builds[s] = (builds.builds[s] || []).concat(l);
 const tal1 = read('talents.json'), tal2 = read('talents2.json');
 const TAL = { shaman: { trees: ['Élémentaire', 'Amélioration', 'Restauration'], talents: tal1.talents } };
 for (const [c, v] of Object.entries(tal2)) TAL[c] = v;
@@ -115,7 +117,7 @@ for (const [spec, arr] of Object.entries(builds.builds || {})) {
   if (!T) continue;
   treesOut[cls] = T.trees;
   const byId = {}; for (const t of T.talents) byId[t.id] = t;
-  specOut[spec].builds = arr.map(b => ({ n: b.n, d: b.d || '', pts: b.pts, url: b.url || '',
+  specOut[spec].builds = arr.map(b => ({ n: b.n, d: b.d || '', pts: b.pts, url: b.url || '', ...(b.pvp ? { pvp: 1, src: b.src, read: b.read, pop: b.pop || '' } : {}),
     t: Object.entries(b.tal).map(([id, rk]) => { const t = byId[id]; return t ? [t.t + 1, t.r + 1, t.c + 1, rk, t.m, t.n] : null; })
       .filter(Boolean).sort((a, b2) => a[0] - b2[0] || a[1] - b2[1] || a[2] - b2[2]) }));
 }

@@ -90,7 +90,7 @@ WARRIOR={ic={16,34,52},t={
 {2,7,2,1,34,"Sanguinaire",30,"Attaque instantanément la cible, lui infligeant des dégâts égaux à 45 % de votre puissance d'attaque plus 30, et augmente votre vitesse de déplacement de 10 % pendant 10 s."},
 {3,1,1,2,35,"Rage sanguinaire améliorée",0,"Augmente toute la rage générée par Rage sanguinaire de 50 %."},
 {3,1,2,5,36,"Spécialisation Bouclier",0,"Augmente vos chances de bloquer avec votre bouclier de 5 % et vous donne 100 % de chances de générer 5 point de rage quand vous bloquez."},
-{3,1,3,5,37,"Volonté de fer",0,"Réduit la durée des effets d'étourdissement et de peur que vous subissez de 15 %."},
+{3,1,3,3,37,"Volonté de fer",0,"Réduit la durée des effets d'étourdissement et de peur que vous subissez de 15 %."},
 {3,2,1,5,38,"Anticipation",0,"Augmente votre compétence en Défense de 20."},
 {3,2,3,3,39,"Vengeance améliorée",0,"Augmente les dégâts infligés par votre technique Vengeance de 60 %."},
 {3,2,4,3,40,"Coup de tonnerre amélioré",0,"Réduit le coût en rage de votre Coup de tonnerre de 6."},

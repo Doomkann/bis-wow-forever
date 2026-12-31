@@ -51,6 +51,9 @@ L'onglet montre vos trois arbres, avec le build conseillé pour la spé choisie 
 # Par où commencer
 La ligne du haut donne le `Prochain talent` à prendre et le nombre de points à y mettre. C'est tout ce qu'il faut suivre.
 
+# Raid ou JcJ
+En haut à droite, choisissez `Build de raid` ou `JcJ`. L'addon garde votre choix pour chaque spé. Le build JcJ est, quand le chiffre existe, celui que jouent le plus les joueurs du top des victoires honorables. Sinon, c'est le build de champ de bataille d'un guide.
+
 # Les couleurs
 - Jaune : à prendre. 0/5 veut dire 0 point mis sur les 5 conseillés.
 - Vert : c'est bon.
