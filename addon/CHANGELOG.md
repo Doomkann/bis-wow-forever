@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.26.0
+
+- Nouvelle apparence Moderne : menu à gauche avec icônes et sections, panneaux plats, bannière tirée des illustrations du jeu (celle de votre spé), portrait de votre personnage.
+- Nouvelle apparence Midnight : fond prune presque noir, cadre doré, police du jeu. Elle remplace Nuit d'Hyjal.
+- Classique : cadres intérieurs plus discrets.
+- Quatre apparences au choix dans Options, ou avec /cf theme. Relancez le jeu après la mise à jour pour avoir les nouvelles images.
+
 ## 0.25.0
 
 - Trois apparences au choix, dans Options, avec un aperçu. Le changement est immédiat.

@@ -44,7 +44,7 @@ function M:SetJustifyV(j) self._jv = j end
 function M:SetWordWrap(w) self._wrap = w end
 function M:SetSpacing(s) self._sp = s end
 function M:SetColorTexture(r, g, b, a) self._col = { r, g, b, a or 1 }; self._gr = nil; self._tex = nil end
-function M:SetGradient(_, lo, hi) self._gr = { hi, lo } end
+function M:SetGradient(o, lo, hi) self._gr = o == "HORIZONTAL" and { lo, hi } or { hi, lo }; self._grh = o == "HORIZONTAL" end
 function M:SetTexture(t, w) self._tex = t and tostring(t); self._wrapT = w; self._col = nil; self._gr = nil end
 function M:GetTexture() return self._tex end
 function M:GetFont() return self._f end
@@ -52,6 +52,7 @@ function M:SetVertexColor(r, g, b, a) self._vc = { r, g, b, a or 1 } end
 function M:SetTexCoord(...) self._tc = { ... } end
 function M:SetBlendMode(b) self._bm = b end
 function M:SetScale(s) self._scale = s end
+function SetPortraitTexture(t) t:SetTexture("portrait") end
 function M:SetNormalTexture(t) local x = new("Texture", nil, self, "ARTWORK"); x:SetAllPoints(); x:SetTexture(t) end
 function M:CreateTexture(n, layer, _, sl) local t = new("Texture", nil, self, layer or "ARTWORK"); t._sl = sl or 0; return t end
 function M:CreateFontString(n, layer) local f = new("FontString", nil, self, layer or "OVERLAY"); f._wrap = true; return f end
@@ -179,7 +180,8 @@ def populate(L, signed=True):
 
 # ---------------------------------------------------------------------------------------------------------------- dessin
 from PIL import ImageFont, Image
-BODY = next((p for p in ('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') if os.path.exists(p)), None)
+BODY = next((p for p in (os.path.join(ROOT, 'tools/polices/Philosopher-700.ttf'),   # la police du jeu (Friz Quadrata) n'est pas libre : la plus proche, pour l'aperçu
+  '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') if os.path.exists(p)), None)
 _f = {}
 def strip(t): return re.sub(r'\|T.*?\|t', '   ', re.sub(r'\|c[0-9a-fA-F]{8}|\|r', '', t))
 def width(t, font, size):
@@ -221,15 +223,25 @@ def stand_in(t):
             for x in range(80):
                 if 2 < x < 77 and 2 < y < 19: p[x, y] = (150, 96, 40, int(150 * (1 - abs(y - 10.5) / 14)))
         return im
+def art(t):
+    """image de bannière fournie à la main (ART=fichier) : le client a les vraies"""
+    a = Image.open(os.environ['ART']).convert('RGBA'); w, h = a.size; k = int(w * .8); a = a.crop((0, 0, k, h) if 'Left' in t else (k, 0, w, h)); o = Image.new('RGBA', (a.width, int(h / .2))); o.paste(a, (0, int(o.height * .30))); return o
 def image(t, f, w, h):
     """texture de l'addon ou approchée, découpée, répétée et teintée -> fichier png"""
     if t.endswith('title') or w < .5 or h < .5: return None
+    if t == 'portrait':
+        fn = TMP + '/portrait.png'
+        if not os.path.exists(fn):
+            from PIL import ImageDraw
+            im = Image.new('RGBA', (144, 144)); d = ImageDraw.Draw(im); d.ellipse((0, 0, 143, 143), fill=(58, 74, 92, 255)); d.ellipse((50, 30, 94, 80), fill=(150, 168, 186, 255)); d.pieslice((26, 84, 118, 190), 180, 360, fill=(150, 168, 186, 255)); im.save(fn)
+        return fn
+    if 'TalentFrame' in t and not os.environ.get('ART'): return 'vide'
     if 'media' in t:
         fn = ADDON + 'media/' + t.split('\\')[-1] + '.tga'
         if not os.path.exists(fn): return None
         im = _src.get(t) or Image.open(fn).convert('RGBA'); _src[t] = im
     else:
-        im = _src.get(t) or stand_in(t); _src[t] = im
+        im = _src.get(t) or (art(t) if 'TalentFrame' in t else stand_in(t)); _src[t] = im
         if im is None: return None
     tc = list(f['_tc'].values()) if f['_tc'] else [0, 1, 0, 1]; vc = [f['_vc'][i] for i in (1, 2, 3, 4)] if f['_vc'] else [1, 1, 1, 1]
     key = hashlib.md5(repr((t, [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
@@ -302,10 +314,11 @@ def draw(L, path, pad=16, tooltip=None):
         s = f'left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px;opacity:{a};'
         rgb = lambda c: f'rgba({c[1]*255:.0f},{c[2]*255:.0f},{c[3]*255:.0f},{c[4] if c[4] is not None else 1})'
         if k == 'Texture':
-            if f['_gr']: s += f'background:linear-gradient({rgb(f["_gr"][1])},{rgb(f["_gr"][2])});'
+            if f['_gr']: s += f'background:linear-gradient({"to right," if f["_grh"] else ""}{rgb(f["_gr"][1])},{rgb(f["_gr"][2])});'
             elif f['_tex']:
                 t = f['_tex']
                 src = image(t, f, w, h)
+                if src == 'vide': continue
                 if src: out.append(f'<img src="file://{src}" style="position:absolute;{s}{"mix-blend-mode:screen;" if f["_bm"] == "ADD" else ""}">'); continue
                 if t.endswith('title'):
                     png = path + '.title.png'; Image.open(ADDON + 'media/title.tga').crop((0, 51, 512, 205)).save(png); out.append(f'<img src="file://{png}" style="position:absolute;{s}">'); continue
