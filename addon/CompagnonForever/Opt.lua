@@ -114,16 +114,18 @@ function O.options(spec, slot, tier, fac)
   return out
 end
 
--- pièces de raid qui conviennent à la spé (type d'armure, stats utiles) : triées par tools/addon_suit.js
+-- pièces de raid des listes BiS phase 1 de la spé : 1 = wowtbc.gg, 2 = ConquestCapped, 3 = les deux
 local suitCache = {}
 function O.suits(spec)
   if not suitCache[spec] then
-    local m = {}
-    for _, id in ipairs(poolList(D.opt[spec] and D.opt[spec].sr or 0)) do m[id] = true end
+    local m, o = {}, D.opt[spec] or {}
+    for _, id in ipairs(poolList(o.srw or 0)) do m[id] = 1 end
+    for _, id in ipairs(poolList(o.src or 0)) do m[id] = (m[id] or 0) + 2 end
     suitCache[spec] = m
   end
   return suitCache[spec]
 end
+O.SUIT_SRC = { "wowtbc.gg", "ConquestCapped", "wowtbc.gg et ConquestCapped" }
 
 local setIndex = {}
 local function setsOf(spec)

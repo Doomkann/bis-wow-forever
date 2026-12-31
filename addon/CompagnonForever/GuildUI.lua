@@ -374,7 +374,7 @@ function CF.showLoot(force)
 end
 
 -- Éditeur d'une liste Smart SR : la mienne (onglet « Mes Smart SR »), ou celle d'un PU (fenêtre, officier)
-local smartF, mineF   -- fenêtre d'un PU ; page de l'onglet
+local smartF, mineF, frozen   -- fenêtre d'un PU ; page de l'onglet ; liste verrouillée (plus bas)
 local RAID_SHORT2 = { barrow = "Profondeurs", hyjal = "Hyjal", ony = "Onyxia" }
 local function arrowButton(parent, up_, onClick)
   local b = CreateFrame("Button", nil, parent); b:SetSize(20, 20)
@@ -432,7 +432,7 @@ local function buildSmart(page)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; F.il.off = 0; UI.fillSmart(F) end)
     F.search = eb
-    F.mineB = skinButton(F.right, 52, 22, "Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB.tip = "Les pièces qui conviennent à votre spé 1 : votre type d'armure et des stats utiles. « Toutes » montre le reste du raid."; F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
+    F.mineB = skinButton(F.right, 52, 22, "Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB.tip = "Les pièces BiS de votre spé 1, d'après wowtbc.gg et ConquestCapped (phase 1). « Toutes » montre le reste du raid."; F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
     F.allB = skinButton(F.right, 52, 22, "Toutes", function() F.st.all = true; UI.fillSmart(F) end, 10); F.allB:SetPoint("LEFT", F.mineB, "RIGHT", 2, 0)
     F.il = rows(F.right, K.il, 30, K.rw - 16, function(r)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 2, 0)
@@ -440,12 +440,21 @@ local function buildSmart(page)
       r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(K.dx)
       r.d = text(r, 10, C.ink); r.d:SetPoint("RIGHT", -6, 0); r.d:SetJustifyH("RIGHT")
       r.add = skinButton(r, 66, 20, "+ Ajouter", function() UI.addSmart(F, r.x.id) end, 10); r.add:SetPoint("RIGHT", -4, 0)
-      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); GameTooltip:AddLine(" "); GameTooltip:AddLine(MUTED .. "« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
+      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); local sv = not F.st.pug and CF.opt.suits(CF.mainSpec())[self.x.id]; GameTooltip:AddLine(" "); if sv then GameTooltip:AddLine("BiS de votre spé : " .. CF.opt.SUIT_SRC[sv], 0.5, 0.9, 0.6) end; GameTooltip:AddLine(MUTED .. "« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
       r:SetScript("OnClick", function(self) UI.addSmart(F, self.x.id) end)
     end)
     F.il.f:SetPoint("TOPLEFT", 8, -54)
     F.auto = skinButton(F, 230, 28, "Me proposer une liste", function() UI.proposeSmart(F) end, 11, TITLE7); F.auto:SetPoint("BOTTOMLEFT", page and 10 or 14, page and 12 or 14)
-    F.auto.tip = "Remplit votre liste jusqu'à la limite fixée par les officiers : vos pièces BiS de ce raid, puis la meilleure pièce pour chaque emplacement, puis les suivantes. Ce que vous avez déjà choisi reste en haut."
+    F.auto.tip = "Ajoute vos pièces BiS de ce raid, uniquement d'après les listes de wowtbc.gg et ConquestCapped. Celles des deux listes passent en premier. Ce que vous avez déjà choisi reste en haut."
+    -- listes remplies par une ancienne version : enlever d'un coup ce qui n'est dans aucune liste BiS (un second clic confirme)
+    F.clean = skinButton(F, 220, 28, "", function(self)
+      if frozen(F) then return end
+      if not self.armed then self.armed = true; self:SetLabel("Cliquez encore pour confirmer"); self:Style("red"); return end
+      self.armed = nil
+      local keep, su = {}, CF.opt.suits(CF.mainSpec()); for _, id in ipairs(F.st.ids) do if su[id] then keep[#keep + 1] = id end end
+      F.st.ids = keep; F.st.note = nil; F.st.dirty = true; UI.fillSmart(F)
+    end, 11); F.clean:SetPoint("BOTTOMRIGHT", -10, 12); F.clean:Hide()
+    F.clean.tip = "Enlève de votre liste les pièces que ni wowtbc.gg ni ConquestCapped ne donnent en BiS pour votre spé 1. Vos autres choix gardent leur ordre."
     F.done = skinButton(F, 110, 28, "Terminé", function() F:Hide() end, 12, TITLE7); F.done:SetPoint("BOTTOMRIGHT", -14, 14)
     if page then F.done:Hide() end
     F.state = text(F, 11, C.muted); F.state:SetPoint("BOTTOMLEFT", page and 252 or 14, 20); F.state:SetWidth(page and 580 or 270)
@@ -496,7 +505,7 @@ function UI.saveSmart(F, force)
   st.dirty = false
   if F:IsShown() then UI.fillSmart(F) end
 end
-local function frozen(F)
+function frozen(F)
   if F.st.pug or not CF.smart.locked(F.st.raid) then return false end
   print(GOLD .. "Compagnon Forever|r : les Smart SR sont verrouillées pendant le raid."); return true
 end
@@ -542,9 +551,9 @@ function UI.fillSmart(F)
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
     r.box:SetItem(x.id)
     r.t:SetText(((x.got or x.over) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
-    r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (mySuits and not mySuits[x.id] and (WARN .. "pas pour votre spé 1|r  ·  ") or "") .. (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
+    r.s:SetText(x.over and (WARN .. "au-delà de la limite : ne compte pas|r") or x.got and (GREEN .. "obtenue le " .. date("%d/%m", x.got) .. "|r" .. MUTED .. (x.rank and " · garde son rang ce soir" or " · ne compte plus") .. "|r") or (mySuits and not mySuits[x.id] and (WARN .. "pas dans vos listes BiS|r  ·  ") or "") .. (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
-  F.empty:SetText(lk and "Votre liste est vide et les Smart SR sont verrouillées.\n\nDemandez à un officier de les rouvrir." or st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nLe plus simple : l'addon choisit pour vous selon votre personnage, et vous changez ce que vous voulez.")
+  F.empty:SetText(lk and "Votre liste est vide et les Smart SR sont verrouillées.\n\nDemandez à un officier de les rouvrir." or st.pug and "Ajoutez ses pièces à droite, dans l'ordre qu'il vous a donné." or "Votre liste est vide.\n\nLe plus simple : l'addon y met vos pièces BiS (listes wowtbc.gg et ConquestCapped), et vous changez ce que vous voulez.")
   if #st.ids == 0 then F.empty:Show() else F.empty:Hide() end
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
@@ -571,56 +580,56 @@ function UI.fillSmart(F)
     if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full or lk then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
   end)
   F.done:Style("plate")
+  local outN = 0; if mySuits and next(mySuits) and not lk and F == mineF then for _, id in ipairs(st.ids) do if not mySuits[id] then outN = outN + 1 end end end
+  if outN > 0 then
+    if F.clean.n ~= outN or F.clean.raid ~= st.raid then F.clean.armed = nil; F.clean.n, F.clean.raid = outN, st.raid end
+    if not F.clean.armed then F.clean:SetLabel("Retirer " .. (outN > 1 and ("les " .. outN .. " pièces") or "la pièce") .. " hors BiS"); F.clean:Style("dark") end
+    F.clean:Show()
+  else F.clean.armed = nil; F.clean:Hide() end
   if st.pug or lk then F.auto:Hide() else F.auto:Show()
     -- liste vide : le bouton est au milieu de la liste ; sinon en bas
     F.auto:ClearAllPoints()
     if #st.ids == 0 then F.auto:SetSize(260, 38); F.auto:SetPoint("TOP", F.left, "TOP", 0, -230) else F.auto:SetSize(230, 28); F.auto:SetPoint("BOTTOMLEFT", 10, 12) end
-    F.auto:Style(#st.ids == 0 and "plate" or "dark"); F.auto:SetLabel(rank == 0 and ("Me proposer " .. max .. " pièces") or ("Compléter jusqu'à " .. max .. " pièces")); F.auto:SetAlpha(st.full and 0.4 or 1) end
+    F.auto:Style(#st.ids == 0 and "plate" or "dark"); F.auto:SetLabel(rank == 0 and "Me proposer mes pièces BiS" or "Ajouter mes pièces BiS"); F.auto:SetAlpha(st.full and 0.4 or 1) end
   F.state:ClearAllPoints(); F.state:SetPoint("BOTTOMLEFT", lk and 12 or F == mineF and 252 or 14, 20)
-  F.state:SetText(lk and (GOLD .. "Verrouillée depuis " .. hm(lk) .. " : le raid a commencé. Un officier peut rouvrir les listes.|r") or #st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
+  F.state:SetText((#st.ids == 0 and st.note and not lk) and (GOLD .. st.note .. "|r") or lk and (GOLD .. "Verrouillée depuis " .. hm(lk) .. " : le raid a commencé. Un officier peut rouvrir les listes.|r") or #st.ids == 0 and "" or st.full and (GOLD .. "Liste complète : " .. max .. " pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. " Enregistré automatiquement|r"))
   -- sauvegarde automatique, une seconde après le dernier changement
   if st.dirty and not st.saving then
     st.saving = true
     C_Timer.After(1, function() st.saving = false; if F.st == st then UI.saveSmart(F) end end)
   end
 end
--- Pièces de ce raid qui conviennent à ma spé 1 (O.suits), de la plus à la moins utile, sans celles que j'ai déjà :
--- d'abord celles de ma liste calculée, puis la meilleure du raid pour chaque emplacement, puis la deuxième, etc.
--- Une pièce qui n'améliore pas ce que je porte n'est jamais proposée.
+-- Pièces de ce raid citées par les listes BiS phase 1 de wowtbc.gg et ConquestCapped pour ma spé 1 (O.suits), sans celles que j'ai déjà.
+-- Ordre : une pièce par emplacement d'abord, celles des deux listes en tête, puis ce qu'elles m'apportent ; les doublons d'emplacement à la fin.
 function UI.smartRanking(raid)
   local O, R, spec = CF.opt, G.RAIDS[raid], CF.mainSpec()
   if not D.opt[spec] then return {} end
-  local sel, info = O.forMe(spec, "raid", CF.faction())
-  local slots, worn, th = mySlotsOf(spec), O.worn(spec), (O.talentHit(spec))
-  local base, suits = O.score(spec, worn, th), O.suits(spec)
-  local pick = {}; for slot, id in pairs(sel) do pick[id] = math.max(pick[id] or 0, info[slot] and info[slot].gain or 0) end
+  local slots, suits, worn, th = mySlotsOf(spec), O.suits(spec), O.worn(spec), (O.talentHit(spec))
+  local base = O.score(spec, worn, th)
   local by, list = {}, {}
   for _, id in ipairs(R.ids) do
-    if slots[id] and suits[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
+    if suits[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
       local best, group
-      for _, slot in ipairs(slots[id]) do
+      for _, slot in ipairs(slots[id] or {}) do
         if not (slot == "offhand" and O.isTwo(worn.weapon)) then
           local keep = worn[slot]; worn[slot] = id
           local g = O.score(spec, worn, th) - base; worn[slot] = keep
           if not best or g > best then best, group = g, (slot:gsub("%d$", "")) end
         end
       end
-      if pick[id] or (best and best > 1e-6) then
-        local x = { id = id, g = best or 0, pick = pick[id], group = group or slots[id][1]:gsub("%d$", "") }
-        list[#list + 1] = x; by[x.group] = by[x.group] or {}; table.insert(by[x.group], x)
-      end
+      local x = { id = id, g = best or 0, both = suits[id] == 3 and 1 or 0, group = group or "autre" }
+      list[#list + 1] = x; by[x.group] = by[x.group] or {}; table.insert(by[x.group], x)
     end
   end
   local function better(a, b)
-    if (a.pick and 1 or 0) ~= (b.pick and 1 or 0) then return a.pick ~= nil end
-    if a.pick and a.pick ~= b.pick then return a.pick > b.pick end
+    if a.both ~= b.both then return a.both > b.both end
     if a.g ~= b.g then return a.g > b.g end
     return a.id < b.id
   end
   for grp, l in pairs(by) do
     table.sort(l, better)
-    local per = (grp == "ring" or grp == "trinket") and 2 or 1
-    for i, x in ipairs(l) do x.round = x.pick and 0 or math.ceil(i / per) end
+    local per = (grp == "ring" or grp == "trinket" or grp == "weapon") and 2 or 1
+    for i, x in ipairs(l) do x.round = math.ceil(i / per) end
   end
   table.sort(list, function(a, b) if a.round ~= b.round then return a.round < b.round end return better(a, b) end)
   return list
@@ -635,7 +644,7 @@ function UI.proposeSmart(F)
     if n >= max then break end
     if not have[x.id] then n = n + 1; added = added + 1; st.ids[#st.ids + 1] = x.id; st.dirty = true end
   end
-  st.note = n < max and (n .. " pièces : les autres ne conviennent pas à votre spé ou n'améliorent rien.") or nil
+  st.note = added == 0 and "Rien à ajouter : aucune autre pièce de ce raid n'est dans vos listes BiS." or n < max and (n .. " pièces : ce sont toutes vos pièces BiS de ce raid.") or nil
   UI.fillSmart(F)
 end
 

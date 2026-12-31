@@ -10,7 +10,8 @@ ICONS = os.environ.get('ICON_CACHE', '/tmp/icons'); os.makedirs(ICONS, exist_ok=
 items = json.load(open(f'{REPO}/items.json')); by = {x['i']: x for x in items}
 catalog = json.load(open(f'{REPO}/catalog.json'))
 classes = json.load(open(f'{REPO}/classes.json'))
-cc = json.load(open(f'{REPO}/sources/conquestcapped.json'))['specs']
+cc_file = json.load(open(f'{REPO}/sources/conquestcapped.json')); cc = cc_file['specs']
+cc_sham = cc_file.get('chaman_p1', {})   # chaman : seulement la liste de raid (p), ses listes pré-raid restent à la main
 WTBC = {'enh': 'enhancement-shaman', 'resto': 'restoration-shaman', 'elem': 'elemental-shaman', 'arms': 'arms-warrior', 'fury': 'fury-warrior', 'prot': 'protection-warrior',
         'assa': 'assassination-rogue', 'combat': 'combat-rogue', 'sub': 'subtlety-rogue', 'bal': 'balance-druid', 'cat': 'feral-dps-druid', 'bear': 'feral-tank-druid',
         'rdru': 'restoration-druid', 'bm': 'beast-mastery-hunter', 'mm': 'marksmanship-hunter', 'sv': 'survival-hunter',
@@ -38,6 +39,8 @@ for sp in cc.values():
     for L in ('b', 'r', 'p1'):
         for row in sp.get(L, []): need |= set(ids_of(row[1]))
     for arr in sp['o'].values(): need |= set(arr)
+for sp in cc_sham.values():
+    for row in sp['p1']: need |= set(ids_of(row[1]))
 for rows in fb.values():
     for r in rows:
         need |= {x['i'] for x in r['bis'] + r['alt']}
@@ -185,7 +188,7 @@ for r in catalog:
     if r['s'] in wl: r.pop('lg', None)
     p = r.get('p', '')
     if not p: continue
-    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt and not SPEC_IS_SHAMAN(r['s'])) or (ch == 'y' and r['s'] in wt) or (ch == 'p' and r['s'] in cc_specs) or (ch == 'l' and r['s'] in wl)))
+    keep = ''.join(ch for ch in p if not (ch == 'f' or (ch in 'br' and r['s'] in cc_specs) or (ch in 'xt' and r['s'] in wt and not SPEC_IS_SHAMAN(r['s'])) or (ch == 'y' and r['s'] in wt) or (ch == 'p' and (r['s'] in cc_specs or r['s'] in cc_sham)) or (ch == 'l' and r['s'] in wl)))
     if keep: r['p'] = keep
     else: r.pop('p', None)
 idx = {(r['s'], r['k'], r['i']): r for r in catalog}
@@ -220,6 +223,8 @@ for sp, d in cc.items():
     for slot, ids, txt in d.get('p1', []): ensure(sp, slot, ids_of(ids), txt, 'p')
     for slot, arr in d['o'].items():
         for i in arr: ensure(sp, slot, [i], '')
+for sp, d in cc_sham.items():
+    for slot, ids, txt in d['p1']: ensure(sp, slot, ids_of(ids), txt, 'p')
 WSLOT = {'finger 1': 'Ring 1', 'finger 2': 'Ring 2', 'trinket 1': 'Trinket 1', 'trinket 2': 'Trinket 2', 'weapon': 'Main hand', 'off hand': 'Off hand', 'ranged': 'Ranged'}
 for sp, bl in wt.items():
     # le chaman garde seulement la liste réaliste de wowtbc.gg (t) ; les autres spés ont les deux (x et t).

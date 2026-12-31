@@ -1183,17 +1183,16 @@ local function classInRaid(name)
     if n and full(n) == full(name) then local _, _, _, _, _, cls = GetRaidRosterInfo(i); return cls end
   end
 end
--- pièces de ce raid présentes dans les listes BiS de la classe, par rôle, les plus souvent citées d'abord
+-- pièces de ce raid dans les listes BiS phase 1 (wowtbc.gg, ConquestCapped) de la spé, ou de toute la classe si on ne connaît pas la spé ;
+-- par rôle, les plus souvent citées d'abord
 function G.srIdeas(raid, name, spec)
   local cls, set, out = classInRaid(name), G.RAIDS[raid].set, {}
   for _, role in ipairs(ROLE_ORDER) do
     local n, l = {}, {}
     for sp, d in pairs(D.specs) do
       if d.role == role and ((spec and sp == spec) or (not spec and d.c == cls)) then
-        for _, p in ipairs(CF.listsFor(sp, "raid")) do
-          if p ~= "m" then for _, id in pairs(CF.selection(sp, p, nil, "raid")) do
-            if set[id] and CF.opt.suits(sp)[id] then if not n[id] then n[id] = 0; l[#l + 1] = id end; n[id] = n[id] + 1 end
-          end end
+        for id, v in pairs(CF.opt.suits(sp)) do
+          if set[id] then if not n[id] then n[id] = 0; l[#l + 1] = id end; n[id] = n[id] + (v == 3 and 2 or 1) end
         end
       end
     end

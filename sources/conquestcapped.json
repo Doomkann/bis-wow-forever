@@ -1,7 +1,7 @@
 {
 "source": "https://conquestcapped.com/guides/wow-forever/",
-"read": "2026-12-29",
-"note": "Relevé du 29 décembre : listes pré-raid, réaliste et Phase 1 Raid BiS de 26 spés ; options (o) gardées du 8 décembre ; druide farouche à la nouvelle adresse wow-forever-feral-druid-bis.",
+"read": "2026-12-31",
+"note": "Relevé du 31 décembre (listes de raid relues, sans changement ; chaman_p1 : Phase 1 Raid BiS des trois spés du chaman) : listes pré-raid, réaliste et Phase 1 Raid BiS de 26 spés ; options (o) gardées du 8 décembre ; druide farouche à la nouvelle adresse wow-forever-feral-druid-bis.",
 "specs": {
 "arms": {
 "m": "2026-12-27",
@@ -8891,5 +8891,6 @@
 ]
 ]
 }
-}
+},
+"chaman_p1": {"enh": {"p1": [["Head", "280957", ""], ["Neck", "279498", ""], ["Shoulders", "280956", ""], ["Back", "278539", ""], ["Chest", "280955", ""], ["Wrists", "278499", ""], ["Hands", "278941", ""], ["Waist", "278308", ""], ["Legs", "280954", ""], ["Feet", "280953", ""], ["Ring 1", "278921", ""], ["Ring 2", "278311", ""], ["Trinket 1", "278304", ""], ["Trinket 2", "22321", ""], ["Two-hand", "278217", ""], ["Ranged", "272432", ""]]}, "resto": {"p1": [["Head", "278247", ""], ["Neck", "278913", ""], ["Shoulders", "278481", ""], ["Back", "278317", ""], ["Chest", "278422", ""], ["Wrists", "278257", ""], ["Hands", "278947", ""], ["Waist", "278272", ""], ["Legs", "278408", ""], ["Feet", "278455", ""], ["Ring 1", "278498", ""], ["Ring 2", "278519", ""], ["Trinket 1", "272439", ""], ["Trinket 2", "11819", ""], ["Two-hand", "278664", ""], ["Relic", "23200", ""]]}, "elem": {"p1": [["Head", "278457", ""], ["Neck", "278495", ""], ["Shoulders", "278959", ""], ["Back", "278539", ""], ["Chest", "278307", ""], ["Wrists", "279494", ""], ["Hands", "278988", ""], ["Waist", "279489", ""], ["Legs", "278414", ""], ["Feet", "278301", ""], ["Ring 1", "278395", ""], ["Ring 2", "278981", ""], ["Trinket 1", "272438", ""], ["Trinket 2", "278304", ""], ["Main hand", "278209", ""], ["Off hand", "278658", ""], ["Relic", "23199", ""]]}}
 }

@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.29.1
+
+- Mes Smart SR : « Ma spé » et « Me proposer » se basent uniquement sur les listes BiS phase 1 de wowtbc.gg et ConquestCapped, pour votre spé exacte. Plus de calcul de l'addon, plus de pièces de remplacement. La liste proposée est donc plus courte.
+- Les pièces données par les deux sites passent en premier. Passez la souris sur une pièce pour voir quel site la conseille.
+- Nouveau bouton « Retirer les pièces hors BiS » pour nettoyer une liste remplie par une ancienne version. Un second clic confirme.
+- Même règle pour les pièces proposées aux joueurs sans l'addon avec !sr.
+- Chamans : la liste de raid de ConquestCapped est ajoutée pour les trois spés. Listes de wowtbc.gg relues le 31 décembre.
+
 ## 0.29.0
 
 - Onglet Talents : un build JcJ pour chaque spé, à côté du build de raid (bouton « JcJ » en haut à droite). Votre choix est gardé pour chaque spé.
