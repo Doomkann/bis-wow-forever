@@ -724,6 +724,9 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   if msg == "butin" or msg == "loot" then if CF.showLoot then CF.showLoot(true) end
   elseif msg == "sync" then CF.broadcast(true); CF.request(); print("|cffe3c27dCompagnon Forever|r : demande de synchronisation envoyée à la guilde.")
   elseif msg == "site" then if CF.showURL then CF.showURL(CF.url("spec", CF.spec())) end
+  elseif msg:match("^th[^ ]-me") then
+    local w = msg:match("^%S+%s+(%S+)"); local id = w and ((w:match("^cla") and "classique") or ((w:match("^nuit") or w:match("^hyj")) and "hyjal") or ((w:match("^comp") or w:match("^site")) and "site"))
+    if id and CF.setTheme then CF.setTheme(id) else print("|cffe3c27dCompagnon Forever|r : /cf theme compagnon, /cf theme classique ou /cf theme hyjal.") end
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end

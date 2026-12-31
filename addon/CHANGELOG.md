@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.25.0
+
+- Trois apparences au choix, dans Options, avec un aperçu. Le changement est immédiat.
+- Compagnon : l'apparence habituelle, inchangée.
+- Classique : la pierre, les cadres, les boutons rouges et la police du jeu.
+- Nuit d'Hyjal : une interface épurée devant l'Arbre-Monde, avec la navigation à gauche. La lune se remplit à chaque pièce BiS obtenue ; pleine lune quand la liste est complète.
+- Aussi avec /cf theme compagnon, /cf theme classique ou /cf theme hyjal. Relancez le jeu après la mise à jour pour avoir les nouvelles images.
+
 ## 0.24.1
 
 - Corrige une erreur à l'ouverture de l'addon si on fait /reload au lieu de relancer le jeu après la mise à jour. Relancez le jeu une fois pour avoir l'aide.

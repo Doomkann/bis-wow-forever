@@ -3,7 +3,7 @@ Sert à relire l'ergonomie : textes coupés, chevauchements, boutons peu visible
 (police de remplacement, icônes grises), mais les positions, tailles et textes viennent de l'addon.
   python3 tools/addon_render.py <dossier de sortie> [vue ...]
 """
-import sys, os, html, re
+import sys, os, html, re, math, hashlib
 from lupa import LuaRuntime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, 'addon', 'CompagnonForever') + '/'
@@ -45,13 +45,19 @@ function M:SetWordWrap(w) self._wrap = w end
 function M:SetSpacing(s) self._sp = s end
 function M:SetColorTexture(r, g, b, a) self._col = { r, g, b, a or 1 }; self._gr = nil; self._tex = nil end
 function M:SetGradient(_, lo, hi) self._gr = { hi, lo } end
-function M:SetTexture(t) self._tex = tostring(t) end
+function M:SetTexture(t, w) self._tex = t and tostring(t); self._wrapT = w; self._col = nil; self._gr = nil end
+function M:GetTexture() return self._tex end
+function M:GetFont() return self._f end
+function M:SetVertexColor(r, g, b, a) self._vc = { r, g, b, a or 1 } end
+function M:SetTexCoord(...) self._tc = { ... } end
+function M:SetBlendMode(b) self._bm = b end
+function M:SetScale(s) self._scale = s end
 function M:SetNormalTexture(t) local x = new("Texture", nil, self, "ARTWORK"); x:SetAllPoints(); x:SetTexture(t) end
-function M:CreateTexture(n, layer) return new("Texture", nil, self, layer or "ARTWORK") end
+function M:CreateTexture(n, layer, _, sl) local t = new("Texture", nil, self, layer or "ARTWORK"); t._sl = sl or 0; return t end
 function M:CreateFontString(n, layer) local f = new("FontString", nil, self, layer or "OVERLAY"); f._wrap = true; return f end
 function M:SetScript(e, fn) self._s[e] = fn end
 function M:GetScript(e) return self._s[e] end
-function M:HookScript(e, fn) self._s[e] = fn end
+function M:HookScript(e, fn) local o = self._s[e]; self._s[e] = o and function(...) o(...); fn(...) end or fn end
 function M:RegisterEvent(e) self._ev[e] = true end
 function M:Show() local was = self._sh; self._sh = true; if not was and self._s.OnShow then self._s.OnShow(self) end end
 function M:Hide() local was = self._sh; self._sh = false; if was and self._s.OnHide then self._s.OnHide(self) end end
@@ -66,7 +72,7 @@ function M:GetEffectiveScale() return 1 end
 function M:HasFocus() return false end
 function M:Click(b) if self._s.OnClick then self._s.OnClick(self, b or "LeftButton") end end
 CreateFrame = function(kind, name, parent) return new(kind, name, parent or UIParent) end
-UIParent = new("Frame", "UIParent"); UIParent._w, UIParent._h = 1280, 860; UIParent._root = true
+UIParent = new("Frame", "UIParent"); UIParent._w, UIParent._h = 1366, 860; UIParent._root = true
 GameTooltip = new("Frame"); GameTooltip._sh = false; ItemRefTooltip = new("Frame"); ItemRefTooltip._sh = false
 Minimap = new("Frame", "Minimap", UIParent); Minimap._sh = false
 CreateColor = function(r, g, b, a) return { r, g, b, a } end
@@ -178,14 +184,73 @@ _f = {}
 def strip(t): return re.sub(r'\|T.*?\|t', '   ', re.sub(r'\|c[0-9a-fA-F]{8}|\|r', '', t))
 def width(t, font, size):
     k = (font, size); _f[k] = _f.get(k) or ImageFont.truetype(font, size * 4); return _f[k].getlength(strip(t)) / 4
-def fontfile(f): return ADDON + 'media/' + f.split('\\')[-1] if f and 'Cinzel' in f else BODY
+def fontfile(f): return ADDON + 'media/' + f.split('\\')[-1] if f and 'media' in f else BODY
+TMP = '/tmp/addon_render_tex'; os.makedirs(TMP, exist_ok=True); _src = {}
+def stand_in(t):
+    """les textures du jeu ne sont pas dans le dépôt : versions approchées, pour l'aperçu seulement"""
+    import numpy as np
+    rng = np.random.default_rng(3)
+    if t.endswith('UI-Background-Rock'):
+        n = sum(np.asarray(Image.fromarray(rng.uniform(0, 1, (k, k)).astype('f')).resize((256, 256), Image.BICUBIC)) / (i + 1) for i, k in enumerate((6, 14, 34, 90))); n = (n - n.min()) / (n.max() - n.min())
+        return Image.fromarray((np.stack([52 + 40 * n, 46 + 35 * n, 40 + 30 * n], -1)).astype('u1')).convert('RGBA')
+    if 'Border' in t:
+        big = 'Dialog' in t; e = 32; im = Image.new('RGBA', (8 * e, e)); px = im.load(); off, wd = (6, 7) if big else (4, 5)
+        def c(d): k = 1 - abs((d - wd / 2) / (wd / 2)); return tuple(int(v * (.35 + .75 * k)) for v in ((196, 182, 158) if big else (225, 225, 225))) + (255,)
+        for k in range(8):
+            for y in range(e):
+                for x in range(e):
+                    q = {0: x, 1: e - 1 - x, 2: x, 3: e - 1 - x}.get(k)
+                    if k >= 4:
+                        X = x if k % 2 == 0 else e - 1 - x; Y = y if k < 6 else e - 1 - y; r = 9
+                        q = (off + r - math.hypot(off + r - X, off + r - Y) + 0) if X < off + r and Y < off + r else min(X, Y)
+                    if off <= q <= off + wd: px[k * e + x, y] = c(q - off)
+        return im
+    if 'MinimizeButton' in t:
+        from PIL import ImageDraw
+        im = Image.new('RGBA', (32, 32)); d = ImageDraw.Draw(im); d.rectangle((7, 7, 24, 24), fill=(120, 18, 12, 255), outline=(150, 132, 104, 255)); d.line((11, 11, 20, 20), fill=(255, 209, 0, 255), width=2); d.line((20, 11, 11, 20), fill=(255, 209, 0, 255), width=2); return im
+    if 'Button-Up' in t:
+        im = Image.new('RGBA', (128, 32)); p = im.load()
+        for y in range(22):
+            for x in range(80):
+                d = min(x, 79 - x, y, 21 - y)
+                p[x, y] = (30, 24, 20, 255) if d == 0 else (128, 112, 92, 255) if d == 1 else (60, 10, 8, 255) if d == 2 else (int(150 - 4.2 * y), int(26 - y * .6), int(18 - y * .4), 255)
+        return im
+    if 'Button-Highlight' in t:
+        im = Image.new('RGBA', (128, 32)); p = im.load()
+        for y in range(22):
+            for x in range(80):
+                if 2 < x < 77 and 2 < y < 19: p[x, y] = (150, 96, 40, int(150 * (1 - abs(y - 10.5) / 14)))
+        return im
+def image(t, f, w, h):
+    """texture de l'addon ou approchée, découpée, répétée et teintée -> fichier png"""
+    if t.endswith('title') or w < .5 or h < .5: return None
+    if 'media' in t:
+        fn = ADDON + 'media/' + t.split('\\')[-1] + '.tga'
+        if not os.path.exists(fn): return None
+        im = _src.get(t) or Image.open(fn).convert('RGBA'); _src[t] = im
+    else:
+        im = _src.get(t) or stand_in(t); _src[t] = im
+        if im is None: return None
+    tc = list(f['_tc'].values()) if f['_tc'] else [0, 1, 0, 1]; vc = [f['_vc'][i] for i in (1, 2, 3, 4)] if f['_vc'] else [1, 1, 1, 1]
+    key = hashlib.md5(repr((t, [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
+    if os.path.exists(path): return path
+    W_, H_ = im.size; sc = 2
+    if t.endswith('Rock'):
+        o = Image.new('RGBA', (int(w), int(h))); [o.paste(im, (x, y)) for x in range(0, int(w), 256) for y in range(0, int(h), 256)]; im = o
+    elif len(tc) == 8:      # côté couché dans l'image : on le redresse
+        im = im.crop((round(tc[0] * W_), 0, round(tc[2] * W_), H_)).transpose(Image.TRANSPOSE)
+    else:
+        im = im.crop((int(round(tc[0] * W_)), int(round(tc[2] * H_)) if tc[2] <= 1 else 0, max(int(round(tc[1] * W_)), int(round(tc[0] * W_)) + 1), int(round(min(tc[3], 1) * H_))))
+    if not t.endswith('Rock'): im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.BICUBIC)
+    if vc != [1, 1, 1, 1]: im = Image.merge('RGBA', [b.point(lambda v, k=k: int(min(255, v * k))) for b, k in zip(im.split(), vc)])
+    im.save(path); return path
 AX = {'TOPLEFT': (0, 0), 'TOP': (.5, 0), 'TOPRIGHT': (1, 0), 'LEFT': (0, .5), 'CENTER': (.5, .5), 'RIGHT': (1, .5), 'BOTTOMLEFT': (0, 1), 'BOTTOM': (.5, 1), 'BOTTOMRIGHT': (1, 1)}
 def draw(L, path, pad=16, tooltip=None):
     fr = list(L.globals().FR.values()); rect = {}; warn = []
     def R(f):
         i = id_(f)
         if i in rect: return rect[i]
-        if f['_root']: rect[i] = (0, 0, 1280, 860); return rect[i]
+        if f['_root']: rect[i] = (0, 0, 1366, 860); return rect[i]
         rect[i] = (0, 0, 0, 0)
         w, h = f['_w'], f['_h']
         if f['_k'] == 'FontString':
@@ -228,7 +293,7 @@ def draw(L, path, pad=16, tooltip=None):
             if p['_p'] and p['_p']['_root']: top = p['_i']
             p = p['_p']
         if a <= 0 or top == 0: continue
-        items.append(((st if st is not None else 1, top, depth, LY.get(f['_layer'], 0) if f['_layer'] else 0, n), f, a, clip))
+        items.append(((st if st is not None else 1, top, depth, (LY.get(f['_layer'], 0) if f['_layer'] else 0) + (f['_sl'] or 0) / 100, n), f, a, clip))
     items.sort(key=lambda x: x[0])
     out = []; box = [1e9, 1e9, -1e9, -1e9]
     for _, f, a, clip in items:
@@ -240,6 +305,8 @@ def draw(L, path, pad=16, tooltip=None):
             if f['_gr']: s += f'background:linear-gradient({rgb(f["_gr"][1])},{rgb(f["_gr"][2])});'
             elif f['_tex']:
                 t = f['_tex']
+                src = image(t, f, w, h)
+                if src: out.append(f'<img src="file://{src}" style="position:absolute;{s}{"mix-blend-mode:screen;" if f["_bm"] == "ADD" else ""}">'); continue
                 if t.endswith('title'):
                     png = path + '.title.png'; Image.open(ADDON + 'media/title.tga').crop((0, 51, 512, 205)).save(png); out.append(f'<img src="file://{png}" style="position:absolute;{s}">'); continue
                 if 'Ready' in t: out.append(f'<div style="{s}color:#1eff00;font-size:{h:.0f}px;line-height:{h:.0f}px">✔</div>'); continue
@@ -252,20 +319,20 @@ def draw(L, path, pad=16, tooltip=None):
         elif k in ('FontString', 'EditBox') and f['_t']:
             t = f['_t']; fnt = fontfile(f['_f']); sz = f['_fs'] or 12; tw = f['_tw'] or width(t, fnt, sz)
             if f['_w'] and not f['_wrap'] and tw > w + 1 and k == 'FontString': warn.append(f'coupé ({tw:.0f}>{w:.0f}) : {strip(t)}')
-            c = f['_c']; s += f'color:{"rgb(%d,%d,%d)" % tuple(v*255 for v in (c[1],c[2],c[3])) if c else "#fff"};font:{sz}px/{1.17 + (f["_sp"] or 0)/sz:.2f} {"Cinzel" if "Cinzel" in fnt else "Body"};text-align:{(f["_j"] or "CENTER").lower()};'
+            c = f['_c']; s += f'color:{"rgb(%d,%d,%d)" % tuple(v*255 for v in (c[1],c[2],c[3])) if c else "#fff"};font:{sz}px/{1.17 + (f["_sp"] or 0)/sz:.2f} {"Body" if fnt == BODY else os.path.basename(fnt)[:-4]};text-align:{(f["_j"] or "CENTER").lower()};'
             s += 'white-space:pre-wrap;' if f['_wrap'] else 'white-space:pre;overflow:hidden;text-overflow:ellipsis;'
             if not f['_w']: s += 'overflow:visible;'
             if clip: s += f'clip-path:inset({max(0, clip[1]-y):.0f}px -9px {max(0, y+h-clip[1]-clip[3]):.0f}px 0);'
             h2 = html.escape(t).replace('\n', '<br>'); h2 = re.sub(r'\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})', r'<span style="color:#\1">', h2).replace('|r', '</span>'); h2 = re.sub(r'\|T(.*?)\|t', lambda m: '<span style="color:#ffd100;font-size:.75em">▼</span>' if 'Arrow' in m[1] else '<span style="color:#1eff00">✔</span>', h2)
             out.append(f'<div style="{s}">{h2}</div>')
         if w > 0 and h > 0 and k not in ('FontString',): box = [min(box[0], x), min(box[1], y), max(box[2], x + w), max(box[3], y + h)]
-    css = f'@font-face{{font-family:Cinzel;src:url(file://{ADDON}media/Cinzel-700.ttf)}}@font-face{{font-family:Body;src:url(file://{BODY})}}body{{margin:0;background:#26332a}}div{{position:absolute;box-sizing:border-box}}'
+    css = ''.join(f'@font-face{{font-family:{n[:-4]};src:url(file://{ADDON}media/{n})}}' for n in os.listdir(ADDON + 'media') if n.endswith('.ttf')) + f'@font-face{{font-family:Body;src:url(file://{BODY})}}body{{margin:0;background:#26332a}}div{{position:absolute;box-sizing:border-box}}'
     page = path[:-4] + '.html'; open(page, 'w').write(f'<meta charset=utf8><style>{css}</style><body>' + ''.join(out))
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1280, 'height': 860}, device_scale_factor=1.25); pg.goto('file://' + page)
+        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1366, 'height': 860}, device_scale_factor=float(os.environ.get('SCALE', '1.25'))); pg.goto('file://' + page)
         x0, y0 = max(0, box[0] - pad), max(0, box[1] - pad)
-        pg.screenshot(path=path, clip={'x': x0, 'y': y0, 'width': min(1280, box[2] + pad) - x0, 'height': min(860, box[3] + pad) - y0}); b.close()
+        pg.screenshot(path=path, clip={'x': x0, 'y': y0, 'width': min(1366, box[2] + pad) - x0, 'height': min(860, box[3] + pad) - y0}); b.close()
     os.remove(page)
     err = [x for x in L.globals().LOG.values() if 'erreur' in x.lower()]
     print(os.path.basename(path), '·', len(items), 'éléments', '· ERREURS' if err else '', *err[:2]); [print('   ', w) for w in dict.fromkeys(warn)]
@@ -277,8 +344,10 @@ VIEWS = {
   'fenetre_butin': 'RAID = {}; for i, x in ipairs(NAMES) do RAID[i] = x[1] end; fire("GROUP_ROSTER_UPDATE"); LOOT = {}; for i, id in ipairs({ 5, 9, 60 }) do LOOT[i] = "|cffa335ee|Hitem:" .. CF.guild.RAIDS.hyjal.ids[id] .. "::|h[x]|h|r" end; fire("LOOT_OPENED")',
   'options': 'CF.showTab(3); CF.guildUI.openOptions()', 'fenetre_sr': 'CF.guildUI.openBoard({ event = EV })', 'pu': 'CF.showTab(3); CF.guildUI.openPug()', 'strat': 'CF.openStrat("kathris")', 'aide': 'CF.showTab(1); CF.openHelp("sr")',
 }
-def shot(out, view, who='Sajang Nim', rank=2, raid=False, signed=True, name=None, pre=''):
-    L = client(who, rank, raid); populate(L, signed); L.execute('CF.db.statsHidden = true; ' + pre); L.execute(VIEWS.get(view, view)); L.execute('runTimers()')
+def shot(out, view, who='Sajang Nim', rank=2, raid=False, signed=True, name=None, pre='', own=0):
+    L = client(who, rank, raid); populate(L, signed); L.execute('CF.db.statsHidden = true; ' + pre)
+    if own: L.execute('local ids = {}; for _, id in pairs(CF.mySelection()) do ids[#ids + 1] = id end; table.sort(ids); for i = 1, %d do CF.toggleManual(ids[i]) end' % own)      # pièces obtenues, pour l'exemple
+    L.execute(VIEWS.get(view, view)); L.execute('runTimers()')
     draw(L, os.path.join(out, (name or view) + '.png')); return L
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)

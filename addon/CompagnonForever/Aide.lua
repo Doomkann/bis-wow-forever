@@ -23,6 +23,7 @@ C'est tout. Le reste se fait tout seul.
 - Un ! orange sur `Mes Smart SR` : votre liste est vide.
 - La guilde se synchronise toute seule, à la connexion puis toutes les 3 minutes. Seuls les membres connectés qui ont l'addon échangent leurs données.
 - Bouton de la minicarte : clic gauche pour ouvrir l'addon, clic droit pour le butin du raid, glisser pour le déplacer.
+- Trois apparences au choix dans `Options` : Compagnon, Classique et Nuit d'Hyjal. Dans cette dernière, la lune se remplit à chaque pièce BiS obtenue.
 - Une question sur un bouton : laissez la souris dessus.]] },
   { "bis", "Ma liste BiS", 1, [[
 « BiS » veut dire la meilleure pièce pour un emplacement. L'onglet montre une pièce par emplacement, où la trouver et l'enchantement conseillé.
@@ -172,6 +173,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 - `/cf site` : l'adresse du site.
 
 # Réglages
+- `/cf theme classique` : changer d'apparence (compagnon, classique ou hyjal).
 - `/cf minicarte` : afficher ou masquer le bouton de la minicarte.
 - `/cf infobulle` : afficher ou masquer les besoins BiS dans les infobulles.
 

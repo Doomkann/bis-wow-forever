@@ -4,6 +4,7 @@ local D = CompagnonForeverData
 local U = CF._ui
 local G = CF.guild
 local hex, C, text, skinButton, card, fill, border, up = U.hex, U.C, U.text, U.skinButton, U.card, U.fill, U.border, U.up
+local solid, ink, panel, closeSkin, setFont = U.solid, U.ink, U.panel, U.closeSkin, U.setFont
 local QUALITY, GOLD, GREEN, MUTED, CHECK, TITLE7, fmt, pct = U.QUALITY, U.GOLD, U.GREEN, U.MUTED, U.CHECK, U.TITLE7, U.fmt, U.pct
 local WARN = "|cffff8a57"
 local UI = {}
@@ -36,10 +37,10 @@ local function rows(parent, n, h, w, make)
   L.r = {}
   for i = 1, n do
     local r = CreateFrame("Button", nil, L.f); r:SetSize(w, h); r:SetPoint("TOPLEFT", 0, -(i - 1) * (h + 1))
-    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
+    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); solid(r.bg, i % 2 == 0 and C.tile or C.tile2)
     r.i = i
-    r:SetScript("OnEnter", function(self) self.bg:SetColorTexture(hex(C.tileH)); if self.tip then self:tip() end end)
-    r:SetScript("OnLeave", function(self) self.bg:SetColorTexture(hex(self.i % 2 == 0 and C.tile or "#0d262d")); GameTooltip_Hide() end)
+    r:SetScript("OnEnter", function(self) solid(self.bg, C.tileH); if self.tip then self:tip() end end)
+    r:SetScript("OnLeave", function(self) solid(self.bg, self.i % 2 == 0 and C.tile or C.tile2); GameTooltip_Hide() end)
     make(r); L.r[i] = r
   end
   L.more = text(parent, 10, C.muted)
@@ -105,17 +106,17 @@ function UI.openPug()
     pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); pugF:SetSize(360, 262); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
     pugF:EnableMouse(true); pugF:SetMovable(true); pugF:RegisterForDrag("LeftButton"); pugF:SetClampedToScreen(true)
     pugF:SetScript("OnDragStart", pugF.StartMoving); pugF:SetScript("OnDragStop", pugF.StopMovingOrSizing)
-    fill(pugF, C.bgTop, C.bgBot); border(pugF, C.bronze); border(pugF, "#000000", 0.6, 1)
+    panel(pugF, "window")
     pugF.st = {}
     pugF.title = text(pugF, 13, C.gold, TITLE7); pugF.title:SetPoint("TOPLEFT", 12, -12); pugF.title:SetText(up("Ajouter un PU"))
     pugF.sub = text(pugF, 10, C.muted); pugF.sub:SetPoint("TOPLEFT", 12, -30); pugF.sub:SetWidth(336); pugF.sub:SetWordWrap(true)
     pugF.sub:SetText("Écrivez son prénom et son nom, ou ciblez-le avant d'ouvrir cette fenêtre.")
     local close = CreateFrame("Button", nil, pugF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
-    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() pugF:Hide() end)
+    closeSkin(close, 16); close:SetScript("OnClick", function() pugF:Hide() end)
     label(pugF, "Joueur", 12, -70)
-    local box = CreateFrame("Frame", nil, pugF); box:SetPoint("TOPLEFT", 76, -64); box:SetSize(270, 24); fill(box, "#061114"); border(box, C.bronze)
+    local box = CreateFrame("Frame", nil, pugF); box:SetPoint("TOPLEFT", 76, -64); box:SetSize(270, 24); panel(box, "input")
     local eb = CreateFrame("EditBox", nil, box); eb:SetPoint("TOPLEFT", 6, -2); eb:SetPoint("BOTTOMRIGHT", -6, 2)
-    eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 12, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
+    setFont(eb, "body", 12); ink(eb, C.ink); eb:SetAutoFocus(false)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     pugF.eb = eb
     label(pugF, "Classe", 12, -102)
@@ -200,7 +201,7 @@ function UI.openBoard(o)
     board.sub = text(board, 11, C.muted); board.sub:SetPoint("TOPLEFT", 14, -50); board.sub:SetText("Choisissez un joueur pour voir sa liste.")
     board.left = card(board, "Joueurs"); board.left:SetPoint("TOPLEFT", 12, -74); board.left:SetSize(272, 498)
     board.ll = rows(board.left, 17, 25, 256, function(r)
-      r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+      r.mark = r:CreateTexture(nil, "ARTWORK"); solid(r.mark, C.bronzeL); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
       r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 12, 0); r.n:SetWidth(160)
       r.c = text(r, 11, C.ink); r.c:SetPoint("RIGHT", -6, 0); r.c:SetJustifyH("RIGHT")
       r:SetScript("OnClick", function(self) board.st.player = self.x.name; board.rl.off = 0; UI.fillBoard() end)
@@ -270,7 +271,7 @@ local function buildLoot()
   loot:SetPoint("CENTER", 0, 120); loot:SetFrameStrata("DIALOG"); loot.st = {}
   loot.left = card(loot, "Pièces tombées"); loot.left:SetPoint("TOPLEFT", 12, -44); loot.left:SetSize(290, 282)
   loot.ll = rows(loot.left, 5, 45, 274, function(r)
-    r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+    r.mark = r:CreateTexture(nil, "ARTWORK"); solid(r.mark, C.bronzeL); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
     r.box = iconBox(r, 36); r.box:SetPoint("LEFT", 7, 0)
     r.t = text(r, 12, C.ink); r.t:SetPoint("TOPLEFT", 50, -6); r.t:SetWidth(220)
     r.s = text(r, 11, C.ink); r.s:SetPoint("TOPLEFT", 50, -25); r.s:SetWidth(220)
@@ -393,13 +394,13 @@ local function buildSmart(page)
     F = CreateFrame("Frame", "CompagnonForeverSmart", UIParent); F:SetSize(660, 540); F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10)
     F:EnableMouse(true); F:SetMovable(true); F:RegisterForDrag("LeftButton"); F:SetClampedToScreen(true)
     F:SetScript("OnDragStart", F.StartMoving); F:SetScript("OnDragStop", F.StopMovingOrSizing)
-    fill(F, C.bgTop, C.bgBot); border(F, C.bronze); border(F, "#000000", 0.6, 1)
+    panel(F, "window")
   end
     F.st = {}
     F.title = text(F, 14, C.gold, TITLE7); F.title:SetPoint("TOPLEFT", 14, -12)
     F.sub = text(F, 10, C.muted); F.sub:SetPoint("TOPLEFT", 14, -32); F.sub:SetWidth(page and 480 or 330); F.sub:SetWordWrap(true)
     local close = CreateFrame("Button", nil, F); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
-    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() F:Hide() end)
+    closeSkin(close, 16); close:SetScript("OnClick", function() F:Hide() end)
     if page then close:Hide() end
     F.raidB = {}
     for i, k in ipairs(G.RAID_ORDER) do
@@ -423,9 +424,9 @@ local function buildSmart(page)
     F.empty = text(F.left, 11, C.muted); F.empty:SetPoint("TOP", 0, -120); F.empty:SetWidth(270); F.empty:SetWordWrap(true); F.empty:SetJustifyH("CENTER")
     -- à droite : les pièces du raid, avec recherche
     F.right = card(F, "Pièces du raid"); F.right:SetPoint("TOPLEFT", F.left, "TOPRIGHT", 8, 0); F.right:SetSize(K.rw, K.h)
-    local sb = CreateFrame("Frame", nil, F.right); sb:SetPoint("TOPLEFT", 8, -26); sb:SetSize(K.rw - 126, 22); fill(sb, "#061114"); border(sb, C.bronze)
+    local sb = CreateFrame("Frame", nil, F.right); sb:SetPoint("TOPLEFT", 8, -26); sb:SetSize(K.rw - 126, 22); panel(sb, "input")
     local eb = CreateFrame("EditBox", nil, sb); eb:SetPoint("TOPLEFT", 6, -1); eb:SetPoint("BOTTOMRIGHT", -6, 1)
-    eb:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", 11, ""); eb:SetTextColor(hex(C.ink)); eb:SetAutoFocus(false)
+    setFont(eb, "body", 11); ink(eb, C.ink); eb:SetAutoFocus(false)
     eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText("Rechercher : pièce ou boss")
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; F.il.off = 0; UI.fillSmart(F) end)
@@ -643,17 +644,17 @@ function UI.openComp()
     comp = CreateFrame("Frame", "CompagnonForeverComp", UIParent); comp:SetSize(340, 404); comp:SetFrameStrata("DIALOG"); comp:SetPoint("CENTER", 220, 20)
     comp:EnableMouse(true); comp:SetMovable(true); comp:RegisterForDrag("LeftButton"); comp:SetClampedToScreen(true)
     comp:SetScript("OnDragStart", comp.StartMoving); comp:SetScript("OnDragStop", comp.StopMovingOrSizing)
-    fill(comp, C.bgTop, C.bgBot); border(comp, C.bronze); border(comp, "#000000", 0.6, 1)
+    panel(comp, "window")
     comp.title = text(comp, 13, C.gold, TITLE7); comp.title:SetPoint("TOPLEFT", 12, -12)
     comp.sub = text(comp, 10, C.muted); comp.sub:SetPoint("TOPLEFT", 12, -30); comp.sub:SetWidth(316); comp.sub:SetWordWrap(true)
     local close = CreateFrame("Button", nil, comp); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
-    close.x = text(close, 16, C.muted); close.x:SetPoint("CENTER"); close.x:SetText("×"); close:SetScript("OnClick", function() comp:Hide() end)
-    local head = CreateFrame("Frame", nil, comp); head:SetPoint("TOPLEFT", 10, -62); head:SetSize(320, 20); fill(head, C.plateA, C.plateB)
-    for _, h in ipairs({ { "CLASSE", 6 }, { "RETENUS", 118 }, { "INSCRITS", 180 }, { "PLACES", 252 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
+    closeSkin(close, 16); close:SetScript("OnClick", function() comp:Hide() end)
+    local head = CreateFrame("Frame", nil, comp); head:SetPoint("TOPLEFT", 10, -62); head:SetSize(320, 20); panel(head, "head")
+    for _, h in ipairs({ { "Classe", 6 }, { "Retenus", 118 }, { "Inscrits", 180 }, { "Places", 252 } }) do local fs = text(head, 9, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1])) end
     comp.rows = {}
     for i, cls in ipairs(G.CLASS_ORDER) do
       local r = CreateFrame("Frame", nil, comp); r:SetSize(320, 28); r:SetPoint("TOPLEFT", 10, -84 - (i - 1) * 29)
-      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(hex(i % 2 == 0 and C.tile or "#0d262d"))
+      r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); solid(r.bg, i % 2 == 0 and C.tile or C.tile2)
       r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 6, 0)
       r.inn = text(r, 12, C.ink); r.inn:SetPoint("LEFT", 118, 0)
       r.sig = text(r, 12, C.muted); r.sig:SetPoint("LEFT", 180, 0)
@@ -690,7 +691,7 @@ local actMenu
 function UI.menu(anchor, items)
   if not actMenu then
     actMenu = CreateFrame("Frame", nil, anchor:GetParent()); actMenu:SetWidth(236); actMenu:SetFrameStrata("FULLSCREEN_DIALOG"); actMenu:EnableMouse(true)
-    fill(actMenu, "#0f2a31", "#08171c"); border(actMenu, C.bronze); actMenu.b = {}; actMenu:Hide()
+    panel(actMenu, "pop"); actMenu.b = {}; actMenu:Hide()
   end
   if actMenu:IsShown() then actMenu:Hide(); return end
   for i, it in ipairs(items) do
@@ -740,7 +741,7 @@ local function buildSR(v)
     r.r = text(r, 11, C.muted); r.r:SetPoint("TOPLEFT", 10, -26); r.r:SetWidth(170)
     r.s = text(r, 11, C.ink); r.s:SetPoint("TOPRIGHT", -8, -7); r.s:SetJustifyH("RIGHT")
     r.n = text(r, 10, C.muted); r.n:SetPoint("TOPRIGHT", -8, -26); r.n:SetJustifyH("RIGHT")
-    r.mark = r:CreateTexture(nil, "ARTWORK"); r.mark:SetColorTexture(hex(C.bronzeL)); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
+    r.mark = r:CreateTexture(nil, "ARTWORK"); solid(r.mark, C.bronzeL); r.mark:SetPoint("TOPLEFT"); r.mark:SetPoint("BOTTOMLEFT"); r.mark:SetWidth(3)
     r:SetScript("OnClick", function(self) v.mode = nil; v.sub = nil; G.select(self.x.id) end)
   end)
   v.evl.f:SetPoint("TOPLEFT", 10, -30)
@@ -758,7 +759,7 @@ local function buildSR(v)
   R.when = text(R.head, 13, C.ink); R.when:SetPoint("TOPLEFT", 12, -36); R.when:SetWidth(390)
   R.by = text(R.head, 10, C.muted); R.by:SetPoint("TOPLEFT", 12, -56); R.by:SetWidth(500)
   R.manage = skinButton(R.head, 100, 28, "Gérer" .. U.DOWN, function(self) local e = G.selected(); if e then UI.menu(self, raidActions(e)) end end, 12, TITLE7); R.manage:SetPoint("TOPRIGHT", -10, -10)
-  R.line = R.head:CreateTexture(nil, "ARTWORK"); R.line:SetColorTexture(hex(C.edge)); R.line:SetHeight(1); R.line:SetPoint("TOPLEFT", 12, -74); R.line:SetPoint("TOPRIGHT", -12, -74)
+  R.line = R.head:CreateTexture(nil, "ARTWORK"); solid(R.line, C.edge); R.line:SetHeight(1); R.line:SetPoint("TOPLEFT", 12, -74); R.line:SetPoint("TOPRIGHT", -12, -74)
   -- 1. ma réponse
   R.ask = text(R.head, 12, C.ink); R.ask:SetPoint("TOPLEFT", 12, -83); R.ask:SetWidth(500)
   R.signB = {}
@@ -785,9 +786,9 @@ local function buildSR(v)
   R.comp = text(S, 11, C.ink); R.comp:SetPoint("TOPLEFT", 10, -10); R.comp:SetWidth(380)
   R.byItem = skinButton(S, 124, 22, "Voir les Smart SR", function() local e = G.selected(); if e then UI.openBoard({ event = e }) end end, 10); R.byItem:SetPoint("TOPRIGHT", -8, -6)
   R.byItem.tip = "La liste de chaque joueur. Vous pouvez aussi cliquer sur un nom ci-dessous."
-  local head = CreateFrame("Frame", nil, S); head:SetPoint("TOPLEFT", 8, -34); head:SetSize(510, 20); fill(head, C.plateA, C.plateB)
+  local head = CreateFrame("Frame", nil, S); head:SetPoint("TOPLEFT", 8, -34); head:SetSize(510, 20); panel(head, "head")
   R.th = {}
-  for i, h in ipairs({ { "JOUEUR", 8 }, { "SPÉ", 156 }, { "RÉPONSE", 262 }, { "PLACE", 336 }, { "SMART SR", 432 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]); R.th[i] = fs end
+  for i, h in ipairs({ { "Joueur", 8 }, { "Spé", 156 }, { "Réponse", 262 }, { "Place", 336 }, { "Smart SR", 432 } }) do local fs = text(head, 9, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1])); R.th[i] = fs end
   R.wl = rows(S, 12, 25, 510, function(r)
     r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 8, 0); r.n:SetWidth(144)
     r.sp = text(r, 11, C.muted); r.sp:SetPoint("LEFT", 156, 0); r.sp:SetWidth(102)
@@ -860,10 +861,22 @@ end
 function UI.openOptions()
   if optF and optF:IsShown() then optF:Hide(); return end
   if not optF then
-    optF = U.window("CompagnonForeverOptions", 420, 487, "Options")
+    optF = U.window("CompagnonForeverOptions", 420, 626, "Options")
     optF:SetFrameStrata("DIALOG"); optF:SetPoint("CENTER", 0, 30)
+    -- apparence : un aperçu par thème, appliqué dès le clic
+    local X = card(optF, "Apparence"); X:SetPoint("TOPLEFT", 12, -44); X:SetSize(396, 131)
+    optF.th = {}
+    for i, id in ipairs(CF.THEMES) do
+      local b = CreateFrame("Button", nil, X); b:SetSize(120, 78); b:SetPoint("TOPLEFT", 10 + (i - 1) * 128, -28); b.id = id
+      b.ring = b:CreateTexture(nil, "BACKGROUND"); b.ring:SetPoint("TOPLEFT", -2, 2); b.ring:SetPoint("BOTTOMRIGHT", 2, -2); solid(b.ring, C.gold)
+      b.im = b:CreateTexture(nil, "ARTWORK"); b.im:SetAllPoints(); b.im:SetTexture(U.MEDIA .. "theme_" .. id)
+      b.n = text(X, 11, C.ink); b.n:SetPoint("TOP", b, "BOTTOM", 0, -5); b.n:SetText(CF.themeName(id))
+      b:SetScript("OnClick", function() CF.setTheme(id); UI.fillOptions() end)
+      b:SetScript("OnEnter", function(self) if CF.theme() ~= id then self.ring:SetAlpha(0.45) end end); b:SetScript("OnLeave", function() UI.fillOptions() end)
+      optF.th[i] = b
+    end
     -- mes réglages
-    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -44); A:SetSize(396, 116)
+    local A = card(optF, "Mes réglages"); A:SetPoint("TOPLEFT", 12, -183); A:SetSize(396, 116)
     optF.tog = {}
     for i, o in ipairs({
       { "Ouvrir seule la fenêtre du butin (officiers, maître du butin)", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
@@ -875,7 +888,7 @@ function UI.openOptions()
       b.get = o[2]; optF.tog[i] = b
     end
     -- limite de SR
-    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -168); B:SetSize(396, 143)
+    local B = card(optF, "Smart SR par joueur"); B:SetPoint("TOPLEFT", 12, -307); B:SetSize(396, 143)
     optF.lim = {}
     for i, k in ipairs({ G.RAID_ORDER[1], G.RAID_ORDER[2], G.RAID_ORDER[3], "pu" }) do
       local y = -29 - (i - 1) * 27
@@ -889,7 +902,7 @@ function UI.openOptions()
       optF.lim[i] = r
     end
     -- grades
-    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -319); Z:SetSize(396, 120)
+    local Z = card(optF, "Qui gère la guilde"); Z:SetPoint("TOPLEFT", 12, -458); Z:SetSize(396, 120)
     optF.gt = text(Z, 12, C.ink); optF.gt:SetPoint("TOPLEFT", 10, -32); optF.gt:SetWidth(300)
     optF.gp = skinButton(Z, 22, 20, "+", function() G.setRank(G.maxGrade()) end, 12); optF.gp:SetPoint("TOPRIGHT", -10, -28)
     optF.gm = skinButton(Z, 22, 20, "-", function() G.setRank(G.maxGrade() - 2) end, 12); optF.gm:SetPoint("TOPRIGHT", -36, -28)
@@ -904,6 +917,7 @@ function UI.openOptions()
   UI.fillOptions(); optF:Show(); optF:Raise()
 end
 function UI.fillOptions()
+  for _, b in ipairs(optF.th) do local on = b.id == CF.theme(); b.ring:SetAlpha(on and 1 or 0); ink(b.n, on and C.gold or C.muted) end
   for _, b in ipairs(optF.tog) do local on = b.get(); b:SetLabel(on and "Oui" or "Non"); b:Style(on and "ribbon" or "dark") end
   local lead = G.canLead()
   for _, r in ipairs(optF.lim) do
@@ -1057,8 +1071,8 @@ function UI.buildLoot(S)
     local n = G.shareLoot(); print(GOLD .. "Compagnon Forever|r : " .. n .. " attribution" .. (n > 1 and "s envoyées" or " envoyée") .. " à la guilde.")
   end, 9)
   S.share:SetPoint("TOPRIGHT", -6, -5); S.share.tip = "Envoie les 60 dernières attributions aux membres qui ont l'addon (fusionnées avec les leurs)."
-  local head = CreateFrame("Frame", nil, S.hist); head:SetPoint("TOPLEFT", 8, -30); head:SetSize(314, 20); fill(head, C.plateA, C.plateB)
-  for _, h in ipairs({ { "JOUEUR", 6 }, { "PIÈCE", 100 }, { "TYPE", 268 } }) do local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1]) end
+  local head = CreateFrame("Frame", nil, S.hist); head:SetPoint("TOPLEFT", 8, -30); head:SetSize(314, 20); panel(head, "head")
+  for _, h in ipairs({ { "Joueur", 6 }, { "Pièce", 100 }, { "Type", 268 } }) do local fs = text(head, 9, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1])) end
   S.hl = rows(S.hist, 12, 24, 314, function(r)
     r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(90)
@@ -1162,9 +1176,9 @@ function UI.buildPrep(S)
   S.buffL = {}
   for i = 1, 8 do local l = text(S.buffs, 11, C.ink); l:SetPoint("TOPLEFT", 10 + ((i - 1) % 2) * 160, -26 - math.floor((i - 1) / 2) * 23); l:SetWidth(156); S.buffL[i] = l end
   S.tab = card(S); S.tab:SetPoint("TOPLEFT", 0, -136); S.tab:SetPoint("TOPRIGHT", 0, -136); S.tab:SetHeight(252)
-  local head = CreateFrame("Frame", nil, S.tab); head:SetPoint("TOPLEFT", 8, -8); head:SetSize(510, 20); fill(head, C.plateA, C.plateB)
-  for _, h in ipairs({ { "JOUEUR", 6 }, { "SPÉ", 118 }, { "ADDON", 222 }, { "ENCHANTEMENTS", 272 }, { "TOUCHER", 404 }, { "BIS", 470 } }) do
-    local fs = text(head, 9, C.plateInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(h[1])
+  local head = CreateFrame("Frame", nil, S.tab); head:SetPoint("TOPLEFT", 8, -8); head:SetSize(510, 20); panel(head, "head")
+  for _, h in ipairs({ { "Joueur", 6 }, { "Spé", 118 }, { "Addon", 222 }, { "Enchantements", 272 }, { "Toucher", 404 }, { "BiS", 470 } }) do
+    local fs = text(head, 9, C.headInk); fs:SetPoint("LEFT", h[2], 0); fs:SetText(up(h[1]))
   end
   S.pl = rows(S.tab, 8, 24, 510, function(r)
     r.p = text(r, 11, C.ink); r.p:SetPoint("LEFT", 6, 0); r.p:SetWidth(108)
