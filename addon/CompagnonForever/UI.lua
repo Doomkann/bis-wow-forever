@@ -677,16 +677,108 @@ local function refreshGuild(p)
 end
 
 -- Onglet Stratégies : tuiles de boss qui renvoient vers le site
+-------------------------------------------------------------------------------
+-- Stratégie d'un boss : à gauche ce qui concerne le joueur (rôle, puis classe et spé), à droite le déroulé du combat et les techniques
+-- (Strats.lua, fait par tools/addon_strat.py). Le site reste à un clic pour les vidéos et le détail.
+-------------------------------------------------------------------------------
+local stratF
+local ROLE_FR = { tank = "Tank", heal = "Soins", dps = "DPS" }
+-- zone de texte qui défile à la molette
+local function scrollText(parent, w, h)
+  local sf = CreateFrame("ScrollFrame", nil, parent); sf:SetSize(w, h); sf:EnableMouseWheel(true)
+  local c = CreateFrame("Frame", nil, sf); c:SetSize(w, 10); sf:SetScrollChild(c)
+  local fs = text(c, 12, C.ink); fs:SetPoint("TOPLEFT"); fs:SetWidth(w); fs:SetWordWrap(true); fs:SetSpacing(3)
+  sf.more = text(parent, 10, C.muted); sf.more:SetPoint("TOPRIGHT", sf, "BOTTOMRIGHT", 0, -3)
+  sf.st = { y = 0, max = 0 }
+  local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and "suite : molette" or "fin") or "") end
+  function sf:Fill(t)
+    fs:SetText(t); local hh = (fs:GetStringHeight() or 0) + 4
+    c:SetHeight(hh); self.st.y, self.st.max = 0, math.max(0, hh - h); show()
+  end
+  sf:SetScript("OnMouseWheel", function(self, d) self.st.y = math.max(0, math.min(self.st.max, self.st.y - d * 40)); show() end)
+  return sf
+end
+-- « Phrase. Phrase. » -> une ligne par phrase, plus facile à lire en jeu
+local function bullets(t)
+  local out = {}
+  t = (t or ""):gsub("([%.!%?]) (%u)", "%1\n%2"):gsub("([%.!%?]) (\195[\128-\159])", "%1\n%2")
+  for l in string.gmatch(t, "[^\n]+") do out[#out + 1] = GOLD .. "-|r " .. l end
+  return table.concat(out, "\n")
+end
+local function headline(t) return "|cffe8c26a" .. up(t) .. "|r" end
+local function roleOf(spec) local r = D.specs[spec] and D.specs[spec].role; return r == "tank" and "tank" or r == "healer" and "heal" or "dps" end
+local function bossList() local l = {}; for _, R in ipairs(D.strats) do for _, B in ipairs(R.b) do l[#l + 1] = { id = B[1], n = B[2], raid = R.n } end end return l end
+function CF.openStrat(id)
+  local data = CompagnonForeverStrats
+  if not data or not data.b[id] then CF.showURL(CF.url("strat", id), "Stratégie") return end
+  if not stratF then
+    local f = window("CompagnonForeverStrat", 760, 560, "Stratégie"); stratF = f
+    f:SetFrameStrata("DIALOG"); f:SetPoint("CENTER", 0, 10); f.st = {}
+    f.raid = text(f, 11, C.muted); f.raid:SetPoint("TOPLEFT", 14, -44)
+    f.sum = text(f, 12, C.ink); f.sum:SetPoint("TOPLEFT", 14, -62); f.sum:SetWidth(732); f.sum:SetWordWrap(true); f.sum:SetSpacing(2)
+    f.left = card(f, "Pour vous"); f.left:SetPoint("TOPLEFT", 12, -108); f.left:SetSize(362, 400)
+    f.right = card(f, "Le combat"); f.right:SetPoint("TOPLEFT", 382, -108); f.right:SetSize(366, 400)
+    f.roleB = {}
+    for i, r in ipairs({ "tank", "heal", "dps" }) do
+      local b = skinButton(f.left, 58, 20, ROLE_FR[r], function() f.st.role = r; CF.fillStrat() end, 10); b:SetPoint("TOPRIGHT", -8 - (3 - i) * 60, -6); b.r = r; f.roleB[i] = b
+    end
+    f.mine = scrollText(f.left, 340, 340); f.mine:SetPoint("TOPLEFT", 12, -36)
+    f.all = scrollText(f.right, 344, 340); f.all:SetPoint("TOPLEFT", 12, -36)
+    f.prev = skinButton(f, 34, 28, "<", function() CF.stepStrat(-1) end, 14); f.prev:SetPoint("BOTTOMLEFT", 12, 12); f.prev.tip = "Boss précédent"
+    f.next = skinButton(f, 34, 28, ">", function() CF.stepStrat(1) end, 14); f.next:SetPoint("LEFT", f.prev, "RIGHT", 4, 0); f.next.tip = "Boss suivant"
+    f.src = text(f, 10, C.muted); f.src:SetPoint("LEFT", f.next, "RIGHT", 12, 0); f.src:SetWidth(400)
+    f.site = skinButton(f, 230, 28, "Approfondir sur le site", function() CF.showURL(CF.url("strat", f.st.id), f.st.n) end, 12, TITLE7); f.site:SetPoint("BOTTOMRIGHT", -12, 12)
+    f.site.tip = "Vidéos, détails et sources de ce boss : une fenêtre donne l'adresse à copier."
+    tinsert(UISpecialFrames, "CompagnonForeverStrat")
+  end
+  stratF.st = { id = id, role = roleOf(CF.mainSpec()) }
+  CF.fillStrat(); stratF:Show(); stratF:Raise()
+end
+function CF.stepStrat(d)
+  local l, at = bossList(), 1
+  for i, b in ipairs(l) do if b.id == stratF.st.id then at = i end end
+  local b = l[(at - 1 + d) % #l + 1]
+  stratF.st.id = b.id; CF.fillStrat()
+end
+function CF.fillStrat()
+  local f, data = stratF, CompagnonForeverStrats
+  local st = f.st; local b = data.b[st.id]; if not b then return end
+  local info; for _, x in ipairs(bossList()) do if x.id == st.id then info = x end end
+  st.n = info and info.n or st.id
+  f.title:SetText(up(st.n)); f.raid:SetText(info and info.raid or ""); f.sum:SetText(b.s)
+  local spec = CF.mainSpec(); local mine = roleOf(spec) == st.role
+  for _, x in ipairs(f.roleB) do x:Style(x.r == st.role and "ribbon" or "dark") end
+  local T = { headline(ROLE_FR[st.role]), bullets(b[st.role]) }
+  if mine then
+    local tips = {}
+    for _, i in ipairs(b.sp[spec] or {}) do tips[#tips + 1] = GREEN .. "-|r " .. data.tips[i] end
+    local cls = D.classes[CF.classToken()]
+    T[#T + 1] = "\n" .. headline((cls and cls.n or "") .. " · " .. CF.specShort(spec))
+    T[#T + 1] = #tips > 0 and table.concat(tips, "\n") or (MUTED .. "Rien de particulier pour votre classe : suivez les conseils de votre rôle.|r")
+  end
+  f.mine:Fill(table.concat(T, "\n"))
+  local A = {}
+  for _, p in ipairs(b.ph) do
+    A[#A + 1] = headline(p[1])
+    for _, l in ipairs(p[2]) do A[#A + 1] = GOLD .. "-|r " .. l end
+    A[#A + 1] = ""
+  end
+  A[#A + 1] = headline("Techniques du boss")
+  for _, x in ipairs(b.ab) do A[#A + 1] = "|cff5cc8d6" .. x[1] .. "|r : " .. x[2] end
+  f.all:Fill(table.concat(A, "\n"))
+  f.site:Style("plate")
+  f.src:SetText((b.sure == "basse" and "Peu de sources. " or "") .. "Résumé du site, relevé le " .. data.read:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1") .. ".")
+end
 local function buildStrat(p)
   local t = text(p, 15, C.gold, TITLE7); t:SetPoint("TOPLEFT", 16, -14); t:SetText("STRATÉGIES DE BOSS")
-  local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Explications par phase et par rôle, avec vidéos, sur le site. Cliquez un boss pour obtenir son adresse.")
+  local s = text(p, 11, C.muted); s:SetPoint("TOPLEFT", 16, -34); s:SetText("Cliquez sur un boss : l'essentiel pour votre classe et votre spé. Les vidéos et le détail sont sur le site.")
   local y = -60
   for _, R in ipairs(D.strats) do
     local c = card(p, R.n); c:SetPoint("TOPLEFT", 10, y); c:SetPoint("TOPRIGHT", -10, y)
-    local all = skinButton(c, 120, 22, "Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6)
+    local all = skinButton(c, 120, 22, "Tout le raid", function() CF.showURL(CF.url("strat", R.id), R.n) end); all:SetPoint("TOPRIGHT", -8, -6); all:SetLabel("Voir sur le site")
     local col, row = 0, 0
     for _, B in ipairs(R.b) do
-      local b = skinButton(c, 202, 26, B[2], function() CF.showURL(CF.url("strat", B[1]), B[2] .. " · " .. R.n) end, 11)
+      local b = skinButton(c, 202, 26, B[2], function() CF.openStrat(B[1]) end, 11)
       b.label:SetWidth(190)
       b:SetPoint("TOPLEFT", 8 + col * 206, -32 - row * 30)
       col = col + 1; if col == 4 then col = 0; row = row + 1 end
@@ -849,7 +941,7 @@ local function build()
   if room > 100 and room < H + 24 then main:SetScale((room - 24) / H) end
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
-  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 5, "Mes Smart SR" }, { 6, "Raids" }, { 3, "Guilde" }, { 2, "Talents" }, { 4, "Stratégies" } }) do
+  for pos, t0 in ipairs({ { 1, "Ma liste BiS" }, { 2, "Talents" }, { 5, "Mes Smart SR" }, { 6, "Raids" }, { 3, "Guilde" }, { 4, "Stratégies" } }) do
     local i, name = t0[1], t0[2]
     local t = skinButton(main, 136, 30, up(name), function() selectTab(i) end, 12, TITLE7)
     t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)

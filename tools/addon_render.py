@@ -38,6 +38,7 @@ function M:SetText(t) self._t = t and tostring(t) or ""; if self._k == "EditBox"
 function M:GetText() return self._t end
 function M:SetFont(f, s) self._f, self._fs = f, s end
 function M:SetTextColor(r, g, b) self._c = { r, g, b } end
+function M:GetStringHeight() local n, w = 0, (self._w or 300) / 5.9; for l0 in ((self._t or "") .. "\n"):gmatch("(.-)\n") do local l = l0:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""); n = n + math.max(1, math.ceil(#l / w)) end; return n * ((self._fs or 12) * 1.17 + (self._sp or 0)) end
 function M:SetJustifyH(j) self._j = j end
 function M:SetJustifyV(j) self._jv = j end
 function M:SetWordWrap(w) self._wrap = w end
@@ -232,7 +233,7 @@ def draw(L, path, pad=16, tooltip=None):
     out = []; box = [1e9, 1e9, -1e9, -1e9]
     for _, f, a, clip in items:
         x, y, w, h = R(f); k = f['_k']
-        if clip and (y + h > clip[1] + clip[3] + 1 or y < clip[1] - 1): continue
+        if clip and k != 'FontString' and (y + h > clip[1] + clip[3] + 1 or y < clip[1] - 1): continue
         s = f'left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px;opacity:{a};'
         rgb = lambda c: f'rgba({c[1]*255:.0f},{c[2]*255:.0f},{c[3]*255:.0f},{c[4] if c[4] is not None else 1})'
         if k == 'Texture':
@@ -254,6 +255,7 @@ def draw(L, path, pad=16, tooltip=None):
             c = f['_c']; s += f'color:{"rgb(%d,%d,%d)" % tuple(v*255 for v in (c[1],c[2],c[3])) if c else "#fff"};font:{sz}px/{1.17 + (f["_sp"] or 0)/sz:.2f} {"Cinzel" if "Cinzel" in fnt else "Body"};text-align:{(f["_j"] or "CENTER").lower()};'
             s += 'white-space:pre-wrap;' if f['_wrap'] else 'white-space:pre;overflow:hidden;text-overflow:ellipsis;'
             if not f['_w']: s += 'overflow:visible;'
+            if clip: s += f'clip-path:inset({max(0, clip[1]-y):.0f}px -9px {max(0, y+h-clip[1]-clip[3]):.0f}px 0);'
             h2 = html.escape(t).replace('\n', '<br>'); h2 = re.sub(r'\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})', r'<span style="color:#\1">', h2).replace('|r', '</span>'); h2 = re.sub(r'\|T(.*?)\|t', lambda m: '<span style="color:#ffd100;font-size:.75em">▼</span>' if 'Arrow' in m[1] else '<span style="color:#1eff00">✔</span>', h2)
             out.append(f'<div style="{s}">{h2}</div>')
         if w > 0 and h > 0 and k not in ('FontString',): box = [min(box[0], x), min(box[1], y), max(box[2], x + w), max(box[3], y + h)]
@@ -273,7 +275,7 @@ VIEWS = {
   'soiree': 'CF.showTab(6)', 'prep': 'CF.showTab(6); CF._raids.sub = "prep"; CF.refresh()', 'butin': 'CF.showTab(6); CF._raids.sub = "loot"; CF.refresh()',
   'creer': 'CF.showTab(6); CF._raids.mode = "new"; CF.refresh()', 'gerer': 'CF.showTab(6); CF._raids.det.manage:Click()',
   'fenetre_butin': 'RAID = {}; for i, x in ipairs(NAMES) do RAID[i] = x[1] end; fire("GROUP_ROSTER_UPDATE"); LOOT = {}; for i, id in ipairs({ 5, 9, 60 }) do LOOT[i] = "|cffa335ee|Hitem:" .. CF.guild.RAIDS.hyjal.ids[id] .. "::|h[x]|h|r" end; fire("LOOT_OPENED")',
-  'options': 'CF.showTab(3); CF.guildUI.openOptions()', 'fenetre_sr': 'CF.guildUI.openBoard({ event = EV })', 'pu': 'CF.showTab(3); CF.guildUI.openPug()',
+  'options': 'CF.showTab(3); CF.guildUI.openOptions()', 'fenetre_sr': 'CF.guildUI.openBoard({ event = EV })', 'pu': 'CF.showTab(3); CF.guildUI.openPug()', 'strat': 'CF.openStrat("kathris")',
 }
 def shot(out, view, who='Sajang Nim', rank=2, raid=False, signed=True, name=None, pre=''):
     L = client(who, rank, raid); populate(L, signed); L.execute('CF.db.statsHidden = true; ' + pre); L.execute(VIEWS.get(view, view)); L.execute('runTimers()')

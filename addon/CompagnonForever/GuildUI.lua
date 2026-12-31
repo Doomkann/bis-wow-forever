@@ -57,11 +57,14 @@ end
 -------------------------------------------------------------------------------
 -- Soft réserve
 -------------------------------------------------------------------------------
+local slotCache = {}   -- pièces utilisables par une spé : relu une seule fois
 local function mySlotsOf(spec)
+  local ck = spec .. CF.faction(); if slotCache[ck] then return slotCache[ck] end
   local o = D.opt[spec]; if not o then return {} end
   local P = o.pool.B or o.pool[CF.faction()] or o.pool.H
   local m = {}
   for slot, ix in pairs(P) do for x in string.gmatch(D.pools[ix] or "", "%S+") do local id = math.abs(tonumber(x)); m[id] = m[id] or {}; table.insert(m[id], slot) end end
+  slotCache[ck] = m
   return m
 end
 local ACC = { ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e", ["î"] = "i", ["ï"] = "i", ["ô"] = "o", ["ö"] = "o",

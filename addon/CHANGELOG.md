@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.22.0
+
+- Stratégies : un clic sur un boss ouvre une fenêtre en jeu. À gauche, ce qui vous concerne : conseils de votre rôle, puis de votre classe et de votre spé (quoi interrompre, dissiper, ralentir...). À droite, le déroulé du combat et les techniques. « Approfondir sur le site » donne l'adresse pour les vidéos et le détail.
+- Changer de spé ou de phase ne bloque plus le jeu : le calcul de votre liste est environ 6 fois plus rapide, et immédiat quand vous revenez à une spé déjà affichée.
+- L'onglet Talents est maintenant à côté de Ma liste BiS.
+
 ## 0.21.0
 
 - Verrou des Smart SR : elles sont figées à l'heure prévue du raid, ou dès le premier boss engagé si le raid commence en avance. Plus personne ne change son ordre ni ses pièces jusqu'à la fin du raid.

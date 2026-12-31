@@ -194,7 +194,68 @@ end
 -------------------------------------------------------------------------------
 -- Liste « pour mon personnage » : améliorations successives à partir des pièces portées
 -------------------------------------------------------------------------------
-local meCache = {}
+-- Calcul rapide : même note que O.score, mais chaque pièce est résumée une fois pour toutes en deux nombres (points, toucher),
+-- et changer une pièce ne recalcule que la différence. Sans cela, changer de spé bloquait le jeu un instant.
+-- F.reset(sel) prend une sélection ; F.try(emplacement, id) donne la note si on y met cette pièce ; F.set(…) la met.
+local function fastScore(spec, th)
+  local o = D.opt[spec]; local w, sets = o.w, setsOf(spec)
+  local lin, hit, ohf = {}, {}, {}
+  local function item(id)
+    local v, l = vecOf(spec, id), 0
+    for k, x in pairs(v) do if k ~= "hit" then l = l + (w[k] or 0) * x end end
+    lin[id] = l + (o.fx[id] or 0); hit[id] = v.hit or 0
+    ohf[id] = (1 - (w.ohf or 1)) * (w.dps or 0) * (v.dps or 0)
+  end
+  -- bonus de set résumés de la même façon
+  local bon = {}
+  for si, st in ipairs(o.sets or {}) do
+    bon[si] = {}
+    for _, b in ipairs(st.b) do
+      local l, h = 0, 0
+      for k, x in pairs(b[2]) do if k == "hit" then h = h + x else l = l + (w[k] or 0) * x end end
+      bon[si][#bon[si] + 1] = { b[1], l, h }
+    end
+  end
+  local two = {}
+  local function isTwo(id) if not id then return false end; local t = two[id]; if t == nil then t = O.isTwo(id); two[id] = t end return t end
+  local capT, F = w.cap and math.min(th, w.cap), {}
+  local function hitPts(g)
+    if w.cap then local under = max(0, min(g + th, w.cap) - capT); return (w.hit or 0) * hitMul * under + (w.hitover or 0) * (g - under) end
+    return (w.hit or 0) * g
+  end
+  local sel, L, H, cnt = nil, 0, 0, {}
+  local function put(slot, id, sign)
+    if lin[id] == nil then item(id) end
+    L = L + sign * (lin[id] - (slot == "offhand" and ohf[id] or 0)); H = H + sign * hit[id]
+    local ss = sets[id]; if ss then for _, si in ipairs(ss) do cnt[si] = (cnt[si] or 0) + sign end end
+  end
+  local function total()
+    local l, h = L, H
+    for si, n in pairs(cnt) do if n > 0 then for _, b in ipairs(bon[si]) do if n >= b[1] then l = l + b[2]; h = h + b[3] end end end end
+    return l + hitPts(h)
+  end
+  function F.reset(s)
+    sel, L, H, cnt = s, 0, 0, {}
+    local tw = isTwo(sel.weapon)
+    for _, x in ipairs(o.slots) do local slot = x[1]; if sel[slot] and not (slot == "offhand" and tw) then put(slot, sel[slot], 1) end end
+    return total()
+  end
+  -- note si l'emplacement reçoit cette pièce ; la sélection n'est pas changée. Arme : la main gauche compte ou non selon l'arme
+  function F.try(slot, id)
+    local old, off = sel[slot], sel.offhand
+    if slot == "offhand" and isTwo(sel.weapon) then return total() end
+    local dropOff = slot == "weapon" and off and isTwo(id) ~= isTwo(old) and (isTwo(id) and -1 or 1) or 0
+    if old then put(slot, old, -1) end; if id then put(slot, id, 1) end
+    if dropOff ~= 0 then put("offhand", off, dropOff) end
+    local v = total()
+    if dropOff ~= 0 then put("offhand", off, -dropOff) end
+    if id then put(slot, id, -1) end; if old then put(slot, old, 1) end
+    return v
+  end
+  return F
+end
+
+local meCache, meOrder = {}, {}
 function O.forMe(spec, tier, fac)
   local o = D.opt[spec]; if not o then return {}, {} end
   local worn = O.worn(spec)
@@ -204,7 +265,7 @@ function O.forMe(spec, tier, fac)
   local sig = { spec, tier, fac, th, capFirst and 1 or 0 }
   for _, s in ipairs(o.slots) do sig[#sig + 1] = worn[s[1]] or 0 end
   local key = table.concat(sig, ":")
-  if meCache.key == key then return meCache.sel, meCache.info end
+  if meCache[key] then return meCache[key].sel, meCache[key].info end
 
   local opts, pair = {}, {}
   for _, s in ipairs(o.slots) do
@@ -218,41 +279,41 @@ function O.forMe(spec, tier, fac)
   local base = O.score(spec, sel, th)
   local cur
 
-  local function bestOff()
+  local F = fastScore(spec, th)
+  -- meilleure main gauche avec l'arme id : { pièce, note }
+  local function bestOff(id)
+    local oldW = sel.weapon; sel.weapon = id; F.reset(sel)
     local bestId, bv = sel.offhand, -math.huge
-    for _, id in ipairs(opts.offhand) do
-      sel.offhand = id; local v = O.score(spec, sel, th)
-      if v > bv then bv = v; bestId = id end
+    for _, x in ipairs(opts.offhand) do
+      local v = F.try("offhand", x)
+      if v > bv then bv = v; bestId = x end
     end
-    sel.offhand = bestId
-    return bv
+    sel.weapon = oldW; F.reset(sel)
+    return bestId, bv
   end
-
   local function climb()
-  for _ = 1, 40 do
-    local gain, bs, bid, boh = 1e-6, nil, nil, nil
-    local two = O.isTwo(sel.weapon)
-    for _, s in ipairs(o.slots) do
-      local slot = s[1]
-      if not (slot == "offhand" and two) then
-        local old, oldOff = sel[slot], sel.offhand
-        for _, id in ipairs(opts[slot]) do
-          if id ~= old and id ~= sel[pair[slot] or ""] then
-            sel[slot] = id
-            local v
-            if slot == "weapon" and hasOff and not O.isTwo(id) then v = bestOff() else v = O.score(spec, sel, th) end
-            if v - cur > gain then gain = v - cur; bs = slot; bid = id; boh = sel.offhand end
-            sel.offhand = oldOff
+    for _ = 1, 40 do
+      local gain, bs, bid, boh = 1e-6, nil, nil, nil
+      local two = O.isTwo(sel.weapon)
+      F.reset(sel)
+      for _, s in ipairs(o.slots) do
+        local slot = s[1]
+        if not (slot == "offhand" and two) then
+          local old, twin = sel[slot], sel[pair[slot] or ""]
+          for _, id in ipairs(opts[slot]) do
+            if id ~= old and id ~= twin then
+              local v, oh
+              if slot == "weapon" and hasOff and not O.isTwo(id) then oh, v = bestOff(id) else v = F.try(slot, id); oh = sel.offhand end
+              if v - cur > gain then gain = v - cur; bs = slot; bid = id; boh = oh end
+            end
           end
         end
-        sel[slot] = old
       end
+      if not bs then break end
+      sel[bs] = bid
+      if bs == "weapon" then sel.offhand = boh end
+      cur = cur + gain
     end
-    if not bs then break end
-    sel[bs] = bid
-    if bs == "weapon" then sel.offhand = boh end
-    cur = cur + gain
-  end
   end
   -- deux départs : les pièces portées, et la liste calculée par le site complétée par les pièces portées
   -- (un seul changement à la fois ne suffit pas toujours pour réunir les pièces d'un bonus de set)
@@ -313,7 +374,9 @@ function O.forMe(spec, tier, fac)
   table.sort(ranked, function(a, b) return a.gain > b.gain end)
   for i, r in ipairs(ranked) do info[r.slot] = { rank = i, gain = r.gain } end
   info.order = ranked
-  meCache = { key = key, sel = sel, info = info }
+  -- plusieurs résultats gardés : revenir à une spé ou à une phase déjà vue est immédiat
+  meCache[key] = { sel = sel, info = info }; meOrder[#meOrder + 1] = key
+  if #meOrder > 24 then meCache[table.remove(meOrder, 1)] = nil end
   return sel, info
 end
-function O.reset() meCache = {} end
+function O.reset() meCache, meOrder = {}, {} end
