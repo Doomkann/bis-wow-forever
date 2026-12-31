@@ -4,7 +4,7 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 
 ## 0.26.0
 
-- Nouvelle apparence Moderne : fond graphite, et l'interface prend la couleur de votre classe. Barre d'icônes en haut, puis un bandeau avec votre portrait, vos pièces BiS, le prochain raid et vos Smart SR, sur l'illustration de votre spé.
+- Nouvelle apparence Moderne : fond graphite, et l'interface prend la couleur de votre classe. À gauche, la fiche de votre personnage : portrait sur l'illustration de votre spé, pièces BiS, Smart SR et prochain raid, puis les pages en tuiles. La fenêtre est plus large et moins haute, pour les écrans 16/9.
 - Elle remplace Nuit d'Hyjal. Classique et Compagnon (le design du site) restent au choix dans Options, ou avec /cf theme.
 - Classique : cadres intérieurs plus discrets.
 - Relancez le jeu après la mise à jour pour avoir les nouvelles images.

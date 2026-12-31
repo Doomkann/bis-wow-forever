@@ -18,6 +18,7 @@ local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:13|t"
 local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo du site (bouclier et épée)
 
 local THEMES, T = {}, nil
+local SIDE = 194   -- largeur de la fiche de gauche (thème Moderne)
 local C = setmetatable({}, { __index = function(_, k) return k end })
 local function hex(h)
   if h:byte(1) ~= 35 then h = T.c[h] or "#ff00ff" end
@@ -241,8 +242,8 @@ THEMES.classique = { id = "classique", name = "Classique", shadow = true,
   end }
 
 -------------------------------------------------------------------------------
--- Thème « Moderne » : graphite neutre et couleur de la classe du joueur (tune). Barre d'icônes en haut, puis bandeau du personnage
--- (portrait, pièces BiS, prochain raid, Smart SR) sur l'illustration de sa spé, lue dans le client.
+-- Thème « Moderne » : graphite neutre et couleur de la classe du joueur (tune). À gauche, la fiche du personnage : portrait sur
+-- l'illustration de sa spé (lue dans le client), pièces BiS, Smart SR, prochain raid, puis les pages en tuiles.
 -- Icônes : Lucide (licence ISC), texte : Figtree (OFL), titres : police du jeu.
 -------------------------------------------------------------------------------
 local function mix(a, b, k)
@@ -291,9 +292,9 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   end,
   button = function(b, s, kind, over)
     if b.tab then return end
-    if b.nav then      -- barre d'icônes, boutons ronds et cases du bandeau
+    if b.nav then      -- tuiles des pages, boutons ronds et cases de la fiche
       local on = kind == "plate"
-      for k = 1, 9 do if b.nav == "chip" then tint(s[k], over and "#2c2e34" or "#0f1012", over and 0.9 or 0.62) else tint(s[k], on and "accent" or "#ffffff", on and 0.17 or over and 0.10 or 0) end end
+      for k = 1, 9 do if b.nav == "chip" then tint(s[k], over and "#3a3d45" or "#26282d", over and 0.95 or 0.85) else tint(s[k], on and "accent" or "#ffffff", on and 0.20 or over and 0.12 or b.nav == "tile" and 0.045 or 0) end end
       ink(b.label, on and "#ffffff" or over and "#ffffff" or "#b3b5bd"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#a2a4ad") end
       return
     end
@@ -1195,44 +1196,48 @@ local function selectTab(i)
   main.page = i; CF.refresh()
 end
 
--- Place des éléments de la fenêtre principale : bandeau et onglets, ou barre d'icônes et bandeau du personnage (thème Moderne).
+-- Place des éléments de la fenêtre principale : bandeau et onglets en haut, ou fiche du personnage à gauche (thème Moderne).
+-- Les pages gardent la même taille (856 x 624), seul leur emplacement change.
 function CF._layout()
   local m = main; if not m then return end
   local dock, h = T.layout == "dock", m.head
   local function at(f, ...) f:ClearAllPoints(); f:SetPoint(...) end
   local function show(f, on) if on then f:Show() else f:Hide() end end
+  local w, hh = dock and W + SIDE or W, dock and 664 or H
+  m:SetSize(w, hh)
   -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir
   local sh, sw = UIParent:GetHeight() or 768, UIParent:GetWidth() or 1366
-  m:SetScale(sh > 100 and sw > 100 and math.min(1, (sh - 24) / H, (sw - 16) / W) or 1)
-  for i in pairs(pages) do show(tabs[i], not dock); show(navs[i], dock) end
+  m:SetScale(sh > 100 and sw > 100 and math.min(1, (sh - 24) / hh, (sw - 16) / w) or 1)
+  if m.SetClampRectInsets then m:SetClampRectInsets(0, dock and sw > w + 270 and 262 or 0, 0, 0) end   -- place des stats, à droite
+  for i, pg in pairs(pages) do
+    show(tabs[i], not dock); show(navs[i], dock)
+    pg:ClearAllPoints(); pg:SetPoint("TOPLEFT", dock and SIDE + 2 or 2, dock and -36 or -116); pg:SetPoint("BOTTOMRIGHT", -2, dock and 4 or 2)
+  end
   for _, x in ipairs(m.dock) do show(x, dock) end
   for _, x in ipairs({ m.sub, m.link, m.opt, m.help }) do show(x, not dock) end
-  show(m.title, dock or T.id == "site"); show(m.word, not dock and T.id ~= "site");
+  show(m.title, dock or T.id == "site"); show(m.word, not dock and T.id ~= "site")
   if dock then
-    at(m.title, "TOPLEFT", m, "TOPLEFT", 14, -10); m.title:SetSize(112, 34); at(m.close, "TOPRIGHT", m, "TOPRIGHT", -10, -14)
-    at(m.ver, "TOPLEFT", m.who, "TOPLEFT", 66, -41); m.ver:SetJustifyH("LEFT"); setFont(m.ver, FONT, 11); at(m.upd, "TOPLEFT", m.who, "TOPLEFT", 200, -11)
+    at(m.title, "TOP", m, "TOPLEFT", SIDE / 2, -8); m.title:SetSize(112, 34); at(m.close, "TOPRIGHT", m, "TOPRIGHT", -8, -8)
+    at(m.ver, "BOTTOMLEFT", m, "BOTTOMLEFT", 14, 19); m.ver:SetJustifyH("LEFT"); setFont(m.ver, FONT, 12); at(m.upd, "TOPRIGHT", m, "TOPRIGHT", -40, -5); m.upd:SetSize(190, 28)
   else
     at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, 0)
-    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 192, 0)
+    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 192, 0); m.upd:SetSize(124, 40)
     at(m.ver, "BOTTOMRIGHT", h, "BOTTOMRIGHT", -42, 7); m.ver:SetJustifyH("CENTER"); setFont(m.ver, FONT, 12)
   end
 end
--- bandeau du personnage : illustration de la spé (ou du raid affiché), et les trois chiffres utiles
+-- fiche du personnage : illustration de la spé (ou du raid affiché), et les trois chiffres utiles
 local function band()
   local a, w = main.art, main.who
   local spec = main.page <= 2 and CF.spec() or CF.mainSpec() or CF.spec()
   local t = main.page >= 5 and CF.guildUI and raidArt(CF.guildUI.shownRaid())
-  if t then a.l:SetTexture(t); a.l:SetTexCoord(0, 0.75, 0.14, 0.26); a.l:SetWidth(520); a.r:Hide()
-  else
-    local base = "Interface\\TalentFrame\\" .. (TALENT_ART[spec] or "DruidBalance")
-    a.l:SetTexture(base .. "-TopLeft"); a.l:SetTexCoord(0, 1, 0.30, 0.47); a.l:SetWidth(416); a.r:SetTexture(base .. "-TopRight"); a.r:SetTexCoord(0, 1, 0.30, 0.47); a.r:Show()
-  end
+  if t then a:SetTexture(t); a:SetTexCoord(0.18, 0.54, 0.05, 0.75)
+  else a:SetTexture("Interface\\TalentFrame\\" .. (TALENT_ART[spec] or "DruidBalance") .. "-TopLeft"); a:SetTexCoord(0.08, 0.98, 0.04, 0.96) end
   if SetPortraitTexture then pcall(SetPortraitTexture, w.face, "player") end
   w.n:SetText(CF.me()); w.s:SetText(CF.specShort(spec))
   local have, n = CF.myProgress()
-  local function chip(c, k, v) c.label:SetText(k); c.v:SetText(v) end
-  chip(w.c[1], "Pièces BiS", have .. " / " .. n)
-  if CF.guildUI then local r, sr = CF.guildUI.glance(); chip(w.c[2], "Prochain raid", r); chip(w.c[3], "Smart SR", sr) end
+  w.c[1].v:SetText(have .. " / " .. n)
+  if CF.guildUI then local d, st, sr = CF.guildUI.glance(); w.c[2].v:SetText(sr); w.c[3].v:SetText(d); w.c[3].st:SetText(st) end
+  main.pageT:SetText(navs[main.page].label.plain)
 end
 
 local function build()
@@ -1259,26 +1264,26 @@ local function build()
   main.upd:Hide()
   main.word = text(main.head, 26, C.gold, TITLE); main.word:SetText("Compagnon Forever")
   main.link = link
-  -- thème Moderne : barre d'icônes (H 54), puis bandeau du personnage (H 60)
+  -- thème Moderne : fiche du personnage à gauche
   main.dock = {}
   local function own(x) main.dock[#main.dock + 1] = x; return x end
-  local who = own(CreateFrame("Frame", nil, main)); who:SetPoint("TOPLEFT", 0, -54); who:SetPoint("TOPRIGHT", 0, -54); who:SetHeight(60); main.who = who
-  local a = {}; main.art = a
-  a.r = who:CreateTexture(nil, "BACKGROUND", nil, 1); a.r:SetPoint("TOPRIGHT"); a.r:SetPoint("BOTTOMRIGHT"); a.r:SetWidth(104)
-  a.l = who:CreateTexture(nil, "BACKGROUND", nil, 1); a.l:SetPoint("TOPRIGHT", -104, 0); a.l:SetPoint("BOTTOMRIGHT", -104, 0); a.l:SetWidth(416)
-  local under = who:CreateTexture(nil, "BACKGROUND", nil, 4); under:SetPoint("TOPLEFT"); under:SetPoint("BOTTOMLEFT"); under:SetWidth(520); across(under, "accent", 0.26, 0)
-  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetPoint("TOPLEFT", who, "TOPRIGHT", -522, 0); veil:SetPoint("BOTTOMRIGHT"); across(veil, "bgBot", 1, 0.25)
-  local base = who:CreateTexture(nil, "BORDER"); base:SetHeight(2); base:SetPoint("BOTTOMLEFT"); base:SetPoint("BOTTOMRIGHT"); across(base, "accent", 1, 0.15)
-  who.ring = who:CreateTexture(nil, "BACKGROUND", nil, 6); who.ring:SetTexture(MEDIA .. "disque"); who.ring:SetSize(46, 46); who.ring:SetPoint("LEFT", 10, 1); tint(who.ring, "accent")
-  who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(42, 42); who.face:SetPoint("CENTER", who.ring)
-  who.n = text(who, 15, "accent", TITLE); who.n:SetPoint("TOPLEFT", 66, -7); who.n:SetWidth(180)
-  who.s = text(who, 11, C.ink); who.s:SetPoint("TOPLEFT", 66, -26); who.s:SetWidth(180)
+  local who = own(CreateFrame("Frame", nil, main)); who:SetPoint("TOPLEFT", 0, 0); who:SetPoint("BOTTOMLEFT", 0, 0); who:SetWidth(SIDE); main.who = who
+  nine({}, who, "rond", 12, 0, "BACKGROUND", -5, "#101114")
+  local art = who:CreateTexture(nil, "BACKGROUND", nil, 1); art:SetPoint("TOPLEFT", 4, -4); art:SetPoint("TOPRIGHT", 0, -4); art:SetHeight(190); main.art = art
+  local wash = who:CreateTexture(nil, "BACKGROUND", nil, 2); wash:SetAllPoints(art); solid(wash, "accent", 0.13)
+  local veil = who:CreateTexture(nil, "BACKGROUND", nil, 3); veil:SetAllPoints(art); gradient(veil, "#10111430", "#101114")
+  who.ring = who:CreateTexture(nil, "BACKGROUND", nil, 6); who.ring:SetTexture(MEDIA .. "disque"); who.ring:SetSize(76, 76); who.ring:SetPoint("TOP", 0, -52); tint(who.ring, "accent")
+  who.face = who:CreateTexture(nil, "ARTWORK"); who.face:SetSize(70, 70); who.face:SetPoint("CENTER", who.ring)
+  who.n = text(who, 16, "accent", TITLE); who.n:SetPoint("TOP", 0, -136); who.n:SetWidth(SIDE - 12); who.n:SetJustifyH("CENTER")
+  who.s = text(who, 12, C.ink); who.s:SetPoint("TOP", 0, -157); who.s:SetWidth(SIDE - 12); who.s:SetJustifyH("CENTER")
   who.c = {}
-  for i, x in ipairs({ { 104, 1, "Votre liste BiS. Clic : l'ouvrir." }, { 196, 6, "Le prochain raid et votre réponse. Clic : répondre." }, { 104, 5, "Votre liste pour ce raid. Clic : la préparer." } }) do
-    local c = skinButton(who, x[1], 42, "", function() selectTab(x[2]) end, 10, nil, false, "chip"); c.tip = x[3]
-    c:SetPoint("TOPRIGHT", ({ -320, -118, -8 })[i], -9); c.label:ClearAllPoints(); c.label:SetPoint("TOPLEFT", 11, -6); c.label:SetJustifyH("LEFT")
-    c.v = text(c, 14, "#ffffff"); c.v:SetPoint("TOPLEFT", 11, -20); c.v:SetWidth(x[1] - 16); who.c[i] = c
+  for i, x in ipairs({ { 86, 8, -182, 1, "Pièces BiS", "Votre liste BiS. Clic : l'ouvrir." }, { 86, 100, -182, 5, "Smart SR", "Votre liste pour le prochain raid. Clic : la préparer." }, { 178, 8, -232, 6, "Prochain raid", "Le prochain raid et votre réponse. Clic : répondre." } }) do
+    local c = skinButton(who, x[1], 44, x[5], function() selectTab(x[4]) end, 10, nil, false, "chip"); c.tip = x[6]
+    c:SetPoint("TOPLEFT", x[2], x[3]); c.label:ClearAllPoints(); c.label:SetPoint("TOPLEFT", 10, -7); c.label:SetJustifyH("LEFT")
+    c.v = text(c, 14, "#ffffff"); c.v:SetPoint("TOPLEFT", 10, -21); c.v:SetWidth(x[1] - 14); who.c[i] = c
+    if i == 3 then c.st = text(c, 11, C.ink); c.st:SetPoint("TOPRIGHT", -10, -6); c.st:SetJustifyH("RIGHT") end
   end
+  main.pageT = own(text(main, 17, C.gold, TITLE)); main.pageT:SetPoint("TOPLEFT", SIDE + 14, -12)
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
@@ -1286,18 +1291,18 @@ local function build()
     local i, name = t0[1], t0[2]
     local t = skinButton(main, 136, 30, up(name), function() selectTab(i) end, 13, TITLE7, true)
     t:SetPoint("TOPLEFT", 12 + (pos - 1) * 140, -82); tabs[i] = t; t.name = up(name)
-    local pg = CreateFrame("Frame", nil, main); pg:SetPoint("TOPLEFT", 2, -116); pg:SetPoint("BOTTOMRIGHT", -2, 2); pages[i] = pg
+    pages[i] = CreateFrame("Frame", nil, main)
   end
-  -- barre d'icônes : { page, nom, case de media/icones }
+  -- pages en tuiles : { page, nom, case de media/icones }
   local function icon(n, k, size, ...) n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(size, size); n.icon:SetPoint(...); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord((k % 8) / 8, (k % 8 + 1) / 8, k < 8 and 0 or 0.5, k < 8 and 0.5 or 1) end
   for pos, x in ipairs({ { 1, "Liste BiS", 0 }, { 2, "Talents", 1 }, { 5, "Smart SR", 2 }, { 6, "Raids", 3 }, { 3, "Guilde", 4 }, { 4, "Stratégies", 5 } }) do
-    local n = skinButton(main, 86, 46, x[2], function() selectTab(x[1]) end, 11, nil, false, "tab"); n:SetPoint("TOPLEFT", 152 + (pos - 1) * 91, -4); navs[x[1]] = n
-    n.label:ClearAllPoints(); n.label:SetPoint("BOTTOM", 0, 5); icon(n, x[3], 20, "TOP", 0, -5); n:Style("dark")
-    n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(17, 15); n.pill:SetPoint("TOPLEFT", n, "TOP", 8, -2); nine({}, n.pill, "rond", 7, 0, "BACKGROUND", 0, "warn")
-    n.count = text(n.pill, 10, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
+    local n = skinButton(main, 86, 74, x[2], function() selectTab(x[1]) end, 12, nil, false, "tile"); n:SetPoint("TOPLEFT", 8 + ((pos - 1) % 2) * 92, -294 - math.floor((pos - 1) / 2) * 80); navs[x[1]] = n
+    n.label:ClearAllPoints(); n.label:SetPoint("BOTTOM", 0, 12); icon(n, x[3], 26, "TOP", 0, -13); n:Style("dark")
+    n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(18, 16); n.pill:SetPoint("TOPRIGHT", -8, -7); nine({}, n.pill, "rond", 7, 0, "BACKGROUND", 0, "warn")
+    n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
   end
   for i, x in ipairs({ { 8, function() link:Click() end, "Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, "Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, "Options, et choix de l'apparence" } }) do
-    local n = own(skinButton(main, 30, 30, "", x[2], 11, nil, false, "tab")); n:SetPoint("TOPRIGHT", -44 - (3 - i) * 32, -11); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
+    local n = own(skinButton(main, 30, 30, "", x[2], 11, nil, false, "tab")); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
   end
   buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
@@ -1325,7 +1330,7 @@ function CF.refresh()
   if not main or not main:IsShown() then return end
   local upd = CF.update()
   main.ver:SetText((upd and "|cffff8a57" or GREEN) .. "v" .. CF.VERSION .. "|r")
-  if upd then main.upd:SetLabel("Mise à jour\n" .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
+  if upd then main.upd:SetLabel("Mise à jour" .. (T.layout == "dock" and " disponible : " or "\n") .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
   if T.layout == "dock" then band() end
   refreshStats()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end

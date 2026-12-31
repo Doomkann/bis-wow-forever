@@ -225,7 +225,7 @@ def stand_in(t):
         return im
 def art(t):
     """image de bannière fournie à la main (ART=fichier) : le client a les vraies"""
-    a = Image.open(os.environ['ART']).convert('RGBA'); w, h = a.size; k = int(w * .8); a = a.crop((0, 0, k, h) if 'Left' in t else (k, 0, w, h)); o = Image.new('RGBA', (a.width, int(h / .2))); o.paste(a, (0, int(o.height * .30))); return o
+    a = Image.open(os.environ['ART']).convert('RGBA'); k = min(a.size); return a.crop((a.width // 2 - k // 2, 0, a.width // 2 - k // 2 + k, k)).resize((256, 256), Image.LANCZOS)
 def image(t, f, w, h):
     """texture de l'addon ou approchée, découpée, répétée et teintée -> fichier png"""
     if t.endswith('title') or w < .5 or h < .5: return None
