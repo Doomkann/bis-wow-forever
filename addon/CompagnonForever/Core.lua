@@ -737,6 +737,6 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids, la composition et les limites.")
     else P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
   elseif msg == "aide" or msg == "help" then
-    print("|cffe3c27dCompagnon Forever|r : /cf (fenêtre), /cf butin (pièces BiS tombées en raid), /cf sync (synchroniser la guilde), /cf site (adresse du site), /cf infobulle (lignes dans les infobulles), /cf minicarte (afficher ou masquer le bouton de la minicarte), /cf diag (état de la synchronisation, à envoyer en cas de problème), /cf sr (annoncer au raid la commande !sr), /cf grade N (maître de guilde : les grades 1 à N gèrent les raids).")
+    if CF.openHelp then CF.openHelp("cmd") end
   elseif CF.toggle then CF.toggle() end
 end

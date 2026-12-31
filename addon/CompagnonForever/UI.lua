@@ -951,6 +951,8 @@ local function build()
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
   main.opt = skinButton(main.head, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
   main.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
+  main.help = skinButton(main.head, 70, 26, "Aide", function() CF.openHelp() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
+  main.help.tip = "Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
@@ -981,11 +983,14 @@ function CF.onGuildChanged()
   if CF.guildUI and CF.guildUI.changed then CF.guildUI.changed() end
 end
 function CF.showTab(i) if not main then build() end; if not main:IsShown() then main:Show() end; selectTab(i) end
-function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show() end end
+function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show()
+    -- première ouverture après l'installation : l'aide s'ouvre une seule fois
+    if not CF.db.helpSeen then CF.openHelp("debut") end end end
+function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()
   CF.buildMinimap()
-  print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre.")
+  print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
 end
 
 -------------------------------------------------------------------------------
@@ -1036,5 +1041,5 @@ function CF.toggleMinimap()
 end
 
 -- Outils de dessin partagés avec GuildUI.lua
-CF._ui = { DOWN = DOWN, window = window, hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
+CF._ui = { DOWN = DOWN, scrollText = scrollText, window = window, hex = hex, C = C, text = text, skinButton = skinButton, card = card, fill = fill, border = border, up = up, gradient = gradient,
   QUALITY = QUALITY, GOLD = GOLD, GREEN = GREEN, MUTED = MUTED, CHECK = CHECK, TITLE = TITLE, TITLE7 = TITLE7, W = W, fmt = fmt, pct = pct }

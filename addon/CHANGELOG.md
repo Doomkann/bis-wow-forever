@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.24.0
+
+- Bouton « Aide » en haut de la fenêtre : le mode d'emploi de l'addon, onglet par onglet, avec les règles des Smart SR, le butin, les joueurs sans l'addon, le rôle des officiers et toutes les commandes. Il s'ouvre sur le sujet de l'onglet affiché.
+- L'aide s'ouvre seule la première fois. Pour y revenir : /cf aide.
+
 ## 0.23.0
 
 - Joueurs sans l'addon : plus besoin de chercher les liens. Ils écrivent !sr, reçoivent les pièces conseillées pour leur classe avec des numéros, et répondent par exemple « 3 1 ».
