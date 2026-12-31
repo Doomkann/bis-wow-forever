@@ -71,8 +71,16 @@ local function guidName(guid)
   return n and (r and not string.find(n, " ", 1, true) and (n .. " " .. r) or n) or nil
 end
 -- Membres et grades. Deux sources : GetGuildRosterInfo (ancienne) et C_Club, celle qu'utilise l'interface de Forever.
+-- G.members : { nom = { online, cls, level, rank } }, pour l'onglet Guilde et pour savoir à qui redemander sa ligne
 local function guildRows()
-  local out = {}
+  local out, mem = {}, {}
+  local function member(name, guid, online, cls, level, rank)
+    local best = name and string.find(name, " ", 1, true) and name or guid or name
+    if not best then return end
+    CF.learnName(best); best = full(best)
+    local m = mem[best]; if not m then m = {}; mem[best] = m end
+    m.online = m.online or online or false; m.cls = m.cls or plain(cls); m.level = m.level or level; m.rank = m.rank or rank
+  end
   local n = GetNumGuildMembers and GetNumGuildMembers() or 0
   G.roster.old, G.roster.club = 0, 0
   for i = 1, n do
@@ -81,6 +89,7 @@ local function guildRows()
     if name and type(r[3]) == "number" then
       out[#out + 1] = { name, r[3] }; G.roster.old = G.roster.old + 1
       local g = guidName(r[17]); if g then out[#out + 1] = { g, r[3], true } end
+      member(name, g, r[9] == true or r[9] == 1, r[11], r[4], r[3])
       if i == 1 then G.roster.sample = name end
     end
   end
@@ -99,11 +108,17 @@ local function guildRows()
       local r, name, g = m.guildRankOrder - base, plain(m.name), guidName(m.guid)
       if name then out[#out + 1] = { name, r } end
       if g then out[#out + 1] = { g, r, true } end
+      if name or g then
+        local cls; if m.classID and GetClassInfo then pcall(function() cls = select(2, GetClassInfo(m.classID)) end) end
+        member(name, g, m.presence == 1 or m.presence == 4 or m.presence == 5, cls, m.level, r)
+      end
       if name or g then G.roster.club = G.roster.club + 1; if G.roster.old == 0 and G.roster.club == 1 then G.roster.sample = name or g end end
     end
   end)
+  if next(mem) then G.members = mem end
   return out
 end
+G.members = {}
 function G.scanRoster()
   local rowsG = guildRows()
   for _, x in ipairs(rowsG) do CF.learnName(x[1]) end
@@ -827,6 +842,7 @@ end
 -- Messages de gestion arrivés avant que la liste de guilde soit chargée : le grade de l'expéditeur est inconnu, on les garde un moment
 local held = {}
 local function askRoster() if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end end
+G.refreshRoster = function() askRoster() end
 local function release()
   local h = held; held = {}
   for _, m in ipairs(h) do if GetTime() - m[5] < 120 then CF.onGuildMsg(m[1], m[2], m[3], m[4], m[5]) end end
@@ -1039,6 +1055,8 @@ function G.diag()
   local rx = {}; for k, c in pairs(n.rx) do rx[#rx + 1] = k .. " x" .. c end; table.sort(rx)
   P("Messages reçus", #rx > 0 and table.concat(rx, ", ") or "AUCUN"); P("Demandes de membres", n.asked .. ", " .. CF.heardCount() .. " membres ont répondu depuis la connexion" .. (n.errs and (", ERREURS x" .. n.errs) or ""))
   local seen = {}; for who, e in pairs(CF.roster()) do if not e.self then seen[#seen + 1] = who .. " (" .. (e.prep and e.prep.ver or "?") .. ", " .. math.floor((now() - (e.t or 0)) / 60) .. " min, grade " .. ((G.rankOf(who) or -2) + 1) .. (G.rankOf(who, true) == nil and claims[who] and " annoncé" or "") .. ")" end end
+  local on, no = 0, {}; for who, m in pairs(G.members) do if m.online and who ~= CF.me() then on = on + 1; if not CF.hasHeard(who) then no[#no + 1] = who end end end
+  P("Connectés selon le jeu", on .. " autres membres" .. (#no > 0 and (", sans réponse : " .. table.concat(no, ", ")) or ", tous ont répondu"))
   P("Membres vus avec l'addon", #seen > 0 and table.concat(seen, " ; ") or "aucun")
   for _, e in pairs(evts()) do P("Raid", (e.raid or "?") .. " " .. date("%d/%m %H:%M", e.t or 0) .. " par " .. (e.owner or "?") .. (e.deleted and " SUPPRIMÉ" or "")) end
   P("Journal", #n.log == 0 and "vide" or ""); for _, l in ipairs(n.log) do L[#L + 1] = "  " .. l end
@@ -1338,7 +1356,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     C_Timer.After(20, function() CF.learnGroup(); G.rekey(); G.readCalendar(); G.remind() end)
   elseif ev == "CLUB_MEMBER_UPDATED" or ev == "INITIAL_CLUBS_LOADED" then
     if not G.clubWait then G.clubWait = true; C_Timer.After(5, function() G.clubWait = nil; G.scanRoster(); G.rekey(); G.release() end) end
-  elseif ev == "GUILD_ROSTER_UPDATE" then local was, g0 = G.rosterLoaded, infoGrade; G.readInfoText(); G.scanRoster(); G.rekey(); if #held > 0 then release() end; if g0 ~= infoGrade then G.changed() end; if G.rosterLoaded and not was then G.readCalendar() end
+  elseif ev == "GUILD_ROSTER_UPDATE" then local was, g0 = G.rosterLoaded, infoGrade; G.readInfoText(); G.scanRoster(); G.rekey(); if #held > 0 then release() end; if g0 ~= infoGrade then G.changed() end; if CF.onRoster then CF.onRoster() end; if G.rosterLoaded and not was then G.readCalendar() end
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
     if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2)

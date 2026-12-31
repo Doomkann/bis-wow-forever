@@ -51,6 +51,7 @@ function M:GetFont() return self._f end
 function M:SetVertexColor(r, g, b, a) self._vc = { r, g, b, a or 1 } end
 function M:SetTexCoord(...) self._tc = { ... } end
 function M:SetBlendMode(b) self._bm = b end
+function M:SetDesaturated(d) self._ds = d end
 function M:SetScale(s) self._scale = s end
 function SetPortraitTexture(t) t:SetTexture("portrait") end
 function M:SetNormalTexture(t) local x = new("Texture", nil, self, "ARTWORK"); x:SetAllPoints(); x:SetTexture(t) end
@@ -99,7 +100,8 @@ function GetNumSubgroupMembers() return 0 end
 function GetRaidRosterInfo(i) local n = RAID[i]; if not n then return nil end; return (two(n)), i == 1 and 2 or 0, math.ceil(i / 5), 60, "x", ROST[n] or "MAGE", "zone", true end
 GUILD = {}
 function GetNumGuildMembers() return #GUILD end
-function GetGuildRosterInfo(i) return GUILD[i][1], "x", GUILD[i][2] end
+ONLINE = nil   -- { [nom] = true } ; nil : tout le monde
+function GetGuildRosterInfo(i) local n = GUILD[i][1]; return n, "x", GUILD[i][2], 60, "x", "zone", "", "", ONLINE == nil or ONLINE[n] == true, 0, ROST[n] end
 function GetInstanceInfo() if #RAID > 0 then return "Sommet d'Hyjal", "raid" end return "Azeroth", "none" end
 function GetItemInfoInstant(id) return id, "Armor", "Cloth", "INVTYPE_HEAD", 133000 end
 WORN = {}
@@ -250,7 +252,7 @@ def image(t, f, w, h):
         im = _src.get(t) or (art(t) if 'TalentFrame' in t else stand_in(t)); _src[t] = im
         if im is None: return None
     tc = list(f['_tc'].values()) if f['_tc'] else [0, 1, 0, 1]; vc = [f['_vc'][i] for i in (1, 2, 3, 4)] if f['_vc'] else [1, 1, 1, 1]
-    key = hashlib.md5(repr((t, [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
+    key = hashlib.md5(repr((t, bool(f['_ds']), [round(x, 3) for x in tc], [round(x, 3) for x in vc], round(w), round(h))).encode()).hexdigest(); path = f'{TMP}/{key}.png'
     if os.path.exists(path): return path
     W_, H_ = im.size; sc = 2
     if t.endswith('Rock'):
@@ -261,6 +263,7 @@ def image(t, f, w, h):
         im = im.crop((int(round(tc[0] * W_)), int(round(tc[2] * H_)) if tc[2] <= 1 else 0, max(int(round(tc[1] * W_)), int(round(tc[0] * W_)) + 1), int(round(min(tc[3], 1) * H_))))
     if not t.endswith('Rock'): im = im.resize((max(1, round(w * sc)), max(1, round(h * sc))), Image.BICUBIC)
     if vc != [1, 1, 1, 1]: im = Image.merge('RGBA', [b.point(lambda v, k=k: int(min(255, v * k))) for b, k in zip(im.split(), vc)])
+    if f['_ds']: a_ = im.getchannel('A'); im = im.convert('L').convert('RGBA'); im.putalpha(a_)
     im.save(path); return path
 AX = {'TOPLEFT': (0, 0), 'TOP': (.5, 0), 'TOPRIGHT': (1, 0), 'LEFT': (0, .5), 'CENTER': (.5, .5), 'RIGHT': (1, .5), 'BOTTOMLEFT': (0, 1), 'BOTTOM': (.5, 1), 'BOTTOMRIGHT': (1, 1)}
 def draw(L, path, pad=16, tooltip=None):

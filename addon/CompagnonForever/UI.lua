@@ -167,7 +167,7 @@ local function lines(s, L) for i = 1, 4 do s[#s + 1] = L[i] end return s end
 -------------------------------------------------------------------------------
 THEMES.site = { id = "site", name = "Compagnon", caps = true,
   font = { body = { FONT0 }, title = { MEDIA .. "Cinzel-800.ttf" }, title7 = { MEDIA .. "Cinzel-700.ttf" } },
-  c = { bgTop = "#0f2a31", bgBot = "#08171c", headTop = "#0f4652", headBot = "#0b2d35", frame = "#0d2026", edge = "#2c4a4e", navedge = "#4d8f95",
+  c = { talWant = "#ffd100", bgTop = "#0f2a31", bgBot = "#08171c", headTop = "#0f4652", headBot = "#0b2d35", frame = "#0d2026", edge = "#2c4a4e", navedge = "#4d8f95",
     bronze = "#b08447", bronzeL = "#e3c27d", gold = "#e8c26a", ink = "#f2e8d2", muted = "#9db3ae", plA = "#1d4a56", plB = "#12313a", plHA = "#2a6473", plHB = "#1a4551",
     plateA = "#ecd093", plateB = "#b88a4c", plateInk = "#2a1a0c", ribA = "#1f9ab0", ribB = "#0e5664", ribInk = "#f6eedb", headInk = "#2a1a0c",
     tile = "#0b2228", tile2 = "#0d262d", tileH = "#10313a", teal = "#1d8ea2", tealL = "#5cc8d6", green = "#1eff00", warn = "#ff8a57", glow = "#2a647366", input = "#061114" },
@@ -204,7 +204,7 @@ local RED = "Interface\\Buttons\\UI-Panel-Button-Up"
 THEMES.classique = { id = "classique", name = "Classique", shadow = true,
   font = { body = { FONT0 }, title = { FONT0 }, title7 = { FONT0 } },
   esc = { ["|cffe8c26a"] = "|cffffd100", ["|cff9db3ae"] = "|cffb8ab94", ["|cffff8a57"] = "|cffff7f3f", ["|cff5cc8d6"] = "|cff71d5ff", ["|cff3d8cff"] = "|cff0070dd", ["|cffb55cff"] = "|cffa335ee" },
-  c = { bgTop = "#2a2520", bgBot = "#14110e", headTop = "#00000000", headBot = "#00000000", frame = "#1a1612", edge = "#7a6a52", navedge = "#7a6a52",
+  c = { talWant = "#ffd100", bgTop = "#2a2520", bgBot = "#14110e", headTop = "#00000000", headBot = "#00000000", frame = "#1a1612", edge = "#7a6a52", navedge = "#7a6a52",
     bronze = "#c9a35a", bronzeL = "#ffd100", gold = "#ffd100", ink = "#ffffff", muted = "#b8ab94", plA = "#3a3027", plB = "#241d17", plHA = "#4a3d30", plHB = "#33291f",
     plateA = "#5a4224", plateB = "#33240f", plateInk = "#ffd100", ribA = "#7a1410", ribB = "#4a0a08", ribInk = "#ffffff", headInk = "#ffd100",
     tile = "#00000038", tile2 = "#ffffff0a", tileH = "#ffd10026", teal = "#1f5fa8", tealL = "#71d5ff", green = "#1eff00", warn = "#ff7f3f", glow = "#ffd1001f", input = "#000000b0" },
@@ -254,7 +254,7 @@ end
 THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   font = { body = { MEDIA .. "Figtree-600.ttf" }, title = { FONT0 }, title7 = { FONT0 } },
   esc = { ["|cffe8c26a"] = "|cfff0cd86", ["|cff9db3ae"] = "|cff9c9ea6", ["|cffff8a57"] = "|cffff8a70", ["|cff5cc8d6"] = "|cffd9dbe2", ["|cff1eff00"] = "|cff7bd88f", ["|cff3d8cff"] = "|cff6aa9ff", ["|cffb55cff"] = "|cffc28aff", ["|cff0070dd"] = "|cff3f97f5" },
-  c = { bgTop = "#1d1e22", bgBot = "#17181b", headTop = "#00000000", headBot = "#00000000", frame = "#17181b", edge = "#ffffff14", navedge = "#ffffff14",
+  c = { talWant = "#ffd100", bgTop = "#1d1e22", bgBot = "#17181b", headTop = "#00000000", headBot = "#00000000", frame = "#17181b", edge = "#ffffff14", navedge = "#ffffff14",
     bronze = "#ffffff26", gold = "#f4f1ea", ink = "#eceaf0", muted = "#9c9ea6", plA = "#33353c", plB = "#2c2e34", plHA = "#42454e", plHB = "#383b43", headInk = "#9c9ea6",
     tile = "#ffffff08", tile2 = "#ffffff00", green = "#7bd88f", warn = "#ff8a70", glow = "#ffffff12", input = "#0f1012" },
   -- la couleur de la classe donne l'accent, et ce qui en découle
@@ -757,91 +757,157 @@ local function refreshMine(p)
   p.missing:SetText(miss == 0 and (GREEN .. "Liste complète, bravo !|r") or ("Encore " .. GOLD .. miss .. "|r pièce" .. (miss > 1 and "s" or "") .. " à obtenir pour " .. CF.specShort(spec) .. "."))
 end
 
--- Onglet Talents : build conseillé pour la spé, comparé à vos talents
+-- Onglet Talents : les trois arbres comme dans le jeu, et le prochain talent à prendre pour suivre le build conseillé.
+-- États : "ok" (pris comme conseillé), "todo" (à prendre), "bad" (point hors du build), "off" (rien à faire).
+local TS, TX, TY = 38, 60, 58   -- icône, pas des colonnes, pas des rangées
+local function talTip(self)
+  local x = self.x; if not x then return end
+  GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(x.n, 1, 1, 1)
+  if x.want > 0 then GameTooltip:AddLine("Conseillé : " .. x.want .. (x.want < x.max and (" (sur " .. x.max .. " possibles)") or "") .. " · vous : " .. x.have, 0.95, 0.8, 0.5)
+  elseif x.have > 0 then GameTooltip:AddLine("Pas dans ce build · vous : " .. x.have, 1, 0.55, 0.45) else GameTooltip:AddLine("Pas dans ce build", 0.6, 0.6, 0.6) end
+  if x.d ~= "" then GameTooltip:AddLine((x.max > 1 and ("Rang " .. x.max .. " : ") or "") .. x.d, 1, 0.82, 0, true) end
+  if x.st == "todo" then GameTooltip:AddLine("À prendre : encore " .. (x.want - x.have) .. " point" .. (x.want - x.have > 1 and "s" or "") .. ".", 0.5, 0.9, 0.6, true)
+  elseif x.st == "bad" then GameTooltip:AddLine("Pour récupérer ces points : le maître de votre classe, en ville.", 1, 0.55, 0.45, true) end
+  GameTooltip:Show()
+end
+local function talCell(c)
+  local b = CreateFrame("Button", nil, c); b:SetSize(TS, TS)
+  b.glow = b:CreateTexture(nil, "BACKGROUND"); b.glow:SetPoint("TOPLEFT", -4, 4); b.glow:SetPoint("BOTTOMRIGHT", 4, -4); solid(b.glow, "talWant")
+  b.back = b:CreateTexture(nil, "BACKGROUND", nil, 1); b.back:SetPoint("TOPLEFT", -2, 2); b.back:SetPoint("BOTTOMRIGHT", 2, -2); solid(b.back, "#000000")
+  b.edge = b:CreateTexture(nil, "BACKGROUND", nil, 2); b.edge:SetPoint("TOPLEFT", -2, 2); b.edge:SetPoint("BOTTOMRIGHT", 2, -2)
+  b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetAllPoints()
+  b.tag = b:CreateTexture(nil, "ARTWORK", nil, 3); b.tag:SetSize(26, 14); b.tag:SetPoint("BOTTOMRIGHT", 5, -5); solid(b.tag, "#000000", 0.88)
+  b.n = text(b, 11, "#ffffff"); b.n:SetPoint("CENTER", b.tag, "CENTER"); b.n:SetJustifyH("CENTER")
+  b:SetScript("OnEnter", talTip); b:SetScript("OnLeave", GameTooltip_Hide)
+  return b
+end
+local function talIcon(tex, cls, k, game)
+  if game then tex:SetTexture(game); tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  else local x, y = k % 10, math.floor(k / 10); tex:SetTexture(MEDIA .. "talents_" .. string.lower(cls)); tex:SetTexCoord((x * 32 + 1) / 512, (x * 32 + 31) / 512, (y * 32 + 1) / 256, (y * 32 + 31) / 256) end
+end
 local function buildTal(p)
-  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 16, -14)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 16, -34)
-  p.desc = text(p, 11, C.ink); p.desc:SetPoint("TOPLEFT", 16, -52); p.desc:SetWidth(W - 40); p.desc:SetWordWrap(true)
+  p.title = text(p, 15, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 14, -8)
+  p.sub = text(p, 10, C.muted); p.sub:SetPoint("TOPLEFT", 14, -29)
   p.buildBtns = {}
-  for i = 1, 3 do local b = skinButton(p, 150, 24, "", function() p.sel = i; CF.refresh() end, 11, TITLE7); b:SetPoint("TOPRIGHT", -14 - (3 - i) * 154, -10); p.buildBtns[i] = b end
+  for i = 1, 3 do local b = skinButton(p, 150, 26, "", function() p.sel = i; CF.refresh() end, 11, TITLE7); b:SetPoint("TOPRIGHT", -10 - (3 - i) * 154, -10); p.buildBtns[i] = b end
+  -- ce qu'il faut faire maintenant
+  local g = card(p); g:SetPoint("TOPLEFT", 10, -48); g:SetPoint("TOPRIGHT", -10, -48); g:SetHeight(54); p.go = g
+  g.icon = g:CreateTexture(nil, "ARTWORK"); g.icon:SetSize(38, 38); g.icon:SetPoint("LEFT", 9, 0)
+  g.t = text(g, 15, C.ink); g.t:SetPoint("TOPLEFT", 58, -9); g.t:SetWidth(560)
+  g.s = text(g, 11, C.muted); g.s:SetPoint("TOPLEFT", 58, -31); g.s:SetWidth(640)
+  g.n = text(g, 20, C.gold, TITLE); g.n:SetPoint("TOPRIGHT", -14, -8); g.n:SetJustifyH("RIGHT")
+  g.k = text(g, 10, C.muted); g.k:SetPoint("TOPRIGHT", -14, -34); g.k:SetJustifyH("RIGHT")
   p.trees = {}
   for t = 1, 3 do
-    local c = card(p); c:SetPoint("TOPLEFT", 10 + (t - 1) * 282, -84); c:SetSize(276, 446)
-    c.name = text(c, 13, C.gold, TITLE7); c.name:SetPoint("TOPLEFT", 10, -9)
-    c.pts = text(c, 11, C.muted); c.pts:SetPoint("TOPRIGHT", -10, -11); c.pts:SetJustifyH("RIGHT")
-    c.rows = {}
-    for i = 1, 24 do
-      local r = CreateFrame("Frame", nil, c); r:SetSize(260, 17); r:SetPoint("TOPLEFT", 8, -30 - (i - 1) * 17)
-      r.n = text(r, 11, C.ink); r.n:SetPoint("LEFT", 2, 0); r.n:SetWidth(180)
-      r.v = text(r, 11, C.ink); r.v:SetPoint("RIGHT", -2, 0); r.v:SetJustifyH("RIGHT")
-      c.rows[i] = r
-    end
+    local c = card(p); c:SetPoint("TOPLEFT", 10 + (t - 1) * 281.5, -110); c:SetSize(273, 452)
+    c.icon = c:CreateTexture(nil, "ARTWORK"); c.icon:SetSize(20, 20); c.icon:SetPoint("TOPLEFT", 10, -9)
+    c.name = text(c, 13, C.gold, TITLE7); c.name:SetPoint("TOPLEFT", 37, -12)
+    c.pts = text(c, 12, C.ink); c.pts:SetPoint("TOPRIGHT", -11, -12); c.pts:SetJustifyH("RIGHT")
+    c.cells, c.links = {}, {}
     p.trees[t] = c
   end
-  p.summary = text(p, 12, C.ink); p.summary:SetPoint("BOTTOMLEFT", 16, 18)
+  -- légende
+  p.legend = {}
+  for i, x in ipairs({ { "talWant", "à prendre", 14 }, { "green", "pris", 112 }, { "warn", "hors du build", 178 }, { "#5a5c64", "pas utile ici", 292 } }) do
+    local q = p:CreateTexture(nil, "ARTWORK"); q:SetSize(12, 12); q:SetPoint("BOTTOMLEFT", x[3], 38); solid(q, x[1])
+    local fs = text(p, 11, C.muted); fs:SetPoint("BOTTOMLEFT", x[3] + 18, 38); fs:SetText(x[2]); p.legend[i] = { q, fs }
+  end
+  p.hint = text(p, 11, C.muted); p.hint:SetPoint("BOTTOMRIGHT", -14, 38); p.hint:SetJustifyH("RIGHT"); p.hint:SetText("Passez la souris sur un talent pour savoir ce qu'il fait.")
+  p.desc = text(p, 11, C.ink); p.desc:SetPoint("BOTTOMLEFT", 14, 8); p.desc:SetWidth(W - 30); p.desc:SetWordWrap(true)
+end
+-- premier talent du build que l'on peut prendre : l'arbre principal d'abord, de haut en bas, selon les points déjà mis dans l'arbre
+local function talNext(L, all, bpts, mpts)
+  local order = { 1, 2, 3 }; table.sort(order, function(a, b) if (bpts[a] or 0) ~= (bpts[b] or 0) then return (bpts[a] or 0) > (bpts[b] or 0) end return a < b end)
+  local first
+  for _, t in ipairs(order) do
+    for _, x in ipairs(L[t]) do
+      if x.st == "todo" then
+        first = first or x
+        local need = all[x.req]
+        if (mpts[t] or 0) >= 5 * (x.r - 1) and (not need or need.have >= need.max) then return x end
+      end
+    end
+  end
+  return first
 end
 local function refreshTal(p)
-  local spec = CF.spec(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
-  local trees = (D.classes[CF.classToken()] or {}).trees or {}
+  local spec, cls = CF.spec(), CF.classToken(); local sd = D.specs[spec]; local builds = sd and sd.builds or {}
+  local names, data = (D.classes[cls] or {}).trees or {}, CompagnonForeverTalents and CompagnonForeverTalents[cls]
   p.title:SetText(up("Talents conseillés · " .. CF.specShort(spec)))
   if p.spec ~= spec then p.sel = 1; p.spec = spec end
   local b = builds[p.sel or 1] or builds[1]; p.cur = b
   for i, btn in ipairs(p.buildBtns) do
     if builds[i] and #builds > 1 then btn:SetLabel(builds[i].n); btn:Style(i == (p.sel or 1) and "ribbon" or "dark"); btn:Show() else btn:Hide() end
   end
-  if not b then
-    p.sub:SetText("Pas de build relevé pour cette spé."); p.desc:SetText("")
-    for _, c in ipairs(p.trees) do c:Hide() end; p.summary:SetText(""); return
+  local on = b and data
+  for _, c in ipairs(p.trees) do if on then c:Show() else c:Hide() end end
+  for _, x in ipairs(p.legend) do for _, o in ipairs(x) do if on then o:Show() else o:Hide() end end end
+  if on then p.go:Show(); p.hint:Show() else p.go:Hide(); p.hint:Hide() end
+  if not on then
+    p.sub:SetText(not b and "Pas de build relevé pour cette spé." or "Relancez le jeu une fois pour finir la mise à jour : les arbres de talents s'afficheront ici."); p.desc:SetText(""); return
   end
-  p.sub:SetText(b.n .. " · d'après les guides de classe de wowtbc.gg" .. (D.builds ~= "" and (", relevés le " .. D.builds:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")) or ""))
-  p.desc:SetText(b.d or "")
-  local mine, mpts, byName = CF.myTalents()
-  local readable = false
-  for t = 1, 3 do for _, rk in pairs(byName[t] or {}) do if rk > 0 then readable = true end end end
-  local inBuild, diff = {}, 0
+  p.sub:SetText(b.n .. " · d'après wowtbc.gg" .. (D.builds ~= "" and (", relevé le " .. D.builds:gsub("^(%d+)-(%d+)-(%d+)$", "%3/%2/%1")) or ""))
+  p.desc:SetText(b.d ~= "" and (GOLD .. "Conseil du guide : |r" .. b.d) or "")
+  local mine, mpts, byName, icons = CF.myTalents()
+  local want = {}; for _, x in ipairs(b.t) do want[x[1] * 100 + x[2] * 10 + x[3]] = x[4] end
+  local L, all, tot, good, sum, out, readable = { {}, {}, {} }, {}, 0, 0, 0, 0, false
+  for i, d in ipairs(data.t) do
+    local t, r, col = d[1], d[2], d[3]
+    local x = { t = t, r = r, c = col, max = d[4], ic = d[5], n = d[6], req = d[7], d = d[8], want = want[t * 100 + r * 10 + col] or 0 }
+    x.have = (mine[t] and mine[t][r] and mine[t][r][col]) or (byName[t] and byName[t][d[6]]) or 0
+    x.game = icons and icons[t] and icons[t][r * 10 + col]
+    x.st = x.have > x.want and "bad" or x.want > x.have and "todo" or x.want > 0 and "ok" or "off"
+    good = good + math.min(x.have, x.want); sum = sum + x.want; out = out + math.max(0, x.have - x.want)
+    if x.have > 0 then readable = true end
+    all[i] = x; L[t][#L[t] + 1] = x
+  end
+  for t = 1, 3 do table.sort(L[t], function(x, y) if x.r ~= y.r then return x.r < y.r end return x.c < y.c end); tot = tot + (mpts[t] or 0) end
+  local nxt = talNext(L, all, b.pts, mpts)
   for t = 1, 3 do
-    local c = p.trees[t]; c:Show()
-    c.name:SetText(up(trees[t] or ("Arbre " .. t)))
-    c.pts:SetText("build " .. (b.pts[t] or 0) .. "  ·  vous " .. ((mpts and mpts[t]) or 0))
-    local i = 0
-    for _, x in ipairs(b.t) do
-      if x[1] == t then
-        i = i + 1; local r = c.rows[i]
-        if r then
-          local have = (mine[t] and mine[t][x[2]] and mine[t][x[2]][x[3]]) or (byName[t] and byName[t][x[6]]) or 0
-          inBuild[t .. ":" .. x[2] .. ":" .. x[3]] = true
-          r.n:SetText(x[6])
-          if have >= x[4] then r.v:SetText(GREEN .. x[4] .. " sur " .. x[4] .. "|r " .. CHECK); ink(r.n, C.ink)
-          else r.v:SetText("|cffff8a57" .. have .. "|r" .. MUTED .. " sur " .. x[4] .. "  (max " .. x[5] .. ")|r"); ink(r.n, C.ink); diff = diff + (x[4] - have) end
-          r:Show()
-        end
+    local c = p.trees[t]
+    talIcon(c.icon, cls, data.ic[t]); c.name:SetText(up(names[t] or ("Arbre " .. t)))
+    local ok = 0; for _, x in ipairs(L[t]) do ok = ok + math.min(x.have, x.want) end
+    c.pts:SetText((b.pts[t] or 0) == 0 and (MUTED .. "aucun point ici|r") or (ok .. MUTED .. " / " .. b.pts[t] .. " points|r"))
+    local k = 0
+    for i, x in ipairs(L[t]) do
+      local cell = c.cells[i]; if not cell then cell = talCell(c); c.cells[i] = cell end
+      cell.x = x; cell:ClearAllPoints(); cell:SetPoint("TOPLEFT", 27 + (x.c - 1) * TX, -44 - (x.r - 1) * TY)
+      talIcon(cell.icon, cls, x.ic, x.game)
+      local off = x.st == "off"
+      cell.icon:SetDesaturated(off); cell.icon:SetAlpha(off and 0.28 or 1); cell.back:SetAlpha(off and 0.4 or 1)
+      solid(cell.edge, x.st == "ok" and "green" or x.st == "bad" and "warn" or x.st == "todo" and "talWant" or "#5a5c64", off and 0.35 or 1)
+      if x == nxt then cell.glow:Show(); cell.glow:SetAlpha(0.75) else cell.glow:Hide() end
+      if off then cell.tag:Hide(); cell.n:SetText("") else
+        cell.tag:Show(); cell.n:SetText((x.st == "ok" and GREEN or x.st == "bad" and "|cffff8a57" or "|cffffffff") .. (x.want == 0 and x.have or (x.have .. "/" .. x.want)) .. "|r") end
+      cell:Show()
+      -- trait vers le talent requis
+      local rq = all[x.req]
+      if rq and rq.t == t then
+        k = k + 1; local ln = c.links[k]; if not ln then ln = { c:CreateTexture(nil, "BORDER"), c:CreateTexture(nil, "BORDER") }; c.links[k] = ln end
+        local x1, x2 = 27 + (rq.c - 1) * TX + TS / 2, 27 + (x.c - 1) * TX + TS / 2
+        local y1, y2 = -44 - (rq.r - 1) * TY - TS / 2, -44 - (x.r - 1) * TY
+        for _, q in ipairs(ln) do solid(q, x.want > 0 and "talWant" or "#5a5c64", x.want > 0 and 0.7 or 0.4); q:ClearAllPoints(); q:Show() end
+        ln[1]:SetPoint("TOPLEFT", c, "TOPLEFT", x2 - 1, y1); ln[1]:SetSize(2, math.max(1, y1 - y2 - (x1 == x2 and 0 or 0)))
+        if x1 == x2 then ln[2]:Hide() else ln[2]:SetPoint("TOPLEFT", c, "TOPLEFT", math.min(x1, x2), y1 + 1); ln[2]:SetSize(math.abs(x2 - x1), 2) end
       end
     end
-    -- vos points hors du build
-    for tier, cols in pairs(mine[t] or {}) do
-      for col, rk in pairs(cols) do
-        if rk > 0 and not inBuild[t .. ":" .. tier .. ":" .. col] then
-          i = i + 1; local r = c.rows[i]
-          if r then
-            local name = "Talent"
-            if GetTalentInfo then pcall(function() for k = 1, (GetNumTalents and GetNumTalents(t) or 0) do local n2, _, tr, cl = GetTalentInfo(t, k); if tr == tier and cl == col then name = n2 end end end) end
-            r.n:SetText(MUTED .. name .. " (hors build)|r"); r.v:SetText(MUTED .. rk .. "|r"); r:Show()
-          end
-        end
-      end
-    end
-    for k = i + 1, #c.rows do c.rows[k]:Hide() end
+    for i = #L[t] + 1, #c.cells do c.cells[i]:Hide() end
+    for i = k + 1, #c.links do c.links[i][1]:Hide(); c.links[i][2]:Hide() end
   end
-  local tot = (mpts[1] or 0) + (mpts[2] or 0) + (mpts[3] or 0)
-  if tot == 0 and ((UnitLevel and UnitLevel("player")) or 0) >= 10 then
-    p.summary:SetText("|cffff8a57Vos talents n'ont pas pu être lus sur ce client.|r Tapez /cf talents : une fenêtre s'ouvre, copiez le texte (Ctrl+A, Ctrl+C) et envoyez-le pour correction.")
-    return
+  -- la phrase du haut
+  local g, lvl, free = p.go, (UnitLevel and UnitLevel("player")) or 0, CF.freeTalents()
+  g.n:SetText(good .. " / " .. sum); g.k:SetText("points du build pris")
+  local function say(x, a, s2) if x then g.icon:Show(); talIcon(g.icon, cls, x.ic, x.game) else g.icon:Hide() end; g.t:SetText(a); g.s:SetText(s2) end
+  if (tot == 0 and lvl >= 11 and free ~= lvl - 9) or (tot > 0 and not readable) then
+    say(nxt, "|cffff8a57Vos talents n'ont pas pu être lus.|r", "Les arbres montrent quand même le build conseillé. Pour aider à corriger : tapez /cf talents et envoyez le texte.")
+  elseif not nxt then
+    say(nil, GREEN .. "Vous suivez ce build à la lettre.|r " .. CHECK, out > 0 and (out .. " point" .. (out > 1 and "s" or "") .. " en plus, hors du build.") or "Rien à changer.")
+  else
+    local m = nxt.want - nxt.have
+    say(nxt, "Prochain talent : " .. GOLD .. nxt.n .. "|r", "Arbre " .. (names[nxt.t] or nxt.t) .. ", mettez " .. m .. " point" .. (m > 1 and "s" or "") .. "."
+      .. (free and free > 0 and ("  Il vous reste " .. free .. " point" .. (free > 1 and "s" or "") .. ".") or "")
+      .. (out > 0 and ("  |cffff8a57" .. out .. " de vos points " .. (out > 1 and "sont" or "est") .. " hors du build.|r") or ""))
   end
-  if tot > 0 and not readable then
-    p.summary:SetText("|cffff8a57Vos talents ne se lisent pas encore sur ce client.|r Tapez /cf talents et envoyez le résultat pour que je corrige.")
-    return
-  end
-  p.summary:SetText(tot == 0 and (MUTED .. "Aucun point de talent dépensé pour l'instant.|r") or diff == 0 and (GREEN .. "Vous suivez ce build.|r " .. CHECK) or ("Il manque " .. GOLD .. diff .. "|r point" .. (diff > 1 and "s" or "") .. " pour suivre ce build."))
 end
 
 -- Onglet Guilde
@@ -894,8 +960,20 @@ local function refreshMembers(p, m)
   for who, e in pairs(CF.roster()) do if not p.onlyGroup or CF.inGroup(who) then list[#list + 1] = { who = who, e = e } end end
   local att, nights = {}, 0
   if CF.guild then local l; l, nights = CF.guild.attendance(8); for _, x in ipairs(l) do att[x.name] = x end end
-  -- moi en premier, puis par ordre alphabétique
-  table.sort(list, function(a, b) if (a.e.self and 1 or 0) ~= (b.e.self and 1 or 0) then return a.e.self and true or false end return a.who < b.who end)
+  -- connectés selon le jeu : ceux dont on n'a pas la ligne sont montrés aussi
+  local mem, seen, first = CF.guild and CF.guild.members or {}, {}, {}
+  for _, x in ipairs(list) do seen[x.who] = x; first[string.match(x.who, "^%S+") or ""] = x end
+  local onN, withN = 0, 0
+  for who, g in pairs(mem) do
+    local x = seen[who] or (not string.find(who, " ", 1, true) and first[who]) or nil
+    if x then x.on = g.online or CF.hasHeard(x.who) and mem[who].online
+    elseif g.online and (not p.onlyGroup or CF.inGroup(who)) and who ~= CF.me() then list[#list + 1] = { who = who, on = true, g = g } end
+  end
+  for _, x in ipairs(list) do if x.e and x.e.self then x.on = true end; if x.on then onN = onN + 1; if x.e then withN = withN + 1 end end end
+  -- moi, puis les connectés avec l'addon, les connectés sans, et les absents
+  local function rank(x) return x.e and x.e.self and 0 or x.on and x.e and 1 or x.on and 2 or 3 end
+  table.sort(list, function(a, b) local p1, p2 = rank(a), rank(b); if p1 ~= p2 then return p1 < p2 end return a.who < b.who end)
+  p.sub:SetText((next(mem) and (GREEN .. onN .. " en ligne|r, dont " .. withN .. " avec l'addon.  ") or "") .. "Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR.")
   for i, x in ipairs(list) do
     local r = GROWS[i]
     if not r then
@@ -913,7 +991,12 @@ local function refreshMembers(p, m)
       r.seen = text(r, 11, C.muted); r.seen:SetPoint("LEFT", 748, 0); r.seen:SetWidth(60)
       r:SetScript("OnEnter", function(self)
         solid(self.bg, C.tileH)
-        local e = self.e; if not e then return end
+        local e = self.e
+        if not e then
+          GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who))
+          GameTooltip:AddLine("Connecté, mais son addon n'a pas répondu : il ne l'a pas, ou il doit le mettre à jour et relancer le jeu. S'il vient d'arriver, attendez une minute.", 1, 1, 1, true); GameTooltip:Show()
+          return
+        end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(CF.short(self.who) .. " · " .. CF.specShort(e.spec))
         GameTooltip:AddLine(MUTED .. "Pièces manquantes, liste " .. CF.listName(e.list) .. (e.tier == "raid" and " · phase 1" or " · pré-raid") .. "|r", 1, 1, 1)
         local any
@@ -928,6 +1011,13 @@ local function refreshMembers(p, m)
     end
     r.i = i
     local have, n = 0, 0
+    r:SetAlpha(x.on and 1 or 0.55)
+    if not x.e then
+      local col = RAID_CLASS_COLORS and x.g.cls and RAID_CLASS_COLORS[x.g.cls]
+      r.who, r.e = x.who, nil; r.b1:Hide(); r.b2:Hide()
+      r.name:SetText((col and col.colorStr and ("|c" .. col.colorStr) or "|cffffffff") .. CF.short(x.who) .. "|r")
+      r.spec:SetText(MUTED .. "addon non détecté|r"); r.spec2:SetText(""); r.count:SetText(MUTED .. "-|r"); r.ver:SetText(MUTED .. "-|r"); r.seen:SetText(GREEN .. "en ligne|r")
+    else
     for slot in pairs(x.e.ids) do n = n + 1; if x.e.own[slot] then have = have + 1 end end
     r.who, r.e = x.who, x.e
     r.name:SetText(CF.classColor(x.e.spec) .. CF.short(x.who) .. "|r" .. (x.e.self and (MUTED .. "  (vous)|r") or ""))
@@ -941,7 +1031,8 @@ local function refreshMembers(p, m)
     -- version de l'addon : orange si elle est plus ancienne que la plus récente connue
     local v = x.e.self and CF.VERSION or (x.e.prep and x.e.prep.ver)
     r.ver:SetText(not v and (MUTED .. "?|r") or ((CF.newer(CF.update() or CF.VERSION, v) and "|cffff8a57" or GREEN) .. v .. "|r"))
-    r.seen:SetText(x.e.self and "en ligne" or ago(x.e.t))
+    r.seen:SetText(x.on and (GREEN .. "en ligne|r") or ago(x.e.t))
+    end
     local a = att[CF.short(x.who)]
     r.att:SetText(nights == 0 and (MUTED .. "-|r") or ((a and a.n or 0) .. " / " .. nights))
     r.items:SetText(a and (((a.items == 0 and a.n >= 3) and GOLD or "") .. a.items .. ((a.items == 0 and a.n >= 3) and "|r" or "")) or (MUTED .. "0|r"))
@@ -953,7 +1044,7 @@ local function refreshMembers(p, m)
   if type(bar) == "table" and bar.SetShown then pcall(bar.SetShown, bar, #list * 27 > 480) end
   if #list <= 1 then
     m.empty:SetText(p.onlyGroup and "Personne de votre groupe n'a l'addon pour l'instant." or not IsInGuild() and "Vous n'êtes pas dans une guilde."
-      or "Recherche des membres en cours : l'addon redemande tout seul, inutile de cliquer.\nUn membre apparaît dès qu'il est connecté en même temps que vous, avec l'addon.")
+      or "Aucun autre membre connecté pour l'instant.")
     m.empty:Show()
   else m.empty:Hide() end
 end

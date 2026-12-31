@@ -155,7 +155,7 @@ end
 -- dans les clients récents) : on les essaie toutes et on garde, pour chaque talent, le rang le plus haut lu.
 local function fromTable(t)
   if type(t) ~= "table" then return end
-  return t.name, t.tier or t.row, t.column or t.col, t.rank or t.currentRank or t.spent, t.maxRank or t.maxRanks
+  return t.name, t.tier or t.row, t.column or t.col, t.rank or t.currentRank or t.spent, t.maxRank or t.maxRanks, t.icon or t.iconID or t.fileID
 end
 local function groupIndex()
   local g
@@ -168,8 +168,8 @@ local function legacyRead(tab, i, grp)
   local ok, r = pcall(function() return { GetTalentInfo(tab, i, false, false, grp) } end)
   if not ok or not r then return nil end
   if type(r[1]) == "table" then return { fromTable(r[1]) } end
-  if type(r[1]) == "string" then return { r[1], r[3], r[4], r[5], r[6] } end   -- nom, icône, rangée, colonne, rang, max
-  if type(r[1]) == "number" and type(r[2]) == "string" then return { r[2], r[4], r[5], r[6], r[7] } end
+  if type(r[1]) == "string" then return { r[1], r[3], r[4], r[5], r[6], r[2] } end   -- nom, icône, rangée, colonne, rang, max
+  if type(r[1]) == "number" and type(r[2]) == "string" then return { r[2], r[4], r[5], r[6], r[7], r[3] } end
 end
 local function numTalents(tab)
   local n = 0
@@ -201,13 +201,14 @@ local function traitsRead(push)
         if n and (n.isVisible ~= false) then
           local rank = n.currentRank or n.activeRank or n.ranksPurchased or 0
           local entry = (n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
-          local name
+          local name, icon
           if entry and C_Traits.GetEntryInfo then
             local e = C_Traits.GetEntryInfo(cfg, entry)
             local d = e and e.definitionID and C_Traits.GetDefinitionInfo and C_Traits.GetDefinitionInfo(e.definitionID)
             name = d and (d.overrideName ~= "" and d.overrideName or nil) or (d and spellName(d.spellID))
+            icon = d and ((d.overrideIcon and d.overrideIcon ~= 0 and d.overrideIcon) or (d.spellID and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(d.spellID)))
           end
-          if name then push(name, nil, nil, nil, rank); found = found + 1 end
+          if name then push(name, nil, nil, nil, rank, icon); found = found + 1 end
         end
       end
     end
@@ -224,7 +225,7 @@ local function specRead(push, grp)
       for col = 1, 4 do
         local ok, t = pcall(C_SpecializationInfo.GetTalentInfo, { tier = tier, column = col, specializationIndex = tab, tabIndex = tab, groupIndex = grp, isInspect = false })
         if not ok then broken.spec = tostring(t); return found end
-        if type(t) == "table" and t.name then push(t.name, tab, tier, col, t.rank or t.currentRank or (t.selected and 1) or 0); found = found + 1 end
+        if type(t) == "table" and t.name then push(t.name, tab, tier, col, t.rank or t.currentRank or (t.selected and 1) or 0, t.icon or t.iconID or t.fileID); found = found + 1 end
       end
     end
   end
@@ -245,13 +246,14 @@ end
 function CF.myTalents()
   local out, pts, byName = { {}, {}, {} }, { 0, 0, 0 }, { {}, {}, {} }
   local names = D.talNames and D.talNames[CF.classToken()] or {}
-  local seen = {}
-  local function push(name, tab, tier, col, rank)
+  local seen, icons = {}, { {}, {}, {} }
+  local function push(name, tab, tier, col, rank, icon)
     rank = tonumber(rank) or 0
     local pos = names[name]
     if pos then tab, tier, col = pos[1], pos[2], pos[3] end
     tier, col = tonumber(tier), tonumber(col)
     if not tab or not out[tab] then return end
+    if icon and icon ~= 0 and icon ~= "" and tier and col then icons[tab][tier * 10 + col] = icon end
     local key = tab .. ":" .. (tier or name) .. ":" .. (col or "")
     local prev = seen[key] or 0
     if rank <= prev then return end
@@ -267,7 +269,7 @@ function CF.myTalents()
       for i = 1, numTalents(tab) do
         local x = legacyRead(tab, i, grp)
         if not x or (not x[1] and not x[2]) then break end
-        push(x[1], tab, x[2], x[3], x[4])
+        push(x[1], tab, x[2], x[3], x[4], x[6])
       end
     end
   end
@@ -278,7 +280,14 @@ function CF.myTalents()
     local tp = tabPoints(tab)
     if tp and tp > pts[tab] then pts[tab] = tp; pts.fromTabs = true end
   end
-  return out, pts, byName
+  return out, pts, byName, icons
+end
+-- points de talent pas encore dépensés (nil si le jeu ne le dit pas)
+function CF.freeTalents()
+  local n
+  pcall(function() if UnitCharacterPoints then n = UnitCharacterPoints("player") end end)
+  if not n then pcall(function() if GetUnspentTalentPoints then n = GetUnspentTalentPoints() end end) end
+  return type(n) == "number" and n or nil
 end
 CF.talentBroken = broken
 -- /cf talents : tout ce que le client renvoie, dans une fenêtre où l'on peut copier le texte
@@ -447,7 +456,7 @@ end
 -- Tout passe donc par une file : les raids et leur gestion d'abord, un refus est renvoyé plus tard, un message déjà en attente
 -- n'est pas mis deux fois.
 -------------------------------------------------------------------------------
-local FIRST = { Q = true, S = true, D = true, E = true, X = true, K = true, A = true, N = true, P = true, I = true, C = true, M = true, B = true, J = true }
+local FIRST = { Q = true, R = true, S = true, D = true, E = true, X = true, K = true, A = true, N = true, P = true, I = true, C = true, M = true, B = true, J = true }
 local hi, lo, waiting, running = {}, {}, {}, false
 local tokens, lastT = 8, 0
 CF.net = { ok = 0, late = 0, codes = {}, log = {} }   -- pour /cf diag
@@ -465,9 +474,9 @@ local function pump(tick)
     local m = q[1]
     local r = raw(m[1], m[2])
     tokens = tokens - 1
-    if r == 3 or r == 8 or r == 9 or r == 11 or r == false then
-      -- refusé pour l'instant : il reste en tête de file (abandonné après 20 essais)
-      CF.net.late = CF.net.late + 1; tokens = 0; m[3] = (m[3] or 0) + 1
+    if r == 3 or r == 8 or r == 9 or r == 10 or r == 11 or r == false then
+      -- refusé pour l'instant : il reste en tête de file (abandonné après 20 essais ; pendant un combat de boss, code 11, on attend la fin)
+      CF.net.late = CF.net.late + 1; tokens = 0; if r ~= 11 then m[3] = (m[3] or 0) + 1 end; m[3] = m[3] or 0
       if m[3] > 20 then table.remove(q, 1); waiting[m[2] .. m[1]] = nil end
       break
     end
@@ -557,12 +566,17 @@ function CF.seenVersion(v)
 end
 
 -------------------------------------------------------------------------------
--- Veille : une demande unique à la connexion pouvait se perdre (chargement, nom de guilde donné en retard, invitation en cours de partie)
--- et la liste des membres restait vide. Tant que personne n'a répondu, on redemande (20 s, 40 s, 80 s… puis toutes les 5 min) ;
--- quand la guilde change ou devient connue, on repart de zéro ; et chacun renvoie sa ligne toutes les 10 min.
+-- Veille des membres. Une demande unique à la connexion pouvait se perdre, et la liste restait vide ou incomplète.
+-- Toutes les 15 s, on compare les membres connectés (liste de guilde du jeu) à ceux dont on a reçu la ligne H :
+--   R|1|nom;nom   « renvoyez votre ligne » : seuls les joueurs nommés répondent (0.27 et plus)
+--   Q|1           même demande à tout le monde, comprise par toutes les versions : à la connexion, puis une fois s'il manque quelqu'un
+-- Un joueur est redemandé 6 fois au plus (45 s, 90 s, 3 min, 6 min…) : ensuite, c'est qu'il n'a pas l'addon.
+-- Chacun renvoie aussi sa ligne toutes les 10 min.
 -------------------------------------------------------------------------------
-local heard, lastKey, tries, askAt, sayAt = {}, nil, 0, 0, 0
+local heard, lastKey, tries, askAt, sayAt, rosterAt = {}, nil, 0, 0, 0, 0
+local want = {}   -- nom -> { n = demandes faites, at = prochaine }
 CF.net.rx, CF.net.asked = {}, 0
+function CF.hasHeard(name) return heard[short(name)] or false end
 function CF.heardCount() local n = 0; for _ in pairs(heard) do n = n + 1 end return n end
 function CF.watch()
   if not char then return end
@@ -570,14 +584,32 @@ function CF.watch()
   if k ~= lastKey then
     if lastKey == "_sans_guilde" and db.roster then db.roster[lastKey] = nil end
     if lastKey then CF.netLog("guilde : " .. k) end
-    lastKey, heard, tries, askAt = k, {}, 0, 0
+    lastKey, heard, want, tries, askAt = k, {}, {}, 0, 0
     if IsInGuild() then sayAt = 0 end
   end
   if not IsInGuild() then return end
+  if CF.guild and t >= rosterAt then rosterAt = t + 45; CF.guild.refreshRoster() end
   if t >= sayAt then sayAt = t + 600 + math.random() * 60; CF.broadcast(true) end
+  -- personne n'a encore répondu
   if next(heard) == nil and t >= askAt then
     tries = tries + 1; askAt = t + math.min(300, 10 * 2 ^ tries)
-    CF.net.asked = CF.net.asked + 1; CF.request()
+    CF.net.asked = CF.net.asked + 1; CF.request(); return
+  end
+  -- connectés dont il manque la ligne
+  local names, again = {}, false
+  for who, m in pairs(CF.guild and CF.guild.members or {}) do
+    if not m.online then want[who] = nil; heard[who] = nil   -- déconnecté : on repartira de zéro à son retour
+    elseif who ~= CF.me() and not heard[who] then
+      local w = want[who]; if not w then w = { n = 0, at = t + 30 }; want[who] = w end
+      if w.n < 6 and t >= w.at and #names < 8 then
+        w.n = w.n + 1; w.at = t + 45 * 2 ^ (w.n - 1); names[#names + 1] = who
+        if w.n == 2 then again = true end
+      end
+    end
+  end
+  if #names > 0 then
+    CF.net.asked = CF.net.asked + 1
+    if again then CF.request() else send("R|" .. CF.PROTO .. "|" .. table.concat(names, ";"), "GUILD") end
   end
 end
 local function watchLoop() C_Timer.After(15, function() pcall(CF.watch); watchLoop() end) end
@@ -596,6 +628,13 @@ local function readAddonMsg(prefix, msg, chan, sender)
       CF.answering = true
       local wait = math.max(0, 30 - (GetTime() - answered)) + 1 + math.random() * 4
       C_Timer.After(wait, function() CF.answering = nil; answered = GetTime(); if CF.onQuery then CF.onQuery() end; CF.broadcast(true) end)
+    end
+  elseif tag == "R" then
+    local list = select(3, strsplit("|", msg)); local mine
+    for n in string.gmatch(list or "", "[^;]+") do if short(n) == playerKey() then mine = true end end
+    if mine and not CF.answering and GetTime() - answered > 20 then
+      CF.answering = true
+      C_Timer.After(0.5 + math.random() * 3, function() CF.answering = nil; answered = GetTime(); if CF.onQuery then CF.onQuery() end; CF.broadcast(true) end)
     end
   elseif tag == "H" then
     CF.store(sender, msg)
@@ -751,6 +790,27 @@ function CF.url(kind, v)
   return D.site
 end
 
+-- /cf verif : contrôle des listes avec les données du jeu lui-même (chaque pièce existe-t-elle, va-t-elle à cet emplacement ?)
+local EQUIP = { head = "HEAD", neck = "NECK", shoulder = "SHOULDER", back = "CLOAK", chest = "CHEST ROBE", wrist = "WRIST", hands = "HAND", waist = "WAIST", legs = "LEGS", feet = "FEET",
+  ring1 = "FINGER", ring2 = "FINGER", trinket1 = "TRINKET", trinket2 = "TRINKET", weapon = "WEAPON WEAPONMAINHAND 2HWEAPON", offhand = "WEAPON WEAPONOFFHAND SHIELD HOLDABLE", relic = "RELIC", ranged = "RANGED RANGEDRIGHT THROWN" }
+function CF.verify()
+  local L, seen, n, bad, none = {}, {}, 0, 0, 0
+  local function one(slot, id, where)
+    id = math.abs(id or 0); if id == 0 or seen[slot .. id] or not EQUIP[slot] then return end
+    seen[slot .. id] = true; n = n + 1
+    local _, _, _, loc = GetItemInfoInstant(id)
+    loc = loc and loc:gsub("^INVTYPE_", "") or ""
+    if loc == "" or loc == "NON_EQUIP_IGNORE" then none = none + 1; L[#L + 1] = "inconnue du jeu ou pas un équipement : " .. CF.itemName(id) .. " (" .. id .. "), " .. slot .. ", " .. where
+    elseif not string.find(" " .. EQUIP[slot] .. " ", " " .. loc .. " ", 1, true) then bad = bad + 1; L[#L + 1] = "MAUVAIS EMPLACEMENT : " .. CF.itemName(id) .. " (" .. id .. ") est " .. loc .. ", rangée dans " .. slot .. ", " .. where end
+  end
+  for sp, s in pairs(D.sel) do for l, f in pairs(s) do for _, sel in pairs(f) do for slot, id in pairs(sel) do one(slot, id, "liste " .. sp .. " " .. l) end end end end
+  for sp, o in pairs(D.opt) do for _, P in pairs(o.pool) do for slot, ix in pairs(P) do for x in string.gmatch(D.pools[ix] or "", "%S+") do one(slot, tonumber(x), "choix " .. sp) end end end end
+  table.sort(L)
+  table.insert(L, 1, "Compagnon Forever " .. CF.VERSION .. " : " .. n .. " pièces contrôlées, " .. bad .. " au mauvais emplacement, " .. none .. " inconnues du jeu.")
+  if CF.showText then CF.showText("Contrôle des listes BiS", "Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", table.concat(L, "\n")) end
+  return bad, none, n
+end
+
 SLASH_COMPAGNONFOREVER1 = "/cf"
 SLASH_COMPAGNONFOREVER2 = "/compagnon"
 SlashCmdList.COMPAGNONFOREVER = function(msg)
@@ -763,6 +823,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     if id and CF.setTheme then CF.setTheme(id) else print("|cffe3c27dCompagnon Forever|r : /cf theme moderne, /cf theme classique ou /cf theme compagnon.") end
   elseif msg == "centrer" or msg == "centre" then db.scale = nil; if CF.placeMain then CF.placeMain(true); CF._layout() end; print("|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.")
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
+  elseif msg == "verif" then CF.verify()
   elseif msg == "talents" then CF.talentDebug()
   elseif msg == "minicarte" or msg == "minimap" then if CF.toggleMinimap then CF.toggleMinimap() end
   elseif msg == "infobulle" then db.tooltip = db.tooltip == false and true or false; print("|cffe3c27dCompagnon Forever|r : lignes dans les infobulles " .. (db.tooltip == false and "désactivées." or "activées."))

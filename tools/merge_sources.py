@@ -312,6 +312,7 @@ ORDER = 'wxtbrflyp'
 catalog.sort(key=lambda r: (0 if r.get('p') else 1))
 classes['groups'] = C.groups
 json.dump(items, open(f'{REPO}/items.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+import slots_check; catalog = slots_check.clean(catalog, items)   # une source peut se tromper d'emplacement
 json.dump(catalog, open(f'{REPO}/catalog.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(classes, open(f'{REPO}/classes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 cnt = collections.Counter((r['s'], ch) for r in catalog for ch in r.get('p', '') if ch in FLAGS)

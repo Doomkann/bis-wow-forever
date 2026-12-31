@@ -46,15 +46,20 @@ C'est tout. Le reste se fait tout seul.
 
 L'infobulle des objets indique aussi pour qui la pièce est BiS dans la guilde.]] },
   { "talents", "Talents", 2, [[
-L'onglet compare vos talents au build conseillé pour la spé choisie dans `Ma liste BiS`.
+L'onglet montre vos trois arbres, avec le build conseillé pour la spé choisie dans `Ma liste BiS`.
 
-- Vert : le talent est comme dans le build.
-- Orange : il manque des points.
-- Le lien en haut à gauche de la fenêtre donne l'adresse du build sur le site.
+# Par où commencer
+La ligne du haut donne le `Prochain talent` à prendre et le nombre de points à y mettre. C'est tout ce qu'il faut suivre.
 
-Un build conseillé est un point de départ : votre raid peut demander autre chose.
+# Les couleurs
+- Jaune : à prendre. 0/5 veut dire 0 point mis sur les 5 conseillés.
+- Vert : c'est bon.
+- Orange : des points que ce build n'utilise pas. Ils se reprennent chez le maître de votre classe, en ville.
+- Gris : pas utile pour ce build.
 
-Si l'addon dit que vos talents n'ont pas pu être lus, tapez `/cf talents` et envoyez le texte à l'auteur.]] },
+Passez la souris sur un talent pour savoir ce qu'il fait.
+
+Un build conseillé est un point de départ : votre raid peut demander autre chose.]] },
   { "sr", "Smart SR", 5, [[
 Vous classez à l'avance les pièces que vous voulez dans un raid : SR1 pour celle que vous voulez le plus, puis SR2, SR3, et ainsi de suite.
 
@@ -115,15 +120,14 @@ Le raid doit être en maître du butin.
 - À égalité de SR, les jets des autres joueurs sont ignorés.
 - L'addon ne donne aucune pièce lui-même : la décision reste au maître du butin.]] },
   { "guilde", "Guilde", 3, [[
-L'onglet montre les membres qui ont l'addon.
+L'onglet montre les membres connectés, puis les absents déjà vus avec l'addon.
+
+- `Addon non détecté` : ce joueur est connecté, mais il n'a pas l'addon, ou une version trop ancienne.
 
 - `Spé 1` et `Spé 2` : cliquez sur les deux boutons de votre ligne pour les choisir. La spé 1 sert à la composition des raids.
 - `BiS` : le nombre de pièces obtenues sur la liste du joueur.
 - `Version` en orange : ce joueur doit mettre à jour son addon.
 - Souris sur un nom : les pièces qui lui manquent. Clic : sa liste Smart SR.
-
-# Je ne vois pas quelqu'un
-Il apparaît quand vous avez été connectés en même temps, tous les deux avec l'addon. L'addon le cherche tout seul. Toujours rien après quelques minutes : voyez le sujet `Un souci ?`.
 
 # Mise à jour
 Un bouton `Mise à jour` apparaît en haut de la fenêtre quand un membre a une version plus récente. Prenez-la sur CurseForge.]] },
@@ -189,6 +193,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 # En cas de souci
 - `/cf sync` : forcer une synchronisation.
 - `/cf diag` : l'état de la synchronisation, à copier et à envoyer.
+- `/cf verif` : contrôler que chaque pièce des listes est au bon emplacement.
 - `/cf talents` : ce que l'addon lit de vos talents, à copier et à envoyer.
 
 # Joueurs sans l'addon, dans le raid
