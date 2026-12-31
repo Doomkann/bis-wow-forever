@@ -229,6 +229,12 @@ def art(t):
 def image(t, f, w, h):
     """texture de l'addon ou approchée, découpée, répétée et teintée -> fichier png"""
     if t.endswith('title') or w < .5 or h < .5: return None
+    if t.isdigit():      # icône d'objet : le client a la vraie, ici une case neutre
+        fn = TMP + '/objet.png'
+        if not os.path.exists(fn):
+            from PIL import ImageDraw
+            im = Image.new('RGBA', (72, 72)); d = ImageDraw.Draw(im); [d.line((0, y, 72, y), fill=(62 - y // 3, 65 - y // 3, 74 - y // 3, 255)) for y in range(72)]; d.polygon([(36, 20), (52, 36), (36, 52), (20, 36)], outline=(120, 124, 136, 255), width=3); im.save(fn)
+        return fn
     if t == 'portrait':
         fn = TMP + '/portrait.png'
         if not os.path.exists(fn):
@@ -339,7 +345,7 @@ def draw(L, path, pad=16, tooltip=None):
             h2 = html.escape(t).replace('\n', '<br>'); h2 = re.sub(r'\|c[0-9a-fA-F]{2}([0-9a-fA-F]{6})', r'<span style="color:#\1">', h2).replace('|r', '</span>'); h2 = re.sub(r'\|T(.*?)\|t', lambda m: '<span style="color:#ffd100;font-size:.75em">▼</span>' if 'Arrow' in m[1] else '<span style="color:#1eff00">✔</span>', h2)
             out.append(f'<div style="{s}">{h2}</div>')
         if w > 0 and h > 0 and k not in ('FontString',): box = [min(box[0], x), min(box[1], y), max(box[2], x + w), max(box[3], y + h)]
-    css = ''.join(f'@font-face{{font-family:{n[:-4]};src:url(file://{ADDON}media/{n})}}' for n in os.listdir(ADDON + 'media') if n.endswith('.ttf')) + f'@font-face{{font-family:Body;src:url(file://{BODY})}}body{{margin:0;background:#26332a}}div{{position:absolute;box-sizing:border-box}}'
+    css = ''.join(f'@font-face{{font-family:{n[:-4]};src:url(file://{ADDON}media/{n})}}' for n in os.listdir(ADDON + 'media') if n.endswith('.ttf')) + f'@font-face{{font-family:Body;src:url(file://{BODY})}}body{{margin:0;background:{os.environ.get("FOND", "#26332a")}}}div{{position:absolute;box-sizing:border-box}}'
     page = path[:-4] + '.html'; open(page, 'w').write(f'<meta charset=utf8><style>{css}</style><body>' + ''.join(out))
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
