@@ -123,7 +123,7 @@ L'onglet montre les membres qui ont l'addon.
 - Souris sur un nom : les pièces qui lui manquent. Clic : sa liste Smart SR.
 
 # Je ne vois pas quelqu'un
-Il apparaît quand vous avez été connectés en même temps, tous les deux avec l'addon. Attendez 3 minutes, puis voyez le sujet `Un souci ?`.
+Il apparaît quand vous avez été connectés en même temps, tous les deux avec l'addon. L'addon le cherche tout seul. Toujours rien après quelques minutes : voyez le sujet `Un souci ?`.
 
 # Mise à jour
 Un bouton `Mise à jour` apparaît en haut de la fenêtre quand un membre a une version plus récente. Prenez-la sur CurseForge.]] },

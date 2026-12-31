@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.26.1
+
+- Correction : chez certains joueurs, la liste des membres de la guilde restait vide. L'addon ne la demandait qu'une fois, à la connexion. Il redemande maintenant tout seul jusqu'à obtenir une réponse, y compris si vous venez d'être invité dans la guilde.
+- /cf diag indique aussi les messages reçus.
+
 ## 0.26.0
 
 - Nouvelle apparence Moderne : fond graphite, et l'interface prend la couleur de votre classe. À gauche, la fiche de votre personnage : portrait sur l'illustration de votre spé, pièces BiS, Smart SR et prochain raid, puis le menu avec ses icônes. La fenêtre est plus large et moins haute, pour les écrans 16/9.

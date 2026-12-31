@@ -1036,6 +1036,8 @@ function G.diag()
   P("En attente", #held .. " messages dont l'expéditeur n'a pas de grade connu")
   local codes = {}; for c, k in pairs(n.codes) do codes[#codes + 1] = "code " .. c .. " x" .. k end
   P("Messages", n.ok .. " envoyés, " .. n.late .. " remis à plus tard" .. (#codes > 0 and (", REFUSÉS : " .. table.concat(codes, ", ")) or ""))
+  local rx = {}; for k, c in pairs(n.rx) do rx[#rx + 1] = k .. " x" .. c end; table.sort(rx)
+  P("Messages reçus", #rx > 0 and table.concat(rx, ", ") or "AUCUN"); P("Demandes de membres", n.asked .. ", " .. CF.heardCount() .. " membres ont répondu depuis la connexion" .. (n.errs and (", ERREURS x" .. n.errs) or ""))
   local seen = {}; for who, e in pairs(CF.roster()) do if not e.self then seen[#seen + 1] = who .. " (" .. (e.prep and e.prep.ver or "?") .. ", " .. math.floor((now() - (e.t or 0)) / 60) .. " min, grade " .. ((G.rankOf(who) or -2) + 1) .. (G.rankOf(who, true) == nil and claims[who] and " annoncé" or "") .. ")" end end
   P("Membres vus avec l'addon", #seen > 0 and table.concat(seen, " ; ") or "aucun")
   for _, e in pairs(evts()) do P("Raid", (e.raid or "?") .. " " .. date("%d/%m %H:%M", e.t or 0) .. " par " .. (e.owner or "?") .. (e.deleted and " SUPPRIMÉ" or "")) end

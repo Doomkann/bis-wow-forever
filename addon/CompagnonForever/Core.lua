@@ -556,12 +556,40 @@ function CF.seenVersion(v)
   if newer(v, CF.VERSION) and (not db.latest or newer(v, db.latest)) then db.latest = v; tellUpdate() end
 end
 
+-------------------------------------------------------------------------------
+-- Veille : une demande unique à la connexion pouvait se perdre (chargement, nom de guilde donné en retard, invitation en cours de partie)
+-- et la liste des membres restait vide. Tant que personne n'a répondu, on redemande (20 s, 40 s, 80 s… puis toutes les 5 min) ;
+-- quand la guilde change ou devient connue, on repart de zéro ; et chacun renvoie sa ligne toutes les 10 min.
+-------------------------------------------------------------------------------
+local heard, lastKey, tries, askAt, sayAt = {}, nil, 0, 0, 0
+CF.net.rx, CF.net.asked = {}, 0
+function CF.heardCount() local n = 0; for _ in pairs(heard) do n = n + 1 end return n end
+function CF.watch()
+  if not char then return end
+  local t, k = GetTime(), guildKey()
+  if k ~= lastKey then
+    if lastKey == "_sans_guilde" and db.roster then db.roster[lastKey] = nil end
+    if lastKey then CF.netLog("guilde : " .. k) end
+    lastKey, heard, tries, askAt = k, {}, 0, 0
+    if IsInGuild() then sayAt = 0 end
+  end
+  if not IsInGuild() then return end
+  if t >= sayAt then sayAt = t + 600 + math.random() * 60; CF.broadcast(true) end
+  if next(heard) == nil and t >= askAt then
+    tries = tries + 1; askAt = t + math.min(300, 10 * 2 ^ tries)
+    CF.net.asked = CF.net.asked + 1; CF.request()
+  end
+end
+local function watchLoop() C_Timer.After(15, function() pcall(CF.watch); watchLoop() end) end
+
 local answered = -99
-local function onAddonMsg(prefix, msg, chan, sender)
+local function readAddonMsg(prefix, msg, chan, sender)
   if prefix ~= CF.PREFIX then return end
   CF.learnName(sender); sender = short(sender)
   if sender == playerKey() then return end   -- mes propres messages me reviennent par la guilde
   local tag = strsplit("|", msg)
+  CF.net.rx[tag] = (CF.net.rx[tag] or 0) + 1
+  if chan == "GUILD" and tag == "H" then heard[sender] = true end
   if tag == "Q" then
     -- une réponse par demi-minute au plus ; une demande qui tombe entre deux est servie à la fin du délai, pas oubliée
     if not CF.answering then
@@ -576,6 +604,12 @@ local function onAddonMsg(prefix, msg, chan, sender)
     if chan == "GUILD" and e and e.prep then CF.seenVersion(e.prep.ver) end
   elseif CF.onGuildMsg then CF.onGuildMsg(tag, msg, chan, sender)
   end
+end
+
+-- une erreur de lecture est notée dans /cf diag au lieu de passer inaperçue
+local function onAddonMsg(...)
+  local ok, err = pcall(readAddonMsg, ...)
+  if not ok then CF.net.errs = (CF.net.errs or 0) + 1; CF.netLog("ERREUR de lecture : " .. tostring(err)) end
 end
 
 -- Qui a besoin de cet objet ? { {nom, entrée, possédé}, ... }, les manquants d'abord.
@@ -696,7 +730,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     hookTooltips()
     for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
     CF.scan()
-    C_Timer.After(10, function() CF.broadcast(true); CF.request(); CF.tellUpdate() end)
+    C_Timer.After(10, function() CF.watch(); if not IsInGuild() then CF.broadcast(true); CF.request() end; CF.tellUpdate(); watchLoop() end)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
   elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
@@ -705,7 +739,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
   elseif ev == "LOOT_OPENED" then CF.loot.opened()
   elseif ev == "START_LOOT_ROLL" then CF.loot.roll(a1)
   elseif ev == "GROUP_JOINED" then C_Timer.After(3, function() CF.broadcast(true); if CF.smart then CF.smart.onJoin() end end)
-  elseif ev == "PLAYER_GUILD_UPDATE" then CF.broadcast()
+  elseif ev == "PLAYER_GUILD_UPDATE" then CF.broadcast(); if lastKey then CF.watch() end
   end
 end)
 

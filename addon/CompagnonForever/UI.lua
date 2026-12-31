@@ -856,7 +856,7 @@ local function buildMembers(p)
   sf:SetPoint("TOPLEFT", 10, -26); sf:SetPoint("BOTTOMRIGHT", -30, 12); p.sf = sf
   local c = CreateFrame("Frame", nil, sf); c:SetSize(W - 50, 10); sf:SetScrollChild(c); p.content = c
   p.empty = text(p, 12, C.muted); p.empty:SetPoint("TOP", 0, -70); p.empty:SetJustifyH("CENTER")
-  p.empty:SetText("Personne d'autre pour l'instant : les membres apparaissent quand ils se connectent avec l'addon.")
+  p.empty:SetWidth(600); p.empty:SetWordWrap(true); p.empty:SetSpacing(4)
 end
 local function buildGuild(p)
   p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -12); p.title:SetWidth(560)
@@ -951,7 +951,11 @@ local function refreshMembers(p, m)
   m.content:SetHeight(math.max(10, #list * 27))
   local bar = m.sf and rawget(m.sf, "ScrollBar")
   if type(bar) == "table" and bar.SetShown then pcall(bar.SetShown, bar, #list * 27 > 480) end
-  if #list <= 1 then m.empty:Show() else m.empty:Hide() end
+  if #list <= 1 then
+    m.empty:SetText(p.onlyGroup and "Personne de votre groupe n'a l'addon pour l'instant." or not IsInGuild() and "Vous n'êtes pas dans une guilde."
+      or "Recherche des membres en cours : l'addon redemande tout seul, inutile de cliquer.\nUn membre apparaît dès qu'il est connecté en même temps que vous, avec l'addon.")
+    m.empty:Show()
+  else m.empty:Hide() end
 end
 local function refreshGuild(p)
   p.title:SetText(GetGuildInfo("player") or "Sans guilde")
