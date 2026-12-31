@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.24.1
+
+- Corrige une erreur à l'ouverture de l'addon si on fait /reload au lieu de relancer le jeu après la mise à jour. Relancez le jeu une fois pour avoir l'aide.
+
 ## 0.24.0
 
 - Bouton « Aide » en haut de la fenêtre : le mode d'emploi de l'addon, onglet par onglet, avec les règles des Smart SR, le butin, les joueurs sans l'addon, le rôle des officiers et toutes les commandes. Il s'ouvre sur le sujet de l'onglet affiché.

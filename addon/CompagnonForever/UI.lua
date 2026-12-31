@@ -933,7 +933,7 @@ local function build()
   main.ver = text(main.head, 12, C.gold); main.ver:SetPoint("BOTTOMRIGHT", -42, 7); main.ver:SetWidth(90); main.ver:SetJustifyH("CENTER")
   -- nouvelle version vue dans la guilde : bouton doré à gauche du titre
   main.upd = skinButton(main.head, 124, 40, "", function() CF.showURL(CF.CURSE, "Nouvelle version sur CurseForge") end, 11, TITLE7); main.upd:SetPoint("LEFT", 192, 0)
-  main.upd.tip = "Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis tapez /reload. Cliquez pour l'adresse."
+  main.upd.tip = "Un membre de la guilde a une version plus récente. Mettez à jour avec l'application CurseForge, puis relancez le jeu. Cliquez pour l'adresse."
   main.upd:Hide()
   main:SetPoint("CENTER")
   -- petit écran ou interface agrandie : la fenêtre se réduit pour tenir en hauteur
@@ -951,7 +951,7 @@ local function build()
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
   main.opt = skinButton(main.head, 90, 26, "Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
   main.opt.tip = "Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
-  main.help = skinButton(main.head, 70, 26, "Aide", function() CF.openHelp() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
+  main.help = skinButton(main.head, 70, 26, "Aide", function() CF.help() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
   main.help.tip = "Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
   main:Hide()
   main:SetScript("OnShow", function() CF.refresh() end)
@@ -985,7 +985,11 @@ end
 function CF.showTab(i) if not main then build() end; if not main:IsShown() then main:Show() end; selectTab(i) end
 function CF.toggle() if not main then build() end; if main:IsShown() then main:Hide() else main:Show()
     -- première ouverture après l'installation : l'aide s'ouvre une seule fois
-    if not CF.db.helpSeen then CF.openHelp("debut") end end end
+    if not CF.db.helpSeen and CF.openHelp then CF.openHelp("debut") end end end
+-- Aide.lua est un fichier ajouté en 0.24 : après une mise à jour, /reload ne le charge pas, il faut relancer le jeu
+function CF.help(id)
+  if CF.openHelp then CF.openHelp(id) else print(GOLD .. "Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour, l'aide sera alors disponible.") end
+end
 function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()

@@ -212,7 +212,7 @@ Tapez `/cf minicarte`.
 Elle s'ouvre seule chez les officiers, le chef du raid et le maître du butin, si l'option est sur Oui dans `Options`. Sinon, tapez `/cf butin`.
 
 # Après une mise à jour
-Tapez /reload. Si l'addon reste à l'ancienne version, relancez le jeu.]] },
+Relancez le jeu : /reload ne suffit pas toujours.]] },
 }
 local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5] = "sr", [6] = "raids" }
 

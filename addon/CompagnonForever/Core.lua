@@ -547,7 +547,7 @@ local told
 local function tellUpdate()
   local v = CF.update(); if not v or told == v then return end
   told = v
-  print("|cffe8c26aCompagnon Forever|r : la version " .. v .. " est disponible (vous avez la " .. CF.VERSION .. "). Mettez à jour avec l'application CurseForge, puis tapez /reload.")
+  print("|cffe8c26aCompagnon Forever|r : la version " .. v .. " est disponible (vous avez la " .. CF.VERSION .. "). Mettez à jour avec l'application CurseForge, puis relancez le jeu.")
   if CF.refresh then CF.refresh() end
 end
 CF.tellUpdate = tellUpdate
@@ -737,6 +737,6 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
     elseif n and n >= 1 and G.isGM() then G.setRank(n - 1); P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids, la composition et les limites.")
     else P("les grades 1 à " .. G.maxGrade() .. " gèrent les raids. Votre grade : " .. (G.myGrade() or "?") .. ". Le maître de guilde change ce réglage avec /cf grade N, ou en écrivant CF:N dans les informations de guilde.") end
   elseif msg == "aide" or msg == "help" then
-    if CF.openHelp then CF.openHelp("cmd") end
+    if CF.help then CF.help("cmd") end
   elseif CF.toggle then CF.toggle() end
 end
