@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.33.1
+
+- Ma liste BiS : une pièce portée est cochée toute seule dès que vous l'équipez, même si le jeu lui donne un autre identifiant (version de l'autre faction, ou même pièce améliorée à une étape supérieure). Une version plus faible ne compte pas.
+- L'équipement est relu à la connexion et à chaque ouverture de la fenêtre.
+- /cf diag donne la liste des pièces portées, pour vérifier une coche qui manque.
+
 ## 0.33.0
 
 - Relancez le jeu après la mise à jour : cette version ajoute un fichier, /reload ne suffit pas.

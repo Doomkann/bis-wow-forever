@@ -1530,7 +1530,7 @@ local function build()
   main.help.tip = "Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
   CF._layout()
   main:Hide()
-  main:SetScript("OnShow", function() CF.refresh() end)
+  main:SetScript("OnShow", function() CF.scan(); CF.refresh() end)
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
   -- la fenêtre garde sa place, et s'ouvre sur la dernière page vue
   main:SetScript("OnDragStop", function(self)

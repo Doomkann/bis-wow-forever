@@ -354,8 +354,23 @@ local function bagSlots(bag)
   if GetContainerNumSlots then return GetContainerNumSlots(bag) end
   return 0
 end
+-- même pièce sous un autre identifiant (version alliance ou horde, objet amélioré à l'étape suivante) :
+-- elle compte si elle porte le même nom et si son niveau d'objet est au moins égal
+local named, STATES = {}, { "equip", "bag", "bank" }
+local function info(id) if not CF.GetItemInfo then return end; local n, _, _, lvl = CF.GetItemInfo(id); return n, lvl end
+local function sameItem(id)
+  local n, lvl = info(id); if not n or not lvl then return end
+  if not named.done then
+    named.done = true
+    for o, st in pairs(owned) do
+      local on, ol = info(o)
+      if not on then named.done = nil elseif ol then local x = named[on]; if not x then x = {}; named[on] = x end; x[st] = math.max(x[st] or 0, ol) end
+    end
+  end
+  for _, st in ipairs(STATES) do if named[n] and (named[n][st] or 0) >= lvl then return st end end
+end
 function CF.scan()
-  wipe(owned)
+  wipe(owned); wipe(named)
   for inv = 1, 19 do local id = GetInventoryItemID("player", inv); if id then owned[id] = "equip" end end
   for bag = 0, 4 do for s = 1, bagSlots(bag) do local id = bagItem(bag, s); if id and not owned[id] then owned[id] = "bag" end end end
   if char and char.bank then for id in pairs(char.bank) do if not owned[id] then owned[id] = "bank" end end end
@@ -372,6 +387,7 @@ end
 function CF.ownState(id)
   if not id then return nil end
   if owned[id] then return owned[id] end
+  local same = sameItem(id); if same then return same end
   if char and char.manual and char.manual[id] then return "manual" end
 end
 function CF.toggleManual(id)
@@ -767,11 +783,12 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     if not tContains(CF.listsFor(char.spec, char.tier), char.list or "") then char.list = CF.listsFor(char.spec, char.tier)[1] or "k" end
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(CF.PREFIX) elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(CF.PREFIX) end
     hookTooltips()
-    for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
+    for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
     CF.scan()
     C_Timer.After(10, function() CF.watch(); if not IsInGuild() then CF.broadcast(true); CF.request() end; CF.tellUpdate(); watchLoop() end)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
+  elseif ev == "PLAYER_ENTERING_WORLD" then C_Timer.After(4, CF.changed)   -- juste après la connexion, le jeu ne connaît pas toujours l'équipement
   elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
   elseif ev == "BANKFRAME_OPENED" then CF.scanBank(); CF.changed()
   elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end

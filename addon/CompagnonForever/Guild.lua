@@ -1098,6 +1098,8 @@ function G.diag()
   P("Version", CF.VERSION); P("Personnage", CF.me())
   P("Guilde", (GetGuildInfo("player") or "aucune") .. ", grade " .. (g or "?") .. " " .. (gn or "")); P("Grades qui gèrent", "1 à " .. G.maxGrade())
   P("Liste de guilde", G.roster.old .. " membres lus par l'ancienne source, " .. G.roster.club .. " par la nouvelle, exemple « " .. G.roster.sample .. " »")
+  local worn = {}; for i = 1, 18 do local id = i ~= 4 and GetInventoryItemID("player", i); if id then worn[#worn + 1] = id .. " " .. CF.itemName(id) end end
+  P("Pièces portées", #worn > 0 and table.concat(worn, ", ") or "aucune lue")
   P("En attente", #held .. " messages dont l'expéditeur n'a pas de grade connu")
   local codes = {}; for c, k in pairs(n.codes) do codes[#codes + 1] = "code " .. c .. " x" .. k end
   P("Messages", n.ok .. " envoyés, " .. n.late .. " remis à plus tard" .. (#codes > 0 and (", REFUSÉS : " .. table.concat(codes, ", ")) or ""))
