@@ -2,6 +2,15 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.27.0
+
+- Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
+- Onglet Talents refait : les trois arbres avec les icônes du jeu, et un bandeau « Prochain talent » qui dit où mettre le point suivant.
+- Onglet Guilde : tous les membres connectés sont affichés. Ceux dont l'addon ne répond pas portent la mention « addon non détecté ».
+- Correction : des membres connectés avec l'addon n'apparaissaient pas. L'addon redemande maintenant à chaque membre manquant, un par un. Pour que cela marche bien, toute la guilde doit être à jour.
+- Correction : des pièces étaient proposées au mauvais emplacement, par exemple les jambières de diablosaure sur les mains. Des armes et des boucliers mal classés sont corrigés aussi.
+- Nouvelle commande /cf verif : elle compare l'emplacement de chaque pièce avec celui du jeu et liste les erreurs.
+
 ## 0.26.1
 
 - Correction : chez certains joueurs, la liste des membres de la guilde restait vide. L'addon ne la demandait qu'une fois, à la connexion. Il redemande maintenant tout seul jusqu'à obtenir une réponse, y compris si vous venez d'être invité dans la guilde.

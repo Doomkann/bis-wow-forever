@@ -1452,7 +1452,14 @@ function CF.refresh()
   if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) end
   tabBadges()
 end
-function CF.onRoster() if main and main:IsShown() and (main.page == 3 or main.page == 6) then CF.refresh() end end
+-- plusieurs réponses de membres peuvent arriver dans la même seconde : l'onglet n'est redessiné qu'une fois
+local rosterWait
+function CF.onRoster()
+  if rosterWait or not (main and main:IsShown() and (main.page == 3 or main.page == 6)) then return end
+  rosterWait = true
+  C_Timer.After(0.3, function() rosterWait = nil
+    if main:IsShown() and (main.page == 3 or main.page == 6) then CF.refresh() end end)
+end
 function CF.onGuildChanged()
   if main and main:IsShown() and (main.page == 3 or main.page == 6) then CF.refresh() elseif main and main:IsShown() then tabBadges() end
   if CF.lootShown and CF.lootShown() then CF.showLoot() end
