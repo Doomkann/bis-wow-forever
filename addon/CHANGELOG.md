@@ -2,6 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.30.2
+
+- Apparence Moderne : fond plus sombre et presque opaque, les textes du décor ne passent plus à travers. Textes gris plus clairs, joueurs hors ligne mieux lisibles.
+
 ## 0.30.1
 
 - Relancez le jeu après la mise à jour : des images ont changé, /reload ne suffit pas.

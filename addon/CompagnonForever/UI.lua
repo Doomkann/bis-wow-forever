@@ -272,10 +272,10 @@ local function nineShade(s, from, px, h, top, bot)
 end
 THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   font = { body = { MEDIA .. "Figtree-600.ttf" }, title = { FONT0 }, title7 = { FONT0 } },
-  esc = { ["|cffe8c26a"] = "|cffe6cd98", ["|cff9db3ae"] = "|cff9ba8ab", ["|cffff8a57"] = "|cfff0957c", ["|cff5cc8d6"] = "|cffb9cbd6", ["|cff1eff00"] = "|cff8fd3a4", ["|cff3d8cff"] = "|cff78b0f2", ["|cffb55cff"] = "|cffc79bf5", ["|cff0070dd"] = "|cff4fa0ee" },
+  esc = { ["|cffe8c26a"] = "|cffe6cd98", ["|cff9db3ae"] = "|cffb4bfc2", ["|cffff8a57"] = "|cfff0957c", ["|cff5cc8d6"] = "|cffb9cbd6", ["|cff1eff00"] = "|cff8fd3a4", ["|cff3d8cff"] = "|cff78b0f2", ["|cffb55cff"] = "|cffc79bf5", ["|cff0070dd"] = "|cff4fa0ee" },
   c = { talWant = "#ffd100", accent = "#d9bd84", bronzeL = "#d9bd84", tealL = "#b9cbd6", teal = "#4a5c6a",
-    bgTop = "#2b3f4eda", bgBot = "#06141bf2", side = "#06141b", headTop = "#00000000", headBot = "#00000000", frame = "#11212d", edge = "#9ba8ab26", navedge = "#9ba8ab26",
-    bronze = "#d9bd8459", gold = "#ecdcb6", ink = "#e4e8e7", muted = "#9ba8ab", plA = "#50636f", plB = "#324653", plHA = "#647986", plHB = "#445a68", headInk = "#c3b48f",
+    bgTop = "#182631f7", bgBot = "#050e14fc", side = "#06141b", headTop = "#00000000", headBot = "#00000000", frame = "#11212d", edge = "#9ba8ab26", navedge = "#9ba8ab26",
+    bronze = "#d9bd8459", gold = "#ecdcb6", ink = "#eef1f0", muted = "#b4bfc2", plA = "#41535f", plB = "#293b47", plHA = "#647986", plHB = "#445a68", headInk = "#c3b48f",
     plateA = "#ecd6a4", plateB = "#c39f62", plateInk = "#1a1509", ribA = "#d6dad9", ribB = "#a9b5b8", ribInk = "#06141b",
     tile = "#9ba8ab0f", tile2 = "#ffffff00", tileH = "#ccd0cf1f", green = "#8fd3a4", warn = "#f0957c", glow = "#ccd0cf1a", input = "#06141bb8", class = "#d9bd84" },
   -- la couleur de la classe ne sert qu'au nom du personnage
@@ -292,9 +292,9 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
       local rim = CreateFrame("Frame", nil, f); rim:SetAllPoints(); if rim.EnableMouse then rim:EnableMouse(false) end
       local l = f.GetFrameLevel and f:GetFrameLevel(); if type(l) == "number" then rim:SetFrameLevel(l + 8) end
       gilt({}, rim, "cadre", 32, 8, 7); add(s, rim)
-    elseif kind == "window" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(14, "#2b3f4e", "#0a1a23"); gilt(s, f, "cadre", 32, 8, 7)
-    elseif kind == "pop" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(10, "#30444f", "#11212d"); gilt(s, f, "cadre_fin", 16, 0)
-    elseif kind == "card" or kind == "doll" then sheet(10, "#4a5c6a4d", "#11212d59", -6); gilt(s, f, "cadre_fin", 16, 0)
+    elseif kind == "window" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(14, "#1e2f3b", "#07131a"); gilt(s, f, "cadre", 32, 8, 7)
+    elseif kind == "pop" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(10, "#263846", "#0e1c26"); gilt(s, f, "cadre_fin", 16, 0)
+    elseif kind == "card" or kind == "doll" then sheet(10, "#3a4b5838", "#0b171f59", -6); gilt(s, f, "cadre_fin", 16, 0)
     elseif kind == "slot" then
       local l = f:CreateTexture(nil, "BACKGROUND"); solid(l, "#9ba8ab", 0.13); l:SetHeight(1); l:SetPoint("BOTTOMLEFT", 2, -3); l:SetPoint("BOTTOMRIGHT", -2, -3); add(s, l)
     elseif kind == "field" then nine(s, f, "rond", 9, 0, "BACKGROUND", 0, "plB")
@@ -315,12 +315,12 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
     if b.nav and b.nav ~= "chip" then      -- lignes du menu et boutons ronds de la fiche
       local on = kind == "plate"
       for k = 1, 9 do tint(s[k], on and "#9ba8ab" or "#ccd0cf", on and 0.26 or over and 0.10 or 0) end
-      ink(b.label, on and "#ffffff" or over and "#ffffff" or "#b4bfc1"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#9ba8ab") end
+      ink(b.label, on and "#ffffff" or over and "#ffffff" or "#c5cecf"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#9ba8ab") end
       return
     end
     local top, bot, i = "plA", "plB", "#dfe4e3"
     if over then top, bot, i = "plHA", "plHB", "#ffffff" end
-    if b.nav == "chip" then top, bot, i = over and "#4a5c6a99" or "#4a5c6a59", over and "#35495899" or "#25374573", over and "#ffffff" or "#9ba8ab"
+    if b.nav == "chip" then top, bot, i = over and "#4a5c6a99" or "#4a5c6a59", over and "#35495899" or "#25374573", over and "#ffffff" or "#b4bfc2"
     elseif kind == "plate" then top, bot, i = "plateA", "plateB", "plateInk"
     elseif kind == "ribbon" then top, bot, i = "ribA", "ribB", "ribInk"
     elseif kind == "green" then top, bot, i = "#6fae88", "#447a5d", "#ffffff"
@@ -1039,7 +1039,7 @@ local function refreshMembers(p, m)
     end
     r.i = i
     local have, n = 0, 0
-    r:SetAlpha(x.on and 1 or 0.55)
+    r:SetAlpha(x.on and 1 or 0.78)
     if not x.e then
       local col = RAID_CLASS_COLORS and x.g.cls and RAID_CLASS_COLORS[x.g.cls]
       r.who, r.e = x.who, nil; r.b1:Hide(); r.b2:Hide()
@@ -1515,7 +1515,7 @@ function CF.onLogin()
   else CF.setTheme(want, true, true) end
   CF.buildMinimap()
   print(GOLD .. "Compagnon Forever|r chargé (données du " .. D.version .. "). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
-  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 31 then CF.db.themeSeen = 31; print(GOLD .. "Compagnon Forever|r : l'apparence Moderne change : ardoise en fondu transparent et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
+  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 32 then CF.db.themeSeen = 32; print(GOLD .. "Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
 end
 
 -------------------------------------------------------------------------------
