@@ -323,6 +323,23 @@ def draw(L, path, pad=16, tooltip=None):
         if a <= 0 or top == 0: continue
         items.append(((st if st is not None else 1, top, depth, (LY.get(f['_layer'], 0) if f['_layer'] else 0) + (f['_sl'] or 0) / 100, n), f, a, clip))
     items.sort(key=lambda x: x[0])
+    if os.environ.get('CHEVAUCHE'):      # textes qui passent sous un bouton ou sur un autre texte, dans la même fenêtre
+        tx, bt = [], []
+        for o, f, _, clip in items:
+            x, y, w, h = R(f)
+            if clip and (y + h > clip[1] + clip[3] + 1 or y < clip[1] - 1): continue
+            up = []; p = f
+            while p: up.append(p['_i']); p = p['_p']
+            if f['_k'] == 'FontString' and f['_t'] and strip(f['_t']).strip():
+                tw = w if f['_wrap'] else min(f['_tw'] or w, w); j = (f['_j'] or 'CENTER'); x += {'LEFT': 0, 'RIGHT': w - tw}.get(j, (w - tw) / 2)
+                sz = f['_fs'] or 12; yy = y + max(0, (h - sz * 1.17) / 2) if not f['_wrap'] else y; tx.append((o[1], up, (x, yy + sz * .2, tw, (h if f['_wrap'] else sz * 1.17) - sz * .35), strip(f['_t']).replace('\n', ' ')[:60]))
+            elif f['_k'] == 'Button' and f['label']: bt.append((o[1], up, (x, y, w, h), strip(f['label']['_t'] or '').replace('\n', ' ')[:30], f['_i']))
+        def over(a, b): return min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > 2 and min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > 1.5
+        for i, t in enumerate(tx):
+            for b in bt:
+                if b[0] == t[0] and b[4] not in t[1] and over(t[2], b[2]): warn.append(f'CHEVAUCHE bouton « {b[3]} » / « {t[3]} »')
+            for u in tx[i + 1:]:
+                if u[0] == t[0] and over(t[2], u[2]): warn.append(f'CHEVAUCHE texte « {u[3]} » / « {t[3]} »')
     out = []; box = [1e9, 1e9, -1e9, -1e9]
     for _, f, a, clip in items:
         x, y, w, h = R(f); k = f['_k']

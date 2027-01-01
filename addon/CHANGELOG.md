@@ -2,6 +2,13 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.36.4
+
+- Members: the "Only my group" button no longer covers the text when you are in a group.
+- The update button no longer touches the title (Classic look) or the website link (English).
+- Membres : le bouton « Seulement mon groupe » ne recouvre plus la phrase quand vous êtes en groupe.
+- Le bouton de mise à jour ne touche plus le titre (apparence Classique) ni le lien du site (en anglais).
+
 ## 0.36.3
 
 - "Companion" look redesigned: it now has the slate and gold colors, rounded shapes, thin golden frames and clear font of the Modern look, and keeps its tabs at the top. Choose it in Options.

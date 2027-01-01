@@ -984,12 +984,12 @@ local function buildMembers(p)
   p.empty:SetWidth(600); p.empty:SetWordWrap(true); p.empty:SetSpacing(4)
 end
 local function buildGuild(p)
-  p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -12); p.title:SetWidth(560)
-  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -36); p.sub:SetWidth(W - 210)
+  p.title = text(p, 17, C.gold, TITLE7); p.title:SetPoint("TOPLEFT", 12, -10); p.title:SetWidth(430)
+  p.sub = text(p, 11, C.muted); p.sub:SetPoint("TOPLEFT", 12, -37); p.sub:SetWidth(W - 28)
   p.sub:SetText(Tr"Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR. Survol : ses pièces BiS manquantes.")
-  p.jobs = skinButton(p, 180, 28, Tr"Métiers de la guilde", function() if CF.craft then CF.craft.open() else print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.") end end, 12, TITLE7); p.jobs:SetPoint("TOPRIGHT", -12, -14)
+  p.jobs = skinButton(p, 180, 26, Tr"Métiers de la guilde", function() if CF.craft then CF.craft.open() else print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour.") end end, 12, TITLE7); p.jobs:SetPoint("TOPRIGHT", -12, -5)   -- au-dessus de la phrase (p.sub), qui va jusqu'au bord
   p.jobs.tip = Tr"Qui sait faire quoi : niveaux et recettes de chaque membre, même déconnecté."
-  p.only = skinButton(p, 180, 28, Tr"Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -200, -14)
+  p.only = skinButton(p, 180, 26, Tr"Seulement mon groupe", function() p.onlyGroup = not p.onlyGroup; CF.refresh() end, 12); p.only:SetPoint("TOPRIGHT", -200, -5)
   p.members = CreateFrame("Frame", nil, p); p.members:SetPoint("TOPLEFT", 0, -58); p.members:SetPoint("BOTTOMRIGHT", 0, 0)
   buildMembers(p.members)
 end
@@ -1398,7 +1398,7 @@ function CF._layout()
     at(m.ver, "BOTTOMLEFT", m, "BOTTOMLEFT", 14, 19); m.ver:SetJustifyH("LEFT"); setFont(m.ver, FONT, 12); at(m.upd, "TOPRIGHT", m, "TOPRIGHT", -40, -5); m.upd:SetSize(190, 28)
   else
     m.title:SetTexture(MEDIA .. "title"); m.title:SetTexCoord(0, 1, 0.2, 0.8); at(m.title, "CENTER", h, "CENTER", 0, 0); m.title:SetSize(216, 65); at(m.word, "CENTER", h, "CENTER", 0, 0)
-    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 192, 0); m.upd:SetSize(124, 40)
+    at(m.close, "TOPRIGHT", h, "TOPRIGHT", -6, -25); at(m.upd, "LEFT", h, "LEFT", 186, 0); m.upd:SetSize(108, 38)
     at(m.ver, "BOTTOMRIGHT", h, "BOTTOMRIGHT", -42, 7); m.ver:SetJustifyH("CENTER"); setFont(m.ver, FONT, 12)
   end
 end
