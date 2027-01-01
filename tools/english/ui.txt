@@ -937,3 +937,60 @@ pas encore appris|r⇒not learned yet|r
 à vous de choisir|r⇒your call|r
 Recettes de %s⇒Recipes of %s
 Recettes connues dans la guilde⇒Recipes known in the guild
+Flacon⇒Flask
+Élixir⇒Elixir
+Nourriture⇒Food
+Potion⇒Potion
+Arme⇒Weapon
+Autre⇒Other
+Survie⇒Survival
+se gagne par une quête⇒earned through a quest
+se ramasse sur des ennemis⇒looted from enemies
+se vend chez un marchand⇒sold by a vendor
+po⇒g
+pa⇒s
+pc⇒c
+Mes consommables⇒My consumables
+Raids à préparer⇒Raids to prepare
+Durée d'un raid⇒Raid length
+Quantités conseillées⇒Suggested amounts
+Remet les quantités du guide de votre spé, selon la durée du raid. Vos chiffres sont remplacés.⇒Restores the amounts from your spec's guide, based on raid length. Your numbers are replaced.
+Par raid⇒Per raid
+Sacs⇒Bags
+Banque⇒Bank
+Manque⇒Missing
+Composants à réunir⇒Materials to gather
+Coût des composants qui manquent⇒Cost of the missing materials
+Relever les prix à l'hôtel des ventes⇒Read prices at the auction house
+Relevé en cours...⇒Reading prices...
+ouvrez d'abord l'hôtel des ventes, puis recliquez.⇒open the auction house first, then click again.
+Dure %d min.⇒Lasts %d min.
+Pour %d raids : %d, il en manque %d.⇒For %d raids: %d, %d missing.
+Recette : ⇒Recipe: 
+ (en donne %d)⇒ (makes %d)
+Composants pour ceux qui manquent : ⇒Materials for the missing ones: 
+Achetés tout faits : ⇒Bought ready-made: 
+ (moins cher)|r⇒ (cheaper)|r
+Pas de recette : ⇒No recipe: 
+Il en faut %d. Dans vos sacs : %d, en banque : %d.⇒You need %d. In your bags: %d, in the bank: %d.
+Chez un marchand, l'unité : ⇒From a vendor, each: 
+Prix relevé, l'unité : ⇒Price read, each: 
+Maj+clic : lien, ou recherche si l'hôtel des ventes est ouvert|r⇒Shift+click: link, or search if the auction house is open|r
+meilleur choix⇒best choice
+prêt⇒ready
+marchand⇒vendor
+à trouver⇒to find
+prix ?⇒price?
+Tout est prêt pour vos raids.⇒Everything is ready for your raids.
+Choisissez vos quantités à gauche.⇒Choose your amounts on the left.
+Rien à acheter⇒Nothing to buy
+au moins ⇒at least 
+%d prix inconnus.⇒%d unknown prices.
+Prix donnés par %s.⇒Prices from %s.
+Prix relevés le ⇒Prices read on 
+Ouvrez l'hôtel des ventes et cliquez ci-dessous pour avoir les prix.⇒Open the auction house and click below to get prices.
+Banque à jour.⇒Bank up to date.
+Banque vue le ⇒Bank seen on 
+Ouvrez votre banque une fois pour qu'elle soit comptée.⇒Open your bank once so it is counted.
+Consos⇒Supplies
+Consos de raid⇒Raid consumables

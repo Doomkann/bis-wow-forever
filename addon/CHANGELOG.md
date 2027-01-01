@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.36.0
+
+- Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
+- New "Raid consumables" tab: amounts per raid for your spec, what you already have in your bags and bank, the materials to gather and what they cost. Prices come from Auctionator or TradeSkillMaster, or from a button to use at the auction house.
+- Nouvel onglet « Consos de raid » : quantités par raid pour votre spé, ce que vous avez déjà dans vos sacs et à la banque, les composants à réunir et leur coût. Les prix viennent d'Auctionator ou de TradeSkillMaster, sinon d'un bouton à utiliser à l'hôtel des ventes.
+
 ## 0.35.1
 
 - Guild professions: a player's recipes could show every recipe of the profession instead of the ones they know. Fixed, and wrong lists already stored are erased. Recipes are now read without opening the profession window.

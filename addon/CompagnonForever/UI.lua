@@ -1501,20 +1501,20 @@ local function build()
   main:SetPoint("CENTER")
   tinsert(UISpecialFrames, "CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
-  for pos, t0 in ipairs({ { 1, Tr"Liste BiS" }, { 2, Tr"Talents" }, { 8, Tr"Sorts" }, { 5, "Smart SR" }, { 6, Tr"Raids" }, { 3, Tr"Guilde" }, { 7, Tr"Aidez-moi !" }, { 4, Tr"Stratégies" } }) do
+  for pos, t0 in ipairs({ { 1, Tr"Liste BiS" }, { 2, Tr"Talents" }, { 8, Tr"Sorts" }, { 9, Tr"Consos" }, { 5, "Smart SR" }, { 6, Tr"Raids" }, { 3, Tr"Guilde" }, { 7, Tr"Aidez-moi !" }, { 4, Tr"Stratégies" } }) do
     local i, name = t0[1], t0[2]
-    local t = skinButton(main, 102, 30, up(name), function() selectTab(i) end, 11, TITLE7, true)
-    t:SetPoint("TOPLEFT", 12 + (pos - 1) * 105, -82); tabs[i] = t; t.name = up(name)
+    local t = skinButton(main, 91, 30, up(name), function() selectTab(i) end, 10, TITLE7, true)
+    t:SetPoint("TOPLEFT", 12 + (pos - 1) * 93.2, -82); tabs[i] = t; t.name = up(name)
     pages[i] = CreateFrame("Frame", nil, main)
   end
   -- menu : { titre de section } ou { page, nom, case de media/icones }
   local function icon(n, k, size, ...) n.icon = n:CreateTexture(nil, "ARTWORK"); n.icon:SetSize(size, size); n.icon:SetPoint(...); n.icon:SetTexture(MEDIA .. "icones"); n.icon:SetTexCoord((k % 8) / 8, (k % 8 + 1) / 8, k < 8 and 0 or 0.5, k < 8 and 0.5 or 1) end
   local y = -286
-  for _, x in ipairs({ { Tr"Personnage" }, { 1, Tr"Ma liste BiS", 0 }, { 2, Tr"Talents", 1 }, { 8, Tr"Ordre des sorts", 9 }, { Tr"Guilde" }, { 6, Tr"Raids", 3 }, { 5, Tr"Mes Smart SR", 2 }, { 3, Tr"Membres", 4 }, { 7, Tr"Aidez-moi !", 13 }, { Tr"Combat" }, { 4, Tr"Stratégies", 5 } }) do
+  for _, x in ipairs({ { Tr"Personnage" }, { 1, Tr"Ma liste BiS", 0 }, { 2, Tr"Talents", 1 }, { 8, Tr"Ordre des sorts", 9 }, { 9, Tr"Consos de raid", 10 }, { Tr"Guilde" }, { 6, Tr"Raids", 3 }, { 5, Tr"Mes Smart SR", 2 }, { 3, Tr"Membres", 4 }, { 7, Tr"Aidez-moi !", 13 }, { Tr"Combat" }, { 4, Tr"Stratégies", 5 } }) do
     if not x[2] then
-      local fs = text(main.who, 11, "#c3b48f"); fs:SetPoint("TOPLEFT", 16, y - 7); fs:SetText(x[1]); y = y - 24
+      local fs = text(main.who, 11, "#c3b48f"); fs:SetPoint("TOPLEFT", 16, y - 6); fs:SetText(x[1]); y = y - 22
     else
-      local n = skinButton(main.who, SIDE - 16, 30, x[2], function() selectTab(x[1]) end, 14, nil, false, "row"); n:SetPoint("TOPLEFT", 8, y); navs[x[1]] = n; y = y - 31
+      local n = skinButton(main.who, SIDE - 16, 27, x[2], function() selectTab(x[1]) end, 14, nil, false, "row"); n:SetPoint("TOPLEFT", 8, y); navs[x[1]] = n; y = y - 28
       n.label:ClearAllPoints(); n.label:SetPoint("LEFT", 40, 0); n.label:SetJustifyH("LEFT"); icon(n, x[3], 20, "LEFT", 10, 0); n:Style("dark")
       n.pill = CreateFrame("Frame", nil, n); n.pill:SetSize(20, 17); n.pill:SetPoint("RIGHT", -9, 0); nine({}, n.pill, "rond", 8, 0, "BACKGROUND", 0, "warn")
       n.count = text(n.pill, 11, "#2b0f06"); n.count:SetPoint("CENTER"); n.count:SetJustifyH("CENTER"); n.pill:Hide()
@@ -1527,6 +1527,7 @@ local function build()
   if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
   if CF.aid then CF.aid.build(pages[7]) else local t = text(pages[7], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
   if CF.rota and CompagnonForeverRota then CF.rota.build(pages[8]) else local t = text(pages[8], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
+  if CF.conso and CompagnonForeverConsos then CF.conso.build(pages[9]) else local t = text(pages[9], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
   main.opt = skinButton(main.head, 90, 26, Tr"Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
   main.opt.tip = Tr"Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
   main.help = skinButton(main.head, 70, 26, Tr"Aide", function() CF.help() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)
@@ -1569,7 +1570,7 @@ function CF.refresh()
   if upd then main.upd:SetLabel(Tr"Mise à jour" .. (T.layout == "dock" and Tr" disponible : " or "\n") .. upd); main.upd:Style("plate"); main.upd:Show() else main.upd:Hide() end
   if T.layout == "dock" then band() end
   refreshStats()
-  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) elseif main.page == 7 and CF.aid then CF.aid.refresh() elseif main.page == 8 and CF.rota then CF.rota.refresh() end
+  if main.page == 1 then refreshMine(pages[1]) elseif main.page == 2 then refreshTal(pages[2]) elseif main.page == 3 then refreshGuild(pages[3]) elseif main.page == 5 then CF.guildUI.refreshMySmart() elseif main.page == 6 then CF.guildUI.refresh("sr", pages[6]) elseif main.page == 7 and CF.aid then CF.aid.refresh() elseif main.page == 8 and CF.rota then CF.rota.refresh() elseif main.page == 9 and CF.conso then CF.conso.refresh() end
   tabBadges()
 end
 -- plusieurs réponses de membres peuvent arriver dans la même seconde : l'onglet n'est redessiné qu'une fois

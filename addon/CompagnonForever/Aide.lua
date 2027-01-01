@@ -83,6 +83,23 @@ L'addon lit la liste de haut en bas et s'arrête au premier sort possible. Il mo
 - Les sorts marqués `à vous de choisir` ne brillent pas : gros temps de recharge, défense, mana.
 - Soigneurs : seulement la liste. En combat, le jeu cache la vie des joueurs aux addons.
 - La surbrillance ne suit pas ? Après un combat, tapez `/cf sorts`, copiez le texte et envoyez-le.]] },
+  { "consos", "Consos de raid", 9, [[
+L'onglet calcule ce qu'il vous faut comme flacons, élixirs, nourriture et potions, et ce que coûtent les composants.
+
+# Préparer
+1. Choisissez combien de raids vous préparez et leur durée.
+2. Réglez la quantité par raid avec + et - (Maj+clic : de 5 en 5). `Quantités conseillées` remet celles du guide de votre spé.
+3. À droite : les composants à réunir, ceux que vous avez déjà, et le coût de ce qui manque.
+
+# Ce que vous avez
+Les sacs et la banque sont comptés. Ouvrez votre banque une fois pour qu'elle soit lue.
+
+# Les prix
+- Avec Auctionator ou TradeSkillMaster, leurs prix sont repris tout seuls.
+- Sinon, ouvrez l'hôtel des ventes et cliquez sur `Relever les prix à l'hôtel des ventes`. Ils sont gardés jusqu'au prochain relevé.
+- Fioles et épices : le prix du marchand.
+
+L'infobulle d'un consommable donne sa recette, qui sait le faire dans la guilde, et si l'acheter tout fait revient moins cher.]] },
   { "sr", "Smart SR", 5, [[
 Vous classez à l'avance les pièces que vous voulez dans un raid : SR1 pour celle que vous voulez le plus, puis SR2, SR3, et ainsi de suite.
 
@@ -250,6 +267,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 - `/cf sync` : forcer une synchronisation.
 - `/cf metiers` : ouvrir les métiers de la guilde. `/cf metiers diag` : ce que l'addon lit de vos métiers, à copier et à envoyer.
 - `/cf aidez` : ouvrir `Aidez-moi !`.
+- `/cf consos` : ouvrir `Consos de raid`.
 - `/cf sorts` : ce que l'addon lit de vos sorts en combat, à copier et à envoyer.
 - `/cf diag` : l'état de la synchronisation, à copier et à envoyer.
 - `/cf verif` : contrôler que chaque pièce des listes est au bon emplacement.
@@ -284,7 +302,7 @@ Elle s'ouvre seule chez les officiers, le chef du raid et le maître du butin, s
 # Après une mise à jour
 Relancez le jeu : /reload ne suffit pas toujours.]] },
 }
-local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5] = "sr", [6] = "raids", [7] = "entraide", [8] = "sorts" }
+local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5] = "sr", [6] = "raids", [7] = "entraide", [8] = "sorts", [9] = "consos" }
 
 local function vars()
   local v = { pu = "2", max = "15", grades = "1 à 2" }
@@ -326,7 +344,7 @@ function CF.openHelp(id)
     F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10); F.b = {}
     F.left = card(F, Tr"Sujets"); F.left:SetPoint("TOPLEFT", 12, -44); F.left:SetSize(200, 464)
     for i, t in ipairs(T) do
-      local b = skinButton(F.left, 180, 29, t[2], function() show(t[1]) end, 12); b:SetPoint("TOPLEFT", 10, -32 - (i - 1) * 32.5); F.b[i] = b
+      local b = skinButton(F.left, 180, 27, t[2], function() show(t[1]) end, 12); b:SetPoint("TOPLEFT", 10, -30 - (i - 1) * 30.4); F.b[i] = b
     end
     F.right = card(F, " "); F.right:SetPoint("TOPLEFT", 220, -44); F.right:SetSize(528, 464)
     F.body = U.scrollText(F.right, 500, 400); F.body:SetPoint("TOPLEFT", 14, -40)

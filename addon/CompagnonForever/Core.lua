@@ -883,7 +883,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   msg = strlower(strtrim(msg or ""))
   -- mots anglais, quelle que soit la langue de l'addon
   local w, rest = msg:match("^(%S+)(.*)$")
-  local fr = w and ({ loot = "butin", center = "centrer", tooltip = "infobulle", tooltips = "infobulle", check = "verif", professions = "metiers", rank = "grade", ranks = "grade", language = "langue", lang = "langue", helpme = "entraide", assist = "entraide", spells = "sorts", rotation = "sorts" })[w]
+  local fr = w and ({ loot = "butin", center = "centrer", tooltip = "infobulle", tooltips = "infobulle", check = "verif", professions = "metiers", rank = "grade", ranks = "grade", language = "langue", lang = "langue", helpme = "entraide", assist = "entraide", spells = "sorts", rotation = "sorts", consumables = "consos" })[w]
   if fr then msg = fr .. rest end
   if msg:match("^langue") then
     local l = msg:match("^langue%s+(%S+)"); l = l and (l:match("^fr") or l:match("^en"))
@@ -899,6 +899,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   elseif msg == "metiers" or msg == "métiers" then if CF.craft then CF.craft.open() end
   elseif msg == "metiers diag" or msg == "métiers diag" then if CF.craft then CF.showText(Tr"Métiers", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.craft.diag()) end
   elseif msg == "aidez" or msg == "aidez-moi" or msg == "entraide" then if CF.aid then CF.showTab(7) end
+  elseif msg == "consos" or msg == "conso" then if CF.conso then CF.showTab(9) end
   elseif msg == "sorts" then if CF.rota then CF.showText(Tr"Ordre des sorts", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.rota.diag()) end
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "verif" then CF.verify()

@@ -73,6 +73,23 @@ The addon reads the list from top to bottom and stops at the first possible spel
 - Spells marked `your call` do not glow: long cooldowns, defense, mana.
 - Healers: the list only. In combat, the game hides players' health from addons.
 - The glow does not follow? After a fight, type `/cf spells`, copy the text and send it.
+=== consos
+The tab works out the flasks, elixirs, food and potions you need, and what the materials cost.
+
+# Prepare
+1. Choose how many raids you are preparing and how long they last.
+2. Set the amount per raid with + and - (Shift+click: by 5). `Suggested amounts` restores the ones from your spec's guide.
+3. On the right: the materials to gather, those you already have, and the cost of what is missing.
+
+# What you have
+Bags and bank are counted. Open your bank once so it can be read.
+
+# Prices
+- With Auctionator or TradeSkillMaster, their prices are used on their own.
+- Otherwise, open the auction house and click `Read prices at the auction house`. They are kept until the next reading.
+- Vials and spices: the vendor price.
+
+The tooltip of a consumable gives its recipe, who can make it in the guild, and whether buying it ready-made is cheaper.
 === sr
 You rank in advance the items you want in a raid: SR1 for the one you want most, then SR2, SR3, and so on.
 
@@ -240,6 +257,7 @@ Type them in chat. `/compagnon` works like `/cf`.
 - `/cf sync`: force a sync.
 - `/cf professions`: open the guild professions. `/cf professions diag`: what the addon reads of your professions, to copy and send.
 - `/cf assist`: open `Help me!`.
+- `/cf consumables`: open `Raid consumables`.
 - `/cf spells`: what the addon reads of your spells in combat, to copy and send.
 - `/cf diag`: the sync status, to copy and send.
 - `/cf check`: check that every item in the lists is in the right slot.

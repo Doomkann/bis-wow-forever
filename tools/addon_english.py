@@ -88,7 +88,7 @@ for f, e in boss.items():
     if f in open(A + 'GuildUI.lua', encoding='utf-8').read(): s[f] = e
 # textes Tr"…" du code
 for f in glob.glob(A + '*.lua'):
-    if f.endswith(('English.lua', 'Data.lua', 'Strats.lua', 'Talents.lua', 'RotaData.lua', 'RecettesData.lua')): continue
+    if f.endswith(('English.lua', 'Data.lua', 'Strats.lua', 'Talents.lua', 'RotaData.lua', 'RecettesData.lua', 'ConsoData.lua')): continue
     for t in re.findall(r'\bTr"((?:\\.|[^"\\])*)"', open(f, encoding='utf-8').read()):
         if t not in ui: miss.append(os.path.basename(f) + ' : ' + t)
 aide, cur = {}, None

@@ -162,7 +162,7 @@ local function digest()
 end
 function A.sync() if IsInGuild() then send("Y|" .. digest()) end end
 
-local WHO = function(n) return GOLD .. "Compagnon Forever|r : " .. n end
+local WHO = function(n) return GOLD .. Tr"Compagnon Forever|r : " .. n end
 local early, again = {}, {}   -- réponses arrivées avant la demande ; retraits déjà rappelés
 local function put(id, owner, f, i, relayed)
   local c, k, w, e, t, n = f[i], f[i + 1] or "", f[i + 2], tonumber(f[i + 3]), tonumber(f[i + 4]), clean(f[i + 5])

@@ -223,7 +223,7 @@ local ev, tick = CreateFrame("Frame"), CreateFrame("Frame")
 tick:Hide(); tick.t = 0
 tick:SetScript("OnUpdate", function(s, e)
   s.t = s.t + e; if s.t < 0.12 then return end; s.t = 0
-  local ok, err = pcall(R.show); if not ok then R.err = tostring(err); R.errs = (R.errs or 0) + 1; if R.errs > 20 then CF.char.rota = false; R.apply(); print(GOLD .. "Compagnon Forever|r : " .. Tr"l'aide aux sorts s'est arrêtée après une erreur. Tapez /cf sorts et envoyez le texte.") end end
+  local ok, err = pcall(R.show); if not ok then R.err = tostring(err); R.errs = (R.errs or 0) + 1; if R.errs > 20 then CF.char.rota = false; R.apply(); print(GOLD .. Tr"Compagnon Forever|r : " .. Tr"l'aide aux sorts s'est arrêtée après une erreur. Tapez /cf sorts et envoyez le texte.") end end
 end)
 -- met en marche ou arrête tout : rien ne tourne quand l'aide est coupée
 function R.apply()
