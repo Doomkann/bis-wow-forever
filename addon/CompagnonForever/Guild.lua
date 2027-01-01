@@ -125,7 +125,6 @@ function G.scanRoster()
   local rowsG = guildRows()
   for _, x in ipairs(rowsG) do CF.learnName(x[1]) end
   wipe(ranks); wipe(firsts)
-  local per = {}
   for _, x in ipairs(rowsG) do
     local name = CF.bareName(x[1])
     if string.find(name, " ", 1, true) then ranks[full(name)] = x[2]
@@ -1171,7 +1170,6 @@ local function pieces(text)
   return out
 end
 local function whisper(to, text) if SendChatMessage then for _, t in ipairs(pieces("[Compagnon Forever] " .. text)) do SendChatMessage(t, "WHISPER", nil, to) end end end
-local function linkOf(id) local _, l = CF.GetItemInfo(id); return l or CF.itemName(id) end
 -- le joueur est-il dans mon groupe de raid ? (nom complet, royaume compris)
 function G.inRaid(name)
   if not name or not IsInRaid() then return false end
@@ -1404,6 +1402,17 @@ end
 -- Événements
 -------------------------------------------------------------------------------
 function G.changed() if CF.onGuildChanged then CF.onGuildChanged() end end
+local function onRosterEvent()
+  G.rosterAt = GetTime()
+  local was, g0 = G.rosterLoaded, infoGrade
+  G.readInfoText()
+  G.scanRoster()
+  G.rekey()
+  if #held > 0 then release() end
+  if g0 ~= infoGrade then G.changed() end
+  if CF.onRoster then CF.onRoster() end
+  if G.rosterLoaded and not was then G.readCalendar() end
+end
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "CLUB_MEMBER_UPDATED", "INITIAL_CLUBS_LOADED", "CHAT_MSG_LOOT", "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "GROUP_ROSTER_UPDATE", "CALENDAR_UPDATE_EVENT_LIST",
   "CHAT_MSG_WHISPER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER" }) do pcall(f.RegisterEvent, f, e) end
@@ -1416,7 +1425,11 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     C_Timer.After(20, function() CF.learnGroup(); G.rekey(); G.readCalendar(); G.remind() end)
   elseif ev == "CLUB_MEMBER_UPDATED" or ev == "INITIAL_CLUBS_LOADED" then
     if not G.clubWait then G.clubWait = true; C_Timer.After(5, function() G.clubWait = nil; G.scanRoster(); G.rekey(); G.release() end) end
-  elseif ev == "GUILD_ROSTER_UPDATE" then local was, g0 = G.rosterLoaded, infoGrade; G.readInfoText(); G.scanRoster(); G.rekey(); if #held > 0 then release() end; if g0 ~= infoGrade then G.changed() end; if CF.onRoster then CF.onRoster() end; if G.rosterLoaded and not was then G.readCalendar() end
+  elseif ev == "GUILD_ROSTER_UPDATE" and G.rosterLoaded and GetTime() - (G.rosterAt or -99) < 5 then
+    -- déjà lue il y a moins de 5 s : une seule relecture à la fin du délai (les grades écrits dans les infos de guilde, eux, tout de suite)
+    local g0 = infoGrade; G.readInfoText(); if g0 ~= infoGrade then G.changed() end
+    if not G.rosterWait then G.rosterWait = true; C_Timer.After(5, function() G.rosterWait = nil; G.rosterAt = nil; onRosterEvent() end) end
+  elseif ev == "GUILD_ROSTER_UPDATE" then onRosterEvent()
   elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
     if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2)
@@ -1427,7 +1440,9 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     if e and G.canLead() and IsInRaid() and G.isOpen(e) and not e.lockT then G.close(e) end
   elseif ev == "ENCOUNTER_END" then if a5 == 1 or a5 == true then G.snapshot(G.currentRaid()) end
   elseif ev == "BOSS_KILL" then G.snapshot(G.currentRaid())
-  elseif ev == "GROUP_ROSTER_UPDATE" then CF.learnGroup(); G.rekey(); G.changed()
+  elseif ev == "GROUP_ROSTER_UPDATE" then CF.learnGroup(); G.rekey()
+    -- un raid qui se forme en envoie des dizaines : un seul affichage
+    if not G.groupWait then G.groupWait = true; C_Timer.After(0.2, function() G.groupWait = nil; G.changed() end) end
   elseif ev == "CALENDAR_UPDATE_EVENT_LIST" then G.readCalendar()
   end
 end)

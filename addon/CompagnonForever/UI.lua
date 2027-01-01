@@ -21,9 +21,17 @@ local LOGO = "Interface\\AddOns\\CompagnonForever\\media\\shield"   -- le logo d
 local THEMES, T = {}, nil
 local SIDE = 194   -- largeur de la fiche de gauche (thème Moderne)
 local C = setmetatable({}, { __index = function(_, k) return k end })
-local function hex(h)
-  if h:byte(1) ~= 35 then h = T.c[h] or "#ff00ff" end
-  return tonumber(h:sub(2, 3), 16) / 255, tonumber(h:sub(4, 5), 16) / 255, tonumber(h:sub(6, 7), 16) / 255, #h > 7 and tonumber(h:sub(8, 9), 16) / 255 or 1
+-- couleurs déjà lues (vidé à chaque changement de thème), et numéro du thème affiché : ce qui est déjà peint n'est pas repeint
+local rgb, skin = {}, 1
+local function hex(n)
+  local c = rgb[n]
+  if not c then
+    local h = n
+    if h:byte(1) ~= 35 then h = T.c[h] or "#ff00ff" end
+    c = { tonumber(h:sub(2, 3), 16) / 255, tonumber(h:sub(4, 5), 16) / 255, tonumber(h:sub(6, 7), 16) / 255, #h > 7 and tonumber(h:sub(8, 9), 16) / 255 or 1 }
+    rgb[n] = c
+  end
+  return c[1], c[2], c[3], c[4]
 end
 local painted, tinted, inked, fonts, raws, panels, buttons, closes = {}, {}, {}, {}, {}, {}, {}, {}
 
@@ -38,12 +46,6 @@ local function paint(tex, p)
     elseif tex.SetGradientAlpha then tex:SetGradientAlpha("VERTICAL", r2, g2, b2, a2, r1, g1, b1, a1) else tex:SetVertexColor(r1, g1, b1, a1) end
     return
   end
-  if p.x then      -- horizontal : une couleur, opacité à gauche et à droite
-    local r, g, b = hex(p[1]); tex:SetColorTexture(1, 1, 1, 1)
-    if tex.SetGradient and CreateColor then tex:SetGradient("HORIZONTAL", CreateColor(r, g, b, p[2]), CreateColor(r, g, b, p[3]))
-    elseif tex.SetGradientAlpha then tex:SetGradientAlpha("HORIZONTAL", r, g, b, p[2], r, g, b, p[3]) else tex:SetColorTexture(r, g, b, (p[2] + p[3]) / 2) end
-    return
-  end
   local r1, g1, b1, a1 = hex(p[1]); local a = p[3] or 1
   if not p[2] then tex:SetColorTexture(r1, g1, b1, a1 * a); return end
   tex:SetColorTexture(1, 1, 1, 1)
@@ -52,11 +54,14 @@ local function paint(tex, p)
   elseif tex.SetGradientAlpha then tex:SetGradientAlpha("VERTICAL", r2, g2, b2, a2 * a, r1, g1, b1, a1 * a)
   else tex:SetColorTexture(r1, g1, b1, a1 * a) end
 end
-local function put(tex, h, bot, a) local p = painted[tex]; if p then p[1], p[2], p[3] = h, bot, a else p = { h, bot, a }; painted[tex] = p end; paint(tex, p) end
+local function put(tex, h, bot, a)
+  local p = painted[tex]
+  if not p then p = { h, bot, a }; painted[tex] = p elseif p.skin == skin and p[1] == h and p[2] == bot and p[3] == a then return else p[1], p[2], p[3] = h, bot, a end
+  p.skin = skin; paint(tex, p)
+end
 local function solid(tex, h, a) put(tex, h, nil, a) end
 local function gradient(tex, top, bot, a) put(tex, top, bot, a) end   -- haut -> bas
 local function shade(tex, top, bot) local p = painted[tex]; if p then p[1], p[2] = top, bot else p = { top, bot, v = true }; painted[tex] = p end; paint(tex, p) end
-local function across(tex, h, a1, a2) local p = { h, a1, a2, x = true }; painted[tex] = p; paint(tex, p) end
 local function retint(tex, t) local r, g, b, a = hex(t[1]); tex:SetVertexColor(r, g, b, a * (t[2] or 1)) end
 local function tint(tex, h, a) local t = { h, a }; tinted[tex] = t; retint(tex, t) end
 local function ink(fs, h) inked[fs] = h; local r, g, b = hex(h); fs:SetTextColor(r, g, b) end
@@ -106,7 +111,8 @@ local function text(parent, size, color, font, flags)
   if color then ink(fs, color) end
   fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)
   local set = fs.SetText
-  fs.SetText = function(self, t) raws[self] = t; self.plain = t; set(self, dress(t)) end
+  local shown   -- thème du texte affiché : le même texte n'est pas réécrit
+  fs.SetText = function(self, t) if shown == skin and raws[self] == t and t ~= nil then return end; shown = skin; raws[self] = t; self.plain = t; set(self, dress(t)) end
   return fs
 end
 
@@ -397,6 +403,10 @@ T = THEMES.site
 
 -- Bouton. kind : "plate" (action principale, onglet ouvert), "ribbon" (choix en cours), "dark" (le reste), "green", "red".
 local function dressButton(b, over)
+  over = over or false
+  local h = b:GetHeight()
+  if b.skin == skin and b.worn == b.kind and b.over == over and b.tall == h and b.wornIcon == b.icon then return end   -- déjà habillé ainsi
+  b.skin, b.worn, b.over, b.tall, b.wornIcon = skin, b.kind, over, h, b.icon
   local s = series(b, T.id, function() return T.makeButton(b) end)
   T.button(b, s, b.kind, over)
 end
@@ -460,7 +470,7 @@ end
 -- Changer de thème : tout ce qui est déjà dessiné est repeint
 function CF.setTheme(id, quiet, keep)   -- keep : appliquer sans enregistrer comme choix du joueur
   if not THEMES[id] then return end
-  T = THEMES[id]; if T.tune then T.tune(T.c) end; if CF.db and not keep then CF.db.theme = id end
+  T = THEMES[id]; if T.tune then T.tune(T.c) end; rgb, skin = {}, skin + 1; if CF.db and not keep then CF.db.theme = id end
   for f in pairs(panels) do dressPanel(f) end
   for b in pairs(buttons) do dressButton(b) end
   for b in pairs(closes) do dressClose(b) end
@@ -1044,7 +1054,8 @@ local function refreshMembers(p, m)
   for _, x in ipairs(list) do if x.e and x.e.self then x.on = true end; if x.on then onN = onN + 1; if x.e then withN = withN + 1 end end end
   -- moi, puis les connectés avec l'addon, les connectés sans, et les absents
   local function rank(x) return x.e and x.e.self and 0 or x.on and x.e and 1 or x.on and 2 or 3 end
-  table.sort(list, function(a, b) local p1, p2 = rank(a), rank(b); if p1 ~= p2 then return p1 < p2 end return a.who < b.who end)
+  for _, x in ipairs(list) do x.p = rank(x) end
+  table.sort(list, function(a, b) if a.p ~= b.p then return a.p < b.p end return a.who < b.who end)
   p.sub:SetText((next(mem) and (GREEN .. onN .. Tr" en ligne|r, dont " .. withN .. Tr" avec l'addon.  ") or "") .. Tr"Vos spés se choisissent sur votre ligne. Clic sur un joueur : ses Smart SR.")
   for i, x in ipairs(list) do
     local r = GROWS[i]
@@ -1373,7 +1384,9 @@ local function refreshStats()
   end
 end
 
+local make = {}   -- [page] = fonction qui la construit, retirée une fois faite
 local function selectTab(i)
+  local todo = make[i]; if todo then make[i] = nil; todo(pages[i]); CF._layout() end
   for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark"); navs[j]:Style(j == i and "plate" or "dark") end
   if menu then menu:Hide() end
   if picker then picker:Hide() end
@@ -1523,11 +1536,11 @@ local function build()
   for i, x in ipairs({ { 8, function() link:Click() end, Tr"Ouvrir la page du site qui correspond : une fenêtre donne l'adresse à copier." }, { 7, function() CF.help() end, Tr"Aide : comment marche l'addon" }, { 6, function() CF.guildUI.openOptions() end, Tr"Options, et choix de l'apparence" } }) do
     local n = skinButton(main.who, 30, 30, "", x[2], 11, nil, false, "tab"); n:SetPoint("BOTTOMLEFT", SIDE - 8 - (4 - i) * 32, 10); icon(n, x[1], 18, "CENTER", 0, 0); n.tip = x[3]; n:Style("dark")
   end
-  buildMine(pages[1]); buildTal(pages[2]); buildGuild(pages[3]); buildStrat(pages[4])
-  if CF.guildUI then CF.guildUI.buildMySmart(pages[5]); CF.guildUI.buildRaids(pages[6]) end
-  if CF.aid then CF.aid.build(pages[7]) else local t = text(pages[7], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
-  if CF.rota and CompagnonForeverRota then CF.rota.build(pages[8]) else local t = text(pages[8], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
-  if CF.conso and CompagnonForeverConsos then CF.conso.build(pages[9]) else local t = text(pages[9], 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
+  -- chaque page n'est construite qu'à sa première visite : la fenêtre s'ouvre plus vite
+  make[1], make[2], make[3], make[4] = buildMine, buildTal, buildGuild, buildStrat
+  if CF.guildUI then make[5], make[6] = CF.guildUI.buildMySmart, CF.guildUI.buildRaids end
+  local function late(p) local t = text(p, 12, C.muted); t:SetPoint("TOP", 0, -200); t:SetText(Tr"Relancez le jeu une fois pour finir la mise à jour.") end
+  make[7] = CF.aid and CF.aid.build or late; make[8] = CF.rota and CompagnonForeverRota and CF.rota.build or late; make[9] = CF.conso and CompagnonForeverConsos and CF.conso.build or late
   main.opt = skinButton(main.head, 90, 26, Tr"Options", function() if CF.guildUI then CF.guildUI.openOptions() end end, 11); main.opt:SetPoint("RIGHT", -42, 0)
   main.opt.tip = Tr"Vos réglages, la limite de Smart SR et les grades qui gèrent la guilde."
   main.help = skinButton(main.head, 70, 26, Tr"Aide", function() CF.help() end, 11); main.help:SetPoint("RIGHT", main.opt, "LEFT", -6, 0)

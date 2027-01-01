@@ -249,5 +249,5 @@ f:SetScript("OnEvent", function(_, e)
   elseif e == "AUCTION_HOUSE_SHOW" then atAH = true elseif e == "AUCTION_HOUSE_CLOSED" then atAH, asking = false, false
   elseif string.find(e, "BROWSE_RESULTS", 1, true) then browse(); return
   elseif atBank and e ~= "GET_ITEM_INFO_RECEIVED" then noteBank() end
-  if pend then return end; pend = true; C_Timer.After(0.4, function() pend = nil; X.refresh() end)
+  if pend or CF.page() ~= 9 then return end; pend = true; C_Timer.After(0.4, function() pend = nil; X.refresh() end)
 end)

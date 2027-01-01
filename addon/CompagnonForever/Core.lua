@@ -29,7 +29,9 @@ local function source(s)
 end
 function CF.setLanguage(want)
   CF.english = EN ~= nil and (want or (GetLocale() == "frFR" and "fr" or "en")) == "en"
-  if not CF.english then return end
+  if not CF.english then   -- en français, les traductions quittent la mémoire ; un client anglais garde le nom des talents, qui sert à les reconnaître
+    EN = EN and GetLocale() ~= "frFR" and { tal = EN.tal } or nil; CompagnonForeverEnglish = nil; return
+  end
   for _, t in ipairs(late) do walk(t) end
   walk(D.slots); walk(D.classes); walk(D.lists); walk(D.strats); walk(CompagnonForeverStrats or {})
   for _, r in ipairs(D.raids or {}) do r.n = Tr(r.n) end
@@ -45,6 +47,7 @@ function CF.setLanguage(want)
     for i, x in ipairs(T.t) do local e = EN.tal[cls] and EN.tal[cls][i]; if e then x[6], x[8] = e[1], e[2]; at[cls][x[1] .. "." .. x[2] .. "." .. x[3]] = e[1] end end
   end
   for _, sp in pairs(D.specs) do for _, b in ipairs(sp.builds or {}) do for _, x in ipairs(b.t) do x[6] = at[sp.c] and at[sp.c][x[1] .. "." .. x[2] .. "." .. x[3]] or x[6] end end end
+  EN.src = nil   -- déjà recopiées
   if CF.onLanguage then CF.onLanguage() end
 end
 
@@ -73,12 +76,16 @@ local known, byFirst, byGlue, memo = {}, {}, {}, {}
 CF.nameVer = 0
 local function glue(n) return string.lower((n:gsub("%s", ""))) end
 -- écriture ramenée à « Prénom Nom », sans compléter un prénom seul
+local bare, bareN = {}, 0   -- déjà lus
 function CF.bareName(name)
+  local was = bare[name]; if was then return was end
   local n = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " "):gsub("%-+$", "")   -- « Prénom- » : royaume vide (cas de WoW Forever)
   local a, b = string.match(n, "^(.-)%-(.+)$")
   if a and a ~= "" then
     if string.find(a, " ", 1, true) or string.find(b, " ", 1, true) or glue(b) == glue(GetRealmName() or "") then n = a else n = a .. " " .. b end
   end
+  if bareN > 3000 then bare, bareN = {}, 0 end
+  if (GetRealmName() or "") ~= "" then bare[name] = n; bareN = bareN + 1 end   -- le nom du royaume sert à lire « Prénom-Royaume »
   return n
 end
 local function short(name)
@@ -106,7 +113,13 @@ function CF.unitName(u)
   if type(last) == "string" and last ~= "" then return first .. " " .. last end
   return short(first)
 end
-function CF.me() return CF.unitName("player") or "" end
+-- mon nom ne change pas : gardé dès que le jeu le donne en entier (il est demandé des centaines de fois dans une grande guilde)
+local myName
+function CF.me()
+  if myName then return myName end
+  local n = CF.unitName("player"); if n and string.find(n, " ", 1, true) then myName = n end
+  return n or ""
+end
 -- nom complet du i-ème joueur du raid
 function CF.raidName(i) return CF.unitName("raid" .. i) or (GetRaidRosterInfo and GetRaidRosterInfo(i) and short((GetRaidRosterInfo(i)))) or nil end
 function CF.learnGroup()
@@ -413,16 +426,30 @@ local function sameItem(id)
     named.done = true
     for o, st in pairs(owned) do
       local on, ol = info(o)
-      if not on then named.done = nil elseif ol then local x = named[on]; if not x then x = {}; named[on] = x end; x[st] = math.max(x[st] or 0, ol) end
+      if not on then named.done = nil; named.miss = true elseif ol then local x = named[on]; if not x then x = {}; named[on] = x end; x[st] = math.max(x[st] or 0, ol) end
     end
   end
   for _, st in ipairs(STATES) do if named[n] and (named[n][st] or 0) >= lvl then return st end end
 end
+-- renvoie vrai si quelque chose a changé depuis la dernière lecture : une pièce (ou son enchantement) portée, un objet de plus ou de
+-- moins dans les sacs ou la banque. Le nombre d'exemplaires ne compte pas : boire une potion ne change rien ici.
+local before, gear = {}, {}
 function CF.scan()
-  wipe(owned); wipe(named)
-  for inv = 1, 19 do local id = GetInventoryItemID("player", inv); if id then owned[id] = "equip" end end
+  local diff = false
+  owned, before = before, owned; wipe(owned)
+  for inv = 1, 19 do
+    local id = GetInventoryItemID("player", inv); if id then owned[id] = "equip" end
+    local l = id and GetInventoryItemLink and GetInventoryItemLink("player", inv) or id or false
+    if gear[inv] ~= l then gear[inv] = l; diff = true end
+  end
   for bag = 0, 4 do for s = 1, bagSlots(bag) do local id = bagItem(bag, s); if id and not owned[id] then owned[id] = "bag" end end end
   if char and char.bank then for id in pairs(char.bank) do if not owned[id] then owned[id] = "bank" end end end
+  if not diff then
+    for id, st in pairs(owned) do if before[id] ~= st then diff = true; break end end
+    if not diff then for id in pairs(before) do if not owned[id] then diff = true; break end end end
+  end
+  if diff or named.miss then wipe(named); diff = true end   -- noms pas encore tous connus du jeu : à relire
+  return diff
 end
 function CF.scanBank()
   if not char then return end
@@ -563,16 +590,19 @@ CF.send = send
 CF.playerKey = playerKey
 CF.guildKey = guildKey
 
-local lastSent, pending = 0, false
+local lastSent, pending, lastMsg = 0, false, nil
 function CF.broadcast(force)
   if not char or not CF.spec() then return end
   local t = GetTime()
   if not force and t - lastSent < 8 then
-    if not pending then pending = true; C_Timer.After(8 - (t - lastSent), function() pending = false; CF.broadcast(true) end) end
+    if not pending then pending = true; C_Timer.After(8 - (t - lastSent), function() pending = false; CF.broadcast() end) end
     return
   end
-  lastSent = t
   local msg = encode()
+  -- rien de neuf depuis le dernier envoi : inutile de le répéter (une demande d'un membre, elle, a toujours sa réponse)
+  local key = guildKey() .. msg
+  if not force and key == lastMsg and t - lastSent < 600 then return end
+  lastSent, lastMsg = t, key
   for _, c in ipairs(CF.guild and CF.guild.chansFor(true) or { "GUILD" }) do send(msg, c) end
   -- ma propre ligne, pour la vue Guilde
   CF.store(playerKey(), msg, true)
@@ -661,10 +691,10 @@ function CF.watch()
     CF.net.asked = CF.net.asked + 1; CF.request(); return
   end
   -- connectés dont il manque la ligne
-  local names, again = {}, false
+  local names, again, me = {}, false, CF.me()
   for who, m in pairs(CF.guild and CF.guild.members or {}) do
     if not m.online then want[who] = nil; heard[who] = nil   -- déconnecté : on repartira de zéro à son retour
-    elseif who ~= CF.me() and not heard[who] then
+    elseif who ~= me and not heard[who] then
       local w = want[who]; if not w then w = { n = 0, at = t + 30 }; want[who] = w end
       if w.n < 6 and t >= w.at and #names < 8 then
         w.n = w.n + 1; w.at = t + 45 * 2 ^ (w.n - 1); names[#names + 1] = who
@@ -805,6 +835,14 @@ function CF.changed()
   CF.broadcast()
 end
 
+-- événements du jeu : changer d'ensemble en déclenche un par pièce, un butin un par sac ; on ne redessine qu'une fois,
+-- et seulement si une pièce a bougé
+local soon
+local function noticed()
+  if not CF.scan() or soon then return end
+  soon = true; C_Timer.After(0.15, function() soon = nil; if CF.refresh then CF.refresh() end; CF.broadcast() end)
+end
+
 function CF.setSpec(spec) char.spec = spec; local ls = CF.listsFor(spec, CF.tier()); if not tContains(ls, char.list) then char.list = ls[1] or "k" end; CF.changed() end
 function CF.setTier(t) char.tier = t; local ls = CF.listsFor(CF.spec(), t); char.list = ls[1] or (t == "raid" and "K" or "k"); CF.changed() end
 function CF.setList(p) char.list = p; char.lists = char.lists or {}; char.lists[char.spec .. "|" .. CF.tier()] = p; CF.changed() end
@@ -838,7 +876,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
   elseif ev == "PLAYER_ENTERING_WORLD" then C_Timer.After(4, CF.changed)   -- juste après la connexion, le jeu ne connaît pas toujours l'équipement
-  elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then CF.changed()
+  elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then noticed()
   elseif ev == "BANKFRAME_OPENED" then CF.scanBank(); CF.changed()
   elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end
   elseif ev == "LOOT_OPENED" then CF.loot.opened()

@@ -290,7 +290,8 @@ end
 -- Questions que pose l'interface
 -------------------------------------------------------------------------------
 function K.linesOf(name)
-  local b, out = everyone()[short(name)], {}
+  local n, b, out = short(name), nil, {}
+  if n == me() then b = (IsInGuild() or next(K.mine())) and K.mine() elseif inGuild(n) then b = book()[n] end
   if b then for _, l in ipairs(K.ORDER) do local p = b[l]; if p and (p.r or 0) > 0 then out[#out + 1] = { line = l, r = p.r, m = p.m or 0, n = p.n or 0, has = (p.ids or "") ~= "" } end end end
   return out
 end

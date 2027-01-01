@@ -271,6 +271,24 @@ local function fastScore(spec, th)
     if id then put(slot, id, -1) end; if old then put(slot, old, 1) end
     return v
   end
+  -- même note que F.try pour toute une série de pièces au même emplacement (hors changement entre arme à une et à deux mains) :
+  -- F.open retire la pièce en place et compte une fois les bonus de set, F.with(id) ajoute une pièce, F.shut remet tout.
+  -- Seules les pièces d'un set demandent de recompter les bonus.
+  local at, had, l0, h0
+  function F.open(slot)
+    at, had = slot, sel[slot]
+    if had then put(slot, had, -1) end
+    l0, h0 = L, H
+    for si, n in pairs(cnt) do if n > 0 then for _, b in ipairs(bon[si]) do if n >= b[1] then l0 = l0 + b[2]; h0 = h0 + b[3] end end end end
+  end
+  function F.with(id)
+    if sets[id] then put(at, id, 1); local v = total(); put(at, id, -1); return v end
+    if lin[id] == nil then item(id) end
+    return l0 + lin[id] - (at == "offhand" and ohf[id] or 0) + hitPts(h0 + hit[id])
+  end
+  -- points et toucher d'une pièce sans set (rien pour une pièce de set)
+  function F.sum(id) if sets[id] then return end; if lin[id] == nil then item(id) end; return lin[id], hit[id] end
+  function F.shut() if had then put(at, had, 1) end end
   return F
 end
 
@@ -300,32 +318,40 @@ function O.forMe(spec, tier, fac)
 
   local F = fastScore(spec, th)
   -- meilleure main gauche avec l'arme id : { pièce, note }
+  -- Deux armes sans set et de même toucher ont la même meilleure main gauche : le choix n'est fait qu'une fois (offs, vidé à chaque tour)
+  local offs = {}
   local function bestOff(id)
+    local pts, h = F.sum(id); local m = h and offs[h]
+    if m then return m[1], m[2] + pts end
     local oldW = sel.weapon; sel.weapon = id; F.reset(sel)
     local bestId, bv = sel.offhand, -math.huge
+    F.open("offhand")
     for _, x in ipairs(opts.offhand) do
-      local v = F.try("offhand", x)
-      if v > bv then bv = v; bestId = x end
+      local v = F.with(x)
+      if v > bv + 1e-9 then bv = v; bestId = x end
     end
     sel.weapon = oldW; F.reset(sel)
+    if h then offs[h] = { bestId, bv - pts } end
     return bestId, bv
   end
   local function climb()
     for _ = 1, 40 do
       local gain, bs, bid, boh = 1e-6, nil, nil, nil
       local two = O.isTwo(sel.weapon)
-      F.reset(sel)
+      F.reset(sel); offs = {}
       for _, s in ipairs(o.slots) do
         local slot = s[1]
         if not (slot == "offhand" and two) then
           local old, twin = sel[slot], sel[pair[slot] or ""]
+          local quick = slot ~= "weapon"; if quick then F.open(slot) end
           for _, id in ipairs(opts[slot]) do
             if id ~= old and id ~= twin then
               local v, oh
-              if slot == "weapon" and hasOff and not O.isTwo(id) then oh, v = bestOff(id) else v = F.try(slot, id); oh = sel.offhand end
-              if v - cur > gain then gain = v - cur; bs = slot; bid = id; boh = oh end
+              if slot == "weapon" and hasOff and not O.isTwo(id) then oh, v = bestOff(id) elseif quick then v = F.with(id); oh = sel.offhand else v = F.try(slot, id); oh = sel.offhand end
+              if v - cur > gain + 1e-9 then gain = v - cur; bs = slot; bid = id; boh = oh end
             end
           end
+          if quick then F.shut() end
         end
       end
       if not bs then break end

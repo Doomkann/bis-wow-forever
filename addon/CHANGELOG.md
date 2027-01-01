@@ -2,6 +2,15 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.36.1
+
+- Faster: the window opens quicker, tabs redraw with about half the work, and switching specs takes much less time.
+- Much less work during raids: changes to bags, gear, group and guild roster are now handled once per burst, and your list is only sent to the guild when it really changed.
+- Less memory used when the addon is in French.
+- Plus rapide : la fenêtre s'ouvre plus vite, les onglets se redessinent avec environ deux fois moins de travail et changer de spé prend beaucoup moins de temps.
+- Plus léger en raid : les changements de sacs, d'équipement, de groupe et de guilde sont traités une seule fois par rafale, et votre liste n'est envoyée à la guilde que si elle a vraiment changé.
+- Moins de mémoire utilisée quand l'addon est en français.
+
 ## 0.36.0
 
 - Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
