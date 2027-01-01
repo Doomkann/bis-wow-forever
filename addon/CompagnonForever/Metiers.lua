@@ -1,5 +1,6 @@
 -- Compagnon Forever : métiers de la guilde. Niveaux et recettes de chacun, gardés en mémoire : on les voit même si le joueur est déconnecté.
--- Le jeu ne donne les recettes d'un métier que pendant que sa fenêtre est ouverte : chaque joueur doit l'ouvrir une fois.
+-- Recettes connues : l'addon a la liste complète de chaque métier (RecettesData.lua) et demande au jeu, une par une, si le joueur la connaît
+-- (IsPlayerSpell). La fenêtre du métier, quand elle s'ouvre, complète avec les recettes que la liste n'a pas.
 --
 -- Messages (canal de guilde, champs séparés par |) :
 --   O|1|métier:niveau:max:version:nombre:version des recettes;…   mes métiers (à la connexion, sur demande, et quand ils changent)
@@ -48,6 +49,10 @@ function K.unpack(t)
   for x in string.gmatch(t or "", "[^%.]+") do local n = tonumber(x, 36); if not n or n < 1 or #out > 800 then break end; last = last + n; out[#out + 1] = last end
   return out
 end
+local full = {}
+local function all(line) if not full[line] then full[line] = K.unpack(CompagnonForeverRecettes and CompagnonForeverRecettes[line]) end return full[line] end
+-- liste impossible : presque toutes les recettes du métier. C'est une lecture qui n'a pas su écarter les recettes non apprises (0.33 à 0.35.0)
+local function bogus(line, n) local m = #all(line); return m > 30 and n >= m * 0.97 end
 
 -------------------------------------------------------------------------------
 -- Mes métiers
@@ -96,7 +101,7 @@ local function readOpen()
     if (T.IsTradeSkillLinked and T.IsTradeSkillLinked()) or (T.IsTradeSkillGuild and T.IsTradeSkillGuild()) or (T.IsNPCCrafting and T.IsNPCCrafting()) then return end
     local b = T.GetBaseProfessionInfo and T.GetBaseProfessionInfo() or {}
     local line = K.LINES[b.professionID or 0] and b.professionID or K.LINES[b.parentProfessionID or 0] and b.parentProfessionID or lineByName(b.professionName) or lineByName(b.parentProfessionName)
-    for _, id in ipairs(T.GetAllRecipeIDs() or {}) do local r = T.GetRecipeInfo(id); if r and r.learned then ids[#ids + 1] = id end end
+    for _, id in ipairs(T.GetAllRecipeIDs() or {}) do local r = T.GetRecipeInfo(id); if r and r.learned == true then ids[#ids + 1] = id end end
     return line, ids, b.skillLevel, b.maxSkillLevel
   end
   local function fromLinks(n, link)
@@ -109,20 +114,61 @@ local function readOpen()
     local name, r, m = GetTradeSkillLine(); fromLinks(GetNumTradeSkills(), GetTradeSkillRecipeLink); return lineByName(name), ids, r, m
   end
 end
-function K.scanRecipes()
-  local line, ids, r, m = readOpen()
-  K.last = { line = line, n = ids and #ids or 0 }
-  if not line or not ids or #ids == 0 or not K.LINES[line][3] then return end
+local function knows(id)
+  local ok, v = pcall(function() return (IsPlayerSpell and IsPlayerSpell(id)) or (C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(id)) or false end)
+  return ok and v == true
+end
+-- recettes connues d'après le jeu, sans ouvrir de fenêtre ; nil si la réponse n'est pas croyable
+local function known(line)
+  local l = {}; for _, id in ipairs(all(line)) do if knows(id) then l[#l + 1] = id end end
+  if #l > 0 and not bogus(line, #l) then return l end
+end
+local seen1 = {}   -- liste plus courte vue une première fois, par métier
+-- range une liste ; sure : le jeu a répondu recette par recette, elle remplace l'ancienne même si elle est plus courte
+local function store(line, ids, sure, r, m)
+  if #ids == 0 or bogus(line, #ids) then return end
   local p = K.mine()[line]; if not p then p = { n = 0, ids = "", r = 0, m = 0 }; K.mine()[line] = p end
   local t, n = K.pack(ids)
-  -- une liste plus courte que l'ancienne : la fenêtre se remplit encore, sauf si le métier a été repris de zéro
-  if n < (p.n or 0) and not (r and p.r and r > 0 and r < p.r) then return end
+  -- sans cette réponse, une liste plus courte peut venir d'une fenêtre qui se remplit encore : il faut la lire deux fois
+  if not sure and n < (p.n or 0) and not (r and p.r and r > 0 and r < p.r) and seen1[line] ~= t then seen1[line] = t; return end
   local first = (p.n or 0) == 0
   if t ~= p.ids or (r and r > 0 and r ~= p.r) then
     local new = t ~= p.ids; p.ids, p.n = t, n; if r and r > 0 then p.r, p.m = r, m or p.m end
     touched(p, new)
-    if first and IsInGuild() then print(GOLD .. Tr"Compagnon Forever|r : " .. n .. Tr" recettes (" .. K.LINES[line][1] .. Tr") partagées avec la guilde.") end
+    if first and IsInGuild() and not K.quiet then print(GOLD .. Tr"Compagnon Forever|r : " .. n .. Tr" recettes (" .. K.LINES[line][1] .. Tr") partagées avec la guilde.") end
   end
+end
+-- sans fenêtre : à la connexion, et quand une recette est apprise
+function K.scanKnown()
+  for line, p in pairs(K.mine()) do
+    if K.LINES[line] and K.LINES[line][3] then
+      local l = known(line); K.sure = K.sure or {}; K.sure[line] = l ~= nil
+      if l then
+        -- recettes lues dans la fenêtre et absentes de la liste de l'addon : gardées si le jeu les confirme
+        local have = {}; for _, id in ipairs(l) do have[id] = true end
+        for _, id in ipairs(K.unpack(p.ids)) do if not have[id] and knows(id) then l[#l + 1] = id end end
+        store(line, l, true)
+      end
+    end
+  end
+end
+-- avec la fenêtre ouverte
+function K.scanRecipes()
+  local line, ids, r, m = readOpen()
+  K.last = { line = line, n = ids and #ids or 0 }
+  if not line or not ids or not K.LINES[line][3] then return end
+  local base = known(line)
+  if base then
+    local have = {}; for _, id in ipairs(base) do have[id] = true end
+    for _, id in ipairs(ids) do if not have[id] and knows(id) then base[#base + 1] = id end end
+    store(line, base, true, r, m)
+  else store(line, ids, false, r, m) end
+end
+-- listes fausses gardées par les versions 0.33 à 0.35.0 : effacées, les miennes et celles des autres
+function K.repair()
+  local function fix(b, own) for line, p in pairs(b) do if K.LINES[line] and (p.ids or "") ~= "" and bogus(line, #K.unpack(p.ids)) then p.ids, p.n = "", 0; if own then touched(p, true) end end end end
+  fix(K.mine(), true); for name, b in pairs(G.data().craft or {}) do if name ~= CF.me() then fix(b) end end
+  K.stamp = (K.stamp or 0) + 1
 end
 -- métiers dont je n'ai pas encore partagé les recettes
 function K.toOpen() local out = {}; for _, l in ipairs(K.ORDER) do local p = K.mine()[l]; if p and K.LINES[l][3] and K.LINES[l][4] and (p.n or 0) == 0 then out[#out + 1] = K.LINES[l][1] end end return out end
@@ -217,8 +263,9 @@ function K.onMsg(tag, f, chan, sender)
     local k = name .. line .. ":" .. v; local q = pend[k] or { got = 0 }; pend[k] = q
     if not q[i] then q[i] = t; q.got = q.got + 1 end
     if q.got >= n then
-      local all = {}; for j = 1, n do all[j] = q[j] end; pend[k] = nil
-      p.ids = table.concat(all, "."); p.iv = v; p.n = #K.unpack(p.ids)
+      local got = {}; for j = 1, n do got[j] = q[j] end; pend[k] = nil
+      p.ids = table.concat(got, "."); p.iv = v; p.n = #K.unpack(p.ids)
+      if bogus(line, p.n) then p.ids, p.n = "", 0 end   -- envoyée par une ancienne version : toutes les recettes du métier
       if not p.v then p.v, p.r, p.m = v, r, m end
       K.stamp = (K.stamp or 0) + 1; K.redraw()
     end
@@ -392,7 +439,7 @@ function K.fill()
     if q == "" or string.find(CF.norm(n), q, 1, true) then rs[#rs + 1] = { id = id, n = n, ic = ic, adv = adv[id] } end
   end end
   table.sort(rs, function(a, b) if (a.adv and 1 or 0) ~= (b.adv and 1 or 0) then return a.adv ~= nil end if a.n ~= b.n then return a.n < b.n end return a.id < b.id end)
-  win.c.title:SetText(up(Tr"Recettes") .. "  " .. #rs)
+  win.c.title:SetText(up(st.name and string.format(Tr"Recettes de %s", st.name) or Tr"Recettes connues dans la guilde") .. "  " .. #rs)
   win.cl:set(rs, function(r, x)
     r.ic:SetTexture(x.ic or L[2]); r.t:SetText((x.adv and GOLD or "") .. x.n .. (x.adv and "|r" or ""))
     r.s:SetText((x.adv and (GREEN .. Tr"conseillé à votre spé (" .. string.lower(x.adv) .. ")|r  ·  ") or "") .. K.namesText(K.who(x.id), x.adv and 2 or 3))
@@ -422,16 +469,18 @@ function K.diag()
   local L = {}
   for l, p in pairs(K.mine()) do L[#L + 1] = (K.LINES[l] and K.LINES[l][1] or l) .. Tr" : " .. tostring(p.r) .. "/" .. tostring(p.m) .. ", " .. (p.n or 0) .. Tr" recettes" end
   L[#L + 1] = Tr"Fonctions : C_TradeSkillUI " .. tostring(C_TradeSkillUI ~= nil) .. ", GetAllRecipeIDs " .. tostring(C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs ~= nil) .. ", GetProfessions " .. tostring(GetProfessions ~= nil) .. ", GetNumTradeSkills " .. tostring(GetNumTradeSkills ~= nil) .. ", GetNumCrafts " .. tostring(GetNumCrafts ~= nil)
+  for line, v in pairs(K.sure or {}) do L[#L + 1] = K.LINES[line][1] .. " : " .. (v and "recettes confirmées une par une par le jeu" or "pas de réponse du jeu, lecture par la fenêtre") .. ", " .. #all(line) .. " au total dans le métier" end
   if K.last then L[#L + 1] = Tr"Dernière fenêtre lue : métier " .. tostring(K.last.line) .. ", " .. K.last.n .. Tr" recettes" .. (K.err and (Tr", erreur : " .. K.err) or "") end
   local n = 0; for _, b in pairs(everyone()) do if next(b) then n = n + 1 end end; L[#L + 1] = Tr"Joueurs connus : " .. n
   return table.concat(L, "\n")
 end
 
 local f, wait = CreateFrame("Frame"), nil
-for _, e in ipairs({ "PLAYER_LOGIN", "SKILL_LINES_CHANGED", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED", "TRADE_SKILL_UPDATE", "NEW_RECIPE_LEARNED", "CRAFT_SHOW", "CRAFT_UPDATE" }) do pcall(f.RegisterEvent, f, e) end
+for _, e in ipairs({ "PLAYER_LOGIN", "SKILL_LINES_CHANGED", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED", "TRADE_SKILL_UPDATE", "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_SKILL_LINE", "CRAFT_SHOW", "CRAFT_UPDATE" }) do pcall(f.RegisterEvent, f, e) end
 f:SetScript("OnEvent", function(_, ev)
-  if ev == "PLAYER_LOGIN" then C_Timer.After(10, function() pcall(K.scanLevels); K.announce() end); C_Timer.After(60 + math.random() * 30, K.sync); return end
-  if ev == "SKILL_LINES_CHANGED" then C_Timer.After(1, function() pcall(K.scanLevels) end); return end
+  if ev == "PLAYER_LOGIN" then C_Timer.After(10, function() pcall(K.scanLevels); K.quiet = true; local ok, err = pcall(function() K.repair(); K.scanKnown() end); K.quiet = nil; K.err = not ok and tostring(err) or nil; K.announce() end); C_Timer.After(60 + math.random() * 30, K.sync); return end
+  if ev == "SKILL_LINES_CHANGED" then C_Timer.After(1, function() pcall(K.scanLevels); pcall(K.scanKnown) end); return end
+  if ev == "NEW_RECIPE_LEARNED" or ev == "LEARNED_SPELL_IN_SKILL_LINE" then C_Timer.After(1.5, function() pcall(K.scanKnown) end) end
   -- la fenêtre envoie plusieurs signaux d'affilée : une seule lecture, un peu après le dernier
   wait = (wait or 0) + 1; local w = wait
   C_Timer.After(0.7, function() if w == wait then local ok, err = pcall(K.scanRecipes); K.err = not ok and tostring(err) or nil end end)

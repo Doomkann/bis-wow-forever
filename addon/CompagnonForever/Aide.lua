@@ -158,7 +158,7 @@ L'onglet montre les membres connectés, puis les absents déjà vus avec l'addon
 
 # Les métiers
 - `Métiers de la guilde` : qui sait faire quoi, même parmi les joueurs déconnectés. Choisissez un métier, puis un joueur ou `Toute la guilde`.
-- Ouvrez une fois la fenêtre de chacun de vos métiers : le jeu ne donne vos recettes qu'à ce moment-là. Ensuite, tout se met à jour tout seul.
+- Vos recettes sont lues toutes seules. S'il en manque, ouvrez une fois la fenêtre du métier.
 - Clic sur une recette : prépare un message à un joueur connecté qui sait la faire. Rien n'est envoyé sans vous.
 - En jaune, tout en haut : les enchantements conseillés à votre spé.
 

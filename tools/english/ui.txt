@@ -935,3 +935,5 @@ Pas d'ordre relevé pour cette spé.⇒No priority recorded for this spec.
 Guide de wowtbc.gg, relevé le ⇒wowtbc.gg guide, read on 
 pas encore appris|r⇒not learned yet|r
 à vous de choisir|r⇒your call|r
+Recettes de %s⇒Recipes of %s
+Recettes connues dans la guilde⇒Recipes known in the guild

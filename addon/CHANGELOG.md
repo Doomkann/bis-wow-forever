@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.35.1
+
+- Guild professions: a player's recipes could show every recipe of the profession instead of the ones they know. Fixed, and wrong lists already stored are erased. Recipes are now read without opening the profession window.
+- Métiers de la guilde : les recettes d'un joueur pouvaient afficher toutes celles du métier au lieu de celles qu'il connaît. Corrigé, et les listes fausses déjà gardées sont effacées. Les recettes sont maintenant lues sans ouvrir la fenêtre du métier.
+- Chaque membre doit mettre à jour pour que ses recettes s'affichent correctement. / Every member must update for their recipes to show correctly.
+
 ## 0.35.0
 
 - Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
