@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.35.0
+
+- Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
+- New "Help me!" tab: ask your guild for an attunement, a key, the weekly dungeon quest, a dungeon or a group quest. Members answer "I'm in" or "Me too", even if they log in later. The addon also shows who in the guild already has each key.
+- New "Spell priority" tab: the order of your spells for your spec, with a button to highlight the next spell on your action bars during combat. Off by default. The addon shows, it never casts for you. Healers get the list only.
+- Nouvel onglet « Aidez-moi ! » : demandez à la guilde un accès, une clé, la quête hebdo de donjon, un donjon ou une quête de groupe. Les membres répondent « J'y vais » ou « Moi aussi », même s'ils se connectent plus tard. L'addon indique aussi qui, dans la guilde, possède déjà chaque clé.
+- Nouvel onglet « Ordre des sorts » : la priorité des sorts de votre spé, avec un bouton pour faire briller le prochain sort dans vos barres pendant le combat. Coupé au départ. L'addon montre, il ne lance rien à votre place. Les soigneurs ont seulement la liste.
+
 ## 0.34.0
 
 - Restart the game after updating: this version adds a file, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute un fichier, /reload ne suffit pas.

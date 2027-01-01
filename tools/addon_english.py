@@ -40,7 +40,7 @@ for a, b in pairs('data.txt').items():
         if n not in names: miss.append('talent inconnu : ' + n)
     add(re.sub(r'\[([^\]]+)\]', r'\1', a), re.sub(r'\[([^\]]+)\]', r'\1', b))
 for f in sorted(glob.glob(E + 'strat*.en.json')):
-    for a, b in json.load(open(f)).items(): s.setdefault(a, b)
+    for a, b in json.load(open(f)).items(): s.setdefault(a, re.sub(r' ([:;!?])(?= |$)', r'\1', b))
 # boss
 boss = {}
 for x in json.load(open(R + '/items.json')):
@@ -88,7 +88,7 @@ for f, e in boss.items():
     if f in open(A + 'GuildUI.lua', encoding='utf-8').read(): s[f] = e
 # textes Tr"…" du code
 for f in glob.glob(A + '*.lua'):
-    if f.endswith(('English.lua', 'Data.lua', 'Strats.lua', 'Talents.lua')): continue
+    if f.endswith(('English.lua', 'Data.lua', 'Strats.lua', 'Talents.lua', 'RotaData.lua')): continue
     for t in re.findall(r'\bTr"((?:\\.|[^"\\])*)"', open(f, encoding='utf-8').read()):
         if t not in ui: miss.append(os.path.basename(f) + ' : ' + t)
 aide, cur = {}, None

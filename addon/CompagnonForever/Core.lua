@@ -521,7 +521,7 @@ end
 -- Tout passe donc par une file : les raids et leur gestion d'abord, un refus est renvoyé plus tard, un message déjà en attente
 -- n'est pas mis deux fois.
 -------------------------------------------------------------------------------
-local FIRST = { Q = true, R = true, S = true, D = true, E = true, X = true, K = true, A = true, N = true, P = true, I = true, C = true, M = true, B = true, J = true }
+local FIRST = { F = true, Q = true, R = true, S = true, D = true, E = true, X = true, K = true, A = true, N = true, P = true, I = true, C = true, M = true, B = true, J = true }
 local hi, lo, waiting, running = {}, {}, {}, false
 local tokens, lastT = 8, 0
 CF.net = { ok = 0, late = 0, codes = {}, log = {} }   -- pour /cf diag
@@ -883,7 +883,7 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   msg = strlower(strtrim(msg or ""))
   -- mots anglais, quelle que soit la langue de l'addon
   local w, rest = msg:match("^(%S+)(.*)$")
-  local fr = w and ({ loot = "butin", center = "centrer", tooltip = "infobulle", tooltips = "infobulle", check = "verif", professions = "metiers", rank = "grade", ranks = "grade", language = "langue", lang = "langue" })[w]
+  local fr = w and ({ loot = "butin", center = "centrer", tooltip = "infobulle", tooltips = "infobulle", check = "verif", professions = "metiers", rank = "grade", ranks = "grade", language = "langue", lang = "langue", helpme = "entraide", assist = "entraide", spells = "sorts", rotation = "sorts" })[w]
   if fr then msg = fr .. rest end
   if msg:match("^langue") then
     local l = msg:match("^langue%s+(%S+)"); l = l and (l:match("^fr") or l:match("^en"))
@@ -898,6 +898,8 @@ SlashCmdList.COMPAGNONFOREVER = function(msg)
   elseif msg == "centrer" or msg == "centre" then db.scale = nil; if CF.placeMain then CF.placeMain(true); CF._layout() end; print(Tr"|cffe3c27dCompagnon Forever|r : fenêtre remise au centre, taille normale.")
   elseif msg == "metiers" or msg == "métiers" then if CF.craft then CF.craft.open() end
   elseif msg == "metiers diag" or msg == "métiers diag" then if CF.craft then CF.showText(Tr"Métiers", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.craft.diag()) end
+  elseif msg == "aidez" or msg == "aidez-moi" or msg == "entraide" then if CF.aid then CF.showTab(7) end
+  elseif msg == "sorts" then if CF.rota then CF.showText(Tr"Ordre des sorts", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte.", CF.rota.diag()) end
   elseif msg == "diag" then if CF.guild then CF.guild.diag() end
   elseif msg == "verif" then CF.verify()
   elseif msg == "talents" then CF.talentDebug()

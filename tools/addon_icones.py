@@ -5,7 +5,7 @@ import sys, os
 import glob,re
 from playwright.sync_api import sync_playwright
 S=sys.argv[1]
-names=['shield-check','network','star','swords','users','book-open','settings','circle-question-mark','external-link','refresh-cw','calendar-days','crown','sparkles','ticket','skull','x']
+names=['shield-check','network','star','swords','users','book-open','settings','circle-question-mark','external-link','refresh-cw','calendar-days','crown','sparkles','life-buoy','skull']
 h='<body style="margin:0;background:transparent">'
 for k,n in enumerate(names):
     s=open(os.path.join(S, n + '.svg')).read(); s=re.sub(r'<!--.*?-->','',s,flags=re.S); s=re.sub(r'width="24"\s+height="24"','width="56" height="56"',s).replace('currentColor','#fff').replace('stroke-width="2"','stroke-width="1.9"')

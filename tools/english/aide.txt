@@ -56,6 +56,23 @@ At the top right, choose `Raid build` or `PvP`. The addon remembers your choice 
 Hover a talent to see what it does.
 
 A suggested build is a starting point: your raid may ask for something else.
+=== sorts
+The tab shows the spell priority of your spec, and can show it during combat.
+
+# Turn it on
+- `Turn highlighting on`: when you target an enemy, the next spell to cast glows gold on your action bars. A second click turns it off.
+- `Next spell icon`: the same in the middle of the screen. Open the tab and drag the icon to move it.
+- The setting is kept for each character.
+
+# How it works
+The addon reads the list from top to bottom and stops at the first possible spell. It shows, you are always the one pressing.
+
+# The limits
+- The spell must be on one of your bars.
+- The order is for a single target. It comes from the wowtbc.gg guides.
+- Spells marked `your call` do not glow: long cooldowns, defense, mana.
+- Healers: the list only. In combat, the game hides players' health from addons.
+- The glow does not follow? After a fight, type `/cf spells`, copy the text and send it.
 === sr
 You rank in advance the items you want in a raid: SR1 for the one you want most, then SR2, SR3, and so on.
 
@@ -137,6 +154,28 @@ The tab shows online members, then the offline ones already seen with the addon.
 
 # Update
 An `Update` button appears at the top of the window when a member has a newer version. Get it on CurseForge.
+=== entraide
+Need an attunement, a key, a dungeon? Ask the guild, even those who will log in later.
+
+# Ask
+1. On the left, choose a category, then from the list.
+2. Choose when: `Now` (3 hours), `Tonight` or `This week`.
+3. Add a note if needed, then `Ask the guild`.
+
+Three requests at most per player. They disappear on their own when time is up.
+
+# Answer
+- `I'm in`: you come to help, the author is told.
+- `Me too`: you need it as well, so you may as well go together.
+- Click the request: write to its author.
+
+# On your own request
+- `Invite`: invites the online volunteers to your group.
+- `Say in guild`: writes it in chat, for those without the addon.
+- `Done`: removes it for everyone.
+
+# Keys
+The addon shows who in the guild already has each key. One key is often enough for the whole group. A player shows up once they have the up-to-date addon.
 === pu
 A player without the addon gives their Smart SRs in chat, once in the raid.
 
@@ -200,6 +239,8 @@ Type them in chat. `/compagnon` works like `/cf`.
 # If something is wrong
 - `/cf sync`: force a sync.
 - `/cf professions`: open the guild professions. `/cf professions diag`: what the addon reads of your professions, to copy and send.
+- `/cf assist`: open `Help me!`.
+- `/cf spells`: what the addon reads of your spells in combat, to copy and send.
 - `/cf diag`: the sync status, to copy and send.
 - `/cf check`: check that every item in the lists is in the right slot.
 - `/cf talents`: what the addon reads of your talents, to copy and send.

@@ -1,0 +1,1896 @@
+{
+"druid|Demoralizing Roar": {
+"cd": 0.0,
+"dur": 30.0,
+"fr": "Rugissement démoralisant",
+"ids": [
+99,
+1735,
+9490,
+9747,
+9898
+]
+},
+"druid|Dire Bear Form": {
+"cd": 0.0,
+"dur": -0.001,
+"fr": "Forme d'ours redoutable",
+"ids": [
+9634
+]
+},
+"druid|Faerie Fire": {
+"cd": 0.0,
+"dur": 40.0,
+"fr": "Lucioles",
+"ids": [
+770,
+778,
+9749,
+9907
+]
+},
+"druid|Ferocious Bite": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Morsure féroce",
+"ids": [
+22568,
+22827,
+22828,
+22829,
+31018,
+1328618
+]
+},
+"druid|Frenzied Regeneration": {
+"cd": 180.0,
+"dur": 10.0,
+"fr": "Régénération frénétique",
+"ids": [
+22842,
+22845
+]
+},
+"druid|Healing Touch": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Toucher guérisseur",
+"ids": [
+5185,
+5186,
+5187,
+5188,
+5189,
+6778,
+8903,
+9758,
+9888,
+9889,
+25297
+]
+},
+"druid|Insect Swarm": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Essaim d'insectes",
+"ids": [
+5570,
+24974,
+24975,
+24976,
+24977
+]
+},
+"druid|Lacerate": {
+"cd": 0.0,
+"dur": 15.0,
+"fr": "Lacérer",
+"ids": [
+414644,
+414647,
+1235826,
+1235827,
+1328616,
+1328617
+]
+},
+"druid|Maul": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Mutiler",
+"ids": [
+6807,
+6808,
+6809,
+8972,
+9745,
+9880,
+9881
+]
+},
+"druid|Moonfire": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Eclat lunaire",
+"ids": [
+8921,
+8924,
+8925,
+8926,
+8927,
+8928,
+8929,
+9833,
+9834,
+9835
+]
+},
+"druid|Moonkin Form": {
+"cd": 0.0,
+"dur": -0.001,
+"fr": "Forme de sélénien",
+"ids": [
+24858
+]
+},
+"druid|Nature's Swiftness": {
+"cd": 180.0,
+"dur": 1.0,
+"fr": "Rapidité de la nature",
+"ids": [
+16188,
+17116,
+29274
+]
+},
+"druid|Primal Bite": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Morsure primordiale",
+"ids": [
+407995,
+1238069,
+1238070
+]
+},
+"druid|Rake": {
+"cd": 0.0,
+"dur": 9.0,
+"fr": "Griffure",
+"ids": [
+1822,
+1823,
+1824,
+9904
+]
+},
+"druid|Regrowth": {
+"cd": 0.0,
+"dur": 21.0,
+"fr": "Rétablissement",
+"ids": [
+8936,
+8938,
+8939,
+8940,
+8941,
+9750,
+9856,
+9857,
+9858
+]
+},
+"druid|Rejuvenation": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Récupération",
+"ids": [
+774,
+1058,
+1430,
+2090,
+2091,
+3627,
+8910,
+9839,
+9840,
+9841,
+25299
+]
+},
+"druid|Rip": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Déchirure",
+"ids": [
+1079,
+9492,
+9493,
+9752,
+9894,
+9896
+]
+},
+"druid|Shifting Power": {
+"cd": 8.0,
+"dur": 0.0,
+"fr": "Puissance fluctuante",
+"ids": [
+1322605
+]
+},
+"druid|Shred": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Lambeau",
+"ids": [
+5221,
+6800,
+8992,
+9829,
+9830
+]
+},
+"druid|Starfire": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Feu stellaire",
+"ids": [
+2912,
+8949,
+8950,
+8951,
+9875,
+9876,
+25298
+]
+},
+"druid|Swiftmend": {
+"cd": 15.0,
+"dur": 0.0,
+"fr": "Prompte guérison",
+"ids": [
+18562
+]
+},
+"druid|Swipe": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Balayage",
+"ids": [
+769,
+779,
+780,
+9754,
+9908,
+411128
+]
+},
+"druid|Tranquility": {
+"cd": 300.0,
+"dur": 10.0,
+"fr": "Tranquillité",
+"ids": [
+740,
+8918,
+9862,
+9863
+]
+},
+"druid|Wild Growth": {
+"cd": 6.0,
+"dur": 7.0,
+"fr": "Croissance sauvage",
+"ids": [
+408120,
+1238214,
+1238215
+]
+},
+"druid|Wrath": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Colère",
+"ids": [
+5176,
+5177,
+5178,
+5179,
+5180,
+6780,
+8905,
+9912
+]
+},
+"hunter|Aimed Shot": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Visée",
+"ids": [
+19434,
+20900,
+20901,
+20902,
+20903,
+20904,
+27632,
+1236188,
+1294124
+]
+},
+"hunter|Arcane Shot": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Tir des arcanes",
+"ids": [
+3044,
+14281,
+14282,
+14283,
+14284,
+14285,
+14286,
+14287
+]
+},
+"hunter|Aspect of the Beast": {
+"cd": 0.0,
+"dur": -0.001,
+"fr": "Aspect de la bête",
+"ids": [
+13161,
+1299445,
+1299446,
+1299447
+]
+},
+"hunter|Aspect of the Hawk": {
+"cd": 0.0,
+"dur": -0.001,
+"fr": "Aspect du faucon",
+"ids": [
+13165,
+14318,
+14319,
+14320,
+14321,
+14322,
+25296
+]
+},
+"hunter|Bestial Wrath": {
+"cd": 120.0,
+"dur": 18.0,
+"fr": "Courroux bestial",
+"ids": [
+19574,
+1310831
+]
+},
+"hunter|Hunter's Mark": {
+"cd": 0.0,
+"dur": 120.0,
+"fr": "Marque du chasseur",
+"ids": [
+1130,
+14323,
+14324,
+14325
+]
+},
+"hunter|Immolation Trap": {
+"cd": 30.0,
+"dur": 60.0,
+"fr": "Piège d'immolation",
+"ids": [
+13795,
+13797,
+14298,
+14299,
+14300,
+14301,
+14302,
+14303,
+14304,
+14305
+]
+},
+"hunter|Mongoose Bite": {
+"cd": 5.0,
+"dur": 0.0,
+"fr": "Morsure de la mangouste",
+"ids": [
+1495,
+14269,
+14270,
+14271
+]
+},
+"hunter|Rapid Fire": {
+"cd": 300.0,
+"dur": 15.0,
+"fr": "Tir rapide",
+"ids": [
+3045
+]
+},
+"hunter|Raptor Strike": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Attaque du raptor",
+"ids": [
+2973,
+14260,
+14261,
+14262,
+14263,
+14264,
+14265,
+14266,
+409691,
+409693,
+409748,
+409750,
+409751,
+409752,
+409754,
+409755,
+415335,
+415336,
+415337,
+415338,
+415340,
+415341,
+415342,
+415343
+]
+},
+"hunter|Serpent Sting": {
+"cd": 0.0,
+"dur": 15.0,
+"fr": "Morsure de serpent",
+"ids": [
+1978,
+13549,
+13550,
+13551,
+13552,
+13553,
+13554,
+13555,
+25295,
+425728,
+425729,
+425730,
+425732,
+425733,
+425734,
+425735,
+425736,
+425737
+]
+},
+"hunter|Sniper Shot": {
+"cd": 15.0,
+"dur": 10.0,
+"fr": "Tir de précision",
+"ids": [
+1985,
+7030,
+7031,
+7032,
+1310687,
+1310785,
+1310786
+]
+},
+"hunter|Strider Kick": {
+"cd": 8.0,
+"dur": 3.0,
+"fr": "Coup de trotteur",
+"ids": [
+1317257
+]
+},
+"hunter|Summon Hawk": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Invocation de faucon",
+"ids": [
+1293241,
+1293525,
+1293526,
+1293527
+]
+},
+"hunter|Trueshot Aura": {
+"cd": 0.0,
+"dur": 1800.0,
+"fr": "Aura de précision",
+"ids": [
+19506,
+20905,
+20906,
+1299346,
+1299348
+]
+},
+"hunter|Wing Clip": {
+"cd": 0.0,
+"dur": 10.0,
+"fr": "Coupure d'ailes",
+"ids": [
+2974,
+14267,
+14268
+]
+},
+"mage|Arcane Blast": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Déflagration des arcanes",
+"ids": [
+400574,
+1239696,
+1239697,
+1239699,
+1239700
+]
+},
+"mage|Arcane Missiles": {
+"cd": 0.0,
+"dur": 5.0,
+"fr": "Projectiles des arcanes",
+"ids": [
+5143,
+5144,
+5145,
+8416,
+8417,
+10211,
+10212,
+25345
+]
+},
+"mage|Arcane Power": {
+"cd": 180.0,
+"dur": 1800.0,
+"fr": "Pouvoir des arcanes",
+"ids": [
+12042,
+430952
+]
+},
+"mage|Arcane Wrath": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Colère des arcanes",
+"ids": [
+1326079
+]
+},
+"mage|Combustion": {
+"cd": 180.0,
+"dur": -0.001,
+"fr": "Combustion",
+"ids": [
+11129
+]
+},
+"mage|Cone of Cold": {
+"cd": 10.0,
+"dur": 6.0,
+"fr": "Cône de froid",
+"ids": [
+120,
+8492,
+10159,
+10160,
+10161
+]
+},
+"mage|Fire Blast": {
+"cd": 15.0,
+"dur": 0.0,
+"fr": "Trait de feu",
+"ids": [
+2136,
+2137,
+2138,
+8412,
+8413,
+10197,
+10199,
+400616,
+400618,
+400619,
+400620,
+400621,
+400622,
+400623
+]
+},
+"mage|Fireball": {
+"cd": 0.0,
+"dur": 8.0,
+"fr": "Boule de feu",
+"ids": [
+133,
+143,
+145,
+3140,
+8400,
+8401,
+8402,
+10148,
+10149,
+10150,
+10151,
+25306
+]
+},
+"mage|Frostbolt": {
+"cd": 0.0,
+"dur": 9.0,
+"fr": "Eclair de givre",
+"ids": [
+116,
+205,
+837,
+7322,
+8406,
+8407,
+8408,
+10179,
+10180,
+10181,
+25304
+]
+},
+"mage|Ice Barrier": {
+"cd": 30.0,
+"dur": 60.0,
+"fr": "Barrière de glace",
+"ids": [
+11426,
+13031,
+13032,
+13033
+]
+},
+"mage|Ice Lance": {
+"cd": 8.0,
+"dur": 0.0,
+"fr": "Javelot de glace",
+"ids": [
+400640,
+1240044,
+1240045,
+1240046,
+1240047,
+1312002
+]
+},
+"mage|Mage Armor": {
+"cd": 0.0,
+"dur": 1800.0,
+"fr": "Armure du mage",
+"ids": [
+6117,
+22782,
+22783
+]
+},
+"mage|Pyroblast": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Explosion pyrotechnique",
+"ids": [
+11366,
+12505,
+12522,
+12523,
+12524,
+12525,
+12526,
+18809
+]
+},
+"mage|Scorch": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Brûlure",
+"ids": [
+2948,
+8444,
+8445,
+8446,
+10205,
+10206,
+10207
+]
+},
+"paladin|Consecration": {
+"cd": 8.0,
+"dur": 8.0,
+"fr": "Consécration",
+"ids": [
+20116,
+20922,
+20923,
+20924,
+26573
+]
+},
+"paladin|Divine Favor": {
+"cd": 120.0,
+"dur": -0.001,
+"fr": "Faveur divine",
+"ids": [
+20216
+]
+},
+"paladin|Exorcism": {
+"cd": 15.0,
+"dur": 0.0,
+"fr": "Exorcisme",
+"ids": [
+879,
+5614,
+5615,
+10312,
+10313,
+10314,
+415068,
+415069,
+415070,
+415071,
+415072,
+415073
+]
+},
+"paladin|Flash of Light": {
+"cd": 0.0,
+"dur": 12.0,
+"fr": "Eclair lumineux",
+"ids": [
+19750,
+19939,
+19940,
+19941,
+19942,
+19943,
+19993,
+412020,
+1313342,
+1313343,
+1313344,
+1313345,
+1313346
+]
+},
+"paladin|Hammer of Wrath": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Marteau de courroux",
+"ids": [
+24239,
+24274,
+24275
+]
+},
+"paladin|Holy Light": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Lumière sacrée",
+"ids": [
+635,
+639,
+647,
+1026,
+3472,
+10328,
+10329,
+19968,
+19980,
+19981,
+19982,
+25292,
+1313348,
+1313349,
+1313350,
+1313351,
+1313352
+]
+},
+"paladin|Holy Shield": {
+"cd": 10.0,
+"dur": 60.0,
+"fr": "Bouclier sacré",
+"ids": [
+9800,
+20925,
+20927,
+20928,
+456544,
+1239570
+]
+},
+"paladin|Holy Shock": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Horion sacré",
+"ids": [
+25902,
+25903,
+25911,
+25912,
+25913,
+25914
+]
+},
+"paladin|Holy Strike": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Frappe sacrée",
+"ids": [
+678,
+679,
+680,
+1866,
+2495,
+5569,
+10332,
+10333
+]
+},
+"paladin|Judgement": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Jugement",
+"ids": [
+20271
+]
+},
+"paladin|Light's Vigil": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Vigile de Lumière",
+"ids": [
+1310911,
+1311590,
+1311595
+]
+},
+"paladin|Oath of Light": {
+"cd": 0.0,
+"dur": 3600.0,
+"fr": "Serment de lumière",
+"ids": [
+1328548
+]
+},
+"paladin|Righteous Fury": {
+"cd": 0.0,
+"dur": 1800.0,
+"fr": "Fureur vertueuse",
+"ids": [
+25780,
+407627
+]
+},
+"paladin|Seal of Command": {
+"cd": 0.0,
+"dur": 30.0,
+"fr": "Sceau d'autorité",
+"ids": [
+20375,
+20424,
+20915,
+20918,
+20919,
+20920
+]
+},
+"paladin|Seal of Fury": {
+"cd": 0.0,
+"dur": 30.0,
+"fr": "Sceau de fureur",
+"ids": [
+20163,
+20419,
+20421,
+20422,
+20423,
+1311649,
+1311656
+]
+},
+"paladin|Templar's Bulwark": {
+"cd": 300.0,
+"dur": 8.0,
+"fr": "Rempart de templier",
+"ids": [
+1311015
+]
+},
+"priest|Binding Heal": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Soins de lien",
+"ids": [
+401937,
+402837,
+1240770,
+1240771,
+1240772,
+1240773,
+1240774
+]
+},
+"priest|Devouring Plague": {
+"cd": 24.0,
+"dur": 24.0,
+"fr": "Peste dévorante",
+"ids": [
+2944,
+19276,
+19277,
+19278,
+19279,
+19280
+]
+},
+"priest|Flash Heal": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Soins rapides",
+"ids": [
+2061,
+9472,
+9473,
+9474,
+10915,
+10916,
+10917
+]
+},
+"priest|Greater Heal": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Soins supérieurs",
+"ids": [
+2060,
+10963,
+10964,
+10965,
+25314
+]
+},
+"priest|Heal": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Soins",
+"ids": [
+2054,
+2055,
+6063,
+6064
+]
+},
+"priest|Inner Focus": {
+"cd": 180.0,
+"dur": -0.001,
+"fr": "Focalisation améliorée",
+"ids": [
+14751
+]
+},
+"priest|Mind Blast": {
+"cd": 8.0,
+"dur": 0.0,
+"fr": "Attaque mentale",
+"ids": [
+8092,
+8102,
+8103,
+8104,
+8105,
+8106,
+10945,
+10946,
+10947
+]
+},
+"priest|Mind Flay": {
+"cd": 0.0,
+"dur": 3.0,
+"fr": "Fouet mental",
+"ids": [
+15407,
+17311,
+17312,
+17313,
+17314,
+18807
+]
+},
+"priest|Penance": {
+"cd": 12.0,
+"dur": 0.0,
+"fr": "Pénitence",
+"ids": [
+402174,
+402284,
+402289,
+1240720,
+1240721,
+1240723,
+1240724,
+1240727,
+1240730,
+1316991,
+1316993,
+1316995
+]
+},
+"priest|Power Infusion": {
+"cd": 180.0,
+"dur": 15.0,
+"fr": "Infusion de puissance",
+"ids": [
+10060
+]
+},
+"priest|Power Word: Shield": {
+"cd": 4.0,
+"dur": 30.0,
+"fr": "Mot de pouvoir : Bouclier",
+"ids": [
+17,
+592,
+600,
+3747,
+6065,
+6066,
+10898,
+10899,
+10900,
+10901
+]
+},
+"priest|Prayer of Healing": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Prière de soins",
+"ids": [
+596,
+996,
+10960,
+10961,
+25316
+]
+},
+"priest|Prayer of Mending": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Prière de guérison",
+"ids": [
+401859,
+401863,
+1240826,
+1240827
+]
+},
+"priest|Renew": {
+"cd": 0.0,
+"dur": 15.0,
+"fr": "Rénovation",
+"ids": [
+139,
+6074,
+6075,
+6076,
+6077,
+6078,
+10927,
+10928,
+10929,
+25315,
+425268,
+425269,
+425270,
+425271,
+425272,
+425273,
+425274,
+425275,
+425276,
+425277
+]
+},
+"priest|Shadow Word: Death": {
+"cd": 12.0,
+"dur": 0.0,
+"fr": "Mot de l'ombre : Mort",
+"ids": [
+401955
+]
+},
+"priest|Shadow Word: Pain": {
+"cd": 0.0,
+"dur": 18.0,
+"fr": "Mot de l'ombre : Douleur",
+"ids": [
+589,
+594,
+970,
+992,
+2767,
+10892,
+10893,
+10894
+]
+},
+"priest|Shadowform": {
+"cd": 1.5,
+"dur": -0.001,
+"fr": "Forme d'Ombre",
+"ids": [
+15473
+]
+},
+"rogue|Adrenaline Rush": {
+"cd": 300.0,
+"dur": 15.0,
+"fr": "Poussée d'adrénaline",
+"ids": [
+13750,
+28752,
+28753
+]
+},
+"rogue|Blade Flurry": {
+"cd": 120.0,
+"dur": 15.0,
+"fr": "Déluge de lames",
+"ids": [
+13877,
+1226883,
+1230700
+]
+},
+"rogue|Cold Blood": {
+"cd": 180.0,
+"dur": -0.001,
+"fr": "Sang froid",
+"ids": [
+14177
+]
+},
+"rogue|Death Mark": {
+"cd": 10.0,
+"dur": 6.0,
+"fr": "Marque de mort",
+"ids": [
+1316709,
+1325756,
+1325757,
+1325758
+]
+},
+"rogue|Eviscerate": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Eviscération",
+"ids": [
+2098,
+6760,
+6761,
+6762,
+8623,
+8624,
+11299,
+11300,
+31016
+]
+},
+"rogue|Garrote": {
+"cd": 0.0,
+"dur": 18.0,
+"fr": "Garrot",
+"ids": [
+703,
+8631,
+8632,
+8633,
+11289,
+11290
+]
+},
+"rogue|Ghostly Strike": {
+"cd": 20.0,
+"dur": 7.0,
+"fr": "Frappe fantomatique",
+"ids": [
+14278
+]
+},
+"rogue|Hemorrhage": {
+"cd": 0.0,
+"dur": 15.0,
+"fr": "Hémorragie",
+"ids": [
+16511
+]
+},
+"rogue|Mutilate": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Estropier",
+"ids": [
+399956,
+399960,
+399961,
+1241582,
+1241584,
+1241585,
+1241586,
+1241588,
+1241590
+]
+},
+"rogue|Premeditation": {
+"cd": 120.0,
+"dur": 20.0,
+"fr": "Préméditation",
+"ids": [
+14183
+]
+},
+"rogue|Rupture": {
+"cd": 0.0,
+"dur": 6.0,
+"fr": "Rupture",
+"ids": [
+1943,
+8639,
+8640,
+11273,
+11274,
+11275
+]
+},
+"rogue|Shank": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Surin",
+"ids": [
+1329283,
+1329549
+]
+},
+"rogue|Sinister Strike": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Attaque pernicieuse",
+"ids": [
+1752,
+1757,
+1758,
+1759,
+1760,
+8621,
+11293,
+11294
+]
+},
+"rogue|Slice and Dice": {
+"cd": 0.0,
+"dur": 6.0,
+"fr": "Débiter",
+"ids": [
+5171,
+6774
+]
+},
+"shaman|Call of the Elements": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Appel des éléments",
+"ids": [
+66842
+]
+},
+"shaman|Chain Heal": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Salve de guérison",
+"ids": [
+1064,
+10622,
+10623
+]
+},
+"shaman|Chain Lightning": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Chaîne d'éclairs",
+"ids": [
+421,
+930,
+2860,
+10605,
+408479,
+408481,
+408482,
+408484
+]
+},
+"shaman|Earth Shock": {
+"cd": 6.0,
+"dur": 2.0,
+"fr": "Horion de terre",
+"ids": [
+8042,
+8044,
+8045,
+8046,
+10412,
+10413,
+10414
+]
+},
+"shaman|Fire Nova": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Nova de feu",
+"ids": [
+408341,
+408342,
+408343,
+408344,
+408345
+]
+},
+"shaman|Flame Shock": {
+"cd": 6.0,
+"dur": 12.0,
+"fr": "Horion de flammes",
+"ids": [
+8050,
+8052,
+8053,
+10447,
+10448,
+29228
+]
+},
+"shaman|Healing Wave": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Vague de soins",
+"ids": [
+331,
+332,
+547,
+913,
+939,
+959,
+8005,
+10395,
+10396,
+25357
+]
+},
+"shaman|Lesser Healing Wave": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Vague de soins inférieurs",
+"ids": [
+8004,
+8008,
+8010,
+10466,
+10467,
+10468
+]
+},
+"shaman|Lightning Bolt": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Éclair",
+"ids": [
+403,
+529,
+548,
+915,
+943,
+6041,
+10391,
+10392,
+15207,
+15208,
+408439,
+408440,
+408441,
+408442,
+408443,
+408472,
+408473,
+408474,
+408475,
+408477
+]
+},
+"shaman|Lightning Mastery": {
+"cd": 120.0,
+"dur": 15.0,
+"fr": "Maîtrise de la foudre",
+"ids": [
+16166,
+16579,
+16580,
+16581,
+16582
+]
+},
+"shaman|Mana Tide Totem": {
+"cd": 300.0,
+"dur": 13.0,
+"fr": "Totem de Vague de mana",
+"ids": [
+16190,
+17354,
+17359,
+1325256
+]
+},
+"shaman|Nature's Swiftness": {
+"cd": 180.0,
+"dur": 1.0,
+"fr": "Rapidité de la nature",
+"ids": [
+16188,
+17116,
+29274
+]
+},
+"shaman|Rage of the Farseer": {
+"cd": 180.0,
+"dur": 25.0,
+"fr": "Rage long-voyante",
+"ids": [
+425336
+]
+},
+"shaman|Riptide": {
+"cd": 8.0,
+"dur": 15.0,
+"fr": "Remous",
+"ids": [
+408521,
+1239242,
+1239243
+]
+},
+"shaman|Stormstrike": {
+"cd": 8.0,
+"dur": 12.0,
+"fr": "Courroux naturel",
+"ids": [
+17364,
+410156
+]
+},
+"shaman|Water Shield": {
+"cd": 0.0,
+"dur": 600.0,
+"fr": "Bouclier d'eau",
+"ids": [
+408510
+]
+},
+"warlock|Bane of Agony": {
+"cd": 0.0,
+"dur": 24.0,
+"fr": "Plaie d'agonie",
+"ids": [
+980,
+6217,
+11711,
+11712,
+11713
+]
+},
+"warlock|Conflagrate": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Conflagration",
+"ids": [
+17962,
+18930,
+18931,
+18932,
+1293817,
+1293818
+]
+},
+"warlock|Corruption": {
+"cd": 0.0,
+"dur": 18.0,
+"fr": "Corruption",
+"ids": [
+172,
+6222,
+6223,
+7648,
+11671,
+11672,
+25311
+]
+},
+"warlock|Curse of the Elements": {
+"cd": 0.0,
+"dur": 300.0,
+"fr": "Malédiction des éléments",
+"ids": [
+11723,
+11724,
+402792,
+440892,
+1311676,
+1311677,
+1311680
+]
+},
+"warlock|Immolate": {
+"cd": 0.0,
+"dur": 15.0,
+"fr": "Immolation",
+"ids": [
+348,
+707,
+1094,
+2941,
+11665,
+11667,
+11668,
+25309
+]
+},
+"warlock|Incinerate": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Incinérer",
+"ids": [
+412758,
+1293812,
+1293813
+]
+},
+"warlock|Life Tap": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Connexion",
+"ids": [
+1454,
+1455,
+1456,
+11687,
+11688,
+11689
+]
+},
+"warlock|Searing Pain": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Douleur brûlante",
+"ids": [
+5676,
+17919,
+17920,
+17921,
+17922,
+17923
+]
+},
+"warlock|Shadow Bolt": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Trait de l'ombre",
+"ids": [
+686,
+695,
+705,
+1088,
+1106,
+7641,
+11659,
+11660,
+11661,
+25307
+]
+},
+"warlock|Shadowburn": {
+"cd": 15.0,
+"dur": 8.0,
+"fr": "Brûlure de l'ombre",
+"ids": [
+17877,
+18867,
+18868,
+18869,
+18870,
+18871
+]
+},
+"warlock|Siphon Life": {
+"cd": 0.0,
+"dur": 30.0,
+"fr": "Siphon de vie",
+"ids": [
+18265,
+18879,
+18880,
+18881
+]
+},
+"warlock|Soul Fire": {
+"cd": 60.0,
+"dur": 0.0,
+"fr": "Feu de l'âme",
+"ids": [
+6353,
+17924
+]
+},
+"warlock|Wrack": {
+"cd": 0.0,
+"dur": 6.0,
+"fr": "Calvaire",
+"ids": [
+1316697
+]
+},
+"warrior|Battle Shout": {
+"cd": 0.0,
+"dur": 180.0,
+"fr": "Cri de guerre",
+"ids": [
+5242,
+6192,
+6673,
+11549,
+11550,
+11551,
+25289
+]
+},
+"warrior|Bloodrage": {
+"cd": 60.0,
+"dur": 0.0,
+"fr": "Rage sanguinaire",
+"ids": [
+2687
+]
+},
+"warrior|Bloodthirst": {
+"cd": 6.0,
+"dur": 10.0,
+"fr": "Sanguinaire",
+"ids": [
+23881,
+23892,
+23893,
+23894
+]
+},
+"warrior|Death Wish": {
+"cd": 180.0,
+"dur": 30.0,
+"fr": "Souhait mortel",
+"ids": [
+12328,
+1337225
+]
+},
+"warrior|Demoralizing Shout": {
+"cd": 0.0,
+"dur": 45.0,
+"fr": "Cri démoralisant",
+"ids": [
+1160,
+6190,
+11554,
+11555,
+11556
+]
+},
+"warrior|Execute": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Exécution",
+"ids": [
+5308,
+20647,
+20658,
+20660,
+20661,
+20662
+]
+},
+"warrior|Heroic Strike": {
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Frappe héroïque",
+"ids": [
+78,
+284,
+285,
+1608,
+11564,
+11565,
+11566,
+11567,
+25286
+]
+},
+"warrior|Last Stand": {
+"cd": 180.0,
+"dur": 20.0,
+"fr": "Dernier rempart",
+"ids": [
+12975,
+12976
+]
+},
+"warrior|Mortal Strike": {
+"cd": 6.0,
+"dur": 10.0,
+"fr": "Frappe mortelle",
+"ids": [
+12294,
+21551,
+21552,
+21553
+]
+},
+"warrior|Overpower": {
+"cd": 5.0,
+"dur": 0.0,
+"fr": "Fulgurance",
+"ids": [
+7384,
+7887,
+11584,
+11585
+]
+},
+"warrior|Reckless Swings": {
+"cd": 15.0,
+"dur": 8.0,
+"fr": "Frappes téméraires",
+"ids": [
+1329554,
+1329555,
+1337215
+]
+},
+"warrior|Recklessness": {
+"cd": 1800.0,
+"dur": 15.0,
+"fr": "Témérité",
+"ids": [
+1719
+]
+},
+"warrior|Rend": {
+"cd": 0.0,
+"dur": 21.0,
+"fr": "Pourfendre",
+"ids": [
+772,
+6546,
+6547,
+6548,
+11572,
+11573,
+11574
+]
+},
+"warrior|Revenge": {
+"cd": 5.0,
+"dur": 0.0,
+"fr": "Vengeance",
+"ids": [
+6572,
+6574,
+7379,
+11600,
+11601,
+25288
+]
+},
+"warrior|Shield Block": {
+"cd": 5.0,
+"dur": 7.0,
+"fr": "Maîtrise du blocage",
+"ids": [
+2565
+]
+},
+"warrior|Shield Slam": {
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Heurt de bouclier",
+"ids": [
+23922,
+23923,
+23924,
+23925
+]
+},
+"warrior|Shield Wall": {
+"cd": 900.0,
+"dur": 12.0,
+"fr": "Mur protecteur",
+"ids": [
+871
+]
+},
+"warrior|Slam": {
+"cd": 15.0,
+"dur": 0.0,
+"fr": "Heurtoir",
+"ids": [
+1464,
+8820,
+11604,
+11605,
+1240193
+]
+},
+"warrior|Spearing Strike": {
+"cd": 15.0,
+"dur": 0.0,
+"fr": "Frappe transperçante",
+"ids": [
+1310222
+]
+},
+"warrior|Sunder Armor": {
+"cd": 0.0,
+"dur": 30.0,
+"fr": "Fracasser armure",
+"ids": [
+7386,
+7405,
+8380,
+11596,
+11597
+]
+},
+"warrior|Thunder Clap": {
+"cd": 6.0,
+"dur": 30.0,
+"fr": "Coup de tonnerre",
+"ids": [
+6343,
+8198,
+8204,
+8205,
+11580,
+11581
+]
+},
+"warrior|Whirlwind": {
+"cd": 10.0,
+"dur": 0.0,
+"fr": "Tourbillon",
+"ids": [
+1680
+]
+}
+}

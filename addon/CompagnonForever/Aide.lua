@@ -66,6 +66,23 @@ En haut à droite, choisissez `Build de raid` ou `JcJ`. L'addon garde votre choi
 Passez la souris sur un talent pour savoir ce qu'il fait.
 
 Un build conseillé est un point de départ : votre raid peut demander autre chose.]] },
+  { "sorts", "Ordre des sorts", 8, [[
+L'onglet montre l'ordre de priorité des sorts de votre spé, et peut le montrer pendant le combat.
+
+# Activer l'aide
+- `Activer la surbrillance` : quand vous ciblez un ennemi, le prochain sort à lancer brille en doré dans vos barres d'action. Un second clic la coupe.
+- `Icône du prochain sort` : la même chose au milieu de l'écran. Ouvrez l'onglet et glissez l'icône pour la déplacer.
+- Le réglage est gardé pour chaque personnage.
+
+# Comment ça marche
+L'addon lit la liste de haut en bas et s'arrête au premier sort possible. Il montre, c'est toujours vous qui appuyez.
+
+# Les limites
+- Le sort doit être dans une de vos barres.
+- L'ordre est prévu pour une seule cible. Il vient des guides de wowtbc.gg.
+- Les sorts marqués `à vous de choisir` ne brillent pas : gros temps de recharge, défense, mana.
+- Soigneurs : seulement la liste. En combat, le jeu cache la vie des joueurs aux addons.
+- La surbrillance ne suit pas ? Après un combat, tapez `/cf sorts`, copiez le texte et envoyez-le.]] },
   { "sr", "Smart SR", 5, [[
 Vous classez à l'avance les pièces que vous voulez dans un raid : SR1 pour celle que vous voulez le plus, puis SR2, SR3, et ainsi de suite.
 
@@ -147,6 +164,28 @@ L'onglet montre les membres connectés, puis les absents déjà vus avec l'addon
 
 # Mise à jour
 Un bouton `Mise à jour` apparaît en haut de la fenêtre quand un membre a une version plus récente. Prenez-la sur CurseForge.]] },
+  { "entraide", "Aidez-moi !", 7, [[
+Besoin d'un accès, d'une clé, d'un donjon ? Demandez à la guilde, même à ceux qui se connecteront plus tard.
+
+# Demander
+1. À gauche, choisissez une catégorie, puis dans la liste.
+2. Choisissez quand : `Maintenant` (3 heures), `Ce soir` ou `Cette semaine`.
+3. Ajoutez une précision si besoin, puis `Demander à la guilde`.
+
+Trois demandes au maximum par joueur. Elles disparaissent toutes seules à la fin du délai.
+
+# Répondre
+- `J'y vais` : vous venez aider, l'auteur est prévenu.
+- `Moi aussi` : vous en avez besoin aussi, autant y aller ensemble.
+- Clic sur la demande : écrire à son auteur.
+
+# Sur votre demande
+- `Inviter` : invite dans votre groupe les volontaires connectés.
+- `Dire en guilde` : l'écrit dans la discussion, pour ceux qui n'ont pas l'addon.
+- `C'est réglé` : la retire chez tout le monde.
+
+# Les clés
+L'addon indique qui, dans la guilde, possède déjà chaque clé. Souvent, une seule clé suffit pour tout le groupe. Un joueur y apparaît quand il a l'addon à jour.]] },
   { "pu", "Sans l'addon (PU)", 6, [[
 Un joueur sans l'addon donne ses Smart SR dans la discussion, une fois dans le raid.
 
@@ -210,6 +249,8 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 # En cas de souci
 - `/cf sync` : forcer une synchronisation.
 - `/cf metiers` : ouvrir les métiers de la guilde. `/cf metiers diag` : ce que l'addon lit de vos métiers, à copier et à envoyer.
+- `/cf aidez` : ouvrir `Aidez-moi !`.
+- `/cf sorts` : ce que l'addon lit de vos sorts en combat, à copier et à envoyer.
 - `/cf diag` : l'état de la synchronisation, à copier et à envoyer.
 - `/cf verif` : contrôler que chaque pièce des listes est au bon emplacement.
 - `/cf talents` : ce que l'addon lit de vos talents, à copier et à envoyer.
@@ -243,7 +284,7 @@ Elle s'ouvre seule chez les officiers, le chef du raid et le maître du butin, s
 # Après une mise à jour
 Relancez le jeu : /reload ne suffit pas toujours.]] },
 }
-local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5] = "sr", [6] = "raids" }
+local byPage = { [1] = "bis", [2] = "talents", [3] = "guilde", [4] = "raids", [5] = "sr", [6] = "raids", [7] = "entraide", [8] = "sorts" }
 
 local function vars()
   local v = { pu = "2", max = "15", grades = "1 à 2" }
@@ -285,7 +326,7 @@ function CF.openHelp(id)
     F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10); F.b = {}
     F.left = card(F, Tr"Sujets"); F.left:SetPoint("TOPLEFT", 12, -44); F.left:SetSize(200, 464)
     for i, t in ipairs(T) do
-      local b = skinButton(F.left, 180, 32, t[2], function() show(t[1]) end, 12); b:SetPoint("TOPLEFT", 10, -36 - (i - 1) * 38); F.b[i] = b
+      local b = skinButton(F.left, 180, 29, t[2], function() show(t[1]) end, 12); b:SetPoint("TOPLEFT", 10, -32 - (i - 1) * 32.5); F.b[i] = b
     end
     F.right = card(F, " "); F.right:SetPoint("TOPLEFT", 220, -44); F.right:SetSize(528, 464)
     F.body = U.scrollText(F.right, 500, 400); F.body:SetPoint("TOPLEFT", 14, -40)

@@ -61,6 +61,7 @@ function M:SetScript(e, fn) self._s[e] = fn end
 function M:GetScript(e) return self._s[e] end
 function M:HookScript(e, fn) local o = self._s[e]; self._s[e] = o and function(...) o(...); fn(...) end or fn end
 function M:RegisterEvent(e) self._ev[e] = true end
+function M:RegisterUnitEvent(e) self:RegisterEvent(e) end
 function M:Show() local was = self._sh; self._sh = true; if not was and self._s.OnShow then self._s.OnShow(self) end end
 function M:Hide() local was = self._sh; self._sh = false; if was and self._s.OnHide then self._s.OnHide(self) end end
 function M:SetShown(v) if v then self:Show() else self:Hide() end end

@@ -149,14 +149,15 @@ function K.announce()
   local t = entry(K.mine()); if t ~= "" then K.saidAt = GetTime(); send("O|1|" .. t) end
 end
 -- un seul membre répond pour les absents : le premier par ordre alphabétique parmi les connectés à jour
-local function relay(but)
+local function relay(but, minver)
   local best = me()
   for who, e in pairs(CF.roster()) do
     local n = short(who)
-    if n ~= but and n < best and online(n) and CF.hasHeard(n) and e.prep and e.prep.ver and not CF.newer(MINVER, e.prep.ver) then best = n end
+    if n ~= but and n < best and online(n) and CF.hasHeard(n) and e.prep and e.prep.ver and not CF.newer(minver or MINVER, e.prep.ver) then best = n end
   end
   return best == me()
 end
+K.relay = relay
 local function digest() local n, s = 0, 0; for _, b in pairs(everyone()) do for l, p in pairs(b) do if K.LINES[l] and p.v then n = n + 1; s = (s + p.v + (p.iv or 0)) % 1000003 end end end return n .. "|" .. s end
 local askedAt = -999
 function K.sync() if IsInGuild() and GetTime() - askedAt > 300 then askedAt = GetTime(); send("Y|1|" .. digest()) end end
