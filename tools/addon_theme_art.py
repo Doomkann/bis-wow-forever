@@ -55,7 +55,14 @@ def thumbs():
     for t in ('moderne', 'classique', 'site'):
         a.shot(d, 'soiree', name=t, pre=f'CF.setTheme("{t}")', own=11); im = Image.open(f'{d}/{t}.png').convert('RGB'); m = 20
         im = im.crop((m, m, im.width - m, im.height - m)); h = int(im.width * .65); save(im.crop((0, 0, im.width, h)).resize((256, 256), Image.LANCZOS), 'theme_' + t)
+def croix():
+    """croix de fermeture, blanche, teintée par le thème"""
+    from PIL import ImageDraw
+    k = 8; im = Image.new('L', (64 * k, 64 * k)); d = ImageDraw.Draw(im); a, b, r = 17 * k, 47 * k, 3.6 * k
+    for p, q in (((a, a), (b, b)), ((a, b), (b, a))):
+        d.line((p, q), fill=255, width=int(2 * r)); [d.ellipse((x - r, y - r, x + r, y + r), fill=255) for x, y in (p, q)]
+    o = Image.new('RGBA', (64, 64), (255, 255, 255, 0)); o.putalpha(im.resize((64, 64), Image.LANCZOS)); save(o, 'croix')
 if __name__ == '__main__':
     import sys
-    ombre(); rond(); cadre(); cadre_fin(); eclat()
+    ombre(); rond(); cadre(); cadre_fin(); croix(); eclat()
     if 'vignettes' in sys.argv: thumbs()

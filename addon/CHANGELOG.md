@@ -2,6 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.36.5
+
+- Restart the game after updating: this version adds an image. / Relancez le jeu après la mise à jour : cette version ajoute une image.
+- Fixed missing text: when the addon's font finished loading late, usually right after starting the game, some text stayed blank (close button, talent counters, sentences). Text is now drawn again until the font is ready.
+- The close button has its own image, larger and brighter.
+- Textes manquants corrigés : quand la police de l'addon se chargeait en retard, surtout juste après le lancement du jeu, des textes restaient vides (croix de fermeture, compteurs des talents, phrases). Ils sont maintenant réécrits jusqu'à ce que la police soit prête.
+- La croix de fermeture a sa propre image, plus grande et plus claire.
+
 ## 0.36.4
 
 - Members: the "Only my group" button no longer covers the text when you are in a group.

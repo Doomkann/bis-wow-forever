@@ -105,14 +105,32 @@ local function applyFont(fs, r)
   if fs.SetShadowOffset then fs:SetShadowOffset(T.shadow and 1 or 0, T.shadow and -1 or 0); fs:SetShadowColor(0, 0, 0, T.shadow and 1 or 0) end
 end
 local function setFont(fs, role, size, flags) local r = { role, size, flags }; fonts[fs] = r; applyFont(fs, r) end
+-- Le jeu charge la police de l'addon avec du retard, surtout juste après son lancement. Un texte écrit avant reste vide à l'écran jusqu'à
+-- ce qu'on le réécrive : croix invisible, compteurs et phrases manquants. Chaque nouveau texte est donc redonné au jeu plusieurs fois
+-- pendant les 30 secondes qui suivent sa création, puis laissé tranquille.
+local young   -- textes créés dans le même instant : une série de rappels pour tous
+local STEPS = { 0.3, 0.7, 2, 7, 20 }   -- attentes : 0, 0.3, 1, 3, 10 et 30 s après
+local function pass(batch, i)
+  for fs in pairs(batch) do fs:Redraw() end
+  if STEPS[i] then C_Timer.After(STEPS[i], function() pass(batch, i + 1) end) end
+end
+local function settle(fs)
+  if not young then young = {}; C_Timer.After(0, function() local b = young; young = nil; pass(b, 1) end) end
+  young[fs] = true
+end
 local function text(parent, size, color, font, flags)
   local fs = parent:CreateFontString(nil, "OVERLAY")
   setFont(fs, font or FONT, size or 12, flags)
   if color then ink(fs, color) end
   fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)
-  local set = fs.SetText
-  local shown   -- thème du texte affiché : le même texte n'est pas réécrit
-  fs.SetText = function(self, t) if shown == skin and raws[self] == t and t ~= nil then return end; shown = skin; raws[self] = t; self.plain = t; set(self, dress(t)) end
+  -- le texte est toujours redonné au jeu, même identique (voir settle) ; seule sa mise en forme est gardée d'une fois sur l'autre
+  local set, shown, out = fs.SetText, nil, nil
+  fs.SetText = function(self, t)
+    if shown ~= skin or raws[self] ~= t then shown = skin; raws[self] = t; self.plain = t; out = dress(t) end
+    set(self, out)
+  end
+  fs.Redraw = function(self) if out and out ~= "" then set(self, ""); set(self, out) end end
+  settle(fs)
   return fs
 end
 
@@ -401,17 +419,24 @@ local function skinButton(parent, w, h, label, onClick, size, font, tab, nav)
   b:Style("dark")
   return b
 end
--- croix de fermeture : celle du jeu en thème classique, un « × » sinon
+-- croix de fermeture : celle du jeu en thème classique, sinon media/croix. Le caractère « × » ne sert que si l'image n'est pas encore
+-- connue du jeu (mise à jour sans relancer) : selon la police, il pouvait rester invisible alors que le bouton marchait.
 local function dressClose(b)
   local on = T.id == "classique"
   if on and not b.tex then b.tex = game(b, "ARTWORK", 0, "Interface\\Buttons\\UI-Panel-MinimizeButton-Up"); b.tex:SetPoint("CENTER"); b.tex:SetSize(30, 30) end
   if b.tex then if on then b.tex:Show() else b.tex:Hide() end end
-  b.x:SetText(on and "" or "×")
+  if on or not b.ok then b.im:Hide() else b.im:Show() end
+  b.x:SetText((on or b.ok) and "" or "×")
 end
 local function closeSkin(b, size)
   b.tex = false
-  b.x = text(b, size, C.muted); b.x:SetPoint("CENTER"); closes[b] = true; dressClose(b)
-  b:SetScript("OnEnter", function(s) ink(s.x, C.bronzeL) end); b:SetScript("OnLeave", function(s) ink(s.x, C.muted) end)
+  b.x = text(b, size, C.muted); b.x:SetPoint("CENTER")
+  b.im = b:CreateTexture(nil, "OVERLAY"); b.ok = b.im:SetTexture(MEDIA .. "croix") ~= false and (not b.im.GetTexture or b.im:GetTexture() ~= nil); b.im:SetPoint("CENTER"); b.im:SetSize(size + 4, size + 4); tint(b.im, "ink")
+  -- au-dessus de tout ce que contient la fenêtre
+  local l = b.GetFrameLevel and b:GetFrameLevel(); if type(l) == "number" then b:SetFrameLevel(l + 12) end
+  closes[b] = true; dressClose(b)
+  local function light(c) return function(s) ink(s.x, c); tint(s.im, c) end end
+  b:SetScript("OnEnter", light("accent")); b:SetScript("OnLeave", light("ink"))
 end
 
 -- Fenêtre habillée : fond, cadre, bandeau de titre, bouton fermer.
@@ -457,7 +482,7 @@ function CF.setTheme(id, quiet, keep)   -- keep : appliquer sans enregistrer com
   for t, p in pairs(tinted) do retint(t, p) end
   for fs, h in pairs(inked) do local r, g, b = hex(h); fs:SetTextColor(r, g, b) end
   for fs, r in pairs(fonts) do applyFont(fs, r) end
-  for fs, t in pairs(raws) do fs:SetText(t) end
+  for fs, t in pairs(raws) do fs:SetText(t); settle(fs) end
   if CF._layout then CF._layout() end
   if not quiet then if CF.refresh then CF.refresh() end; if CF.guildUI and CF.guildUI.changed then CF.guildUI.changed() end end
 end
@@ -1147,6 +1172,9 @@ local function scrollText(parent, w, h)
   sf.more = text(parent, 10, C.muted); sf.more:SetPoint("TOPRIGHT", sf, "BOTTOMRIGHT", 0, -3)
   sf.st = { y = 0, max = 0 }
   local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and Tr"suite : molette" or "fin") or "") end
+  -- police arrivée après coup : la hauteur du texte est remesurée, sans bouger le défilement
+  local redraw = fs.Redraw
+  function fs.Redraw(self) redraw(self); local hh = (fs:GetStringHeight() or 0) + 4; c:SetHeight(hh); sf.st.max = math.max(0, hh - h); sf.st.y = math.min(sf.st.y, sf.st.max); show() end
   function sf:Fill(t)
     fs:SetText(t); local hh = (fs:GetStringHeight() or 0) + 4
     c:SetHeight(hh); self.st.y, self.st.max = 0, math.max(0, hh - h); show()
@@ -1594,7 +1622,7 @@ function CF.onLogin()
   if CF.db.theme and not THEMES[CF.db.theme] then CF.db.theme = "moderne" end   -- thèmes retirés
   -- Moderne par défaut. Ses fichiers sont nouveaux : après une mise à jour sans relancer le jeu, ils ne se chargent pas, on prend le thème Classique (textures et polices du jeu).
   local want, probe = CF.db.theme or "moderne", UIParent:CreateFontString(nil, "OVERLAY")
-  probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:Hide()
+  probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:SetPoint("TOPLEFT"); probe:SetAlpha(0.01); pcall(probe.SetText, probe, "."); C_Timer.After(60, function() probe:Hide() end)   -- fait charger la police dès la connexion
   if want == "moderne" and probe.GetFont and not probe:GetFont() then
     CF.setTheme("classique", true, true); print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
   else CF.setTheme(want, true, true) end
