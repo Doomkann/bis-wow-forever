@@ -4,32 +4,25 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 
 ## 0.36.1
 
-- Faster: the window opens quicker, tabs redraw with about half the work, and switching specs takes much less time.
-- Much less work during raids: changes to bags, gear, group and guild roster are now handled once per burst, and your list is only sent to the guild when it really changed.
-- Less memory used when the addon is in French.
-- Plus rapide : la fenêtre s'ouvre plus vite, les onglets se redessinent avec environ deux fois moins de travail et changer de spé prend beaucoup moins de temps.
-- Plus léger en raid : les changements de sacs, d'équipement, de groupe et de guilde sont traités une seule fois par rafale, et votre liste n'est envoyée à la guilde que si elle a vraiment changé.
-- Moins de mémoire utilisée quand l'addon est en français.
+**English**
 
-## 0.36.0
-
-- Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
-- New "Raid consumables" tab: amounts per raid for your spec, what you already have in your bags and bank, the materials to gather and what they cost. Prices come from Auctionator or TradeSkillMaster, or from a button to use at the auction house.
-- Nouvel onglet « Consos de raid » : quantités par raid pour votre spé, ce que vous avez déjà dans vos sacs et à la banque, les composants à réunir et leur coût. Les prix viennent d'Auctionator ou de TradeSkillMaster, sinon d'un bouton à utiliser à l'hôtel des ventes.
-
-## 0.35.1
-
-- Guild professions: a player's recipes could show every recipe of the profession instead of the ones they know. Fixed, and wrong lists already stored are erased. Recipes are now read without opening the profession window.
-- Métiers de la guilde : les recettes d'un joueur pouvaient afficher toutes celles du métier au lieu de celles qu'il connaît. Corrigé, et les listes fausses déjà gardées sont effacées. Les recettes sont maintenant lues sans ouvrir la fenêtre du métier.
-- Chaque membre doit mettre à jour pour que ses recettes s'affichent correctement. / Every member must update for their recipes to show correctly.
-
-## 0.35.0
-
-- Restart the game after updating: this version adds files, /reload is not enough. / Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
+- Restart the game after updating: this version adds files, /reload is not enough.
 - New "Help me!" tab: ask your guild for an attunement, a key, the weekly dungeon quest, a dungeon or a group quest. Members answer "I'm in" or "Me too", even if they log in later. The addon also shows who in the guild already has each key.
 - New "Spell priority" tab: the order of your spells for your spec, with a button to highlight the next spell on your action bars during combat. Off by default. The addon shows, it never casts for you. Healers get the list only.
+- New "Raid consumables" tab: amounts per raid for your spec, what you already have in your bags and bank, the materials to gather and what they cost. Prices come from Auctionator or TradeSkillMaster, or from a button to use at the auction house.
+- Guild professions: a player's recipes could show every recipe of the profession instead of the ones they know. Fixed. Every member must update for their recipes to show correctly.
+- Faster: the window opens quicker, tabs redraw with about half the work, switching specs takes less time, and bursts of bag, gear, group and guild changes are handled once.
+- The new tabs are recent: if something looks wrong, please tell me in the comments.
+
+**Français**
+
+- Relancez le jeu après la mise à jour : cette version ajoute des fichiers, /reload ne suffit pas.
 - Nouvel onglet « Aidez-moi ! » : demandez à la guilde un accès, une clé, la quête hebdo de donjon, un donjon ou une quête de groupe. Les membres répondent « J'y vais » ou « Moi aussi », même s'ils se connectent plus tard. L'addon indique aussi qui, dans la guilde, possède déjà chaque clé.
 - Nouvel onglet « Ordre des sorts » : la priorité des sorts de votre spé, avec un bouton pour faire briller le prochain sort dans vos barres pendant le combat. Coupé au départ. L'addon montre, il ne lance rien à votre place. Les soigneurs ont seulement la liste.
+- Nouvel onglet « Consos de raid » : quantités par raid pour votre spé, ce que vous avez déjà dans vos sacs et à la banque, les composants à réunir et leur coût. Les prix viennent d'Auctionator ou de TradeSkillMaster, sinon d'un bouton à utiliser à l'hôtel des ventes.
+- Métiers de la guilde : les recettes d'un joueur pouvaient afficher toutes celles du métier au lieu de celles qu'il connaît. Corrigé. Chaque membre doit mettre à jour pour que ses recettes s'affichent correctement.
+- Plus rapide : la fenêtre s'ouvre plus vite, les onglets se redessinent avec environ deux fois moins de travail, changer de spé prend moins de temps, et les rafales de changements (sacs, équipement, groupe, guilde) sont traitées une seule fois.
+- Les nouveaux onglets sont récents : si quelque chose ne va pas, dites-le-moi dans les commentaires.
 
 ## 0.34.0
 
