@@ -173,6 +173,7 @@ The tab shows online members, then the offline ones already seen with the addon.
 # Professions
 - `Guild professions`: who can craft what, even among offline players. Choose a profession, then a player or `Whole guild`.
 - Your recipes are read on their own. If some are missing, open the profession window once.
+- Recipes are sorted by type: weapon, cloak, chest... Click a title to collapse it, `Collapse all` to keep only the titles. Your choice is kept.
 - Click a recipe: prepares a message to an online player who can craft it. Nothing is sent without you.
 - In yellow, at the very top: the suggested enchants for your spec.
 

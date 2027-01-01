@@ -2,7 +2,7 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
-## 0.37.0
+## 0.37.1
 
 **English**
 
@@ -12,6 +12,7 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 - Raid-wide debuffs already placed by someone else (Sunder Armor, curse, Hunter's Mark...) are taken into account.
 - 6 highlight styles, 8 colors and the size, with live previews. The screen icon also shows the spell after next. Big cooldowns that are ready get a second marker on bosses.
 - Click a spell in the list to ignore it.
+- Guild professions: recipes are sorted by type (weapon, cloak, chest, potions...), and each type can be collapsed.
 - Fixed missing text: when the addon's font finished loading late, usually right after starting the game, some text stayed blank (close button, talent counters, sentences). The close button has its own image.
 - Fixed buttons covering text in the Members tab and near the update button.
 
@@ -23,6 +24,7 @@ Chaque section « ## version » est reprise telle quelle comme note de version s
 - Les affaiblissements communs déjà posés par un autre (Fracasser armure, malédiction, Marque du chasseur...) sont pris en compte.
 - 6 styles de surbrillance, 8 couleurs et la taille, avec un aperçu animé. L'icône à l'écran montre aussi le sort suivant. Sur un boss, les gros sorts prêts reçoivent un second repère.
 - Cliquez sur un sort de la liste pour l'ignorer.
+- Métiers de la guilde : les recettes sont rangées par type (arme, cape, plastron, potions...), et chaque type peut être replié.
 - Textes manquants corrigés : quand la police de l'addon se chargeait en retard, surtout juste après le lancement du jeu, des textes restaient vides (croix de fermeture, compteurs des talents, phrases). La croix a sa propre image.
 - Boutons qui recouvraient du texte corrigés, dans l'onglet Membres et près du bouton de mise à jour.
 

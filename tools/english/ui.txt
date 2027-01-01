@@ -1034,3 +1034,28 @@ Gros sorts : oui⇒Big cooldowns: on
 Gros sorts : non⇒Big cooldowns: off
 ignoré|r⇒ignored|r
 Ciblez un ennemi : le prochain sort à lancer brille dans vos barres. Plus pâle : trop loin, ou pas encore assez d'énergie.\n\nVous gardez la main : l'addon montre, il n'appuie jamais à votre place.\n\nUn sort de la liste ne vous concerne pas (malédiction donnée à un autre, par exemple) ? Cliquez dessus pour l'ignorer.⇒Target an enemy: the next spell to cast glows on your bars. Paler: out of range, or not enough energy yet.\n\nYou stay in control: the addon shows, it never presses for you.\n\nA spell in the list is not for you (a curse given to someone else, for example)? Click it to ignore it.
+Arme à deux mains⇒Two-handed weapon
+Bouclier⇒Shield
+Tête⇒Head
+Épaules⇒Shoulders
+Cape⇒Cloak
+Plastron⇒Chest
+Chemise et tabard⇒Shirt and tabard
+Brassards⇒Bracers
+Gants⇒Gloves
+Ceinture⇒Belt
+Jambières⇒Legs
+Bottes⇒Boots
+Bijoux⇒Trinkets and jewelry
+Baguettes⇒Wands
+Potions⇒Potions
+Élixirs⇒Elixirs
+Flacons⇒Flasks
+Bandages⇒Bandages
+Munitions⇒Ammunition
+Consommables⇒Consumables
+Composants⇒Materials
+Autres⇒Other
+Conseillés à votre spé⇒Recommended for your spec
+Tout replier⇒Collapse all
+Tout déplier⇒Expand all

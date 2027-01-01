@@ -26,6 +26,10 @@ K.LINES = CF.late{
   [182] = { "Herboristerie", I .. "Trade_Herbalism", false, true }, [186] = { "Minage", I .. "Trade_Mining", false, true }, [393] = { "Dépeçage", I .. "INV_Misc_Pelt_Wolf_01", false, true }, [356] = { "Pêche", I .. "Trade_Fishing", false },
 }
 K.ORDER = { 333, 171, 164, 165, 197, 202, 185, 129, 182, 186, 393, 356 }
+-- types de recettes, dans l'ordre affiché ; une lettre par recette dans RecettesData.lua
+K.CATS = CF.late{ { "a", "Arme" }, { "d", "Arme à deux mains" }, { "s", "Bouclier" }, { "h", "Tête" }, { "e", "Épaules" }, { "k", "Cape" }, { "t", "Plastron" }, { "v", "Chemise et tabard" }, { "b", "Brassards" }, { "g", "Gants" },
+  { "c", "Ceinture" }, { "j", "Jambières" }, { "p", "Bottes" }, { "r", "Bijoux" }, { "w", "Baguettes" }, { "P", "Potions" }, { "E", "Élixirs" }, { "F", "Flacons" }, { "N", "Nourriture" }, { "B", "Bandages" }, { "M", "Munitions" }, { "S", "Sacs" },
+  { "U", "Consommables" }, { "C", "Composants" }, { "z", "Autres" } }
 local MINVER = "0.33.0"   -- première version qui comprend ces messages
 
 local function now() return time() end
@@ -345,6 +349,19 @@ function K.namesText(l, max)
   local t = {}; for i, n in ipairs(l) do if i > (max or 6) then t[#t + 1] = MUTED .. Tr"et " .. (#l - i + 1) .. Tr" autres|r"; break end; t[#t + 1] = (online(n) and GREEN or MUTED) .. n .. "|r" end
   return table.concat(t, ", ")
 end
+-- type d'une recette ; « Autres » si la liste du métier ne la connaît pas
+local catOf = {}
+function K.cat(line, id)
+  local m = catOf[line]
+  if not m then
+    m = {}; catOf[line] = m; local t = CompagnonForeverRecettesType and CompagnonForeverRecettesType[line]
+    if t then for i, x in ipairs(K.unpack(CompagnonForeverRecettes[line])) do m[x] = string.sub(t, i, i) end end
+  end
+  return m[id] or "z"
+end
+-- types repliés par le joueur, gardés d'une fois sur l'autre
+local function folded(line, cat) return CF.db.craftFold and CF.db.craftFold[line .. cat] or false end
+local function fold(line, cat, on) local f = CF.db.craftFold or {}; f[line .. cat] = on or nil; CF.db.craftFold = next(f) and f or nil end
 -- texte court pour la liste des membres : icône et niveau des métiers principaux
 function K.brief(name)
   local t = {}
@@ -386,20 +403,31 @@ local function build()
     r:SetScript("OnClick", function(self) local st = win.st; if self.x.name then st.name = self.x.name else st.name = nil end; win.cl.off = 0; K.fill() end)
   end); win.bl.f:SetPoint("TOPLEFT", 8, -28)
   local c = card(win, Tr"Recettes"); c:SetPoint("TOPLEFT", 440, -44); c:SetSize(348, 500); win.c = c
-  local sb = CreateFrame("Frame", nil, c); sb:SetPoint("TOPLEFT", 8, -28); sb:SetSize(332, 22); U.panel(sb, "input")
+  local sb = CreateFrame("Frame", nil, c); sb:SetPoint("TOPLEFT", 8, -28); sb:SetSize(226, 22); U.panel(sb, "input")
   local eb = CreateFrame("EditBox", nil, sb); eb:SetPoint("TOPLEFT", 6, 0); eb:SetPoint("BOTTOMRIGHT", -4, 0); eb:SetAutoFocus(false); U.setFont(eb, "body", 11); eb:SetTextColor(0.95, 0.9, 0.8)
   eb.ph = text(sb, 11, C.muted); eb.ph:SetPoint("LEFT", 7, 0); eb.ph:SetText(Tr"Rechercher : flacon, bottes, arme"); eb:SetScript("OnEscapePressed", function(s) s:ClearFocus() end); eb:SetScript("OnEnterPressed", function(s) s:ClearFocus() end)
   eb:SetScript("OnTextChanged", function(s) if (s:GetText() or "") == "" then s.ph:Show() else s.ph:Hide() end; win.cl.off = 0; K.fill() end); win.search = eb
+  -- replier ou déplier d'un coup
+  win.all = skinButton(c, 100, 22, "", function()
+    local st = win.st; local open; for _, g in ipairs(win.groups or {}) do if not folded(st.line, g) then open = true end end
+    for _, g in ipairs(win.groups or {}) do fold(st.line, g, open) end; win.cl.off = 0; K.fill()
+  end, 11); win.all:SetPoint("TOPLEFT", 240, -28)
   win.cl = rows(c, 13, 32, 332, function(r)
+    -- ligne de titre d'un type : + ou -, nom, nombre
+    r.hb = r:CreateTexture(nil, "BACKGROUND", nil, 1); r.hb:SetPoint("TOPLEFT", 0, -3); r.hb:SetPoint("BOTTOMRIGHT", 0, 2); solid(r.hb, C.tileH)
+    r.pm = text(r, 16, C.gold); r.pm:SetPoint("LEFT", 10, 0); r.pm:SetWidth(14); r.pm:SetJustifyH("CENTER")
+    r.h = text(r, 12, C.gold, TITLE7); r.h:SetPoint("LEFT", 33, 0); r.h:SetWidth(230); r.hn = text(r, 11, C.muted); r.hn:SetPoint("RIGHT", -10, 0); r.hn:SetJustifyH("RIGHT")
     r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(24, 24); r.ic:SetPoint("LEFT", 3, 0); r.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 33, -3); r.t:SetWidth(294); r.s = text(r, 10, C.muted); r.s:SetPoint("TOPLEFT", 33, -17); r.s:SetWidth(294)
     r.tip = function(self)
+      if self.x.head then return end
       local id = self.x.id; GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       if not pcall(GameTooltip.SetHyperlink, GameTooltip, "enchant:" .. id) and GameTooltip.SetSpellByID then pcall(GameTooltip.SetSpellByID, GameTooltip, id) end
       GameTooltip:AddLine(" "); GameTooltip:AddLine(Tr"Dans la guilde : " .. K.namesText(K.who(id), 10), 1, 1, 1, true)
       GameTooltip:AddLine(MUTED .. Tr"Clic : préparer un message au premier joueur connecté. Maj+clic : lien dans la discussion.|r", 1, 1, 1, true); GameTooltip:Show()
     end
     r:SetScript("OnClick", function(self)
+      if self.x.head then if not self.x.fixed then fold(win.st.line, self.x.head, not folded(win.st.line, self.x.head)); K.fill() end return end
       local id = self.x.id
       if IsShiftKeyDown() then if ChatEdit_InsertLink then ChatEdit_InsertLink(link(id)) end return end
       local to = win.st.name and win.st.name ~= me() and online(win.st.name) and win.st.name
@@ -433,15 +461,32 @@ function K.fill()
     end
     if (x.all and not st.name) or (st.name and x.name == st.name) then r.mark:Show() else r.mark:Hide() end
   end)
-  -- recettes : celles conseillées à ma spé d'abord, puis par nom
+  -- recettes par type, chaque type pouvant être replié ; en tête, celles conseillées à ma spé
   local adv, q, rs = K.advised(), CF.norm(win.search:GetText() or ""), {}
   if L and L[3] then for _, id in ipairs(K.recipes(st.line, st.name)) do
     local n, ic = K.spell(id)
     if q == "" or string.find(CF.norm(n), q, 1, true) then rs[#rs + 1] = { id = id, n = n, ic = ic, adv = adv[id] } end
   end end
-  table.sort(rs, function(a, b) if (a.adv and 1 or 0) ~= (b.adv and 1 or 0) then return a.adv ~= nil end if a.n ~= b.n then return a.n < b.n end return a.id < b.id end)
+  table.sort(rs, function(a, b) if a.n ~= b.n then return a.n < b.n end return a.id < b.id end)
+  local by, groups, show, search = {}, {}, {}, q ~= ""
+  for _, x in ipairs(rs) do local k = K.cat(st.line, x.id); by[k] = by[k] or {}; table.insert(by[k], x); if x.adv then by["*"] = by["*"] or {}; table.insert(by["*"], x) end end
+  local function add(k, title)
+    local l = by[k]; if not l then return end
+    groups[#groups + 1] = k; local shut = not search and folded(st.line, k)
+    show[#show + 1] = { head = k, n = title, c = #l, shut = shut, fixed = search }
+    if not shut then for _, x in ipairs(l) do show[#show + 1] = x end end
+  end
+  add("*", Tr"Conseillés à votre spé"); for _, c in ipairs(K.CATS) do add(c[1], c[2]) end
+  if #groups < 2 then show = rs end   -- un seul type : pas de titre
+  win.groups = groups
+  local open; for _, g in ipairs(groups) do if not folded(st.line, g) then open = true end end
+  win.all:SetLabel(open and Tr"Tout replier" or Tr"Tout déplier"); if #groups > 1 and not search then win.all:Show() else win.all:Hide() end
   win.c.title:SetText(up(st.name and string.format(Tr"Recettes de %s", st.name) or Tr"Recettes connues dans la guilde") .. "  " .. #rs)
-  win.cl:set(rs, function(r, x)
+  win.cl:set(show, function(r, x)
+    local head = x.head ~= nil
+    for _, o in ipairs({ r.hb, r.pm, r.h, r.hn }) do if head then o:Show() else o:Hide() end end
+    for _, o in ipairs({ r.ic, r.t, r.s }) do if head then o:Hide() else o:Show() end end
+    if head then r.pm:SetText(x.fixed and "" or x.shut and "+" or "-"); r.h:SetText(up(x.n)); r.hn:SetText(x.c); return end
     r.ic:SetTexture(x.ic or L[2]); r.t:SetText((x.adv and GOLD or "") .. x.n .. (x.adv and "|r" or ""))
     r.s:SetText((x.adv and (GREEN .. Tr"conseillé à votre spé (" .. string.lower(x.adv) .. ")|r  ·  ") or "") .. K.namesText(K.who(x.id), x.adv and 2 or 3))
   end)
