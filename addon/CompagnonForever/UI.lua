@@ -179,37 +179,14 @@ local function lines(s, L) for i = 1, 4 do s[#s + 1] = L[i] end return s end
 -------------------------------------------------------------------------------
 -- Thème « site »
 -------------------------------------------------------------------------------
-THEMES.site = { id = "site", name = "Compagnon", caps = true,
-  font = { body = { FONT0 }, title = { MEDIA .. "Cinzel-800.ttf" }, title7 = { MEDIA .. "Cinzel-700.ttf" } },
-  c = { talWant = "#ffd100", bgTop = "#0f2a31", bgBot = "#08171c", headTop = "#0f4652", headBot = "#0b2d35", frame = "#0d2026", edge = "#2c4a4e", navedge = "#4d8f95",
-    bronze = "#b08447", bronzeL = "#e3c27d", gold = "#e8c26a", ink = "#f2e8d2", muted = "#9db3ae", plA = "#1d4a56", plB = "#12313a", plHA = "#2a6473", plHB = "#1a4551",
-    plateA = "#ecd093", plateB = "#b88a4c", plateInk = "#2a1a0c", ribA = "#1f9ab0", ribB = "#0e5664", ribInk = "#f6eedb", headInk = "#2a1a0c",
-    tile = "#0b2228", tile2 = "#0d262d", tileH = "#10313a", teal = "#1d8ea2", tealL = "#5cc8d6", green = "#1eff00", warn = "#ff8a57", glow = "#2a647366", input = "#061114" },
-  panel = function(f, kind)
-    local s = {}
-    local function box(a, b, e, ea) add(s, fill(f, a, b)); if e then lines(s, border(f, e, ea)) end end
-    if kind == "main" or kind == "window" then box("bgTop", "bgBot", "bronze"); lines(s, border(f, "#000000", 0.6, 1))
-    elseif kind == "pop" then box("bgTop", "bgBot", "bronze")
-    elseif kind == "card" then box("#0d2026", "#091a1f", "edge")
-    elseif kind == "doll" then box("#0f282f", "#09191e", "bronze", 0.8)
-    elseif kind == "input" then box("input", nil, "bronze")
-    elseif kind == "bar" then box("input", nil, "edge")
-    elseif kind == "field" then box("plA", "plB", "navedge")
-    elseif kind == "head" then box("plateA", "plateB")
-    elseif kind == "title" then
-      add(s, fill(f, "headTop", "headBot", "ARTWORK"))
-      local l = f:CreateTexture(nil, "OVERLAY"); solid(l, "bronze"); l:SetPoint("BOTTOMLEFT"); l:SetPoint("BOTTOMRIGHT"); l:SetHeight(1); add(s, l)
-    end
-    return s
-  end,
-  makeButton = function(b) local s = {}; s.bg = b:CreateTexture(nil, "BACKGROUND"); s.bg:SetAllPoints(); s.edge = border(b, "navedge"); add(s, s.bg); return lines(s, s.edge) end,
-  button = function(b, s, kind, over)
-    if kind == "plate" then gradient(s.bg, "plateA", "plateB"); s.edge:color("bronzeL"); ink(b.label, "plateInk")
-    elseif kind == "ribbon" then gradient(s.bg, "ribA", "ribB"); s.edge:color("bronzeL"); ink(b.label, "ribInk")
-    elseif kind == "green" then gradient(s.bg, "#3c9a4b", "#1e5c2a"); s.edge:color("#8fe39c"); ink(b.label, "#ffffff")
-    elseif kind == "red" then gradient(s.bg, "#a8472f", "#642213"); s.edge:color("#f0a48c"); ink(b.label, "#ffffff")
-    else gradient(s.bg, over and "plHA" or "plA", over and "plHB" or "plB"); s.edge:color(over and "bronze" or "navedge"); ink(b.label, "ink") end
-  end }
+-- ses formes sont celles du Moderne : elles lui sont données plus bas, une fois écrites
+THEMES.site = { id = "site", name = "Compagnon",
+  esc = { ["|cff9db3ae"] = "|cffa9bfba", ["|cff1eff00"] = "|cff8fd3a4", ["|cff3d8cff"] = "|cff78b0f2", ["|cffb55cff"] = "|cffc79bf5", ["|cff0070dd"] = "|cff4fa0ee" },
+  c = { talWant = "#ffd100", accent = "#e3c27d", bgTop = "#10303af7", bgBot = "#061419fc", headTop = "#00000000", headBot = "#00000000", frame = "#0f2a31", edge = "#8fc3c426", navedge = "#8fc3c426",
+    bronze = "#d2a45f66", bronzeL = "#e3c27d", gold = "#eccb80", ink = "#f4ecd9", muted = "#a9bfba", plA = "#245563", plB = "#153842", plHA = "#35768a", plHB = "#1f5563",
+    plateA = "#f0d69c", plateB = "#c09351", plateInk = "#22160a", ribA = "#2aa3b8", ribB = "#126272", ribInk = "#fbf5e6", headInk = "#d9b878", btnInk = "#ece6d6",
+    winA = "#14363f", winB = "#06151a", popA = "#1b4550", popB = "#0a2027", cardA = "#2f6a7433", cardB = "#07171c66", hair = "#8fc3c4",
+    tile = "#8fc3c40f", tile2 = "#ffffff00", tileH = "#a9dadb24", teal = "#1d8ea2", tealL = "#6fd0dd", green = "#8fd3a4", warn = "#ff9468", glow = "#2a647366", input = "#04101499", class = "#e3c27d" } }
 
 -------------------------------------------------------------------------------
 -- Thème « classique » : les textures et la police du jeu
@@ -322,7 +299,8 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
     bgTop = "#182631f7", bgBot = "#050e14fc", side = "#06141b", headTop = "#00000000", headBot = "#00000000", frame = "#11212d", edge = "#9ba8ab26", navedge = "#9ba8ab26",
     bronze = "#d9bd8459", gold = "#ecdcb6", ink = "#eef1f0", muted = "#b4bfc2", plA = "#41535f", plB = "#293b47", plHA = "#647986", plHB = "#445a68", headInk = "#c3b48f",
     plateA = "#ecd6a4", plateB = "#c39f62", plateInk = "#1a1509", ribA = "#d6dad9", ribB = "#a9b5b8", ribInk = "#06141b",
-    tile = "#9ba8ab0f", tile2 = "#ffffff00", tileH = "#ccd0cf1f", green = "#8fd3a4", warn = "#f0957c", glow = "#ccd0cf1a", input = "#06141bb8", class = "#d9bd84" },
+    tile = "#9ba8ab0f", tile2 = "#ffffff00", tileH = "#ccd0cf1f", green = "#8fd3a4", warn = "#f0957c", glow = "#ccd0cf1a", input = "#06141bb8", class = "#d9bd84",
+    winA = "#1e2f3b", winB = "#07131a", popA = "#263846", popB = "#0e1c26", cardA = "#3a4b5838", cardB = "#0b171f59", hair = "#9ba8ab", btnInk = "#dfe4e3" },
   -- la couleur de la classe ne sert qu'au nom du personnage
   tune = function(c)
     local col = RAID_CLASS_COLORS and RAID_CLASS_COLORS[CF.classToken() or ""]; local s = col and col.colorStr
@@ -330,40 +308,43 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   end,
   panel = function(f, kind)
     local s = {}
-    local function sheet(px, top, bot, sub) local n = #s; nine(s, f, "rond", px, 0, "BACKGROUND", sub or -7); nineShade(s, n, px, f:GetHeight(), top, bot) end
+    local function sheet(px, top, bot, sub) local n = #s; nine(s, f, "rond", px, 0, "BACKGROUND", sub or -7); nineShade(s, n, px, kind ~= "card" and kind ~= "doll" and f:GetHeight() or nil, top, bot) end   -- blocs : taille pas encore connue, même fondu pour tous
     if kind == "main" then
       nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.85, 0.375); sheet(14, "bgTop", "bgBot")
       -- le filet est posé sur un calque au-dessus de la fiche de gauche, sans gêner la souris
       local rim = CreateFrame("Frame", nil, f); rim:SetAllPoints(); if rim.EnableMouse then rim:EnableMouse(false) end
       local l = f.GetFrameLevel and f:GetFrameLevel(); if type(l) == "number" then rim:SetFrameLevel(l + 8) end
       gilt({}, rim, "cadre", 32, 8, 7); shine(rim, f); CF._rim = rim; add(s, rim)
-    elseif kind == "window" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(14, "#1e2f3b", "#07131a"); gilt(s, f, "cadre", 32, 8, 7)
-    elseif kind == "pop" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(10, "#263846", "#0e1c26"); gilt(s, f, "cadre_fin", 16, 0)
-    elseif kind == "card" or kind == "doll" then sheet(10, "#3a4b5838", "#0b171f59", -6); gilt(s, f, "cadre_fin", 16, 0)
+    elseif kind == "window" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(14, "winA", "winB"); gilt(s, f, "cadre", 32, 8, 7)
+    elseif kind == "pop" then nine(s, f, "ombre", 40, 26, "BACKGROUND", -8, "#000000", 0.95, 0.375); sheet(10, "popA", "popB"); gilt(s, f, "cadre_fin", 16, 0)
+    elseif kind == "card" or kind == "doll" then sheet(10, "cardA", "cardB", -6); gilt(s, f, "cadre_fin", 16, 0)
     elseif kind == "slot" then
-      local l = f:CreateTexture(nil, "BACKGROUND"); solid(l, "#9ba8ab", 0.13); l:SetHeight(1); l:SetPoint("BOTTOMLEFT", 2, -3); l:SetPoint("BOTTOMRIGHT", -2, -3); add(s, l)
+      local l = f:CreateTexture(nil, "BACKGROUND"); solid(l, "hair", 0.13); l:SetHeight(1); l:SetPoint("BOTTOMLEFT", 2, -3); l:SetPoint("BOTTOMRIGHT", -2, -3); add(s, l)
     elseif kind == "field" then nine(s, f, "rond", 9, 0, "BACKGROUND", 0, "plB")
     elseif kind == "input" then nine(s, f, "rond", 9, 0, "BACKGROUND", 0, "input")
     elseif kind == "bar" then nine(s, f, "rond", 5, 0, "BACKGROUND", 0, "input")
-    elseif kind == "head" then local l = f:CreateTexture(nil, "BACKGROUND", nil, 1); solid(l, "accent", 0.4); l:SetHeight(1); l:SetPoint("BOTTOMLEFT"); l:SetPoint("BOTTOMRIGHT"); add(s, l) end
+    elseif kind == "head" then local l = f:CreateTexture(nil, "BACKGROUND", nil, 1); solid(l, "accent", 0.4); l:SetHeight(1); l:SetPoint("BOTTOMLEFT"); l:SetPoint("BOTTOMRIGHT"); add(s, l)
+    elseif kind == "title" and T.layout ~= "dock" and (f:GetHeight() or 0) > 50 then   -- bandeau du titre : un filet fin
+      local l = f:CreateTexture(nil, "BACKGROUND", nil, 1); solid(l, "accent", 0.28); l:SetHeight(1); l:SetPoint("BOTTOMLEFT", 14, 0); l:SetPoint("BOTTOMRIGHT", -14, 0); add(s, l)
+    end
     return s
   end,
   makeButton = function(b)
-    if b.tab then return {} end
+    if b.tab and T.layout == "dock" then return {} end
     local s = {}
     if b.nav and b.nav ~= "chip" then nine(s, b, "rond", 10, 0, "BACKGROUND", 0, "accent"); return s end
     s.px = math.min(10, math.floor((b:GetHeight() or 20) / 2.2))   -- un nombre entier, sinon une couture se voit
     return nine(s, b, "rond", s.px, 0, "BACKGROUND", 0)
   end,
   button = function(b, s, kind, over)
-    if b.tab then return end
+    if b.tab and T.layout == "dock" then return end
     if b.nav and b.nav ~= "chip" then      -- lignes du menu et boutons ronds de la fiche
       local on = kind == "plate"
       for k = 1, 9 do tint(s[k], on and "#9ba8ab" or "#ccd0cf", on and 0.26 or over and 0.10 or 0) end
       ink(b.label, on and "#ffffff" or over and "#ffffff" or "#c5cecf"); if b.icon then tint(b.icon, on and "accent" or over and "#ffffff" or "#9ba8ab") end
       return
     end
-    local top, bot, i = "plA", "plB", "#dfe4e3"
+    local top, bot, i = "plA", "plB", "btnInk"
     if over then top, bot, i = "plHA", "plHB", "#ffffff" end
     if b.nav == "chip" then top, bot, i = over and "#4a5c6a99" or "#4a5c6a59", over and "#35495899" or "#25374573", over and "#ffffff" or "#b4bfc2"
     elseif kind == "plate" then top, bot, i = "plateA", "plateB", "plateInk"
@@ -373,6 +354,12 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
     nineShade(s, 0, s.px, b:GetHeight(), top, bot)
     ink(b.label, i)
   end }
+
+
+-- Thème « Compagnon » : les formes, la police et les filets du thème Moderne, dans les couleurs du site (sarcelle et bronze) ; les onglets
+-- restent en haut, sous le grand titre.
+for _, k in ipairs({ "panel", "makeButton", "button" }) do THEMES.site[k] = THEMES.moderne[k] end
+THEMES.site.font = THEMES.moderne.font
 
 -- Images du jeu pour la bannière : rien n'est embarqué dans l'addon, le client les a déjà.
 -- L'illustration de l'onglet de talents de la spé ; pour les raids, celle du journal de donjons si le client en a un.
@@ -1613,11 +1600,11 @@ function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()
   if CF.db.theme and not THEMES[CF.db.theme] then CF.db.theme = "moderne" end   -- thèmes retirés
-  -- Moderne par défaut. Ses fichiers sont nouveaux : après une mise à jour sans relancer le jeu, ils ne se chargent pas, on reste sur le thème du site.
+  -- Moderne par défaut. Ses fichiers sont nouveaux : après une mise à jour sans relancer le jeu, ils ne se chargent pas, on prend le thème Classique (textures et polices du jeu).
   local want, probe = CF.db.theme or "moderne", UIParent:CreateFontString(nil, "OVERLAY")
   probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:Hide()
   if want == "moderne" and probe.GetFont and not probe:GetFont() then
-    CF.setTheme("site", true, true); print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
+    CF.setTheme("classique", true, true); print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
   else CF.setTheme(want, true, true) end
   CF.buildMinimap()
   print(GOLD .. Tr"Compagnon Forever|r chargé (données du " .. D.version .. Tr"). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")

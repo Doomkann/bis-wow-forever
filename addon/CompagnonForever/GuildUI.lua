@@ -970,7 +970,7 @@ function UI.openOptions()
       { Tr"Ouvrir seule la fenêtre du butin (officiers, maître du butin)", function() return CF.db.lootFrame ~= false end, function() if CF.db.lootFrame == false then CF.db.lootFrame = nil else CF.db.lootFrame = false end end },
       { Tr"Afficher les besoins BiS dans les infobulles des objets", function() return CF.db.tooltip ~= false end, function() CF.db.tooltip = CF.db.tooltip == false end },
       { Tr"Afficher le bouton de la minicarte", function() return not (CF.db.minimap and CF.db.minimap.hide) end, function() CF.toggleMinimap() end },
-      { Tr"Animations de l'apparence Moderne (portrait, reflet doré)", CF.animOn, function() CF.db.noAnim = CF.animOn() or nil; CF.animate() end },
+      { Tr"Animations (portrait du Moderne, reflet doré)", CF.animOn, function() CF.db.noAnim = CF.animOn() or nil; CF.animate() end },
     }) do
       local l = text(A, 11, C.ink); l:SetPoint("TOPLEFT", 10, -33 - (i - 1) * 27); l:SetWidth(314); l:SetText(o[1])
       local b = skinButton(A, 54, 20, "", function() o[3](); UI.fillOptions() end, 11); b:SetPoint("TOPRIGHT", -10, -29 - (i - 1) * 27)
