@@ -2,20 +2,29 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
-## 0.36.5
+## 0.37.0
 
-- Restart the game after updating: this version adds an image. / Relancez le jeu après la mise à jour : cette version ajoute une image.
-- Fixed missing text: when the addon's font finished loading late, usually right after starting the game, some text stayed blank (close button, talent counters, sentences). Text is now drawn again until the font is ready.
-- The close button has its own image, larger and brighter.
-- Textes manquants corrigés : quand la police de l'addon se chargeait en retard, surtout juste après le lancement du jeu, des textes restaient vides (croix de fermeture, compteurs des talents, phrases). Ils sont maintenant réécrits jusqu'à ce que la police soit prête.
-- La croix de fermeture a sa propre image, plus grande et plus claire.
+**English**
 
-## 0.36.4
+- Restart the game after updating: this version adds images, /reload is not enough.
+- Spell priority, smarter: it now plans for the moment you can act (end of the current cast, cooldowns, effects about to drop), suggests instant spells while you move, waits for energy when it is worth it, and follows the finer rules of the guides (energy, rage, combo points, bosses).
+- Several enemies: a second order for Arcane, Fire, Demonology, Combat, Survival, Protection and Retribution Paladin. Automatic with 3 enemies or more, or chosen by hand.
+- Raid-wide debuffs already placed by someone else (Sunder Armor, curse, Hunter's Mark...) are taken into account.
+- 6 highlight styles, 8 colors and the size, with live previews. The screen icon also shows the spell after next. Big cooldowns that are ready get a second marker on bosses.
+- Click a spell in the list to ignore it.
+- Fixed missing text: when the addon's font finished loading late, usually right after starting the game, some text stayed blank (close button, talent counters, sentences). The close button has its own image.
+- Fixed buttons covering text in the Members tab and near the update button.
 
-- Members: the "Only my group" button no longer covers the text when you are in a group.
-- The update button no longer touches the title (Classic look) or the website link (English).
-- Membres : le bouton « Seulement mon groupe » ne recouvre plus la phrase quand vous êtes en groupe.
-- Le bouton de mise à jour ne touche plus le titre (apparence Classique) ni le lien du site (en anglais).
+**Français**
+
+- Relancez le jeu après la mise à jour : cette version ajoute des images, /reload ne suffit pas.
+- Ordre des sorts, plus malin : il prépare le moment où vous pourrez agir (fin du sort en cours, recharges, effets qui tombent), propose des sorts instantanés quand vous bougez, attend l'énergie quand ça vaut le coup et suit les règles fines des guides (énergie, rage, points de combo, boss).
+- Plusieurs ennemis : un second ordre pour Arcanes, Feu, Démonologie, Combat, Survie et paladin Protection et Vindicte. Automatique dès 3 ennemis, ou au choix.
+- Les affaiblissements communs déjà posés par un autre (Fracasser armure, malédiction, Marque du chasseur...) sont pris en compte.
+- 6 styles de surbrillance, 8 couleurs et la taille, avec un aperçu animé. L'icône à l'écran montre aussi le sort suivant. Sur un boss, les gros sorts prêts reçoivent un second repère.
+- Cliquez sur un sort de la liste pour l'ignorer.
+- Textes manquants corrigés : quand la police de l'addon se chargeait en retard, surtout juste après le lancement du jeu, des textes restaient vides (croix de fermeture, compteurs des talents, phrases). La croix a sa propre image.
+- Boutons qui recouvraient du texte corrigés, dans l'onglet Membres et près du bouton de mise à jour.
 
 ## 0.36.3
 

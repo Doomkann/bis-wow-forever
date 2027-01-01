@@ -1,5 +1,7 @@
 {
 "druid|Demoralizing Roar": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 30.0,
 "fr": "Rugissement démoralisant",
@@ -12,6 +14,8 @@
 ]
 },
 "druid|Dire Bear Form": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": -0.001,
 "fr": "Forme d'ours redoutable",
@@ -20,6 +24,8 @@
 ]
 },
 "druid|Faerie Fire": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 40.0,
 "fr": "Lucioles",
@@ -31,6 +37,8 @@
 ]
 },
 "druid|Ferocious Bite": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Morsure féroce",
@@ -44,6 +52,8 @@
 ]
 },
 "druid|Frenzied Regeneration": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 10.0,
 "fr": "Régénération frénétique",
@@ -53,6 +63,8 @@
 ]
 },
 "druid|Healing Touch": {
+"canal": 0,
+"cast": 3.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Toucher guérisseur",
@@ -71,6 +83,8 @@
 ]
 },
 "druid|Insect Swarm": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Essaim d'insectes",
@@ -83,6 +97,8 @@
 ]
 },
 "druid|Lacerate": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 15.0,
 "fr": "Lacérer",
@@ -96,6 +112,8 @@
 ]
 },
 "druid|Maul": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Mutiler",
@@ -110,6 +128,8 @@
 ]
 },
 "druid|Moonfire": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Eclat lunaire",
@@ -127,6 +147,8 @@
 ]
 },
 "druid|Moonkin Form": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": -0.001,
 "fr": "Forme de sélénien",
@@ -135,6 +157,8 @@
 ]
 },
 "druid|Nature's Swiftness": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 1.0,
 "fr": "Rapidité de la nature",
@@ -145,6 +169,8 @@
 ]
 },
 "druid|Primal Bite": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Morsure primordiale",
@@ -155,6 +181,8 @@
 ]
 },
 "druid|Rake": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 9.0,
 "fr": "Griffure",
@@ -166,6 +194,8 @@
 ]
 },
 "druid|Regrowth": {
+"canal": 0,
+"cast": 2.0,
 "cd": 0.0,
 "dur": 21.0,
 "fr": "Rétablissement",
@@ -182,6 +212,8 @@
 ]
 },
 "druid|Rejuvenation": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Récupération",
@@ -200,6 +232,8 @@
 ]
 },
 "druid|Rip": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Déchirure",
@@ -213,6 +247,8 @@
 ]
 },
 "druid|Shifting Power": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 0.0,
 "fr": "Puissance fluctuante",
@@ -221,6 +257,8 @@
 ]
 },
 "druid|Shred": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Lambeau",
@@ -233,6 +271,8 @@
 ]
 },
 "druid|Starfire": {
+"canal": 0,
+"cast": 3.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Feu stellaire",
@@ -247,6 +287,8 @@
 ]
 },
 "druid|Swiftmend": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 0.0,
 "fr": "Prompte guérison",
@@ -255,6 +297,8 @@
 ]
 },
 "druid|Swipe": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Balayage",
@@ -268,6 +312,8 @@
 ]
 },
 "druid|Tranquility": {
+"canal": 1,
+"cast": 0.0,
 "cd": 300.0,
 "dur": 10.0,
 "fr": "Tranquillité",
@@ -279,6 +325,8 @@
 ]
 },
 "druid|Wild Growth": {
+"canal": 0,
+"cast": 3.0,
 "cd": 6.0,
 "dur": 7.0,
 "fr": "Croissance sauvage",
@@ -289,6 +337,8 @@
 ]
 },
 "druid|Wrath": {
+"canal": 0,
+"cast": 2.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Colère",
@@ -304,6 +354,8 @@
 ]
 },
 "hunter|Aimed Shot": {
+"canal": 0,
+"cast": 3.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Visée",
@@ -320,6 +372,8 @@
 ]
 },
 "hunter|Arcane Shot": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Tir des arcanes",
@@ -335,6 +389,8 @@
 ]
 },
 "hunter|Aspect of the Beast": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": -0.001,
 "fr": "Aspect de la bête",
@@ -346,6 +402,8 @@
 ]
 },
 "hunter|Aspect of the Hawk": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": -0.001,
 "fr": "Aspect du faucon",
@@ -360,6 +418,8 @@
 ]
 },
 "hunter|Bestial Wrath": {
+"canal": 0,
+"cast": 0.0,
 "cd": 120.0,
 "dur": 18.0,
 "fr": "Courroux bestial",
@@ -369,6 +429,8 @@
 ]
 },
 "hunter|Hunter's Mark": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 120.0,
 "fr": "Marque du chasseur",
@@ -380,9 +442,11 @@
 ]
 },
 "hunter|Immolation Trap": {
+"canal": 0,
+"cast": 0.0,
 "cd": 30.0,
 "dur": 60.0,
-"fr": "Piège d'immolation",
+"fr": "Piège d'Immolation",
 "ids": [
 13795,
 13797,
@@ -397,6 +461,8 @@
 ]
 },
 "hunter|Mongoose Bite": {
+"canal": 0,
+"cast": 0.0,
 "cd": 5.0,
 "dur": 0.0,
 "fr": "Morsure de la mangouste",
@@ -407,7 +473,19 @@
 14271
 ]
 },
+"hunter|Multi-Shot": {
+"canal": 0,
+"cast": 0.0,
+"cd": 6.0,
+"dur": 0.0,
+"fr": "Flèches multiples",
+"ids": [
+2643
+]
+},
 "hunter|Rapid Fire": {
+"canal": 0,
+"cast": 0.0,
 "cd": 300.0,
 "dur": 15.0,
 "fr": "Tir rapide",
@@ -416,6 +494,8 @@
 ]
 },
 "hunter|Raptor Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Attaque du raptor",
@@ -447,6 +527,8 @@
 ]
 },
 "hunter|Serpent Sting": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 15.0,
 "fr": "Morsure de serpent",
@@ -472,6 +554,8 @@
 ]
 },
 "hunter|Sniper Shot": {
+"canal": 0,
+"cast": 4.0,
 "cd": 15.0,
 "dur": 10.0,
 "fr": "Tir de précision",
@@ -486,6 +570,8 @@
 ]
 },
 "hunter|Strider Kick": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 3.0,
 "fr": "Coup de trotteur",
@@ -494,6 +580,8 @@
 ]
 },
 "hunter|Summon Hawk": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Invocation de faucon",
@@ -505,6 +593,8 @@
 ]
 },
 "hunter|Trueshot Aura": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 1800.0,
 "fr": "Aura de précision",
@@ -517,6 +607,8 @@
 ]
 },
 "hunter|Wing Clip": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 10.0,
 "fr": "Coupure d'ailes",
@@ -527,6 +619,8 @@
 ]
 },
 "mage|Arcane Blast": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Déflagration des arcanes",
@@ -539,6 +633,8 @@
 ]
 },
 "mage|Arcane Missiles": {
+"canal": 1,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 5.0,
 "fr": "Projectiles des arcanes",
@@ -554,6 +650,8 @@
 ]
 },
 "mage|Arcane Power": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 1800.0,
 "fr": "Pouvoir des arcanes",
@@ -563,6 +661,8 @@
 ]
 },
 "mage|Arcane Wrath": {
+"canal": 0,
+"cast": 3.5,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Colère des arcanes",
@@ -571,6 +671,8 @@
 ]
 },
 "mage|Combustion": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": -0.001,
 "fr": "Combustion",
@@ -579,6 +681,8 @@
 ]
 },
 "mage|Cone of Cold": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 6.0,
 "fr": "Cône de froid",
@@ -591,6 +695,8 @@
 ]
 },
 "mage|Fire Blast": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 0.0,
 "fr": "Trait de feu",
@@ -612,6 +718,8 @@
 ]
 },
 "mage|Fireball": {
+"canal": 0,
+"cast": 3.5,
 "cd": 0.0,
 "dur": 8.0,
 "fr": "Boule de feu",
@@ -631,6 +739,8 @@
 ]
 },
 "mage|Frostbolt": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 9.0,
 "fr": "Eclair de givre",
@@ -648,7 +758,21 @@
 25304
 ]
 },
+"mage|Frostfire Bolt": {
+"canal": 0,
+"cast": 3.0,
+"cd": 0.0,
+"dur": 9.0,
+"fr": "Éclair de givrefeu",
+"ids": [
+401502,
+1237312,
+1237313
+]
+},
 "mage|Ice Barrier": {
+"canal": 0,
+"cast": 0.0,
 "cd": 30.0,
 "dur": 60.0,
 "fr": "Barrière de glace",
@@ -660,6 +784,8 @@
 ]
 },
 "mage|Ice Lance": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 0.0,
 "fr": "Javelot de glace",
@@ -673,6 +799,8 @@
 ]
 },
 "mage|Mage Armor": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 1800.0,
 "fr": "Armure du mage",
@@ -683,6 +811,8 @@
 ]
 },
 "mage|Pyroblast": {
+"canal": 0,
+"cast": 6.0,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Explosion pyrotechnique",
@@ -698,6 +828,8 @@
 ]
 },
 "mage|Scorch": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Brûlure",
@@ -712,6 +844,8 @@
 ]
 },
 "paladin|Consecration": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 8.0,
 "fr": "Consécration",
@@ -724,6 +858,8 @@
 ]
 },
 "paladin|Divine Favor": {
+"canal": 0,
+"cast": 0.0,
 "cd": 120.0,
 "dur": -0.001,
 "fr": "Faveur divine",
@@ -732,6 +868,8 @@
 ]
 },
 "paladin|Exorcism": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 0.0,
 "fr": "Exorcisme",
@@ -751,6 +889,8 @@
 ]
 },
 "paladin|Flash of Light": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 12.0,
 "fr": "Eclair lumineux",
@@ -771,6 +911,8 @@
 ]
 },
 "paladin|Hammer of Wrath": {
+"canal": 0,
+"cast": 1.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Marteau de courroux",
@@ -781,6 +923,8 @@
 ]
 },
 "paladin|Holy Light": {
+"canal": 0,
+"cast": 2.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Lumière sacrée",
@@ -805,6 +949,8 @@
 ]
 },
 "paladin|Holy Shield": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 60.0,
 "fr": "Bouclier sacré",
@@ -818,6 +964,8 @@
 ]
 },
 "paladin|Holy Shock": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Horion sacré",
@@ -831,6 +979,8 @@
 ]
 },
 "paladin|Holy Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Frappe sacrée",
@@ -846,6 +996,8 @@
 ]
 },
 "paladin|Judgement": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Jugement",
@@ -854,6 +1006,8 @@
 ]
 },
 "paladin|Light's Vigil": {
+"canal": 0,
+"cast": 1.5,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Vigile de Lumière",
@@ -864,6 +1018,8 @@
 ]
 },
 "paladin|Oath of Light": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 3600.0,
 "fr": "Serment de lumière",
@@ -872,6 +1028,8 @@
 ]
 },
 "paladin|Righteous Fury": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 1800.0,
 "fr": "Fureur vertueuse",
@@ -881,6 +1039,8 @@
 ]
 },
 "paladin|Seal of Command": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 30.0,
 "fr": "Sceau d'autorité",
@@ -894,6 +1054,8 @@
 ]
 },
 "paladin|Seal of Fury": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 30.0,
 "fr": "Sceau de fureur",
@@ -908,6 +1070,8 @@
 ]
 },
 "paladin|Templar's Bulwark": {
+"canal": 0,
+"cast": 0.0,
 "cd": 300.0,
 "dur": 8.0,
 "fr": "Rempart de templier",
@@ -916,6 +1080,8 @@
 ]
 },
 "priest|Binding Heal": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Soins de lien",
@@ -930,6 +1096,8 @@
 ]
 },
 "priest|Devouring Plague": {
+"canal": 0,
+"cast": 0.0,
 "cd": 24.0,
 "dur": 24.0,
 "fr": "Peste dévorante",
@@ -943,6 +1111,8 @@
 ]
 },
 "priest|Flash Heal": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Soins rapides",
@@ -957,6 +1127,8 @@
 ]
 },
 "priest|Greater Heal": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Soins supérieurs",
@@ -969,6 +1141,8 @@
 ]
 },
 "priest|Heal": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Soins",
@@ -980,6 +1154,8 @@
 ]
 },
 "priest|Inner Focus": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": -0.001,
 "fr": "Focalisation améliorée",
@@ -988,6 +1164,8 @@
 ]
 },
 "priest|Mind Blast": {
+"canal": 0,
+"cast": 1.5,
 "cd": 8.0,
 "dur": 0.0,
 "fr": "Attaque mentale",
@@ -1004,6 +1182,8 @@
 ]
 },
 "priest|Mind Flay": {
+"canal": 1,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 3.0,
 "fr": "Fouet mental",
@@ -1017,6 +1197,8 @@
 ]
 },
 "priest|Penance": {
+"canal": 1,
+"cast": 0.0,
 "cd": 12.0,
 "dur": 0.0,
 "fr": "Pénitence",
@@ -1036,6 +1218,8 @@
 ]
 },
 "priest|Power Infusion": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 15.0,
 "fr": "Infusion de puissance",
@@ -1044,6 +1228,8 @@
 ]
 },
 "priest|Power Word: Shield": {
+"canal": 0,
+"cast": 0.0,
 "cd": 4.0,
 "dur": 30.0,
 "fr": "Mot de pouvoir : Bouclier",
@@ -1061,6 +1247,8 @@
 ]
 },
 "priest|Prayer of Healing": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Prière de soins",
@@ -1073,6 +1261,8 @@
 ]
 },
 "priest|Prayer of Mending": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Prière de guérison",
@@ -1084,6 +1274,8 @@
 ]
 },
 "priest|Renew": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 15.0,
 "fr": "Rénovation",
@@ -1111,6 +1303,8 @@
 ]
 },
 "priest|Shadow Word: Death": {
+"canal": 0,
+"cast": 0.0,
 "cd": 12.0,
 "dur": 0.0,
 "fr": "Mot de l'ombre : Mort",
@@ -1119,6 +1313,8 @@
 ]
 },
 "priest|Shadow Word: Pain": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 18.0,
 "fr": "Mot de l'ombre : Douleur",
@@ -1134,6 +1330,8 @@
 ]
 },
 "priest|Shadowform": {
+"canal": 0,
+"cast": 0.0,
 "cd": 1.5,
 "dur": -0.001,
 "fr": "Forme d'Ombre",
@@ -1142,6 +1340,8 @@
 ]
 },
 "rogue|Adrenaline Rush": {
+"canal": 0,
+"cast": 0.0,
 "cd": 300.0,
 "dur": 15.0,
 "fr": "Poussée d'adrénaline",
@@ -1151,7 +1351,27 @@
 28753
 ]
 },
+"rogue|Backstab": {
+"canal": 0,
+"cast": 0.0,
+"cd": 0.0,
+"dur": 0.0,
+"fr": "Attaque sournoise",
+"ids": [
+53,
+2589,
+2590,
+2591,
+8721,
+11279,
+11280,
+11281,
+25300
+]
+},
 "rogue|Blade Flurry": {
+"canal": 0,
+"cast": 0.0,
 "cd": 120.0,
 "dur": 15.0,
 "fr": "Déluge de lames",
@@ -1162,6 +1382,8 @@
 ]
 },
 "rogue|Cold Blood": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": -0.001,
 "fr": "Sang froid",
@@ -1170,6 +1392,8 @@
 ]
 },
 "rogue|Death Mark": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 6.0,
 "fr": "Marque de mort",
@@ -1181,6 +1405,8 @@
 ]
 },
 "rogue|Eviscerate": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Eviscération",
@@ -1197,6 +1423,8 @@
 ]
 },
 "rogue|Garrote": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 18.0,
 "fr": "Garrot",
@@ -1210,6 +1438,8 @@
 ]
 },
 "rogue|Ghostly Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 20.0,
 "dur": 7.0,
 "fr": "Frappe fantomatique",
@@ -1218,6 +1448,8 @@
 ]
 },
 "rogue|Hemorrhage": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 15.0,
 "fr": "Hémorragie",
@@ -1226,6 +1458,8 @@
 ]
 },
 "rogue|Mutilate": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Estropier",
@@ -1242,6 +1476,8 @@
 ]
 },
 "rogue|Premeditation": {
+"canal": 0,
+"cast": 0.0,
 "cd": 120.0,
 "dur": 20.0,
 "fr": "Préméditation",
@@ -1250,6 +1486,8 @@
 ]
 },
 "rogue|Rupture": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 6.0,
 "fr": "Rupture",
@@ -1263,6 +1501,8 @@
 ]
 },
 "rogue|Shank": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Surin",
@@ -1272,6 +1512,8 @@
 ]
 },
 "rogue|Sinister Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Attaque pernicieuse",
@@ -1287,6 +1529,8 @@
 ]
 },
 "rogue|Slice and Dice": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 6.0,
 "fr": "Débiter",
@@ -1296,6 +1540,8 @@
 ]
 },
 "shaman|Call of the Elements": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Appel des éléments",
@@ -1304,6 +1550,8 @@
 ]
 },
 "shaman|Chain Heal": {
+"canal": 0,
+"cast": 2.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Salve de guérison",
@@ -1314,6 +1562,8 @@
 ]
 },
 "shaman|Chain Lightning": {
+"canal": 0,
+"cast": 2.5,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Chaîne d'éclairs",
@@ -1329,6 +1579,8 @@
 ]
 },
 "shaman|Earth Shock": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 2.0,
 "fr": "Horion de terre",
@@ -1343,6 +1595,8 @@
 ]
 },
 "shaman|Fire Nova": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Nova de feu",
@@ -1355,6 +1609,8 @@
 ]
 },
 "shaman|Flame Shock": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 12.0,
 "fr": "Horion de flammes",
@@ -1368,6 +1624,8 @@
 ]
 },
 "shaman|Healing Wave": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Vague de soins",
@@ -1385,6 +1643,8 @@
 ]
 },
 "shaman|Lesser Healing Wave": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Vague de soins inférieurs",
@@ -1398,6 +1658,8 @@
 ]
 },
 "shaman|Lightning Bolt": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Éclair",
@@ -1425,6 +1687,8 @@
 ]
 },
 "shaman|Lightning Mastery": {
+"canal": 0,
+"cast": 0.0,
 "cd": 120.0,
 "dur": 15.0,
 "fr": "Maîtrise de la foudre",
@@ -1437,6 +1701,8 @@
 ]
 },
 "shaman|Mana Tide Totem": {
+"canal": 0,
+"cast": 0.0,
 "cd": 300.0,
 "dur": 13.0,
 "fr": "Totem de Vague de mana",
@@ -1448,6 +1714,8 @@
 ]
 },
 "shaman|Nature's Swiftness": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 1.0,
 "fr": "Rapidité de la nature",
@@ -1458,6 +1726,8 @@
 ]
 },
 "shaman|Rage of the Farseer": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 25.0,
 "fr": "Rage long-voyante",
@@ -1466,6 +1736,8 @@
 ]
 },
 "shaman|Riptide": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 15.0,
 "fr": "Remous",
@@ -1476,6 +1748,8 @@
 ]
 },
 "shaman|Stormstrike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 8.0,
 "dur": 12.0,
 "fr": "Courroux naturel",
@@ -1485,6 +1759,8 @@
 ]
 },
 "shaman|Water Shield": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 600.0,
 "fr": "Bouclier d'eau",
@@ -1493,6 +1769,8 @@
 ]
 },
 "warlock|Bane of Agony": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 24.0,
 "fr": "Plaie d'agonie",
@@ -1504,7 +1782,19 @@
 11713
 ]
 },
+"warlock|Bane of Doom": {
+"canal": 0,
+"cast": 0.0,
+"cd": 60.0,
+"dur": 60.0,
+"fr": "Plaie funeste",
+"ids": [
+603
+]
+},
 "warlock|Conflagrate": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Conflagration",
@@ -1518,6 +1808,8 @@
 ]
 },
 "warlock|Corruption": {
+"canal": 0,
+"cast": 2.0,
 "cd": 0.0,
 "dur": 18.0,
 "fr": "Corruption",
@@ -1532,6 +1824,8 @@
 ]
 },
 "warlock|Curse of the Elements": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 300.0,
 "fr": "Malédiction des éléments",
@@ -1546,6 +1840,8 @@
 ]
 },
 "warlock|Immolate": {
+"canal": 0,
+"cast": 2.0,
 "cd": 0.0,
 "dur": 15.0,
 "fr": "Immolation",
@@ -1561,6 +1857,8 @@
 ]
 },
 "warlock|Incinerate": {
+"canal": 0,
+"cast": 2.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Incinérer",
@@ -1571,6 +1869,8 @@
 ]
 },
 "warlock|Life Tap": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Connexion",
@@ -1584,6 +1884,8 @@
 ]
 },
 "warlock|Searing Pain": {
+"canal": 0,
+"cast": 1.5,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Douleur brûlante",
@@ -1597,6 +1899,8 @@
 ]
 },
 "warlock|Shadow Bolt": {
+"canal": 0,
+"cast": 3.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Trait de l'ombre",
@@ -1614,6 +1918,8 @@
 ]
 },
 "warlock|Shadowburn": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 8.0,
 "fr": "Brûlure de l'ombre",
@@ -1627,6 +1933,8 @@
 ]
 },
 "warlock|Siphon Life": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 30.0,
 "fr": "Siphon de vie",
@@ -1638,6 +1946,8 @@
 ]
 },
 "warlock|Soul Fire": {
+"canal": 0,
+"cast": 6.0,
 "cd": 60.0,
 "dur": 0.0,
 "fr": "Feu de l'âme",
@@ -1647,6 +1957,8 @@
 ]
 },
 "warlock|Wrack": {
+"canal": 1,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 6.0,
 "fr": "Calvaire",
@@ -1655,6 +1967,8 @@
 ]
 },
 "warrior|Battle Shout": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 180.0,
 "fr": "Cri de guerre",
@@ -1669,6 +1983,8 @@
 ]
 },
 "warrior|Bloodrage": {
+"canal": 0,
+"cast": 0.0,
 "cd": 60.0,
 "dur": 0.0,
 "fr": "Rage sanguinaire",
@@ -1677,6 +1993,8 @@
 ]
 },
 "warrior|Bloodthirst": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 10.0,
 "fr": "Sanguinaire",
@@ -1688,6 +2006,8 @@
 ]
 },
 "warrior|Death Wish": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 30.0,
 "fr": "Souhait mortel",
@@ -1697,6 +2017,8 @@
 ]
 },
 "warrior|Demoralizing Shout": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 45.0,
 "fr": "Cri démoralisant",
@@ -1709,6 +2031,8 @@
 ]
 },
 "warrior|Execute": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Exécution",
@@ -1722,6 +2046,8 @@
 ]
 },
 "warrior|Heroic Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 0.0,
 "fr": "Frappe héroïque",
@@ -1738,6 +2064,8 @@
 ]
 },
 "warrior|Last Stand": {
+"canal": 0,
+"cast": 0.0,
 "cd": 180.0,
 "dur": 20.0,
 "fr": "Dernier rempart",
@@ -1747,6 +2075,8 @@
 ]
 },
 "warrior|Mortal Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 10.0,
 "fr": "Frappe mortelle",
@@ -1758,6 +2088,8 @@
 ]
 },
 "warrior|Overpower": {
+"canal": 0,
+"cast": 0.0,
 "cd": 5.0,
 "dur": 0.0,
 "fr": "Fulgurance",
@@ -1769,6 +2101,8 @@
 ]
 },
 "warrior|Reckless Swings": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 8.0,
 "fr": "Frappes téméraires",
@@ -1779,6 +2113,8 @@
 ]
 },
 "warrior|Recklessness": {
+"canal": 0,
+"cast": 0.0,
 "cd": 1800.0,
 "dur": 15.0,
 "fr": "Témérité",
@@ -1787,6 +2123,8 @@
 ]
 },
 "warrior|Rend": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 21.0,
 "fr": "Pourfendre",
@@ -1801,6 +2139,8 @@
 ]
 },
 "warrior|Revenge": {
+"canal": 0,
+"cast": 0.0,
 "cd": 5.0,
 "dur": 0.0,
 "fr": "Vengeance",
@@ -1814,6 +2154,8 @@
 ]
 },
 "warrior|Shield Block": {
+"canal": 0,
+"cast": 0.0,
 "cd": 5.0,
 "dur": 7.0,
 "fr": "Maîtrise du blocage",
@@ -1822,6 +2164,8 @@
 ]
 },
 "warrior|Shield Slam": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 0.0,
 "fr": "Heurt de bouclier",
@@ -1833,6 +2177,8 @@
 ]
 },
 "warrior|Shield Wall": {
+"canal": 0,
+"cast": 0.0,
 "cd": 900.0,
 "dur": 12.0,
 "fr": "Mur protecteur",
@@ -1841,6 +2187,8 @@
 ]
 },
 "warrior|Slam": {
+"canal": 0,
+"cast": 1.5,
 "cd": 15.0,
 "dur": 0.0,
 "fr": "Heurtoir",
@@ -1853,6 +2201,8 @@
 ]
 },
 "warrior|Spearing Strike": {
+"canal": 0,
+"cast": 0.0,
 "cd": 15.0,
 "dur": 0.0,
 "fr": "Frappe transperçante",
@@ -1861,6 +2211,8 @@
 ]
 },
 "warrior|Sunder Armor": {
+"canal": 0,
+"cast": 0.0,
 "cd": 0.0,
 "dur": 30.0,
 "fr": "Fracasser armure",
@@ -1873,6 +2225,8 @@
 ]
 },
 "warrior|Thunder Clap": {
+"canal": 0,
+"cast": 0.0,
 "cd": 6.0,
 "dur": 30.0,
 "fr": "Coup de tonnerre",
@@ -1886,6 +2240,8 @@
 ]
 },
 "warrior|Whirlwind": {
+"canal": 0,
+"cast": 0.0,
 "cd": 10.0,
 "dur": 0.0,
 "fr": "Tourbillon",

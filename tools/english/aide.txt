@@ -60,17 +60,24 @@ A suggested build is a starting point: your raid may ask for something else.
 The tab shows the spell priority of your spec, and can show it during combat.
 
 # Turn it on
-- `Turn highlighting on`: when you target an enemy, the next spell to cast glows gold on your action bars. A second click turns it off.
-- `Next spell icon`: the same in the middle of the screen. Open the tab and drag the icon to move it.
-- The setting is kept for each character.
+- `Turn highlighting on`: when you target an enemy, the next spell to cast glows on your action bars. A second click turns it off.
+- `Highlight style`: 6 styles, 8 colors and the size. The pictures move as they do in combat.
+- `Screen icon`: the next spell in the middle of the screen, and the one after in small. Open the tab and drag the icon to move it.
+- `Big cooldowns`: on a boss, those that are ready get a second marker.
 
 # How it works
-The addon reads the list from top to bottom and stops at the first possible spell. It shows, you are always the one pressing.
+The addon reads the list from top to bottom and stops at the first spell possible when you will be able to act: end of the current cast, cooldowns, effects about to drop.
+- Moving? It suggests an instant spell first.
+- Paler marker: you are out of range, or need a little more energy.
+- A spell is not for you? Click its line to ignore it.
+
+# Several enemies
+Some specs have a second order. In `Automatic`, it starts with 3 enemies in combat whose nameplate is shown (V key). Right-click the screen icon to change it by hand.
 
 # The limits
-- The spell must be on one of your bars.
-- The order is for a single target. It comes from the wowtbc.gg guides.
-- Spells marked `your call` do not glow: long cooldowns, defense, mana.
+- The spell must be on one of your bars. The order comes from the wowtbc.gg guides.
+- Spells marked `your call` are not part of the suggestions: long cooldowns, defense, mana.
+- The game hides some data in combat. A spell that missed or was resisted may be counted as a hit.
 - Healers: the list only. In combat, the game hides players' health from addons.
 - The glow does not follow? After a fight, type `/cf spells`, copy the text and send it.
 === consos

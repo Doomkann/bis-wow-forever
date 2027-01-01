@@ -69,19 +69,26 @@ Un build conseillé est un point de départ : votre raid peut demander autre cho
   { "sorts", "Ordre des sorts", 8, [[
 L'onglet montre l'ordre de priorité des sorts de votre spé, et peut le montrer pendant le combat.
 
-# Activer l'aide
-- `Activer la surbrillance` : quand vous ciblez un ennemi, le prochain sort à lancer brille en doré dans vos barres d'action. Un second clic la coupe.
-- `Icône du prochain sort` : la même chose au milieu de l'écran. Ouvrez l'onglet et glissez l'icône pour la déplacer.
-- Le réglage est gardé pour chaque personnage.
+# Le mettre en marche
+- `Activer la surbrillance` : quand vous ciblez un ennemi, le prochain sort à lancer brille dans vos barres d'action. Un second clic coupe tout.
+- `Style de surbrillance` : 6 styles, 8 couleurs et la taille. Les images bougent comme en combat.
+- `Icône à l'écran` : le prochain sort au milieu de l'écran, et le suivant en petit. Onglet ouvert, glissez l'icône pour la déplacer.
+- `Gros sorts` : sur un boss, ceux qui sont prêts reçoivent un second repère.
 
 # Comment ça marche
-L'addon lit la liste de haut en bas et s'arrête au premier sort possible. Il montre, c'est toujours vous qui appuyez.
+L'addon lit la liste de haut en bas et s'arrête au premier sort possible au moment où vous pourrez agir : fin du sort en cours, recharge, effets qui tombent.
+- Vous bougez ? Il propose d'abord un sort instantané.
+- Repère plus pâle : vous êtes trop loin, ou il faut attendre un peu d'énergie.
+- Un sort ne vous concerne pas ? Cliquez sur sa ligne pour l'ignorer.
+
+# Plusieurs ennemis
+Certaines spés ont un second ordre. En `Automatique`, il s'active dès 3 ennemis en combat dont la barre de vie est affichée (touche V). Clic droit sur l'icône à l'écran pour changer à la main.
 
 # Les limites
-- Le sort doit être dans une de vos barres.
-- L'ordre est prévu pour une seule cible. Il vient des guides de wowtbc.gg.
-- Les sorts marqués `à vous de choisir` ne brillent pas : gros temps de recharge, défense, mana.
-- Soigneurs : seulement la liste. En combat, le jeu cache la vie des joueurs aux addons.
+- Le sort doit être dans une de vos barres. L'ordre vient des guides de wowtbc.gg.
+- Les sorts marqués `à vous de choisir` ne font pas partie des conseils : gros temps de recharge, défense, mana.
+- Le jeu cache certaines données en combat. Un sort raté ou résisté peut être compté comme réussi.
+- Soigneurs : la liste seulement. Le jeu cache la vie des joueurs aux addons en combat.
 - La surbrillance ne suit pas ? Après un combat, tapez `/cf sorts`, copiez le texte et envoyez-le.]] },
   { "consos", "Consos de raid", 9, [[
 L'onglet calcule ce qu'il vous faut comme flacons, élixirs, nourriture et potions, et ce que coûtent les composants.

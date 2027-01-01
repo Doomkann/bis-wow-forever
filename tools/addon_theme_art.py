@@ -62,7 +62,13 @@ def croix():
     for p, q in (((a, a), (b, b)), ((a, b), (b, a))):
         d.line((p, q), fill=255, width=int(2 * r)); [d.ellipse((x - r, y - r, x + r, y + r), fill=255) for x, y in (p, q)]
     o = Image.new('RGBA', (64, 64), (255, 255, 255, 0)); o.putalpha(im.resize((64, 64), Image.LANCZOS)); save(o, 'croix')
+def fleche():
+    """flèche vers le bas, blanche à bord sombre, teintée par la couleur choisie (ordre des sorts)"""
+    from PIL import ImageDraw
+    k = 8; pts = [(22, 6), (42, 6), (42, 28), (56, 28), (32, 58), (8, 28), (22, 28)]
+    o = Image.new('RGBA', (64 * k, 64 * k)); d = ImageDraw.Draw(o); q = [(x * k, y * k) for x, y in pts]
+    d.line(q + q[:2], fill=(0, 0, 0, 230), width=7 * k, joint='curve'); d.polygon(q, fill=(255, 255, 255, 255)); save(o.resize((64, 64), Image.LANCZOS), 'fleche')
 if __name__ == '__main__':
     import sys
-    ombre(); rond(); cadre(); cadre_fin(); croix(); eclat()
+    ombre(); rond(); cadre(); cadre_fin(); croix(); fleche(); eclat()
     if 'vignettes' in sys.argv: thumbs()

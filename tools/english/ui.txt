@@ -994,3 +994,43 @@ Banque vue le ⇒Bank seen on
 Ouvrez votre banque une fois pour qu'elle soit comptée.⇒Open your bank once so it is counted.
 Consos⇒Supplies
 Consos de raid⇒Raid consumables
+Halo⇒Halo
+Pointillés⇒Moving dashes
+Cadre net⇒Solid frame
+Reflet⇒Glint
+Coins⇒Corners
+Flèche⇒Arrow
+Prochain sort⇒Next spell
+Le petit carré montre le suivant. Glisser : déplacer.⇒The small square shows the one after. Drag to move.
+Clic droit : une cible, plusieurs ennemis ou automatique.⇒Right-click: single target, several enemies or automatic.
+Zone⇒AoE
+en déplacement⇒while moving
+sur un boss⇒on a boss
+sous %d d'énergie⇒below %d energy
+sous %d de rage⇒below %d rage
+sous %d points de combo⇒below %d combo points
+si %s tient encore⇒if %s will last
+sauf avec %s⇒unless %s is up
+Ennemis⇒Enemies
+Automatique⇒Automatic
+Passe à l'ordre « plusieurs ennemis » dès que 3 ennemis en combat ont leur barre de vie affichée (touche V), et revient tout seul.⇒Switches to the several-enemies order when 3 enemies in combat have their nameplate shown (V key), and switches back by itself.
+Une cible⇒Single target
+Toujours l'ordre pour une seule cible.⇒Always the single target order.
+Plusieurs⇒Several
+Toujours l'ordre pour plusieurs ennemis.⇒Always the several-enemies order.
+Le guide ne donne qu'un ordre pour cette spé.⇒The guide has a single order for this spec.
+Une icône au milieu de l'écran montre le prochain sort, et le suivant en petit. Ouvrez cette page et glissez l'icône pour la déplacer.⇒An icon in the middle of the screen shows the next spell, and the one after in small. Open this page and drag the icon to move it.
+Sur un boss, vos gros sorts prêts (marqués « à vous de choisir ») reçoivent un second repère. Vous choisissez le moment.⇒On a boss, your big cooldowns that are ready (marked "your call") get a second marker. You choose the moment.
+Style de surbrillance⇒Highlight style
+Couleur et taille⇒Color and size
+Couleur de votre classe⇒Your class color
+Comment ça marche ?⇒How does it work?
+Plusieurs ennemis⇒Several enemies
+Clic : le montrer à nouveau|r⇒Click: show it again|r
+Clic : ne plus me le montrer|r⇒Click: stop showing it to me|r
+Icône à l'écran : oui⇒Screen icon: on
+Icône à l'écran : non⇒Screen icon: off
+Gros sorts : oui⇒Big cooldowns: on
+Gros sorts : non⇒Big cooldowns: off
+ignoré|r⇒ignored|r
+Ciblez un ennemi : le prochain sort à lancer brille dans vos barres. Plus pâle : trop loin, ou pas encore assez d'énergie.\n\nVous gardez la main : l'addon montre, il n'appuie jamais à votre place.\n\nUn sort de la liste ne vous concerne pas (malédiction donnée à un autre, par exemple) ? Cliquez dessus pour l'ignorer.⇒Target an enemy: the next spell to cast glows on your bars. Paler: out of range, or not enough energy yet.\n\nYou stay in control: the addon shows, it never presses for you.\n\nA spell in the list is not for you (a curse given to someone else, for example)? Click it to ignore it.
