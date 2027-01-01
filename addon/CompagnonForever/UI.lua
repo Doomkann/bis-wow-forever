@@ -1,10 +1,10 @@
--- Compagnon Forever : interface, dans l'habillage du site (sarcelle profonde, cadres bronze, plaques dorées).
+-- Compagnon Forever : interface.
 local CF = CompagnonForever
 local Tr = CF.Tr
 local D = CompagnonForeverData
 
 -------------------------------------------------------------------------------
--- Thèmes : « site » (sarcelle et bronze), « classique » (textures du jeu), « moderne » (ardoise en fondu transparent et filets dorés).
+-- Thèmes : « moderne » (ardoise et filets dorés, menu à gauche), « site » (le même avec les onglets en haut), « classique » (textures du jeu).
 -- Tout ce qui est dessiné passe par les outils ci-dessous, qui gardent la trace des couleurs, polices et cadres :
 -- CF.setTheme(id) repeint les fenêtres ouvertes sans recharger l'interface.
 -- Une couleur est soit "#rrggbb" ou "#rrggbbaa", soit un nom de la palette du thème (C.gold vaut "gold").
@@ -179,14 +179,8 @@ local function lines(s, L) for i = 1, 4 do s[#s + 1] = L[i] end return s end
 -------------------------------------------------------------------------------
 -- Thème « site »
 -------------------------------------------------------------------------------
--- ses formes sont celles du Moderne : elles lui sont données plus bas, une fois écrites
-THEMES.site = { id = "site", name = "Compagnon",
-  esc = { ["|cff9db3ae"] = "|cffa9bfba", ["|cff1eff00"] = "|cff8fd3a4", ["|cff3d8cff"] = "|cff78b0f2", ["|cffb55cff"] = "|cffc79bf5", ["|cff0070dd"] = "|cff4fa0ee" },
-  c = { talWant = "#ffd100", accent = "#e3c27d", bgTop = "#10303af7", bgBot = "#061419fc", headTop = "#00000000", headBot = "#00000000", frame = "#0f2a31", edge = "#8fc3c426", navedge = "#8fc3c426",
-    bronze = "#d2a45f66", bronzeL = "#e3c27d", gold = "#eccb80", ink = "#f4ecd9", muted = "#a9bfba", plA = "#245563", plB = "#153842", plHA = "#35768a", plHB = "#1f5563",
-    plateA = "#f0d69c", plateB = "#c09351", plateInk = "#22160a", ribA = "#2aa3b8", ribB = "#126272", ribInk = "#fbf5e6", headInk = "#d9b878", btnInk = "#ece6d6",
-    winA = "#14363f", winB = "#06151a", popA = "#1b4550", popB = "#0a2027", cardA = "#2f6a7433", cardB = "#07171c66", hair = "#8fc3c4",
-    tile = "#8fc3c40f", tile2 = "#ffffff00", tileH = "#a9dadb24", teal = "#1d8ea2", tealL = "#6fd0dd", green = "#8fd3a4", warn = "#ff9468", glow = "#2a647366", input = "#04101499", class = "#e3c27d" } }
+-- la fenêtre aux onglets en haut, sous le grand titre ; formes, polices et couleurs du Moderne, données plus bas une fois écrites
+THEMES.site = { id = "site", name = "Compagnon", c = {} }
 
 -------------------------------------------------------------------------------
 -- Thème « classique » : les textures et la police du jeu
@@ -356,10 +350,8 @@ THEMES.moderne = { id = "moderne", name = "Moderne", layout = "dock",
   end }
 
 
--- Thème « Compagnon » : les formes, la police et les filets du thème Moderne, dans les couleurs du site (sarcelle et bronze) ; les onglets
--- restent en haut, sous le grand titre.
-for _, k in ipairs({ "panel", "makeButton", "button" }) do THEMES.site[k] = THEMES.moderne[k] end
-THEMES.site.font = THEMES.moderne.font
+-- Thème « Compagnon » : tout du Moderne (formes, polices, couleurs), sauf la disposition : les onglets restent en haut, sous le grand titre
+for _, k in ipairs({ "panel", "makeButton", "button", "font", "esc", "c", "tune" }) do THEMES.site[k] = THEMES.moderne[k] end
 
 -- Images du jeu pour la bannière : rien n'est embarqué dans l'addon, le client les a déjà.
 -- L'illustration de l'onglet de talents de la spé ; pour les raids, celle du journal de donjons si le client en a un.

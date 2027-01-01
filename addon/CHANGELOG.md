@@ -2,10 +2,10 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
-## 0.36.2
+## 0.36.3
 
-- "Companion" look redesigned: same layout with the tabs at the top and the same teal and bronze colors, now with the rounded shapes, soft gradients, thin golden frames and clearer font of the Modern look. Choose it in Options.
-- Apparence « Compagnon » refaite : même disposition avec les onglets en haut et mêmes couleurs sarcelle et bronze, avec les coins arrondis, les fondus, les filets dorés fins et la police plus lisible du Moderne. À choisir dans Options.
+- "Companion" look redesigned: it now has the slate and gold colors, rounded shapes, thin golden frames and clear font of the Modern look, and keeps its tabs at the top. Choose it in Options.
+- Apparence « Compagnon » refaite : elle prend les couleurs ardoise et or, les coins arrondis, les filets dorés fins et la police lisible du Moderne, et garde ses onglets en haut. À choisir dans Options.
 
 ## 0.36.1
 
