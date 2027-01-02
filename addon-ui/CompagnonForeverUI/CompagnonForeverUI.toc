@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: Compagnon Forever UI
+## Notes: The whole game interface in the Modern look of Compagnon Forever. Type /cfui to switch back to the game's interface.
+## Notes-frFR: Toute l'interface du jeu dans le style Moderne de Compagnon Forever. Tapez /cfui pour retrouver celle du jeu.
+## Author: Doomkann
+## Version: 0.6.1
+## SavedVariables: CompagnonForeverUIDB
+## IconTexture: Interface\AddOns\CompagnonForeverUI\media\anneau_portrait
+
+Langue.lua
+Outils.lua
+Regles.lua
+Communs.lua
+Polices.lua
+Portraits.lua
+Sorts.lua
+Clics.lua
+Buffs.lua
+Cadres.lua
+Reglages.lua
+Barres.lua
+Carte.lua
+Divers.lua
+Degats.lua
+Effets.lua
+Fenetres.lua
+Demarrage.lua
