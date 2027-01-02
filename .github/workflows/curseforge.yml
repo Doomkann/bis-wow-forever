@@ -12,7 +12,7 @@ permissions:
 env:
   CF_PROJECT_ID: "1921088"
   CF_GAME_VERSIONS: "1.60.1,1.60.2"   # versions du client WoW Forever, telles que CurseForge les nomme
-  CF_RELEASE_TYPE: "beta"            # alpha, beta ou release
+  CF_RELEASE_TYPE: "release"         # alpha, beta ou release
 
 jobs:
   publish:

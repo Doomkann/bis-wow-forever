@@ -16,7 +16,7 @@ local S = {}
 CF.smart = S
 
 local function short(n) return CF.short(n) end
-local function now() return time() end
+local function now() return CF.now() end
 local function full(name) return CF.short(name) end
 local FRESH = 12 * 3600   -- une pièce obtenue depuis moins de 12 h garde son rang (soirée en cours)
 
@@ -46,7 +46,7 @@ end
 function S.outsider(raid, name)
   if isMe(name) then return false end
   local e = bucket(raid)[full(name)]
-  if e then return e.pug and not e.guild or false end
+  if e and e.pug then return not e.guild end
   return G.rosterLoaded and G.rankOf(name) == nil
 end
 function S.isPug(raid, name) local e = bucket(raid)[full(name)]; return e and e.pug or false end
@@ -198,7 +198,7 @@ end
 function S.setMine(raid, ids)
   if S.locked(raid) then return false end
   local m = S.mine(raid)
-  m.ids = ids; m.ver = now()
+  m.ids = ids; m.ver = math.max(now(), (m.ver or 0) + 1)
   send("W", raid, CF.playerKey(), m); G.changed()
 end
 -- liste d'un PU (officier)
@@ -206,12 +206,12 @@ function S.setPug(raid, name, ids)
   if not G.canLead() then return false, Tr"Seuls les officiers saisissent la liste d'un PU." end
   if not name or name == "" then return false, Tr"Indiquez le nom du joueur." end
   name = full(name)
-  local e = { ids = ids, ver = now(), pug = true, editor = CF.me(), guild = G.rankOf(name) ~= nil or nil }
+  local e = { ids = ids, ver = math.max(now(), ((bucket(raid)[name] or {}).ver or 0) + 1), pug = true, editor = CF.me(), guild = G.rankOf(name) ~= nil or nil }
   bucket(raid)[name] = e
   send("V", raid, name, e); G.changed()
   return true
 end
-local pending = {}
+local pending, heardV = {}, {}   -- heardV : listes de PU entendues récemment, inutile de les renvoyer
 function S.onMsg(tag, f, chan, sender)
   if tag ~= "W" and tag ~= "V" then return false end
   local raid, name, ver, part, total = f[3], f[4], tonumber(f[5]) or 0, tonumber(f[6]) or 1, tonumber(f[7]) or 1
@@ -219,6 +219,7 @@ function S.onMsg(tag, f, chan, sender)
   if tag == "W" then name = sender end                                             -- chacun ne parle que pour lui
   if tag == "V" and (chan ~= "GUILD" or not G.canLead(sender)) then return true end -- PU : un officier, par la guilde
   name = full(name)
+  if tag == "V" then heardV[raid .. name] = GetTime() end
   if name == CF.me() then return true end                                         -- ma liste, c'est moi qui la tiens
   local cur = bucket(raid)[name]
   if cur and (cur.ver or 0) > ver then return true end                            -- plus ancien que ce que j'ai
@@ -251,7 +252,11 @@ function S.onQuery()
   if G.canLead() then for raid in pairs(G.data().cfg.srMax or {}) do sendLimit(raid) end end
   for raid in pairs(G.RAIDS) do
     local m = S.mine(raid); if #m.ids > 0 then send("W", raid, CF.playerKey(), m) end
-    for name, e in pairs(bucket(raid)) do if e.pug and e.editor and short(e.editor) == CF.me() then send("V", raid, name, e) end end
+    for name, e in pairs(bucket(raid)) do if e.pug and G.canLead() and (e.ver or 0) > now() - 15 * 86400 then
+      -- l'officier qui l'a saisie répond tout de suite ; s'il est absent, un autre le fait un peu plus tard (un seul)
+      if e.editor and short(e.editor) == CF.me() then heardV[raid .. name] = GetTime(); send("V", raid, name, e)
+      else C_Timer.After(8 + math.random() * 10, function() local e2 = bucket(raid)[name]; if e2 and GetTime() - (heardV[raid .. name] or -999) > 30 then heardV[raid .. name] = GetTime(); send("V", raid, name, e2) end end) end
+    end end
   end
 end
 

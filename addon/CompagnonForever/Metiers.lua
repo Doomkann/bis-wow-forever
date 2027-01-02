@@ -383,7 +383,7 @@ local function ask(name, id)
   local tell = ChatFrame_SendTell or (ChatFrameUtil and ChatFrameUtil.SendTell)
   if not tell then return end
   tell(name); local l = link(id)
-  C_Timer.After(0.05, function() if ChatEdit_InsertLink then ChatEdit_InsertLink(Tr"Tu peux me faire ça ? " .. l) end end)
+  C_Timer.After(0.05, function() CF.insertLink(Tr"Tu peux me faire ça ? " .. l) end)
 end
 local function build()
   local rows, nameCol = CF.guildUI.rows, CF.guildUI.nameCol
@@ -429,7 +429,7 @@ local function build()
     r:SetScript("OnClick", function(self)
       if self.x.head then if not self.x.fixed then fold(win.st.line, self.x.head, not folded(win.st.line, self.x.head)); K.fill() end return end
       local id = self.x.id
-      if IsShiftKeyDown() then if ChatEdit_InsertLink then ChatEdit_InsertLink(link(id)) end return end
+      if IsShiftKeyDown() then CF.insertLink(link(id)); return end
       local to = win.st.name and win.st.name ~= me() and online(win.st.name) and win.st.name
       if not to then for _, n in ipairs(K.who(id)) do if n ~= me() and online(n) then to = n; break end end end
       if to then ask(to, id) else print(GOLD .. Tr"Compagnon Forever|r : aucun joueur qui connaît " .. K.spell(id) .. Tr" n'est connecté.") end
@@ -506,7 +506,7 @@ function K.open(o)
   if not win then build() end
   o = o or {}; local name = o.player and short(o.player)
   win.st = { name = name, line = o.line }
-  if name and not o.line then local l = K.linesOf(name); win.st.line = l[1] and l[1].line; if not l[1] then win.st.name = nil end end
+  if name and not o.line then local l = K.linesOf(name); win.st.line = l[1] and l[1].line; if not l[1] then win.st.name = nil; print(GOLD .. Tr"Compagnon Forever|r : " .. Tr"les métiers de " .. name .. Tr" ne sont pas encore connus : il lui faut l'addon, et s'être connecté une fois avec vous.") end end
   win.al.off, win.bl.off, win.cl.off = 0, 0, 0; win.search:SetText("")
   K.fill(); win:Show(); win:Raise(); K.sync()
 end

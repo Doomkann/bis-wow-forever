@@ -36,6 +36,10 @@ def merge_st(old, new, tip):
     if 'spen' in o and 'spen' not in res and 'pierce' in tip: res['spen'] = o['spen']; keys.append('spen')
     if '<Random enchantment>' in tip and 'arm' in o: res['arm'] = o['arm']
     if 'hit' in res and 'hit' not in o and 'chance to hit' not in tip: keys.remove('hit'); res.pop('hit')
+    # bonus soumis à une condition (un seul sort, cible sous 25 % de vie) ou chance de déclenchement : ce n'est pas une stat
+    flat = re.sub(r'critical strike chance of your [^.]*\.|critical strike or heal by [^.]*\.?\d*% against targets below[^.]*\.|hits have a \d+% chance[^.]*\.', ' ', tip)
+    for k, words in (('hit', 'chance to hit'), ('crit', 'critical strike')):
+        if k in res and words not in flat and words.split()[-1] not in flat.replace('on hit', ''): keys.remove(k); res.pop(k)
     if 'sd' in res and 'dmag' in o and 'sd' not in o: res['dmag'] = res.pop('sd').replace('sd', 'dmag', 1); keys[keys.index('sd')] = 'dmag'
     return ' '.join(res[k] for k in dict.fromkeys(keys) if k in res)
 changes = []

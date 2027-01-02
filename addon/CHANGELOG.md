@@ -2,6 +2,21 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.38.0
+
+- New: when two players tie on a Smart SR, each of them gets a small window with a "Roll the dice" button.
+- New: when you log in, a small window asks if you are coming to a raid planned within 48 hours (once a day). The addon also tells you when officers give you a spot or put you on the bench.
+- Raids and Smart SR: a player who answers Absent loses their spot; removed players no longer come back; officers whose PC clocks differ no longer overwrite each other; a raid that ends after midnight counts as one night; reopening a corpse no longer duplicates loot; loot history is shared automatically, so everyone sees the same ranks.
+- Spell priority: no longer gets stuck on one spell during a boss fight, and no longer suggests the spell you are already casting.
+- BiS: wrong stats fixed on 5 items (an idol was counted as 10% hit); bank items are read again while the bank is open; your spec is detected even if talents load late.
+- Windows: Escape closes them, a raid deletion no longer stays armed, the Raids tab opens on the next raid.
+- Nouveau : à égalité de Smart SR, chaque joueur concerné reçoit une petite fenêtre avec un bouton « Lancer les dés ».
+- Nouveau : à la connexion, une petite fenêtre demande si vous venez au raid prévu dans les 48 heures (une fois par jour). L'addon prévient aussi quand un officier vous retient ou vous met remplaçant.
+- Raids et Smart SR : un joueur qui répond Absent perd sa place ; un joueur retiré ne revient plus ; deux officiers dont les PC ne sont pas à la même heure ne s'écrasent plus ; un raid qui finit après minuit compte pour une seule soirée ; rouvrir un corps ne double plus le butin ; l'historique du butin se partage tout seul, tout le monde voit donc les mêmes rangs.
+- Ordre des sorts : ne reste plus bloqué sur un sort pendant un boss, et ne propose plus le sort déjà en cours.
+- BiS : stats corrigées sur 5 objets (une idole comptait pour 10 % de toucher) ; la banque est relue tant qu'elle est ouverte ; votre spé est reconnue même si les talents se chargent tard.
+- Fenêtres : Échap les ferme, la suppression d'un raid ne reste plus armée, l'onglet Raids s'ouvre sur le prochain raid.
+
 ## 0.37.6
 
 - Fixed: the Talents tab could miss points you had already spent. Talents are now recognised by their game ID, in every language, no longer by their name.

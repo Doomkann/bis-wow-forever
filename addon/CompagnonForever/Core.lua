@@ -51,6 +51,14 @@ function CF.setLanguage(want)
   if CF.onLanguage then CF.onLanguage() end
 end
 
+-- Fonctions de discussion : le client récent les a rangées ailleurs, les anciens noms peuvent manquer.
+function CF.chat(...) local f = SendChatMessage or (C_ChatInfo and C_ChatInfo.SendChatMessage); if f then pcall(f, ...) end end
+function CF.insertLink(l) local f = ChatEdit_InsertLink or (ChatFrameUtil and ChatFrameUtil.InsertLink); return f and l and f(l) end
+-- texte lisible, ou nil : pendant un combat de boss, le jeu peut cacher la discussion aux addons (valeur « secrète »)
+function CF.plain(v) if type(v) ~= "string" or (issecretvalue and issecretvalue(v)) then return nil end return v end
+-- heure du serveur quand le jeu la donne : deux PC dont les horloges diffèrent restent d'accord sur la version la plus récente
+function CF.now() local ok, t = pcall(GetServerTime or time); return ok and type(t) == "number" and t or time() end
+
 CF.PREFIX = "CmpFvr1"          -- préfixe des messages d'addon (protocole version 1)
 CF.PROTO = "1"
 -- emplacements du site -> emplacements d'inventaire du jeu
@@ -64,7 +72,7 @@ local GetItemInfo = GetItemInfo or (C_Item and C_Item.GetItemInfo)
 local GetItemInfoInstant = GetItemInfoInstant or (C_Item and C_Item.GetItemInfoInstant)
 local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID)
 CF.GetItemInfo = GetItemInfo
-local function now() return time() end
+local function now() return CF.now() end
 
 -------------------------------------------------------------------------------
 -- Noms : dans WoW Forever un personnage s'appelle « Prénom Nom ». UnitName renvoie le prénom puis le nom (pas le royaume),
@@ -363,6 +371,12 @@ function CF.myTalents()
   CF.talentLost = lost   -- points que l'addon ne sait pas placer, montrés par /cf talents
   return out, pts, byName, icons
 end
+-- même lecture, gardée le temps d'une image : un seul affichage la demande des dizaines de fois
+local kept = {}
+function CF.talentsNow()
+  local t = GetTime(); if kept.at ~= t or kept.cls ~= CF.classToken() then kept = { at = t, cls = CF.classToken(), CF.myTalents() } end
+  return kept[1], kept[2]
+end
 -- points de talent pas encore dépensés (nil si le jeu ne le dit pas)
 function CF.freeTalents()
   local n
@@ -513,6 +527,14 @@ function CF.mySelection()
   for k, v in pairs(p) do out[k] = v end
   if out.weapon and CF.isTwoHand(out.weapon) and not p.offhand then out.offhand = nil end
   if p.weapon and not CF.isTwoHand(p.weapon) and not out.offhand then out.offhand = base.offhand end
+  -- deux bagues ou deux bijoux identiques : celui qui n'est pas choisi à la main reprend l'autre pièce de la liste
+  for _, k in ipairs({ "ring", "trinket" }) do
+    local a, b = k .. 1, k .. 2
+    if out[a] and out[a] == out[b] then
+      local free, other = p[b] and a or b, out[a]
+      out[free] = base[a] ~= other and base[a] or base[b] ~= other and base[b] or nil
+    end
+  end
   return out
 end
 function CF.pick(slot, id)
@@ -584,7 +606,8 @@ local function pump(tick)
   while tokens >= 1 and (#hi > 0 or #lo > 0) do
     local q = #hi > 0 and hi or lo
     local m = q[1]
-    local r = raw(m[1], m[2])
+    local sent, r = pcall(raw, m[1], m[2])
+    if not sent then CF.netLog(Tr"message impossible à envoyer : " .. tostring(r)); r = nil end   -- abandonné, sinon il bloquerait tous les suivants
     tokens = tokens - 1
     if r == 3 or r == 8 or r == 9 or r == 10 or r == 11 or r == false then
       -- refusé pour l'instant : il reste en tête de file (abandonné après 20 essais ; pendant un combat de boss, code 11, on attend la fin)
@@ -844,7 +867,7 @@ local function hookTooltips()
   if TooltipDataProcessor and Enum and Enum.TooltipDataType and TooltipDataProcessor.AddTooltipPostCall then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt, data)
       if tt ~= GameTooltip and tt ~= ItemRefTooltip then return end
-      local id = data and data.id
+      local id = data and data.id; if issecretvalue and issecretvalue(id) then return end
       if not id and tt.GetItem then local _, link = tt:GetItem(); id = itemIdFromLink(link) end
       addLines(tt, id)
     end)
@@ -877,9 +900,17 @@ local function noticed()
   soon = true; C_Timer.After(0.15, function() soon = nil; if CF.refresh then CF.refresh() end; CF.broadcast() end)
 end
 
-function CF.setSpec(spec) char.spec = spec; local ls = CF.listsFor(spec, CF.tier()); if not tContains(ls, char.list) then char.list = ls[1] or "k" end; CF.changed() end
+function CF.setSpec(spec) char.guess = nil; char.spec = spec; local ls = CF.listsFor(spec, CF.tier()); if not tContains(ls, char.list) then char.list = ls[1] or "k" end; CF.changed() end
 function CF.setTier(t) char.tier = t; local ls = CF.listsFor(CF.spec(), t); char.list = ls[1] or (t == "raid" and "K" or "k"); CF.changed() end
 function CF.setList(p) char.list = p; char.lists = char.lists or {}; char.lists[char.spec .. "|" .. CF.tier()] = p; CF.changed() end
+
+-- Spé proposée à la première connexion : les talents ne sont pas toujours déjà lus, ou pas encore pris. On la revoit tant que le joueur
+-- n'a rien choisi lui-même.
+function CF.reguess()
+  if not char or not char.guess or char.s1 then return end
+  local ok, _, P = pcall(CF.myTalents); if not ok or not P or P[1] + P[2] + P[3] == 0 then return end
+  local sp = CF.guessSpec(); if sp and sp ~= char.spec then CF.setSpec(sp); char.guess = true end
+end
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
@@ -896,7 +927,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     local old = (UnitName("player")) .. "-" .. (GetRealmName() or "")
     if not db.chars[k] and db.chars[old] then db.chars[k] = db.chars[old]; db.chars[old] = nil end
     db.chars[k] = db.chars[k] or {}; char = db.chars[k]; CF.char = char
-    if not char.spec or not D.specs[char.spec] or D.specs[char.spec].c ~= CF.classToken() then char.spec = CF.guessSpec() end
+    if not char.spec or not D.specs[char.spec] or D.specs[char.spec].c ~= CF.classToken() then char.spec = CF.guessSpec(); char.guess = true end
     for _, k2 in ipairs({ "s1", "s2" }) do if char[k2] and (not D.specs[char[k2]] or D.specs[char[k2]].c ~= CF.classToken()) then char[k2] = nil end end
     char.tier = char.tier or "pre"
     -- version 0.6 : la liste calculée pour le personnage (poids des stats, cap de toucher, pièces portées) devient la liste par défaut
@@ -905,13 +936,17 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4)
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(CF.PREFIX) elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(CF.PREFIX) end
     hookTooltips()
     for _, e in ipairs({ "CHAT_MSG_ADDON", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "CHARACTER_POINTS_CHANGED", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_JOINED", "PLAYER_GUILD_UPDATE" }) do f:RegisterEvent(e) end
+    for _, e in ipairs({ "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE" }) do pcall(f.RegisterEvent, f, e) end   -- absents de certains clients
     CF.scan()
     C_Timer.After(10, function() CF.watch(); if not IsInGuild() then CF.broadcast(true); CF.request() end; CF.tellUpdate(); watchLoop() end)
     if CF.onLogin then CF.onLogin() end
   elseif ev == "CHAT_MSG_ADDON" then onAddonMsg(a1, a2, a3, a4)
-  elseif ev == "PLAYER_ENTERING_WORLD" then C_Timer.After(4, CF.changed)   -- juste après la connexion, le jeu ne connaît pas toujours l'équipement
-  elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then noticed()
-  elseif ev == "BANKFRAME_OPENED" then CF.scanBank(); CF.changed()
+  elseif ev == "PLAYER_ENTERING_WORLD" then C_Timer.After(4, function() CF.reguess(); CF.changed() end)   -- juste après la connexion, le jeu ne connaît pas toujours l'équipement
+  elseif ev == "PLAYER_EQUIPMENT_CHANGED" or ev == "BAG_UPDATE_DELAYED" then if CF.atBank and ev == "BAG_UPDATE_DELAYED" then CF.scanBank(); CF.changed() else noticed() end
+  elseif ev == "BANKFRAME_OPENED" then CF.atBank = true; CF.scanBank(); CF.changed(); C_Timer.After(0.6, function() if CF.atBank then CF.scanBank(); CF.changed() end end)
+  elseif ev == "BANKFRAME_CLOSED" then CF.atBank = nil
+  elseif ev == "PLAYERBANKSLOTS_CHANGED" then if CF.atBank then CF.scanBank(); CF.changed() end
+  elseif ev == "TRAIT_CONFIG_UPDATED" or ev == "PLAYER_TALENT_UPDATE" then CF.reguess(); if CF.refresh then CF.refresh() end
   elseif ev == "CHARACTER_POINTS_CHANGED" then if CF.refresh then CF.refresh() end
   elseif ev == "LOOT_OPENED" then CF.loot.opened()
   elseif ev == "START_LOOT_ROLL" then CF.loot.roll(a1)

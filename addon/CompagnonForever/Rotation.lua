@@ -70,6 +70,7 @@ end
 local last, dots, buffs, glow, casting, here = {}, {}, {}, {}, nil, "?"
 local durOf = {}   -- durées relevées dans le jeu (les talents les changent), sinon celles de RotaData
 local castEnd, gcdEnd = 0, 0
+local castId       -- numéro de l'incantation en cours : l'échec d'une autre touche ne l'arrête pas
 local sim          -- { clé, temps } : on suppose ce sort lancé, pour trouver le suivant
 local seen = { aura = false, cd = false, usable = false, power = false, combo = false, guid = false, cast = false, range = false, plates = false }   -- lus au moins une fois en combat
 -- affaiblissements communs à tout le raid : peu importe qui les a posés
@@ -82,10 +83,12 @@ local BUILD = { ["rogue|Sinister Strike"] = 1, ["rogue|Mutilate"] = 2, ["rogue|H
 local BYCOMBO = { ["rogue|Slice and Dice"] = { 6, 3 }, ["rogue|Rupture"] = { 6, 2 } }
 local ENERGY = { assa = true, combat = true, sub = true, cat = true }
 local function fight() return InCombatLockdown and InCombatLockdown() or false end
+local readable = {}   -- effets vraiment lus pendant ce combat : seuls ceux-là peuvent être dits « absents »
 local function note(k) if fight() then seen[k] = true end end
 local function target() local g = val(call(UnitGUID, "target")); if g then note("guid"); return g end return here end
+local lastCombo, comboAt = 0, -9   -- le jeu a parfois déjà repris les points quand il annonce le coup de grâce
 local function combo()
-  local n = val(call(GetComboPoints, "player", "target")) or val(call(UnitPower, "player", 4)); if n then note("combo") end
+  local n = val(call(GetComboPoints, "player", "target")) or val(call(UnitPower, "player", 4)); if n then note("combo"); if n > 0 then lastCombo, comboAt = n, GetTime() end end
   if sim and n then if sim.spend then return 0 end; return math.min(5, n + (BUILD[sim.key] or 0)) end
   return n
 end
@@ -111,8 +114,8 @@ local function aura(unit, key)
     local a = call(f, unit, (R.name(key)), filter)
     if type(a) == "table" and not secret(a) then
       local d = val(a.duration); if d and d > 0 and not BYCOMBO[key] and not COMMON[key] then durOf[key] = d end
-      local e = val(a.expirationTime); if e then note("aura"); return e == 0 and 9999 or e - GetTime(), val(a.applications) or 1 end
-    elseif a == nil and (not fight() or seen.aura) then return 0, 0 end
+      local e = val(a.expirationTime); if e then note("aura"); if fight() then readable[unit .. key] = true end; return e == 0 and 9999 or e - GetTime(), val(a.applications) or 1 end
+    elseif a == nil and (not fight() or readable[unit .. key]) then return 0, 0 end
   elseif UnitAura and not fight() then
     for i = 1, 40 do local ok, n, _, c, _, _, e = pcall(UnitAura, unit, i, filter); if not ok or not n then break end; if val(n) == R.name(key) then return val(e) == 0 and 9999 or (val(e) or 0) - GetTime(), val(c) or 1 end end
     return 0, 0
@@ -159,8 +162,10 @@ local function usable(id)
 end
 local function lit(key, id)
   if sim and sim.key == key then return false end
-  if glow[key] then return true end
-  return val(call(C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed, id)) or val(call(IsSpellOverlayed, id)) or false
+  -- la réponse du jeu d'abord ; le signal reçu ne sert que s'il ne répond pas (un signal de fin manqué laisserait le sort allumé)
+  local v = val(call(C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed, id)); if v == nil then v = val(call(IsSpellOverlayed, id)) end
+  if v ~= nil then return v and true or false end
+  return glow[key] or false
 end
 local UNDEAD = { ["Mort-vivant"] = true, ["Démon"] = true, Undead = true, Demon = true }
 -- en déplacement depuis un instant (un pas de côté ne compte pas)
@@ -280,6 +285,7 @@ end
 local function cast(key)
   local t, s = GetTime(), DATA.spells[key]; last[key] = t; if SHARED[key] then last[SHARED[key]] = t end
   local cp, dur = combo() or 5, durOf[key] or s[4]
+  if cp == 0 and BYCOMBO[key] and t - comboAt < 1.5 then cp = lastCombo end
   local by = BYCOMBO[key]; if by then dur = by[1] + by[2] * cp end
   local g = target(); dots[g] = dots[g] or {}
   local o = dots[g][key]; dots[g][key] = { e = t + (dur > 0 and dur or 0), n = (o and o.e > t and o.n or 0) + 1 }
@@ -458,27 +464,28 @@ end)
 function R.apply()
   if R.on() then tick:Show() else tick:Hide(); for _, g in ipairs({ halo or false, halo2 or false }) do if g then g:Hide(); g.on = nil end end; if icon then icon:Hide() end end
 end
-function R.toggle() CF.char.rota = not CF.char.rota or nil; R.errs = 0; learn(); R.apply() end
+function R.toggle() CF.char.rota = not CF.char.rota or nil; R.errs = 0; wipe(glow); wipe(readable); learn(); R.apply() end
 
 for _, e in ipairs({ "PLAYER_LOGIN", "SPELLS_CHANGED", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_ENABLED", "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR", "UPDATE_SHAPESHIFT_FORM", "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" }) do pcall(ev.RegisterEvent, ev, e) end
 for _, e in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_SUCCEEDED" }) do if ev.RegisterUnitEvent then pcall(ev.RegisterUnitEvent, ev, e, "player") else pcall(ev.RegisterEvent, ev, e) end end
-ev:SetScript("OnEvent", function(_, e, a1, _, a3)
+ev:SetScript("OnEvent", function(_, e, a1, a2, a3)
   if not DATA then return end
   if e == "PLAYER_LOGIN" then C_Timer.After(3, function() learn(); R.apply() end); return end
   if not (CF.char and CF.char.rota) then return end
   if e == "SPELLS_CHANGED" then learn(); stale = true
   elseif e == "PLAYER_TARGET_CHANGED" then here = "c" .. GetTime(); tick.t = 1   -- cible sans identifiant lisible : on repart de zéro
-  elseif e == "PLAYER_REGEN_ENABLED" then wipe(dots); casting = nil; castEnd, gcdEnd = 0, 0
+  elseif e == "PLAYER_REGEN_ENABLED" then wipe(dots); wipe(readable); wipe(glow); casting, castId = nil, nil; castEnd, gcdEnd = 0, 0
   elseif string.sub(e, 1, 17) == "SPELL_ACTIVATION_" then local k = keyFor(val(a1)); if k then glow[k] = string.find(e, "SHOW", 1, true) and true or nil end
   elseif string.sub(e, 1, 15) == "UNIT_SPELLCAST_" then
     if val(a1) ~= "player" then return end
     local k = keyFor(val(a3)); if k and fight() then seen.cast = true end
     local t = GetTime(); local gcd = ENERGY[R.spec()] and 1 or 1.5
-    if e == "UNIT_SPELLCAST_START" then casting = k; castEnd = t + (k and castTime(k, val(a3)) or 0); gcdEnd = t + gcd
+    local id = val(a2); local other = casting and id and castId and id ~= castId
+    if e == "UNIT_SPELLCAST_START" then casting, castId = k, id; castEnd = t + (k and castTime(k, val(a3)) or 0); gcdEnd = t + gcd
     elseif e == "UNIT_SPELLCAST_SUCCEEDED" then
       if k then if casting ~= k and not FREE[k] then gcdEnd = t + gcd end; cast(k) end
-      casting = nil
-    else casting = nil; if e ~= "UNIT_SPELLCAST_STOP" then gcdEnd = 0 end end
+      if not other then casting, castId = nil, nil end
+    elseif not other then casting, castId = nil, nil; if e ~= "UNIT_SPELLCAST_STOP" then gcdEnd = 0 end end
     tick.t = 1   -- le conseil suit tout de suite, sans attendre le prochain passage
   else stale = true end
 end)

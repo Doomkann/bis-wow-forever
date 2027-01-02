@@ -151,7 +151,7 @@ function O.talentHit(spec)
   local dwarf = (CF.classToken() == "SHAMAN" and UnitRace and select(2, UnitRace("player")) == "Dwarf") and 1 or 0
   def = def + dwarf
   if not CF.myTalents then return def, false end
-  local ok, out, pts = pcall(CF.myTalents)
+  local ok, out, pts = pcall(CF.talentsNow)
   if not ok or not out then return def, false end
   local total = 0
   for t = 1, 3 do total = total + ((pts and pts[t]) or 0) end
@@ -420,6 +420,8 @@ function O.forMe(spec, tier, fac)
   for i, r in ipairs(ranked) do info[r.slot] = { rank = i, gain = r.gain } end
   info.order = ranked
   -- plusieurs résultats gardés : revenir à une spé ou à une phase déjà vue est immédiat
+  -- une pièce portée que l'addon ne connaît pas et que le jeu n'a pas encore décrite : résultat provisoire, recalculé à la prochaine lecture
+  for _, id in pairs(worn) do if not D.items[id] and not liveRaw[id] then return sel, info end end
   meCache[key] = { sel = sel, info = info }; meOrder[#meOrder + 1] = key
   if #meOrder > 24 then meCache[table.remove(meOrder, 1)] = nil end
   return sel, info

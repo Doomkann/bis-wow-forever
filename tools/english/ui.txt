@@ -726,7 +726,7 @@ Tanks : ⇒Tanks:
 |r · soigneurs : ⇒|r · healers: 
 Mêlée : ⇒Melee: 
 |r · distance : ⇒|r · ranged: 
-|r sans tous leurs enchantements⇒|r missing enchants
+|r sans tous leurs enchantements⇒|r players missing enchants
 |r sous le cap de toucher⇒|r under the hit cap
 Groupe de raid actuel⇒Current raid group
  sans l'addon⇒ without the addon
@@ -1078,3 +1078,21 @@ Sa liste est prête, mais cachée.\n\nTout le monde verra toutes les listes dès
   Votre liste reste cachée aux autres jusqu'au début du raid.|r⇒  Your list stays hidden from others until the raid starts.|r
  point(s) non reconnus : tapez /cf talents et envoyez le texte.|r⇒ point(s) not recognised: type /cf talents and send the text.|r
 talents non reconnus⇒talents not recognised
+Vous n'êtes pas dans une guilde : les raids prévus par vos officiers s'afficheront ici.⇒You are not in a guild: raids planned by your officers will show up here.
+Même rang de Smart SR : c'est entre vous et ⇒Same Smart SR rank: it is between you and 
+. Le plus grand nombre gagne.⇒. The highest number wins.
+Lancer les dés⇒Roll the dice
+rien à relever pour l'instant : choisissez d'abord vos quantités.⇒nothing to look up yet: choose your amounts first.
+les métiers de ⇒the professions of 
+ ne sont pas encore connus : il lui faut l'addon, et s'être connecté une fois avec vous.⇒ are not known yet: they need the addon, and to have been online with you once.
+vous êtes retenu.⇒you have a spot.
+vous êtes remplaçant.⇒you are on the bench.
+vous n'avez plus de place pour l'instant.⇒you no longer have a spot for now.
+c'est noté. Pensez à votre liste Smart SR : /cf, onglet Mes Smart SR.⇒noted. Remember your Smart SR list: /cf, My Smart SR tab.
+Votre guilde prévoit ce raid. Viendrez-vous ? Vous pourrez changer d'avis dans l'onglet Raids.⇒Your guild is planning this raid. Will you come? You can change your mind in the Raids tab.
+Plus tard⇒Later
+ avait une place et retire son inscription⇒ had a spot and withdrew
+ avait une place et ne vient plus⇒ had a spot and is no longer coming
+vous avez l'addon : faites votre liste avec /cf, onglet Mes Smart SR.⇒you have the addon: make your list with /cf, My Smart SR tab.
+message impossible à envoyer : ⇒message could not be sent: 
+fin⇒end

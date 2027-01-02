@@ -63,7 +63,7 @@ function A.what(r) local x = choice(r); if x and x[1] ~= "x" then return x[2] en
 -------------------------------------------------------------------------------
 -- Carnet : g.aid[n°] = { o = auteur, c, k, w, e = fin, t, n = précision, x = réglée, a = { [nom] = { s, t } } }, g.aidKeys[nom] = { k, t }
 -------------------------------------------------------------------------------
-local function now() return time() end
+local function now() return CF.now() end
 local function short(n) return CF.short(n) end
 local function me() return CF.me() end
 local function reqs() local g = G.data(); g.aid = g.aid or {}; return g.aid end
@@ -212,7 +212,7 @@ function A.onMsg(f, chan, sender)
   elseif op == "J" then ok = answer(f[4] or "", sender, f[5] or "", f[6])
   elseif op == "K" then ok = hold(sender, f[4], f[5])
   elseif op == "L" then
-    local o = short(f[4] or ""); if o ~= "" and o ~= me() and not online(o) and inGuild(o) then ok = put(f[6], o, f, 7, true); if f[5] == "1" and reqs()[f[6] or ""] then reqs()[f[6]].x = true; ok = true end end
+    local o = short(f[4] or ""); if o ~= "" and o ~= me() and not online(o) and inGuild(o) then ok = put(f[6], o, f, 7, true); if f[5] == "1" and reqs()[f[6] or ""] and reqs()[f[6]].o == o then reqs()[f[6]].x = true; ok = true end end
   elseif op == "M" then for who, s, t in string.gmatch(f[5] or "", "([^:;]+):(%a?):(%d+)") do local n = short(who); if n ~= me() and not online(n) and inGuild(n) then ok = answer(f[4] or "", n, s, t) or ok end end
   elseif op == "N" then for who, k, t in string.gmatch(f[4] or "", "([^=;]+)=([%w%.]*)=(%d+)") do local n = short(who); if n ~= me() and not online(n) and inGuild(n) then ok = hold(n, k, t) or ok end end
   elseif op == "Y" then
@@ -232,7 +232,7 @@ local function invite(name) local f = (C_PartyInfo and C_PartyInfo.InviteUnit) o
 function A.invite(r) local n = 0; for _, s in ipairs({ "h", "m" }) do for _, who in ipairs(A.answers(r, s)) do if online(who) and not CF.inGroup(who) then invite(who); n = n + 1 end end end return n end
 function A.sayGuild(r)
   local t = "[Compagnon Forever] " .. string.format(Tr"Je cherche de l'aide : %s (%s).", A.what(r), string.lower(pair(A.WHEN, r.w)[2])) .. (r.n ~= "" and r.n ~= A.what(r) and (" " .. r.n) or "")
-  SendChatMessage(string.sub(t, 1, 250), "GUILD")
+  CF.chat(string.sub(t, 1, 250), "GUILD")
 end
 -- quête hebdo que j'ai dans mon journal
 local function onQuest(q) local ok, v = pcall(function() return C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(q) end); return ok and v or false end

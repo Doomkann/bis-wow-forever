@@ -23,7 +23,7 @@ CF.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetada
   or (GetAddOnMetadata and GetAddOnMetadata("CompagnonForever", "Version")) or "0.7"
 
 local function short(n) return CF.short(n) end
-local function now() return time() end
+local function now() return CF.now() end
 
 -------------------------------------------------------------------------------
 -- Données de la guilde (sauvegardées par personnage dans CompagnonForeverDB, par guilde)
@@ -283,10 +283,11 @@ end
 function G.selected()
   local g = G.data()
   local e = G.event(g.sel)
-  if e and not e.deleted then return e end
+  -- un raid passé ne reste choisi que si on vient de cliquer dessus : à la connexion suivante, on revient au prochain
+  if e and not e.deleted and (e.t > now() - 6 * 3600 or G.picked == g.sel) then return e end
   return G.events()[1]
 end
-function G.select(id) G.data().sel = id; G.changed() end
+function G.select(id) G.picked = id; G.data().sel = id; G.changed() end
 
 local function sendEvent(e)
   post(table.concat({ "E", "1", e.id, e.raid, e.t, e.max or 1, e.plus or 0, e.owner or "", e.lock or "auto", (e.title or ""):gsub("|", "/"):sub(1, 60), e.ver or 0, e.lockT or 0 }, "|"), { "GUILD" })
@@ -295,7 +296,7 @@ end
 local function dropSign(e, who, t)
   e.gone = e.gone or {}; e.gone[who] = t
   e.sign[who] = nil; e.res[who] = nil
-  if e.lineup then e.lineup[short(who)] = nil end
+  local k = short(who); if e.lineup and e.lineup[k] then e.lineup[k] = nil; e.cver = math.max(e.cver or 0, math.floor(t)) end
 end
 -- date d'une réponse : celle du joueur lui-même, toujours plus récente que sa réponse ou son retrait précédents
 local function stamp(e, who)
@@ -322,7 +323,19 @@ local function fix(e) e.lineup = e.lineup or {}; e.quota = e.quota or {}; return
 G.SIZE = { barrow = 10, hyjal = 20, ony = 40 }
 G.CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 function G.classOfSpec(spec) return spec and D.specs[spec] and D.specs[spec].c end
-function G.lineState(e, name) return e and fix(e).lineup[short(name)] end
+function G.lineState(e, name)
+  if not e then return nil end
+  local x = e.sign[full(name)]; if x and x.s == "no" then return nil end   -- un absent n'a pas de place
+  return fix(e).lineup[short(name)]
+end
+-- le joueur a répondu Absent : sa place est libérée, chez tout le monde de la même façon
+local function freeLine(e, who, t)
+  local k = short(who); if not e.lineup or not e.lineup[k] then return false end
+  local held = e.lineup[k] == "in"; e.lineup[k] = nil; e.cver = math.max(e.cver or 0, math.floor(t)); return held
+end
+local function tellFreed(e, who, why)
+  if G.canLead() and (e.t or 0) > now() then print(Tr"|cffe8c26aCompagnon Forever|r : " .. short(who) .. why .. " (" .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m", e.t) .. ").") end
+end
 local function sendComp(e, all)
   local q = {}
   for c, n in pairs(fix(e).quota) do q[#q + 1] = c .. "=" .. n end
@@ -331,18 +344,36 @@ end
 local function sendLine(e, name) post(table.concat({ "A", "1", e.id, short(name), fix(e).lineup[short(name)] or "-", e.cver or 0 }, "|"), { "GUILD" }) end
 function G.setLine(e, name, state)
   if not e or not G.canLead() then return end
-  fix(e).lineup[short(name)] = state; e.editor, e.cver = CF.me(), now()
+  fix(e).lineup[short(name)] = state; e.editor, e.cver = CF.me(), math.max(now(), (e.cver or 0) + 1)
   sendLine(e, name); G.changed()
 end
 function G.setQuota(e, cls, n)
   if not e or not G.canLead() then return end
-  fix(e).quota[cls] = n; e.editor, e.cver = CF.me(), now()
+  fix(e).quota[cls] = n; e.editor, e.cver = CF.me(), math.max(now(), (e.cver or 0) + 1)
   sendComp(e); G.changed()
 end
 function G.setLocked(e, on)
   if not e or not G.canLead() then return end
-  e.locked = on and true or nil; e.editor, e.cver = CF.me(), now()
+  e.locked = on and true or nil; e.editor, e.cver = CF.me(), math.max(now(), (e.cver or 0) + 1)
   sendComp(e); G.changed()
+end
+-- Ma place a changé : on me le dit, une fois, quand les messages des officiers se sont calmés (une composition arrive en plusieurs morceaux)
+local placeWait
+local function watchPlace()
+  if placeWait then return end
+  placeWait = true
+  C_Timer.After(4, function()
+    placeWait = nil
+    for _, e in ipairs(G.events()) do
+      local st = G.lineState(e, CF.me()) or nil
+      if e.t > now() and st ~= e.told then
+        local was = e.told; e.told = st
+        if st or (was and e.sign[CF.playerKey()] and e.sign[CF.playerKey()].s ~= "no") then
+          print(Tr"|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr" : " .. (st == "in" and Tr"vous êtes retenu." or st == "bench" and Tr"vous êtes remplaçant." or Tr"vous n'avez plus de place pour l'instant."))
+        end
+      end
+    end
+  end)
 end
 -- compte des retenus et des inscrits par classe
 function G.lineCounts(e)
@@ -352,7 +383,7 @@ function G.lineCounts(e)
   for who, x in pairs(e.sign) do
     local cls = G.classOfSpec(x.spec)
     if cls and x.s ~= "no" then c.signed[cls] = (c.signed[cls] or 0) + 1 end
-    local st = e.lineup[short(who)]
+    local st = x.s ~= "no" and e.lineup[short(who)]
     if st == "in" then c.total = c.total + 1; if cls then c.cls[cls] = (c.cls[cls] or 0) + 1 end elseif st == "bench" then c.bench = c.bench + 1 end
   end
   return c
@@ -372,7 +403,7 @@ function G.autoFill(e)
     if n < size and (not q or (per[x.cls] or 0) < q) then e.lineup[x.name] = "in"; n = n + 1; if x.cls then per[x.cls] = (per[x.cls] or 0) + 1 end
     else e.lineup[x.name] = "bench" end
   end
-  e.editor, e.cver = CF.me(), now()
+  e.editor, e.cver = CF.me(), math.max(now(), (e.cver or 0) + 1)
   sendComp(e, true)
   for name in pairs(e.lineup) do sendLine(e, name) end
   G.changed()
@@ -393,7 +424,7 @@ end
 function G.update(e, fields)
   if not e or not G.canLead() then return end
   for k, v in pairs(fields) do e[k] = v end
-  e.ver = now()
+  e.ver = math.max(now(), (e.ver or 0) + 1)
   sendEvent(e); G.changed()
 end
 -- Smart SR d'un raid : verrouillées à l'heure prévue, plus tôt par un officier ou au premier boss engagé ; un officier peut les rouvrir
@@ -401,7 +432,7 @@ function G.close(e) if e and G.canLead() then e.lockT = now(); G.update(e, { loc
 function G.reopen(e) G.update(e, { lock = "open" }) end
 function G.remove(e)
   if not e or not G.canLead() then return end
-  e.deleted, e.ver = true, now()
+  e.deleted, e.ver = true, math.max(now(), (e.ver or 0) + 1)
   post("X|1|" .. e.id .. "|" .. e.ver, { "GUILD" }); G.changed()
 end
 
@@ -410,6 +441,7 @@ function G.sign(e, status)
   if not e then return end
   local t = stamp(e, CF.playerKey()); backSign(e, CF.playerKey())
   e.sign[CF.playerKey()] = { s = status, spec = CF.mainSpec(), t = t }
+  if status == "no" then freeLine(e, CF.playerKey(), t) end
   if status == "no" and e.res[CF.playerKey()] then e.res[CF.playerKey()] = {}; sendMine(e) end
   sendSign(e); G.changed()
 end
@@ -502,7 +534,7 @@ function G.proxySign(e, name, status, spec)
   e.pug = e.pug or {}; e.pug[name] = true
   local old, t = e.sign[name] or {}, stamp(e, name)
   backSign(e, name)
-  e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = old.t or t, pug = true }
+  e.sign[name] = { s = status or old.s or "yes", spec = spec or old.spec, t = t, pug = true }
   sendProxy(e, name); G.changed()
   return true
 end
@@ -511,9 +543,8 @@ function G.proxyRemove(e, name)
   if not e or not G.canLead() then return end
   name = full(name)
   if not (e.pug and e.pug[name]) then return end
-  sendProxy(e, name, true)
-  e.sign[name] = nil; e.res[name] = nil; e.pug[name] = nil
-  if e.lineup then e.lineup[short(name)] = nil end
+  local t = stamp(e, name); dropSign(e, name, t); e.pug[name] = nil
+  post(table.concat({ "P", "1", e.id, name, "0", "x", "", math.floor(t) }, "|"), { "GUILD" })
   G.changed()
 end
 function G.proxyReserve(e, name, id, remove)
@@ -614,7 +645,7 @@ end
 -- présence réelle comparée aux inscriptions (soirées passées) : venus, inscrits absents, venus sans inscription
 function G.turnout(e)
   if not e or (e.t or 0) > now() then return nil end
-  local day = G.data().att[date("%Y-%m-%d", e.t)]
+  local day = G.data().att[date("%Y-%m-%d", e.t - 6 * 3600)]
   if not day then return nil end
   local out = { came = {}, noshow = {}, unsigned = {} }
   for name in pairs(day.names) do
@@ -659,7 +690,7 @@ function G.readCalendar()
                   local id = "cal-" .. date("%Y%m%d%H%M", t) .. "-" .. raid
                   seenCal[id] = true
                   local e = G.event(id) or newEvent(id)
-                  e.raid, e.t, e.title, e.cal = raid, t, ev.title, true
+                  e.raid, e.t, e.title, e.cal = raid, t, ev.title, true; if e.calGone then e.deleted, e.calGone = nil, nil end
                   e.owner = by or e.owner or ""
                   local mine = CAL_STATUS[ev.inviteStatus or -1]
                   if mine and not e.sign[CF.playerKey()] and not G.withdrew(e) then e.sign[CF.playerKey()] = { s = mine, spec = CF.mainSpec(), t = now(), cal = true } end
@@ -675,7 +706,7 @@ function G.readCalendar()
   -- soirées du calendrier à venir qui n'y sont plus (supprimées dans le jeu) : retirées aussi
   if ok and G.rosterLoaded then
     for id, e in pairs(evts()) do
-      if e.cal and not e.deleted and (e.t or 0) > now() and not seenCal[id] then e.deleted = true; found = found + 1 end
+      if e.cal and not e.deleted and (e.t or 0) > now() and not seenCal[id] then e.deleted, e.calGone = true, true; found = found + 1 end
     end
   end
   if ok and found > 0 then G.changed() end
@@ -687,6 +718,14 @@ function G.remind()
   for _, e in ipairs(G.events()) do
     if e.t > now() and e.t - now() < 48 * 3600 and not G.myStatus(e) and not G.withdrew(e) then
       print(Tr"|cffe8c26aCompagnon Forever|r : " .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr": vous n'avez pas encore répondu. Tapez /cf, onglet Raids.")
+      -- une fois par jour et par raid, hors combat : la question, avec ses réponses
+      local day = date("%Y-%m-%d", now())
+      if CF.guildUI and CF.char and CF.char.asked ~= day .. e.id and not (InCombatLockdown and InCombatLockdown()) and not IsInRaid() then
+        CF.char.asked = day .. e.id
+        local function ans(s) return function() G.sign(e, s); if s ~= "no" and CF.smart and #CF.smart.mine(e.raid).ids == 0 then print(Tr"|cffe8c26aCompagnon Forever|r : " .. Tr"c'est noté. Pensez à votre liste Smart SR : /cf, onglet Mes Smart SR.") end end end
+        CF.guildUI.ask("raid" .. e.id, G.raidName(e.raid) .. ", " .. date(Tr"%d/%m à %H:%M", e.t), Tr"Votre guilde prévoit ce raid. Viendrez-vous ? Vous pourrez changer d'avis dans l'onglet Raids.",
+          { { Tr"Présent", "green", ans("yes") }, { Tr"Peut-être", "dark", ans("maybe") }, { Tr"Absent", "dark", ans("no") }, { Tr"Plus tard", "dark", function() end } })
+      end
       return
     end
   end
@@ -718,7 +757,8 @@ function G.addLoot(e, silent)
   for _, x in ipairs(g.loot) do
     if x.id == e.id and short(x.p) == short(e.p) and math.abs(x.t - e.t) < 600 then return false end
   end
-  table.insert(g.loot, 1, e)
+  local k = 1; while g.loot[k] and g.loot[k].t > e.t do k = k + 1 end   -- une ligne reçue d'un officier se range à sa date
+  table.insert(g.loot, k, e)
   while #g.loot > 400 do table.remove(g.loot) end
   G.lootVer = (G.lootVer or 0) + 1
   if not silent then G.changed() end
@@ -749,6 +789,27 @@ function G.shareLoot()
   end
   return n
 end
+-- À la connexion de quelqu'un, un officier (un seul : les autres l'entendent) renvoie les pièces reçues depuis 15 jours dans nos raids :
+-- une pièce déjà obtenue fait remonter les suivantes, tout le monde doit donc avoir le même historique pour voir les mêmes rangs.
+--   Z|1|heure:joueur:pièce:raid;…   (0.38 et plus)
+local lootAt, lootWait = -999, false
+function G.relayLoot()
+  if lootWait or not G.canLead() then return end
+  lootWait = true
+  C_Timer.After(math.max(0, 120 - (GetTime() - lootAt)) + 12 + math.random() * 20, function()
+    lootWait = false
+    if GetTime() - lootAt < 60 then return end
+    local n, cur = 0, ""
+    for _, e in ipairs(G.data().loot) do
+      if n < 40 and e.k == "sr" and e.t > now() - 15 * 86400 then
+        local part = table.concat({ math.floor(e.t), e.p, e.id, e.r or "" }, ":"); n = n + 1
+        if #cur + #part > 225 then post("Z|1|" .. cur, { "GUILD" }); cur = "" end
+        cur = cur .. (cur ~= "" and ";" or "") .. part
+      end
+    end
+    if cur ~= "" then lootAt = GetTime(); post("Z|1|" .. cur, { "GUILD" }) end
+  end)
+end
 -- corriger le type d'une attribution (SR, BiS, autre)
 function G.setKind(e, k) e.k = k; G.changed() end
 function G.removeLoot(e) local g = G.data(); G.lootVer = (G.lootVer or 0) + 1; for i, x in ipairs(g.loot) do if x == e then table.remove(g.loot, i); break end end; G.changed() end
@@ -756,7 +817,7 @@ function G.removeLoot(e) local g = G.data(); G.lootVer = (G.lootVer or 0) + 1; f
 -------------------------------------------------------------------------------
 -- Présence : relevée à chaque boss vaincu, ou à la main
 -------------------------------------------------------------------------------
-local function today() return date("%Y-%m-%d") end
+local function today() return date("%Y-%m-%d", now() - 6 * 3600) end
 function G.snapshot(raidKey)
   if not IsInRaid() then return 0 end
   local g, day = G.data(), today()
@@ -797,8 +858,8 @@ end
 -- Préparation : ce que j'envoie aux autres (enchantements manquants, toucher, cap, version)
 -------------------------------------------------------------------------------
 local ENCH_SLOTS = { head = 1, shoulder = 3, back = 15, chest = 5, wrist = 9, hands = 10, legs = 7, feet = 8, weapon = 16 }
-function G.missingEnchants()
-  local spec = CF.spec(); local out = {}
+function G.missingEnchants(spec)
+  spec = spec or CF.spec(); local out = {}
   if not spec or not D.specs[spec] then return out end
   for slot, inv in pairs(ENCH_SLOTS) do
     local link = GetInventoryItemLink and GetInventoryItemLink("player", inv)
@@ -809,14 +870,14 @@ function G.missingEnchants()
   end
   return out
 end
-function CF.prepInfo()
-  local spec = CF.spec(); if not spec or not D.opt or not D.opt[spec] or not CF.opt then return "" end
+function CF.prepInfo(spec)
+  spec = spec or CF.spec(); if not spec or not D.opt or not D.opt[spec] or not CF.opt then return "" end
   local ok, res = pcall(function()
     local th = CF.opt.talentHit(spec)
     local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
     local hit = (tot.hit or 0) + th
     local cap = D.specs[spec].role == "healer" and 0 or (D.specs[spec].cap or 0)
-    return #G.missingEnchants() .. "." .. math.floor(hit * 10 + 0.5) .. "." .. cap .. "." .. tostring(CF.VERSION):gsub("[^%w]", "_")
+    return #G.missingEnchants(spec) .. "." .. math.floor(hit * 10 + 0.5) .. "." .. cap .. "." .. tostring(CF.VERSION):gsub("[^%w]", "_")
   end)
   return ok and res or ""
 end
@@ -874,7 +935,7 @@ local function release()
   for _, m in ipairs(h) do if GetTime() - m[5] < 120 then CF.onGuildMsg(m[1], m[2], m[3], m[4], m[5]) end end
 end
 G.release = function() if #held > 0 then release() end end
-local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true, P = true, M = true, N = true }
+local MANAGE = { E = true, X = true, K = true, A = true, L = true, C = true, P = true, M = true, N = true, Z = true }
 function CF.onGuildMsg(tag, msg, chan, sender, since)
   local f = { strsplit("|", msg) }
   local g = G.data()
@@ -917,13 +978,14 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
       if e.sign[sender] or not (e.gone and e.gone[sender]) then
         local held = G.lineState(e, sender) == "in"
         dropSign(e, sender, t or now())
-        if held and G.canLead() and (e.t or 0) > now() then print(Tr"|cffe8c26aCompagnon Forever|r : " .. short(sender) .. Tr" avait une place et retire son inscription (" .. G.raidName(e.raid) .. " " .. date(Tr"%d/%m", e.t) .. ").") end
+        if held then tellFreed(e, sender, Tr" avait une place et retire son inscription") end
         G.changed()
       end
       return
     end
     backSign(e, sender)
     e.sign[sender] = { s = f[5], spec = f[6] ~= "" and f[6] or nil, t = t or now() }
+    if f[5] == "no" and freeLine(e, sender, t or now()) then tellFreed(e, sender, Tr" avait une place et ne vient plus") end
     G.changed()
   elseif tag == "R" then
     local e, who, ids = G.event(f[3]), f[4], f[5]
@@ -945,6 +1007,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     local cv = tonumber(f[6]) or 0; if cv < (e.cver or 0) then return end
     e.cver = math.max(cv, e.cver or 0)
     fix(e).lineup[short(f[4])] = (f[5] == "in" or f[5] == "bench") and f[5] or nil
+    if short(f[4]) == CF.me() then watchPlace() end
     e.editor = short(sender); G.changed()
   elseif tag == "P" then
     local e, who = G.event(f[3]), f[4]
@@ -952,8 +1015,7 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     who = full(who)
     e.pug = e.pug or {}
     if f[6] == "x" then
-      e.sign[who] = nil; e.res[who] = nil; e.pug[who] = nil
-      if e.lineup then e.lineup[short(who)] = nil end
+      e.pug[who] = nil; dropSign(e, who, tonumber(f[8]) or stamp(e, who))
       G.changed(); return
     end
     e.pug[who] = true
@@ -989,6 +1051,14 @@ function CF.onGuildMsg(tag, msg, chan, sender, since)
     if not G.canLead(sender) then return end
     local t, p, id = tonumber(f[3]), f[4], tonumber(f[5])
     if t and p and id then G.addLoot({ t = t, p = p, id = id, k = f[6] or "", r = f[7] or "", ev = f[8] ~= "" and f[8] or nil }, true); G.changed() end
+  elseif tag == "Z" then
+    lootAt = GetTime()   -- un officier s'en charge, inutile de répéter
+    local any
+    for t0, p, id0, r in string.gmatch(f[3] or "", "(%d+):([^:;]+):(%d+):(%a*)") do
+      local t, id = tonumber(t0), tonumber(id0)
+      if t <= now() + 3600 and t > now() - 20 * 86400 and G.addLoot({ t = t, p = p, id = id, k = "sr", r = r }, true) then any = true end
+    end
+    if any then G.changed() end
   elseif tag == "M" then
     if G.canLead(sender) and CF.smart then CF.smart.onLimit(f[3], tonumber(f[4]), tonumber(f[5])) end
   elseif tag == "C" then
@@ -1090,6 +1160,7 @@ function CF.onQuery()
   local cfg = G.data().cfg
   if G.isGM() or (cfg.rankT and G.canLead()) then post("C|1|" .. (G.gradeFromInfo() and cfg.rank or G.maxGrade() - 1) .. (cfg.rankT and ("|" .. cfg.rankT) or ""), { "GUILD" }) end
   if CF.smart then CF.smart.onQuery() end
+  G.relayLoot()
   if CF.craft then CF.craft.announce() end
   if CF.aid then CF.aid.announce() end
 end
@@ -1143,7 +1214,7 @@ function G.handlerName(e)
   for i = 1, GetNumGroupMembers() do
     local _, rank = GetRaidRosterInfo(i)
     local n = CF.raidName(i)
-    if n and G.canLead(n) then
+    if n and G.canLead(n) and (n == CF.me() or CF.hasHeard(n)) then
       local s2 = short(n)
       if rank == 2 then leader = s2 end
       if e.owner and short(e.owner) == s2 then owner = s2 end
@@ -1169,7 +1240,7 @@ local function pieces(text)
   out[#out + 1] = text
   return out
 end
-local function whisper(to, text) if SendChatMessage then for _, t in ipairs(pieces("[Compagnon Forever] " .. text)) do SendChatMessage(t, "WHISPER", nil, to) end end end
+local function whisper(to, text) for _, t in ipairs(pieces("[Compagnon Forever] " .. text)) do CF.chat(t, "WHISPER", nil, to) end end
 -- le joueur est-il dans mon groupe de raid ? (nom complet, royaume compris)
 function G.inRaid(name)
   if not name or not IsInRaid() then return false end
@@ -1268,6 +1339,8 @@ function G.onChatSR(msg, sender)
   if not raid or not handlesChat(e or {}) then return end
   local S = CF.smart
   local name = full(sender)
+  -- il a l'addon : sa liste ne vient que de lui, une seconde liste écrite par un officier le contredirait
+  if CF.hasHeard(name) then whisper(sender, Tr"vous avez l'addon : faites votre liste avec /cf, onglet Mes Smart SR."); return end
   local max = S.limit(raid, name)
   local function listText()
     local t = {}
@@ -1342,7 +1415,7 @@ end
 local function say(text)
   local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
   if not chan then print(Tr"|cffe8c26aCompagnon Forever|r : " .. text); return end
-  for _, t in ipairs(pieces(text)) do SendChatMessage(t, chan) end
+  for _, t in ipairs(pieces(text)) do CF.chat(t, chan) end
 end
 G.say = function(t) say(t) end
 function G.canAnnounce() return IsInRaid() and (G.canLead() or (UnitIsGroupLeader and UnitIsGroupLeader("player")) or false) end
@@ -1363,13 +1436,13 @@ function G.announceEvent(e)
   if e.locked then
     local by = {}
     for name, st in pairs(fix(e).lineup) do
-      if st == "in" then
+      if st == "in" and G.lineState(e, name) then
         local cls; for who, x in pairs(e.sign) do if short(who) == name then cls = G.classOfSpec(x.spec) end end
         cls = cls or "?"; by[cls] = by[cls] or {}; table.insert(by[cls], name)
       end
     end
     local lc = G.lineCounts(e)
-    say(G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr" : composition arrêtée, " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. Tr" retenus" .. (lc.bench > 0 and (", " .. lc.bench .. Tr" remplaçant" .. (lc.bench > 1 and "s" or "")) or "") .. ".")
+    say(G.raidName(e.raid) .. " " .. date(Tr"%d/%m à %H:%M", e.t) .. Tr" : composition arrêtée, " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. Tr" retenus" .. (lc.bench > 0 and (", " .. lc.bench .. Tr" remplaçant" .. (lc.bench > 1 and not CF.english and "s" or "")) or "") .. ".")
     local line = ""
     for _, cls in ipairs(G.CLASS_ORDER) do
       if by[cls] then
@@ -1430,9 +1503,10 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, a5)
     local g0 = infoGrade; G.readInfoText(); if g0 ~= infoGrade then G.changed() end
     if not G.rosterWait then G.rosterWait = true; C_Timer.After(5, function() G.rosterWait = nil; G.rosterAt = nil; onRosterEvent() end) end
   elseif ev == "GUILD_ROSTER_UPDATE" then onRosterEvent()
-  elseif ev == "CHAT_MSG_LOOT" then onLootMsg(a1 or "")
+  elseif ev == "CHAT_MSG_LOOT" then a1 = plain(a1); if a1 then onLootMsg(a1) end
   elseif ev == "CHAT_MSG_WHISPER" or ev == "CHAT_MSG_RAID" or ev == "CHAT_MSG_RAID_LEADER" or ev == "CHAT_MSG_PARTY" or ev == "CHAT_MSG_PARTY_LEADER" then
-    if a1 and string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2)
+    a1, a2 = plain(a1), plain(a2); if not a1 or not a2 then return end
+    if string.find(a1, "^%s*![sS][rR]") then pcall(G.onChatSR, a1, a2)
     elseif ev == "CHAT_MSG_WHISPER" and G.isPick(a1, a2) then pcall(G.onChatSR, "!sr " .. a1, a2) end
   elseif ev == "ENCOUNTER_START" then
     -- raid commencé en avance : le premier boss engagé verrouille

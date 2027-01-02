@@ -5450,7 +5450,7 @@ function addonHtml() {
     <li>Copiez le dossier <b>CompagnonForever</b> dans <b>Interface\\AddOns</b>, dans le dossier de WoW Forever.</li>
     <li>Relancez le jeu, puis tapez <b>/cf</b> ou cliquez sur le bouton de la minicarte.</li>
   </ol></div>
-  <div class="ad-dl"><a class="btn primary" href="addon/CompagnonForever.zip${v ? '?v=' + v : ''}" download="CompagnonForever${v ? '-' + v : ''}.zip">Télécharger l'addon</a><span class="hint">${v ? 'Version ' + v + ' (bêta). ' : ''}Gratuit. Interface en français.</span></div>`;
+  <div class="ad-dl"><a class="btn primary" href="addon/CompagnonForever.zip${v ? '?v=' + v : ''}" download="CompagnonForever${v ? '-' + v : ''}.zip">Télécharger l'addon</a><span class="hint">${v ? 'Version ' + v + '. ' : ''}Gratuit. Interface en français.</span></div>`;
 }
 document.addEventListener('click', e => {
   const d = document.getElementById('addon-dlg'), el = e.target.closest('[data-aact]');
@@ -5566,7 +5566,7 @@ document.addEventListener('click', e => {
 themeBtn();
 
 /* ---------- démarrage ---------- */
-const BUILD = '2027-01-02-1';
+const BUILD = '2027-01-02-2';
 async function start() {
   try {
     fetch('patchnotes.json?v=' + BUILD, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { PATCH = d; patchBtn(); } }).catch(() => {});

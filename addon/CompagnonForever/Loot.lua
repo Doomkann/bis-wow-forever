@@ -72,7 +72,7 @@ function L.opened()
   if #items == 0 then return end
   local parts = {}
   for _, it in ipairs(items) do if #parts < 20 and (G.raidOfItem(it.id) or (CF.itemQuality(it.id) or 0) >= 4) then parts[#parts + 1] = it.id .. ":" .. it.n end end
-  local src = GetLootSourceInfo and (GetLootSourceInfo(1)) or table.concat(parts, ".")
+  local src; if GetLootSourceInfo then for i = 1, GetNumLootItems() do src = src or (GetLootSourceInfo(i)) end end; src = src or table.concat(parts, ".")
   src = tostring(src):gsub("|", "")
   local on, who = L.master()
   L.add(src, items, on and not L.manager())
@@ -88,7 +88,16 @@ end
 
 local active   -- pièce dont on attend les jets
 function L.entry(id) for _, x in ipairs(CF.lootItems) do if x.id == id and not x.given then return x end end end
-function L.start(id) local x = L.entry(id); if x then active = x; x.rolls = {} end end
+-- égalité et je suis concerné : une petite fenêtre avec un seul bouton, pour ceux qui ne connaissent pas /rand
+local function offerRoll(x)
+  local best, win = CF.smart.verdict(x.id, CF.smart.inRaidFilter()); if not best or #win < 2 then return end
+  local mine, names = false, {}
+  for _, w in ipairs(win) do if CF.short(w.name) == CF.me() then mine = true else names[#names + 1] = CF.short(w.name) end end
+  if not mine or not CF.guildUI or not RandomRoll then return end
+  CF.guildUI.ask("jet" .. x.id, CF.itemName(x.id), Tr"Même rang de Smart SR : c'est entre vous et " .. table.concat(names, ", ") .. Tr". Le plus grand nombre gagne.", {
+    { Tr"Lancer les dés", "plate", function() RandomRoll(1, 100) end } })
+end
+function L.start(id) local x = L.entry(id); if x then active = x; x.rolls = {}; pcall(offerRoll, x) end end
 -- annonce faite d'ici : les jets qui suivent sont pour cette pièce, chez tous ceux qui ont la fenêtre
 function L.announced(id)
   local x = L.entry(id); if not x then return end
@@ -133,6 +142,7 @@ function L.onSystem(msg)
     if not can then return end
   end
   x.rolls[who] = tonumber(v)
+  if who == CF.me() and CF.guildUI then CF.guildUI.askClose("jet" .. x.id) end
   if CF.lootShown() then CF.showLoot() end
 end
 -- meilleur jet : { noms }, valeur, jets manquants parmi les joueurs à égalité
@@ -150,6 +160,7 @@ function L.received(who, id)
   local x = L.entry(id); if not x then return end
   if x.n > 1 then x.n = x.n - 1; x.last = CF.short(who); x.rolls = {} else x.given = CF.short(who) end
   if active == x then active = nil end
+  if CF.guildUI then CF.guildUI.askClose("jet" .. id) end
   if CF.lootShown() then CF.showLoot() end
 end
 

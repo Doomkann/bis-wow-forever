@@ -52,7 +52,9 @@ local function rows(parent, n, h, w, make)
     for i, r in ipairs(self.r) do local x = items[i + self.off]; if x then r.x = x; fillRow(r, x); r:Show() else r.x = nil; r:Hide() end end
     self.more:SetText(#items > self.n and (MUTED .. (self.off + 1) .. "-" .. math.min(#items, self.off + self.n) .. Tr" sur " .. #items .. Tr" · molette|r") or "")
   end
-  L.f:SetScript("OnMouseWheel", function(_, d) L.off = math.max(0, math.min(#L.items - L.n, L.off - d * 3)); L:set(L.items, L.fillRow) end)
+  L.f:SetScript("OnMouseWheel", function(_, d) L.off = math.max(0, math.min(#L.items - L.n, L.off - d * 3)); L:set(L.items, L.fillRow)
+    for _, r in ipairs(L.r) do if r:IsShown() and r.IsMouseOver and r:IsMouseOver() then if r.tip then r:tip() else GameTooltip_Hide() end end end   -- la ligne sous la souris a changé
+  end)
   return L
 end
 
@@ -106,7 +108,7 @@ local ROLES = CF.late{ { "tank", "Tank" }, { "healer", "Soins" }, { "melee", "M�
 function UI.openPug()
   local e = G.selected(); if not e or not G.canLead() then return end
   if not pugF then
-    pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); pugF:SetSize(360, 262); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
+    pugF = CreateFrame("Frame", "CompagnonForeverPug", UIParent); CF.escape("CompagnonForeverPug"); pugF:SetSize(360, 262); pugF:SetFrameStrata("DIALOG"); pugF:SetPoint("CENTER", 0, 120)
     pugF:EnableMouse(true); pugF:SetMovable(true); pugF:RegisterForDrag("LeftButton"); pugF:SetClampedToScreen(true)
     pugF:SetScript("OnDragStart", pugF.StartMoving); pugF:SetScript("OnDragStop", pugF.StopMovingOrSizing)
     panel(pugF, "window")
@@ -285,7 +287,7 @@ local function buildLoot()
     r.s = text(r, 11, C.ink); r.s:SetPoint("TOPLEFT", 50, -25); r.s:SetWidth(220)
     r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetHyperlink(self.x.link or ("item:" .. self.x.id)); GameTooltip:Show() end
     r:SetScript("OnClick", function(self)
-      if self.x.link and IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(self.x.link); return end
+      if self.x.link and IsModifiedClick("CHATLINK") then CF.insertLink(self.x.link); return end
       loot.st.e = self.x.e; loot.rl.off = 0; CF.showLoot()
     end)
   end)
@@ -301,7 +303,7 @@ local function buildLoot()
   end)
   loot.rl.f:SetPoint("TOPLEFT", 8, -64)
   loot.say = skinButton(loot, 200, 26, Tr"Annoncer au raid", function()
-    local x = loot.st.x; if not x then return end
+    local x = loot.st.x; if not x or x.given then return end
     local link = x.link or select(2, CF.GetItemInfo(x.id)) or CF.itemName(x.id)
     if x.rollWin then G.say(link .. Tr" : " .. x.rollWin .. Tr" l'emporte au jet avec " .. x.rollTop .. ".") else G.announceItem(x.id, x.link) end
   end, 11, TITLE7); loot.say:SetPoint("BOTTOMRIGHT", -12, 12)
@@ -378,8 +380,7 @@ function CF.showLoot(force)
     r.s:SetText(sel.given and "" or v and ((best and GREEN or MUTED) .. v .. "|r") or x.bis and Tr"sans SR" or (x.rank and not x.reserve and x.rank == sel.best and (#sel.win == 1 and (GREEN .. Tr"gagne|r") or (GOLD .. Tr"/rand|r")) or ""))
   end)
   loot.say:SetLabel(sel.rollWin and Tr"Annoncer le gagnant" or (sel.best and #sel.win == 1 and Tr"Annoncer au raid" or Tr"Demander les /rand"))
-  if sel.given then loot.say:SetAlpha(0.4) else loot.say:SetAlpha(1) end
-  loot.say:Style("plate"); if CF.loot.manager() then loot.say:Show() else loot.say:Hide() end
+  loot.say:Style("plate"); if CF.loot.manager() and not sel.given then loot.say:Show() else loot.say:Hide() end
   loot:Show()
 end
 
@@ -401,7 +402,7 @@ local function buildSmart(page)
   if page then
     F = CreateFrame("Frame", "CompagnonForeverMySmart", page); F:SetAllPoints()
   else
-    F = CreateFrame("Frame", "CompagnonForeverSmart", UIParent); F:SetSize(660, 540); F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10)
+    F = CreateFrame("Frame", "CompagnonForeverSmart", UIParent); CF.escape("CompagnonForeverSmart"); F:SetSize(660, 540); F:SetFrameStrata("DIALOG"); F:SetPoint("CENTER", 0, 10)
     F:EnableMouse(true); F:SetMovable(true); F:RegisterForDrag("LeftButton"); F:SetClampedToScreen(true)
     F:SetScript("OnDragStart", F.StartMoving); F:SetScript("OnDragStop", F.StopMovingOrSizing)
     panel(F, "window")
@@ -499,8 +500,9 @@ function UI.refreshMySmart()
   if not F.st.dirty then UI.loadSmart(F) end
   UI.fillSmart(F)
 end
-if hooksecurefunc and ChatEdit_InsertLink then
-  hooksecurefunc("ChatEdit_InsertLink", function(link)
+if hooksecurefunc and (ChatEdit_InsertLink or (ChatFrameUtil and ChatFrameUtil.InsertLink)) then
+  local function hook(f) if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", f) else hooksecurefunc(ChatFrameUtil, "InsertLink", f) end end
+  hook(function(link)
     local id = link and tonumber(string.match(link, "item:(%d+)")); if not id then return end
     for _, F in ipairs({ smartF or false, mineF or false }) do
       if F and F:IsVisible() and F.search:HasFocus() and G.RAIDS[F.st.raid].set[id] then UI.addSmart(F, id) end
@@ -705,7 +707,7 @@ local comp
 function UI.openComp()
   local e = G.selected(); if not e or not G.canLead() then return end
   if not comp then
-    comp = CreateFrame("Frame", "CompagnonForeverComp", UIParent); comp:SetSize(340, 404); comp:SetFrameStrata("DIALOG"); comp:SetPoint("CENTER", 220, 20)
+    comp = CreateFrame("Frame", "CompagnonForeverComp", UIParent); CF.escape("CompagnonForeverComp"); comp:SetSize(340, 404); comp:SetFrameStrata("DIALOG"); comp:SetPoint("CENTER", 220, 20)
     comp:EnableMouse(true); comp:SetMovable(true); comp:RegisterForDrag("LeftButton"); comp:SetClampedToScreen(true)
     comp:SetScript("OnDragStart", comp.StartMoving); comp:SetScript("OnDragStop", comp.StopMovingOrSizing)
     panel(comp, "window")
@@ -722,15 +724,15 @@ function UI.openComp()
       r.n = text(r, 12, C.ink); r.n:SetPoint("LEFT", 6, 0)
       r.inn = text(r, 12, C.ink); r.inn:SetPoint("LEFT", 118, 0)
       r.sig = text(r, 12, C.muted); r.sig:SetPoint("LEFT", 180, 0)
-      r.minus = skinButton(r, 22, 20, "-", function() local e2 = G.selected(); local q = e2.quota and e2.quota[cls]; if q then G.setQuota(e2, cls, q > 0 and q - 1 or nil) end end, 12); r.minus:SetPoint("LEFT", 232, 0)
+      r.minus = skinButton(r, 22, 20, "-", function() local e2 = G.selected(); if not e2 then return end; local q = e2.quota and e2.quota[cls]; if q then G.setQuota(e2, cls, q > 0 and q - 1 or nil) end end, 12); r.minus:SetPoint("LEFT", 232, 0)
       r.q = text(r, 12, C.ink); r.q:SetPoint("LEFT", 258, 0); r.q:SetWidth(30); r.q:SetJustifyH("CENTER")
-      r.plus = skinButton(r, 22, 20, "+", function() local e2 = G.selected(); local q = e2.quota and e2.quota[cls]; G.setQuota(e2, cls, q and q + 1 or math.max(1, G.lineCounts(e2).cls[cls] or 0)) end, 12); r.plus:SetPoint("LEFT", 292, 0)
+      r.plus = skinButton(r, 22, 20, "+", function() local e2 = G.selected(); if not e2 then return end; local q = e2.quota and e2.quota[cls]; G.setQuota(e2, cls, q and q + 1 or math.max(1, G.lineCounts(e2).cls[cls] or 0)) end, 12); r.plus:SetPoint("LEFT", 292, 0)
       r.minus.tip = Tr"Moins une place. Sous 0 : plus de limite pour la classe."; r.plus.tip = Tr"Une place de plus pour la classe (0 : classe fermée)."
       r.cls = cls; comp.rows[i] = r
     end
     comp.auto = skinButton(comp, 200, 26, Tr"Retenir automatiquement", function() G.autoFill(G.selected()) end, 11, TITLE7); comp.auto:SetPoint("BOTTOMLEFT", 12, 14)
     comp.auto.tip = Tr"Retient les inscrits Présent, puis En retard, puis Peut-être, par ordre d'inscription, dans les places par classe et la taille du raid. Les autres passent remplaçants."
-    comp.clear = skinButton(comp, 106, 26, Tr"Tout effacer", function() local e2 = G.selected(); for name in pairs(e2.lineup or {}) do G.setLine(e2, name, nil) end end, 10); comp.clear:SetPoint("LEFT", comp.auto, "RIGHT", 10, 0)
+    comp.clear = skinButton(comp, 106, 26, Tr"Tout effacer", function() local e2 = G.selected(); if not e2 then return end; for name in pairs(e2.lineup or {}) do G.setLine(e2, name, nil) end end, 10); comp.clear:SetPoint("LEFT", comp.auto, "RIGHT", 10, 0)
   end
   UI.fillComp(); comp:Show()
 end
@@ -739,7 +741,7 @@ function UI.fillComp()
   local e = G.selected(); if not e then comp:Hide(); return end
   local lc = G.lineCounts(e)
   comp.title:SetText(up(Tr"Composition · " .. G.raidName(e.raid)))
-  comp.sub:SetText(dayLong(e.t) .. " · " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. Tr" retenus, " .. lc.bench .. Tr" remplaçant" .. (lc.bench > 1 and "s" or "") .. Tr". Places vides : pas de limite pour la classe.")
+  comp.sub:SetText(dayLong(e.t) .. " · " .. lc.total .. " / " .. (G.SIZE[e.raid] or 40) .. Tr" retenus, " .. lc.bench .. Tr" remplaçant" .. (lc.bench > 1 and not CF.english and "s" or "") .. Tr". Places vides : pas de limite pour la classe.")
   for _, r in ipairs(comp.rows) do
     local q = e.quota and e.quota[r.cls]
     local n = lc.cls[r.cls] or 0
@@ -750,12 +752,39 @@ function UI.fillComp()
   end
 end
 
+-- Petite fenêtre : une phrase et un à quatre boutons { { texte, style, fonction } }. Une seule à la fois, fermée par Échap.
+local askF
+function UI.ask(key, title, body, buttons)
+  if not askF then
+    askF = CreateFrame("Frame", "CompagnonForeverAsk", UIParent); CF.escape("CompagnonForeverAsk"); askF:SetSize(430, 132); askF:SetFrameStrata("DIALOG"); askF:SetPoint("TOP", 0, -150)
+    askF:EnableMouse(true); askF:SetMovable(true); askF:RegisterForDrag("LeftButton"); askF:SetClampedToScreen(true)
+    askF:SetScript("OnDragStart", askF.StartMoving); askF:SetScript("OnDragStop", askF.StopMovingOrSizing)
+    panel(askF, "window"); askF.b = {}
+    askF.title = text(askF, 15, C.gold, TITLE7); askF.title:SetPoint("TOPLEFT", 14, -12); askF.title:SetWidth(370)
+    askF.body = text(askF, 12, C.ink); askF.body:SetPoint("TOPLEFT", 14, -38); askF.body:SetWidth(402); askF.body:SetHeight(44); askF.body:SetWordWrap(true); askF.body:SetSpacing(2)
+    local close = CreateFrame("Button", nil, askF); close:SetSize(20, 20); close:SetPoint("TOPRIGHT", -6, -6)
+    closeSkin(close, 16); close:SetScript("OnClick", function() askF:Hide() end)
+  end
+  askF.key = key; askF.title:SetText(title); askF.body:SetText(body)
+  local n = #buttons; local w = (402 - (n - 1) * 6) / n
+  for i = 1, math.max(n, #askF.b) do
+    local b, x = askF.b[i], buttons[i]
+    if x and not b then b = skinButton(askF, 90, 28, "", function(self) askF:Hide(); self.fn() end, 12); askF.b[i] = b end
+    if x then b:SetSize(w, 28); b:ClearAllPoints(); b:SetPoint("BOTTOMLEFT", 14 + (i - 1) * (w + 6), 12); b:SetLabel(x[1]); b:Style(x[2]); b.fn = x[3]; b:Show() elseif b then b:Hide() end
+  end
+  askF:Show(); askF:Raise()
+end
+function UI.asking(key) return askF and askF:IsShown() and (not key or askF.key == key) or false end
+function UI.askClose(key) if UI.asking(key) then askF:Hide() end end
+
 -- Menu déroulant (actions des officiers) : { { texte, fonction, danger } }
 local actMenu
+function UI.closeMenu() if actMenu then actMenu:Hide() end end
 function UI.menu(anchor, items)
   if not actMenu then
     actMenu = CreateFrame("Frame", nil, anchor:GetParent()); actMenu:SetWidth(236); actMenu:SetFrameStrata("FULLSCREEN_DIALOG"); actMenu:EnableMouse(true)
     panel(actMenu, "pop"); actMenu.b = {}; actMenu:Hide()
+    actMenu:SetScript("OnHide", function(s) s:Hide(); for _, b in ipairs(s.b) do b.armed = nil end end)   -- une suppression entamée ne reste pas armée
   end
   if actMenu:IsShown() then actMenu:Hide(); return end
   for i, it in ipairs(items) do
@@ -802,10 +831,10 @@ function UI.fillTodo(T, e)
   L[1] = { st ~= nil, Tr"Répondre au raid", stTag(st), Tr"Vos boutons de réponse sont à droite." }
   local n, max = #CF.smart.effective(e.raid, CF.me()), CF.smart.limit(e.raid)
   L[2] = { n > 0, Tr"Ma liste Smart SR", n .. " / " .. max, Tr"Clic : ouvrir votre liste pour ce raid.", function() UI.openSmart(e.raid) end }
-  local ok, miss = pcall(G.missingEnchants); miss = ok and miss or {}
+  local ok, miss = pcall(G.missingEnchants, CF.mainSpec()); miss = ok and miss or {}
   local names = {}; for _, s in ipairs(miss) do for _, x in ipairs(D.slots) do if x[1] == s then names[#names + 1] = x[2] end end end
-  L[3] = { #miss == 0, Tr"Enchantements", #miss == 0 and Tr"complets" or (#miss .. Tr" manquant" .. (#miss > 1 and "s" or "")), #miss == 0 and Tr"Toutes vos pièces portées sont enchantées." or (Tr"À enchanter : " .. table.concat(names, ", ") .. Tr". Clic : voir les enchantements conseillés."), function() CF.showTab(1) end }
-  local _, hit, cap = string.match(CF.prepInfo and CF.prepInfo() or "", "^(%d+)%.(%-?%d+)%.(%d+)")
+  L[3] = { #miss == 0, Tr"Enchantements", #miss == 0 and Tr"complets" or (#miss .. Tr" manquant" .. (#miss > 1 and not CF.english and "s" or "")), #miss == 0 and Tr"Toutes vos pièces portées sont enchantées." or (Tr"À enchanter : " .. table.concat(names, ", ") .. Tr". Clic : voir les enchantements conseillés."), function() CF.showTab(1) end }
+  local _, hit, cap = string.match(CF.prepInfo and CF.prepInfo(CF.mainSpec()) or "", "^(%d+)%.(%-?%d+)%.(%d+)")
   hit, cap = tonumber(hit), tonumber(cap)
   if hit and cap and cap > 0 then L[4] = { hit / 10 >= cap, Tr"Toucher", fmt(hit / 10) .. " / " .. cap .. Tr" %", Tr"Avec vos pièces portées et vos talents. Clic : voir votre liste.", function() CF.showTab(1) end } end
   for i, r in ipairs(T.r) do
@@ -955,6 +984,7 @@ end
 -- la fenêtre des SR suit les changements, même si la fenêtre principale est fermée
 local optF
 function UI.changed()
+  if comp and comp:IsShown() then UI.fillComp() end
   if board and board:IsShown() then UI.fillBoard() end
   if optF and optF:IsShown() then UI.fillOptions() end
   for _, F in ipairs({ smartF or false, mineF or false }) do
@@ -1101,7 +1131,7 @@ local function refreshSR(v)
     for _, b in ipairs(N.raidB) do b:Style(b.k == v.st.raid and "ribbon" or "dark") end
     for _, b in ipairs(N.dayB) do b:SetLabel(b.d == 0 and Tr"aujourd'hui" or (dayShort(time() + b.d * 86400):gsub("/%d+$", ""))); b:Style(b.d == (v.st.day or 0) and "ribbon" or "dark") end
     local m = v.st.min or 1245
-    N.hour:SetText(string.format("%02d h %02d", math.floor(m / 60), m % 60))
+    N.hour:SetText(string.format(CF.english and "%02d:%02d" or "%02d h %02d", math.floor(m / 60), m % 60))
     N.info:SetText(Tr"Raid prévu : " .. GOLD .. G.raidName(v.st.raid) .. "|r, " .. dayLong(time() + (v.st.day or 0) * 86400) .. string.format(Tr" à %02d h %02d", math.floor(m / 60), m % 60) .. Tr". Les membres le voient aussitôt et peuvent répondre.")
     N.ok:Style("plate")
     return
@@ -1112,7 +1142,7 @@ local function refreshSR(v)
   local parts = { R.head, R.tabsF, R.subs.soiree, R.subs.prep, R.subs.loot }
   if not e then
     for _, x in ipairs(parts) do x:Hide() end
-    R.none:SetText(lead and Tr"Aucun raid prévu.\n\nCréez-en un avec le bouton doré à gauche." or Tr"Aucun raid prévu pour l'instant."); R.none:Show()
+    R.none:SetText(lead and Tr"Aucun raid prévu.\n\nCréez-en un avec le bouton doré à gauche." or not IsInGuild() and Tr"Vous n'êtes pas dans une guilde : les raids prévus par vos officiers s'afficheront ici." or Tr"Aucun raid prévu pour l'instant."); R.none:Show()
     return
   end
   for _, x in ipairs(parts) do x:Show() end
@@ -1283,7 +1313,7 @@ local function prepRows(e)
   for _, x in ipairs(list) do
     local p = x.e and x.e.prep
     if x.name == CF.me() then
-      local en = G.missingEnchants(); local spec = CF.spec()
+      local spec = CF.mainSpec(); local en = G.missingEnchants(spec)
       local th = CF.opt.talentHit(spec); local _, tot = CF.opt.score(spec, CF.opt.worn(spec), th)
       p = { ench = #en, encl = en, hit = (tot.hit or 0) + th, cap = D.specs[spec].role == "healer" and 0 or D.specs[spec].cap, ver = CF.VERSION }
     end
@@ -1303,8 +1333,7 @@ function UI.announcePrep(e)
   end
   local msg = { #ench > 0 and (Tr"Enchantements manquants : " .. table.concat(ench, ", ")) or Tr"Enchantements : tout est bon" }
   if #hit > 0 then msg[#msg + 1] = Tr"Sous le cap de toucher : " .. table.concat(hit, ", ") end
-  local chan = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
-  for _, m in ipairs(msg) do if chan then SendChatMessage(m, chan) else print(GOLD .. Tr"Compagnon Forever|r : " .. m) end end
+  for _, m in ipairs(msg) do G.say(m) end   -- coupé en plusieurs messages s'il le faut
 end
 function UI.buildPrep(S)
   S.comp = card(S, Tr"Composition"); S.comp:SetPoint("TOPLEFT"); S.comp:SetSize(190, 128)
@@ -1354,7 +1383,7 @@ function UI.refreshPrep(S, e)
       r.a:SetText(GREEN .. (p.ver or Tr"oui") .. "|r")
       if (p.ench or 0) == 0 then r.e:SetText(GREEN .. CHECK .. Tr" complets|r")
       elseif p.encl then local t = {}; for _, s2 in ipairs(p.encl) do t[#t + 1] = ENCH_FR[s2] or s2 end; r.e:SetText(WARN .. table.concat(t, ", ") .. "|r")
-      else r.e:SetText(WARN .. p.ench .. Tr" manquant" .. (p.ench > 1 and "s" or "") .. "|r") end
+      else r.e:SetText(WARN .. p.ench .. Tr" manquant" .. (p.ench > 1 and not CF.english and "s" or "") .. "|r") end
       if (p.cap or 0) == 0 then r.h:SetText(MUTED .. Tr"sans cap|r")
       elseif not p.hit then r.h:SetText(WARN .. "?|r" .. MUTED .. "/" .. p.cap .. "|r")
       else r.h:SetText((p.hit >= p.cap - 0.05 and GREEN or WARN) .. fmt(p.hit) .. "|r" .. MUTED .. "/" .. p.cap .. "|r") end

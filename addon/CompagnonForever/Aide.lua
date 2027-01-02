@@ -13,7 +13,7 @@ Compagnon Forever montre les pièces à viser pour votre personnage et aide la g
 
 # À faire la première fois
 1. Onglet `Ma liste BiS` : choisissez votre spé et votre phase.
-2. Onglet `Guilde` : sur votre ligne, choisissez votre spé 1, et votre spé 2 si vous en jouez une autre.
+2. Onglet `Membres` (`Guilde` dans les autres apparences) : sur votre ligne, choisissez votre spé 1, et votre spé 2 si vous en jouez une autre.
 3. Onglet `Raids` : répondez aux raids prévus.
 4. Onglet `Mes Smart SR` : cliquez sur `Me proposer`, puis changez l'ordre si besoin.
 
@@ -290,7 +290,7 @@ Les grades {grades} de la guilde gèrent les raids. Les autres membres peuvent s
 - `!sr annuler` : recommencer.]] },
   { "souci", "Un souci ?", nil, [[
 # Je ne vois pas les raids de la guilde
-1. Vérifiez que vous avez la même version que les autres : elle est écrite en haut à droite.
+1. Vérifiez que vous avez la même version que les autres : elle est écrite en bas à gauche de la fenêtre (en haut à droite dans les autres apparences).
 2. Restez connecté 3 minutes en même temps qu'un officier qui a l'addon.
 3. Toujours rien : tapez `/cf diag`, copiez le texte (Ctrl+A puis Ctrl+C) et envoyez-le à un officier.
 
@@ -362,7 +362,7 @@ function CF.openHelp(id)
     F.next = skinButton(F, 34, 28, ">", function() if F.at < #T then show(T[F.at + 1][1]) end end, 14); F.next:SetPoint("LEFT", F.prev, "RIGHT", 4, 0); F.next.tip = Tr"Sujet suivant"
     F.go = skinButton(F, 170, 28, Tr"Voir l'onglet", function(self) local p = F.go.page; F:Hide(); CF.showTab(p) end, 12, U.TITLE7); F.go:SetPoint("BOTTOMRIGHT", -12, 12)
     F.foot = text(F, 10, C.muted); F.foot:SetPoint("BOTTOMLEFT", 14, 20); F.foot:SetText(Tr"Pour revenir ici : /cf aide")
-    tinsert(UISpecialFrames, "CompagnonForeverAide")
+    CF.escape("CompagnonForeverAide")
   end
   CF.db.helpSeen = true
   show(id or byPage[CF.page and CF.page() or 0] or "debut"); F:Show(); F:Raise()

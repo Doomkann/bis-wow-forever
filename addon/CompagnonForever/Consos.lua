@@ -191,7 +191,7 @@ function X.build(page)
   P.tl = text(b, 11, C.muted); P.tl:SetPoint("TOPLEFT", 12, -460); P.tl:SetText(Tr"Coût des composants qui manquent")
   P.total = text(b, 18, C.gold, TITLE7); P.total:SetPoint("TOPLEFT", 12, -478)
   P.note = text(b, 10, C.muted); P.note:SetPoint("TOPLEFT", 12, -504); P.note:SetWidth(280); P.note:SetWordWrap(true); P.note:SetSpacing(2); P.note:SetJustifyV("TOP")
-  P.scan = skinButton(b, 280, 28, Tr"Relever les prix à l'hôtel des ventes", function() if not X.canScan() then print(GOLD .. Tr"Compagnon Forever|r : " .. Tr"ouvrez d'abord l'hôtel des ventes, puis recliquez.") elseif X.scanPrices() then X.refresh() end end, 11); P.scan:SetPoint("BOTTOMLEFT", 12, 12)
+  P.scan = skinButton(b, 280, 28, Tr"Relever les prix à l'hôtel des ventes", function() if not X.canScan() then print(GOLD .. Tr"Compagnon Forever|r : " .. Tr"ouvrez d'abord l'hôtel des ventes, puis recliquez.") elseif X.scanPrices() then X.refresh() else print(GOLD .. Tr"Compagnon Forever|r : " .. Tr"rien à relever pour l'instant : choisissez d'abord vos quantités.") end end, 11); P.scan:SetPoint("BOTTOMLEFT", 12, 12)
 end
 function X.tip(self, id, r, m)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. id); local it = DATA.items[id]; GameTooltip:AddLine(" ")

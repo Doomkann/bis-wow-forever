@@ -442,9 +442,12 @@ local function closeSkin(b, size)
   b:SetScript("OnEnter", light("accent")); b:SetScript("OnLeave", light("ink"))
 end
 
+-- Échap ferme la fenêtre (pas celle du butin, qui sert pendant qu'on distribue)
+function CF.escape(name) if name and name ~= "CompagnonForeverLoot" and not tContains(UISpecialFrames, name) then tinsert(UISpecialFrames, name) end end
 -- Fenêtre habillée : fond, cadre, bandeau de titre, bouton fermer.
 local function window(name, w, h, title, sub)
   local f = CreateFrame("Frame", name, UIParent)
+  CF.escape(name)
   f:SetSize(w, h); f:SetFrameStrata("HIGH"); f:SetClampedToScreen(true); f:SetToplevel(true)
   f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
@@ -584,7 +587,7 @@ local function slotCard(parent, right)
   s:SetScript("OnLeave", function(self) self.hl:SetAlpha(0); GameTooltip_Hide() end)
   s:SetScript("OnClick", function(self, btn)
     if btn == "RightButton" then if self.itemId then CF.toggleManual(self.itemId) end
-    elseif IsModifiedClick("CHATLINK") then if self.itemId then local _, link = CF.GetItemInfo(self.itemId); if link then ChatEdit_InsertLink(link) end end
+    elseif IsModifiedClick("CHATLINK") then if self.itemId then local _, link = CF.GetItemInfo(self.itemId); if link then CF.insertLink(link) end end
     elseif CF.openPicker then CF.openPicker(self, right) end
   end)
   return s
@@ -595,7 +598,7 @@ local menu
 local function openListMenu(anchor)
   if not menu then
     menu = CreateFrame("Frame", nil, main); menu:SetFrameStrata("FULLSCREEN_DIALOG"); menu:SetWidth(330)
-    panel(menu, "pop"); menu.items = {}
+    panel(menu, "pop"); menu.items = {}; menu:Hide()
   end
   if menu:IsShown() then menu:Hide(); return end
   local ls = CF.listsFor(CF.spec(), CF.tier())
@@ -1070,7 +1073,7 @@ local function refreshMembers(p, m)
     if not r then
       r = CreateFrame("Frame", nil, m.content); r:SetSize(W - 52, 26); r:SetPoint("TOPLEFT", 0, -(i - 1) * 27); r:EnableMouse(true)
       r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); solid(r.bg, i % 2 == 0 and C.tile or C.tile2)
-      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(188)
+      r.name = text(r, 12, C.ink); r.name:SetPoint("LEFT", 10, 0); r.name:SetWidth(146)
       r.spec = text(r, 11, C.ink); r.spec:SetPoint("LEFT", 162, 0); r.spec:SetWidth(114)
       r.spec2 = text(r, 11, C.muted); r.spec2:SetPoint("LEFT", 280, 0); r.spec2:SetWidth(114)
       r.b1 = skinButton(r, 114, 20, "", function(self) openSpecMenu(self, 1) end, 11); r.b1:SetPoint("LEFT", 158, 0); r.b1.tip = Tr"Votre spé principale : c'est elle que la guilde voit, avec sa progression BiS. Cliquez pour la changer."
@@ -1175,7 +1178,7 @@ local function scrollText(parent, w, h)
   local fs = text(c, 12, C.ink); fs:SetPoint("TOPLEFT"); fs:SetWidth(w); fs:SetWordWrap(true); fs:SetSpacing(3)
   sf.more = text(parent, 10, C.muted); sf.more:SetPoint("TOPRIGHT", sf, "BOTTOMRIGHT", 0, -3)
   sf.st = { y = 0, max = 0 }
-  local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and Tr"suite : molette" or "fin") or "") end
+  local function show() sf:SetVerticalScroll(sf.st.y); sf.more:SetText(sf.st.max > 4 and (sf.st.y < sf.st.max - 4 and Tr"suite : molette" or Tr"fin") or "") end
   -- police arrivée après coup : la hauteur du texte est remesurée, sans bouger le défilement
   local redraw = fs.Redraw
   function fs.Redraw(self) redraw(self); local hh = (fs:GetStringHeight() or 0) + 4; c:SetHeight(hh); sf.st.max = math.max(0, hh - h); sf.st.y = math.min(sf.st.y, sf.st.max); show() end
@@ -1217,7 +1220,7 @@ function CF.openStrat(id)
     f.src = text(f, 10, C.muted); f.src:SetPoint("LEFT", f.next, "RIGHT", 12, 0); f.src:SetWidth(400)
     f.site = skinButton(f, 230, 28, Tr"Approfondir sur le site", function() CF.showURL(CF.url("strat", f.st.id), f.st.n) end, 12, TITLE7); f.site:SetPoint("BOTTOMRIGHT", -12, 12)
     f.site.tip = Tr"Vidéos, détails et sources de ce boss : une fenêtre donne l'adresse à copier."
-    tinsert(UISpecialFrames, "CompagnonForeverStrat")
+    CF.escape("CompagnonForeverStrat")
   end
   stratF.st = { id = id, role = roleOf(CF.mainSpec()) }
   CF.fillStrat(); stratF:Show(); stratF:Raise()
@@ -1401,6 +1404,7 @@ local function selectTab(i)
   for j, pg in ipairs(pages) do if j == i then pg:Show() else pg:Hide() end; tabs[j]:Style(j == i and "plate" or "dark"); navs[j]:Style(j == i and "plate" or "dark") end
   if menu then menu:Hide() end
   if picker then picker:Hide() end
+  if CF.guildUI and CF.guildUI.closeMenu then CF.guildUI.closeMenu() end
   main.page = i; CF.db.page = i; CF.refresh()
 end
 
@@ -1523,7 +1527,7 @@ local function build()
   end
   main.pageT = own(text(main, 17, C.gold, TITLE)); main.pageT:SetPoint("TOPLEFT", SIDE + 14, -12)
   main:SetPoint("CENTER")
-  tinsert(UISpecialFrames, "CompagnonForeverFrame")
+  CF.escape("CompagnonForeverFrame")
   -- { page, nom } dans l'ordre d'affichage
   for pos, t0 in ipairs({ { 1, Tr"Liste BiS" }, { 2, Tr"Talents" }, { 8, Tr"Sorts" }, { 9, Tr"Consos" }, { 5, "Smart SR" }, { 6, Tr"Raids" }, { 3, Tr"Guilde" }, { 7, Tr"Aidez-moi !" }, { 4, Tr"Stratégies" } }) do
     local i, name = t0[1], t0[2]
@@ -1558,7 +1562,7 @@ local function build()
   main.help.tip = Tr"Comment marche l'addon : chaque onglet, les Smart SR, le butin et toutes les commandes."
   CF._layout()
   main:Hide()
-  main:SetScript("OnShow", function() CF.scan(); CF.refresh() end)
+  main:SetScript("OnShow", function() CF._layout(); CF.scan(); CF.refresh() end)   -- la taille de l'écran a pu changer
   main:SetScript("OnHide", function() if menu then menu:Hide() end; if picker then picker:Hide() end; if stats then stats:Hide() end end)
   -- la fenêtre garde sa place, et s'ouvre sur la dernière page vue
   main:SetScript("OnDragStop", function(self)
