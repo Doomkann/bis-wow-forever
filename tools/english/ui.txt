@@ -1066,3 +1066,10 @@ Ajoute les pièces de votre liste BiS qui tombent dans ce raid, puis les autres 
 D'après : ⇒Based on: 
 les deux sites⇒the two sites
 Ma liste|r  ·  ⇒My list|r  ·  
+en réserve  ·  ⇒in reserve  ·  
+Entre parenthèses : en réserve, sans priorité.⇒In brackets: in reserve, no priority.
+réserve⇒reserve
+ en réserve|r⇒ in reserve|r
+en réserve|r  ·  ⇒in reserve|r  ·  
+Les %d premières comptent, la suite est en réserve.|r⇒The first %d count, the rest is in reserve.|r
+La première compte, la suite est en réserve.|r⇒The first one counts, the rest is in reserve.|r

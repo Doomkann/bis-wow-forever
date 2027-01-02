@@ -125,7 +125,8 @@ Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et L
 - `Trier` remet une liste déjà faite dans cet ordre. Vos choix déjà faits restent en haut.
 - `+ Ajouter` met une pièce à la fin. Les flèches changent l'ordre, Maj+clic sur la flèche du haut la met en SR1.
 - Tout est enregistré et envoyé à la guilde tout seul.
-- Une liste par raid, {max} pièces au maximum. Les officiers peuvent changer cette limite.
+- Une liste par raid, jusqu'à 15 pièces. Les {max} premières comptent : c'est la limite que les officiers peuvent changer.
+- La suite est en réserve : aucune priorité au butin, mais l'ordre est prêt. Une pièce obtenue laisse sa place à la suivante dès la prochaine soirée.
 
 # Les subtilités
 - Une pièce reçue pendant le raid garde sa place ce soir-là : votre SR2 reste SR2. Au raid suivant, vos pièces remontent d'un rang.

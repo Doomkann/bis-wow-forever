@@ -68,6 +68,12 @@ function S.limit(raid, name)
   if raid == "pu" or (name and S.outsider(raid, name)) then return m.pu and m.pu.n or S.PUG_MAX end
   return m[raid] and m[raid].n or S.DEFAULT_MAX
 end
+-- Nombre de pièces que l'on peut mettre dans sa liste : toujours au moins 15. Au-delà de la limite elles sont « en réserve » : elles ne
+-- donnent aucune priorité, et entrent dans la liste dès qu'une place se libère. Un joueur hors guilde garde sa limite courte.
+function S.room(raid, name)
+  local n = S.limit(raid, name); if name and S.outsider(raid, name) then return n end
+  return math.max(S.DEFAULT_MAX, n)
+end
 local function sendLimit(raid) local m = G.data().cfg.srMax[raid]; G.post(table.concat({ "M", "1", raid, m.n, m.t }, "|"), { "GUILD" }) end
 function S.setLimit(raid, n)
   if not G.canLead() or not (G.RAIDS[raid] or raid == "pu") then return false end
@@ -126,6 +132,25 @@ function S.rank(name, id, raid)
   raid = raid or G.raidOfItem(id); if not raid then return nil end
   for _, x in ipairs(S.effective(raid, name)) do if x.id == id then return (not x.got) and x.rank or nil end end
   return nil
+end
+
+-- pièces en réserve d'un joueur : la suite de sa liste, au-delà de la limite ; rank continue le classement
+function S.reserve(raid, name)
+  local l, max, room, k, out = S.listOf(raid, name) or {}, S.limit(raid, name), S.room(raid, name), 0, {}
+  for _, id in ipairs(l) do
+    local t = S.gotAt(name, id)
+    if not t or t >= now() - FRESH then k = k + 1; if k > room then break end; if k > max and not t then out[#out + 1] = { id = id, rank = k, reserve = true } end end
+  end
+  return out
+end
+-- joueurs présents qui ont cette pièce en réserve : pour information, sans priorité
+function S.wishers(id, filter)
+  local raid, out = G.raidOfItem(id), {}; if not raid then return out end
+  for _, name in ipairs(S.players(raid)) do if not filter or filter(name) then
+    for _, x in ipairs(S.reserve(raid, name)) do if x.id == id then out[#out + 1] = { name = name, rank = x.rank, pug = S.isPug(raid, name), reserve = true } end end
+  end end
+  table.sort(out, function(a, b) if a.rank ~= b.rank then return a.rank < b.rank end return a.name < b.name end)
+  return out
 end
 
 -- Qui veut cette pièce ? { {name, rank, pug}, … } triés par rang ; filter(nom) limite aux joueurs présents

@@ -2,10 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
-## 0.37.3
+## 0.37.4
 
 - Smart SR now follows the BiS list you chose: its items come first in the suggestions (marked "My list"), including the ones you picked by hand, then the other BiS and useful items. The "Based on" button goes back to wowtbc.gg and ConquestCapped only.
+- Smart SR lists can always hold 15 items, even if the officers set a lower limit. Only the first ones count, up to the limit; the rest is in reserve, in your order, and gives no priority on loot. The loot window shows who has an item in reserve, in brackets.
 - Le Smart SR suit maintenant la liste BiS que vous avez choisie : ses pièces passent en premier dans les propositions (marquées « Ma liste »), y compris celles choisies à la main, puis viennent les autres BiS et les pièces intéressantes. Le bouton « D'après » revient à wowtbc.gg et ConquestCapped seuls.
+- La liste Smart SR accepte toujours 15 pièces, même si les officiers fixent une limite plus basse. Seules les premières comptent, jusqu'à la limite ; la suite est en réserve, dans votre ordre, et ne donne aucune priorité au butin. La fenêtre du butin montre entre parenthèses qui a la pièce en réserve.
 
 ## 0.37.2
 

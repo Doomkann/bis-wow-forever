@@ -115,7 +115,8 @@ Example: Anna has it as SR2, Paul and Lea as SR4. Anna wins. Without Anna, Paul 
 - `Sort` puts an existing list back in that order. A second click confirms.
 - `+ Add` puts an item at the end. The arrows change the order, Shift+click on the up arrow makes it SR1.
 - Everything is saved and sent to the guild on its own.
-- One list per raid, {max} items at most. Officers can change this limit.
+- One list per raid, up to 15 items. The first {max} count: officers can change that limit.
+- The rest is in reserve: no priority on loot, but the order is ready. An item you received leaves its place to the next one from the following raid night.
 
 # The details
 - An item received during the raid keeps its spot that evening: your SR2 stays SR2. At the next raid, your items move up one rank.
