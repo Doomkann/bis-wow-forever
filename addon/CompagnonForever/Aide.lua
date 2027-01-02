@@ -124,7 +124,7 @@ Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et L
 - `Me proposer` les met dans votre liste, dans le même ordre. Dans chaque groupe, de celle qui vous apporte le plus à celle qui vous apporte le moins.
 - `Trier` remet une liste déjà faite dans cet ordre. Vos choix déjà faits restent en haut.
 - `+ Ajouter` met une pièce à la fin. Les flèches changent l'ordre, Maj+clic sur la flèche du haut la met en SR1.
-- Tout est enregistré et envoyé à la guilde tout seul.
+- Tout est enregistré et envoyé à la guilde tout seul. Les autres voient seulement le nombre de pièces. Les listes se découvrent pour tout le monde au début du raid, quand elles sont verrouillées.
 - Une liste par raid, jusqu'à 15 pièces. Les {max} premières comptent : c'est la limite que les officiers peuvent changer.
 - La suite est en réserve : aucune priorité au butin, mais l'ordre est prêt. Une pièce obtenue laisse sa place à la suivante dès la prochaine soirée.
 
@@ -132,7 +132,7 @@ Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et L
 - Une pièce reçue pendant le raid garde sa place ce soir-là : votre SR2 reste SR2. Au raid suivant, vos pièces remontent d'un rang.
 - La liste se verrouille à l'heure du raid, ou au premier boss si le raid commence plus tôt. Ensuite, plus aucun changement ne compte.
 - Un officier peut rouvrir les listes en cas de besoin.
-- Les listes sont visibles par toute la guilde : cliquez sur le nom d'un joueur.]] },
+- Avant le verrou, personne ne voit la liste des autres, pas même un officier. Il saisit et voit seulement celles des PU. Après le verrou, cliquez sur le nom d'un joueur pour voir la sienne, réserve comprise.]] },
   { "raids", "Raids", 6, [[
 # Répondre
 Choisissez un raid à gauche, puis `Présent`, `En retard`, `Peut-être` ou `Absent`. Un clic suffit et vous pouvez changer d'avis.
@@ -145,7 +145,7 @@ L'addon vous le rappelle à la connexion si un raid prévu dans les 48 heures at
 À gauche, sous les raids : votre réponse, votre liste Smart SR, vos enchantements et votre toucher. Une croix : il reste quelque chose à faire, cliquez dessus.
 
 # Les trois vues
-- `Inscrits` : qui vient, avec quelle spé, et les Smart SR de chacun. Cliquez sur un nom pour voir sa liste.
+- `Inscrits` : qui vient, avec quelle spé, et le nombre de Smart SR de chacun. Cliquez sur un nom pour voir sa liste, une fois les SR verrouillées.
 - `Préparation` : la composition, les buffs disponibles, les enchantements manquants et le toucher de chacun.
 - `Butin et présence` : les pièces données et les présences. La présence est relevée à chaque boss vaincu.
 

@@ -1073,3 +1073,6 @@ réserve⇒reserve
 en réserve|r  ·  ⇒in reserve|r  ·  
 Les %d premières comptent, la suite est en réserve.|r⇒The first %d count, the rest is in reserve.|r
 La première compte, la suite est en réserve.|r⇒The first one counts, the rest is in reserve.|r
+Listes cachées jusqu'au début du raid.⇒Lists are hidden until the raid starts.
+Sa liste est prête, mais cachée.\n\nTout le monde verra toutes les listes dès que les Smart SR seront verrouillées, au début du raid.⇒Their list is ready, but hidden.\n\nEveryone will see all lists as soon as the Smart SRs are locked, when the raid starts.
+  Votre liste reste cachée aux autres jusqu'au début du raid.|r⇒  Your list stays hidden from others until the raid starts.|r

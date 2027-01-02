@@ -114,7 +114,7 @@ Example: Anna has it as SR2, Paul and Lea as SR4. Anna wins. Without Anna, Paul 
 - `Suggest` puts them in your list, in the same order. In each group, from the biggest upgrade to the smallest.
 - `Sort` puts an existing list back in that order. A second click confirms.
 - `+ Add` puts an item at the end. The arrows change the order, Shift+click on the up arrow makes it SR1.
-- Everything is saved and sent to the guild on its own.
+- Everything is saved and sent to the guild on its own. Others only see the number of items. Lists are revealed to everyone at raid start, when they are locked.
 - One list per raid, up to 15 items. The first {max} count: officers can change that limit.
 - The rest is in reserve: no priority on loot, but the order is ready. An item you received leaves its place to the next one from the following raid night.
 
@@ -122,7 +122,7 @@ Example: Anna has it as SR2, Paul and Lea as SR4. Anna wins. Without Anna, Paul 
 - An item received during the raid keeps its spot that evening: your SR2 stays SR2. At the next raid, your items move up one rank.
 - The list locks at raid time, or at the first boss if the raid starts earlier. After that, no change counts.
 - An officer can reopen the lists if needed.
-- Lists are visible to the whole guild: click a player's name.
+- Before the lock, nobody sees other players' lists, not even officers. They only enter and see PUG lists. After the lock, click a player's name to see theirs, reserve included.
 === raids
 # Answer
 Choose a raid on the left, then `Attending`, `Late`, `Maybe` or `Absent`. One click is enough and you can change your mind.
@@ -135,7 +135,7 @@ The addon reminds you at login if a raid within the next 48 hours is waiting for
 On the left, below the raids: your answer, your Smart SR list, your enchants and your hit. A cross: something is left to do, click it.
 
 # The three views
-- `Signed up`: who comes, with which spec, and everyone's Smart SRs. Click a name to see their list.
+- `Signed up`: who comes, with which spec, and how many Smart SRs each has. Click a name to see their list, once the SRs are locked.
 - `Preparation`: the line-up, available buffs, missing enchants and everyone's hit.
 - `Loot and attendance`: items given and attendance. Attendance is recorded at every boss kill.
 

@@ -102,6 +102,15 @@ function S.locked(raid)
   end
 end
 
+-- Les listes des autres restent cachées, officiers compris, jusqu'au verrou (début du raid) : personne ne choisit ses SR d'après celles
+-- du voisin. Toujours visibles : la mienne, et pour un officier celles des PU, qu'il saisit lui-même. Sans soirée prévue dans l'addon,
+-- il n'y a pas de verrou : on les montre une fois dans le raid.
+function S.shown(raid, name)
+  if name and (isMe(name) or (G.canLead() and S.isPug(raid, name))) then return true end
+  if S.locked(raid) then return true end
+  return G.currentRaid() == raid and G.active(raid) == nil
+end
+
 -- date à laquelle le joueur a reçu la pièce (historique du butin), la plus récente
 local got = {}
 function S.gotAt(name, id)
@@ -145,7 +154,7 @@ function S.reserve(raid, name)
 end
 -- joueurs présents qui ont cette pièce en réserve : pour information, sans priorité
 function S.wishers(id, filter)
-  local raid, out = G.raidOfItem(id), {}; if not raid then return out end
+  local raid, out = G.raidOfItem(id), {}; if not raid or not S.shown(raid) then return out end
   for _, name in ipairs(S.players(raid)) do if not filter or filter(name) then
     for _, x in ipairs(S.reserve(raid, name)) do if x.id == id then out[#out + 1] = { name = name, rank = x.rank, pug = S.isPug(raid, name), reserve = true } end end
   end end

@@ -251,15 +251,17 @@ function UI.fillBoard()
   end)
   board.lE:SetText(Tr"Aucune liste pour ce raid.")
   if #players == 0 then board.lE:Show() else board.lE:Hide() end
-  local l = st.player and SM.effective(st.raid, st.player) or {}
-  if st.player then for _, x in ipairs(SM.reserve(st.raid, st.player)) do l[#l + 1] = x end end
+  local open = st.player and SM.shown(st.raid, st.player)
+  board.sub:SetText(SM.shown(st.raid) and Tr"Choisissez un joueur pour voir sa liste." or Tr"Listes cachées jusqu'au début du raid.")
+  local l = open and SM.effective(st.raid, st.player) or {}
+  if open then for _, x in ipairs(SM.reserve(st.raid, st.player)) do l[#l + 1] = x end end
   board.right.title:SetText(st.player and up(st.player) or "")
   board.rl:set(l, function(r, x)
     r.k:SetText(x.reserve and (MUTED .. x.rank .. "|r") or "SR" .. x.rank); r.box:SetItem(x.id); r.box:SetAlpha(x.reserve and 0.55 or 1)
     r.t:SetText(((x.got or x.reserve) and MUTED or qcol(x.id)) .. CF.itemName(x.id) .. "|r")
     r.s:SetText(x.got and (GREEN .. Tr"obtenue ce soir|r") or (x.reserve and Tr"en réserve  ·  " or "") .. (CF.itemSource(x.id):gsub("^[^,]*, ", "")))
   end)
-  board.rE:SetText(st.player and Tr"Pas encore de liste pour ce raid." or "")
+  board.rE:SetText(st.player and (not open and #SM.effective(st.raid, st.player) > 0 and Tr"Sa liste est prête, mais cachée.\n\nTout le monde verra toutes les listes dès que les Smart SR seront verrouillées, au début du raid." or Tr"Pas encore de liste pour ce raid.") or "")
   if #l == 0 then board.rE:Show() else board.rE:Hide() end
   local pug = st.player and (SM.isPug(st.raid, st.player) or (e and G.isPug(e, st.player)))
   if st.player ~= CF.me() and pug and G.canLead() then board.edit:Show(); board.edit:SetLabel(Tr"Modifier sa liste") end
@@ -610,7 +612,8 @@ function UI.fillSmart(F)
     if #st.ids == 0 then F.auto:SetSize(260, 38); F.auto:SetPoint("TOP", F.left, "TOP", 0, -230) else F.auto:SetSize(230, 28); F.auto:SetPoint("BOTTOMLEFT", 10, 12) end
     F.auto:Style(#st.ids == 0 and "plate" or "dark"); F.auto:SetLabel(rank == 0 and (Tr"Me proposer jusqu'à " .. room .. Tr" pièces") or (Tr"Compléter jusqu'à " .. room .. Tr" pièces")); F.auto:SetAlpha(st.full and 0.4 or 1) end
   F.state:ClearAllPoints(); F.state:SetPoint("BOTTOMLEFT", lk and 12 or F == mineF and 252 or 14, 20)
-  F.state:SetText((#st.ids == 0 and st.note and not lk) and (GOLD .. st.note .. "|r") or lk and (GOLD .. Tr"Verrouillée depuis " .. hm(lk) .. Tr" : le raid a commencé. Un officier peut rouvrir les listes.|r") or #st.ids == 0 and "" or rank > max and (GOLD .. (max > 1 and string.format(Tr"Les %d premières comptent, la suite est en réserve.|r", max) or Tr"La première compte, la suite est en réserve.|r")) or st.full and (GOLD .. Tr"Liste complète : " .. max .. Tr" pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. Tr" Enregistré automatiquement|r"))
+  local msg = (#st.ids == 0 and st.note and not lk) and (GOLD .. st.note .. "|r") or lk and (GOLD .. Tr"Verrouillée depuis " .. hm(lk) .. Tr" : le raid a commencé. Un officier peut rouvrir les listes.|r") or #st.ids == 0 and "" or rank > max and (GOLD .. (max > 1 and string.format(Tr"Les %d premières comptent, la suite est en réserve.|r", max) or Tr"La première compte, la suite est en réserve.|r")) or st.full and (GOLD .. Tr"Liste complète : " .. max .. Tr" pièces au maximum|r") or st.note and (GOLD .. st.note .. "|r") or (GREEN .. CHECK .. Tr" Enregistré automatiquement|r")
+  F.state:SetText(msg .. ((F == mineF and #st.ids > 0 and not lk and not CF.smart.shown(st.raid)) and (MUTED .. Tr"  Votre liste reste cachée aux autres jusqu'au début du raid.|r") or ""))
   -- sauvegarde automatique, une seconde après le dernier changement
   if st.dirty and not st.saving then
     st.saving = true
