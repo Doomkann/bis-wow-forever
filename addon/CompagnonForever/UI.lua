@@ -98,10 +98,13 @@ local function dress(t)
   if T.esc and t:find("|cff", 1, true) then t = t:gsub("|cff%x%x%x%x%x%x", T.esc) end
   return t
 end
+-- textes écrits avec la police du jeu en attendant celle de l'addon, que le jeu charge parfois après coup (voir fontWatch)
+local lost = {}
 local function applyFont(fs, r)
   local fo = T.font[r[1]]
   fs:SetFont(fo[1], math.floor(r[2] * (fo[2] or 1) + 0.5), r[3] or "")
-  if fs.GetFont and not fs:GetFont() then fs:SetFont(FONT0, r[2], r[3] or "") end
+  lost[fs] = nil
+  if fs.GetFont and not fs:GetFont() then fs:SetFont(FONT0, r[2], r[3] or ""); lost[fs] = true end
   if fs.SetShadowOffset then fs:SetShadowOffset(T.shadow and 1 or 0, T.shadow and -1 or 0); fs:SetShadowColor(0, 0, 0, T.shadow and 1 or 0) end
 end
 local function setFont(fs, role, size, flags) local r = { role, size, flags }; fonts[fs] = r; applyFont(fs, r) end
@@ -111,7 +114,7 @@ local function setFont(fs, role, size, flags) local r = { role, size, flags }; f
 local young   -- textes créés dans le même instant : une série de rappels pour tous
 local STEPS = { 0.3, 0.7, 2, 7, 20 }   -- attentes : 0, 0.3, 1, 3, 10 et 30 s après
 local function pass(batch, i)
-  for fs in pairs(batch) do fs:Redraw() end
+  for fs in pairs(batch) do if lost[fs] then applyFont(fs, fonts[fs]) end; fs:Redraw() end
   if STEPS[i] then C_Timer.After(STEPS[i], function() pass(batch, i + 1) end) end
 end
 local function settle(fs)
@@ -1574,6 +1577,23 @@ function CF.placeMain(reset)
 end
 
 CF._selectTab = function(i) selectTab(i) end
+-- Fait charger la police de l'addon dès la connexion, puis reprend les textes écrits avec celle du jeu dès qu'elle est là.
+-- Toujours absente après 2 minutes : les fichiers viennent d'une mise à jour faite sans relancer le jeu, on le dit une fois.
+local function fontWatch()
+  local probe, n = UIParent:CreateFontString(nil, "OVERLAY"), 0
+  probe:SetPoint("TOPLEFT"); probe:SetAlpha(0.01)
+  local function look()
+    n = n + 1; probe:SetFont(THEMES.moderne.font.body[1], 12, "")
+    if not probe.GetFont or probe:GetFont() then
+      pcall(probe.SetText, probe, ".")
+      for fs in pairs(lost) do local f = fonts[fs]; if f then applyFont(fs, f); if fs.Redraw then settle(fs) end end end
+      C_Timer.After(60, function() probe:Hide() end); return
+    end
+    if n == 60 then print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence."); return end
+    C_Timer.After(2, look)
+  end
+  look()
+end
 -- ce qui attend une action se voit sur l'onglet : « RAIDS (2) » en orange, liste Smart SR vide
 local function tabBadges()
   if not CF.guildUI or not tabs[6] then return end
@@ -1620,15 +1640,11 @@ function CF.page() return main and main:IsShown() and main.page or nil end
 
 function CF.onLogin()
   if CF.db.theme and not THEMES[CF.db.theme] then CF.db.theme = "moderne" end   -- thèmes retirés
-  -- Moderne par défaut. Ses fichiers sont nouveaux : après une mise à jour sans relancer le jeu, ils ne se chargent pas, on prend le thème Classique (textures et polices du jeu).
-  local want, probe = CF.db.theme or "moderne", UIParent:CreateFontString(nil, "OVERLAY")
-  probe:SetFont(THEMES.moderne.font.body[1], 12, ""); probe:SetPoint("TOPLEFT"); probe:SetAlpha(0.01); pcall(probe.SetText, probe, "."); C_Timer.After(60, function() probe:Hide() end)   -- fait charger la police dès la connexion
-  if want == "moderne" and probe.GetFont and not probe:GetFont() then
-    CF.setTheme("classique", true, true); print(GOLD .. Tr"Compagnon Forever|r : relancez le jeu une fois pour finir la mise à jour et avoir la nouvelle apparence.")
-  else CF.setTheme(want, true, true) end
+  -- Moderne par défaut, toujours : à la première connexion, sa police n'est pas encore chargée, ce n'est pas une raison pour montrer autre chose
+  CF.setTheme(CF.db.theme or "moderne", true, true); fontWatch()
   CF.buildMinimap()
   print(GOLD .. Tr"Compagnon Forever|r chargé (données du " .. D.version .. Tr"). Clic sur le bouton de la minicarte ou /cf pour ouvrir la fenêtre, /cf aide pour le mode d'emploi.")
-  if not CF.db.theme and T.id == "moderne" and CF.db.themeSeen ~= 32 then CF.db.themeSeen = 32; print(GOLD .. Tr"Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
+  if not CF.db.theme and CF.db.helpSeen and CF.db.themeSeen ~= 32 then CF.db.themeSeen = 32; print(GOLD .. Tr"Compagnon Forever|r : l'apparence Moderne change : ardoise sombre et filets dorés. Pour en changer : bouton Options, ou /cf theme.") end
 end
 
 -------------------------------------------------------------------------------

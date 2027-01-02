@@ -2,6 +2,12 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.37.2
+
+- Fixed: right after installing the addon, the window could open in the Classic look. It now always opens in the Modern look, unless you choose another one in Options.
+- Corrigé : juste après l'installation, la fenêtre pouvait s'ouvrir avec l'apparence Classique. Elle s'ouvre maintenant toujours en Moderne, sauf si vous en choisissez une autre dans Options.
+- Coming from 0.36.3 or older? Restart the game after updating. / Vous venez de la 0.36.3 ou d'avant ? Relancez le jeu après la mise à jour.
+
 ## 0.37.1
 
 **English**
