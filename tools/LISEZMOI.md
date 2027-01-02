@@ -160,6 +160,12 @@
 - 0.11.3 : « Ajouter un PU » inscrit un joueur sans l'addon, avec sa classe et son rôle (cible proposée ; une spé de la classe pour ce rôle sert au compte de la composition et des places par classe) : « Inscrire » seul, ou « Inscrire et réserver ». Maj+clic droit sur un PU dans les inscrits (officier) : le retirer de la soirée (inscription, réserves, composition). Le message `P` porte aussi le statut et la spé du PU (`x` : retiré).
 - 0.12 : historique de mes soft réserves (bouton « Mes SR » à côté de « Réserver une pièce ») : une ligne par pièce et par raid, soirées où je l'ai réservée, obtenue ou non (d'après l'historique du butin) ; « Réserver » (avec le bonus SR+ qu'elle rapporterait) la remet sur la soirée choisie si c'est le même raid, que la réserve est ouverte et que je suis inscrit. Dans le choix des pièces, mes pièces déjà réservées sans être obtenues passent en tête, marquées « déjà réservée ». Fonctions `G.myHistory`, `G.pendingMine`.
 
+# Publication CurseForge de Compagnon Forever UI (2 janvier 2027)
+
+- Addon séparé, dossier `addon-ui/CompagnonForeverUI`. Projet CurseForge n° 1931065, Beta, licence All Rights Reserved, diffusion par d'autres sites autorisée, commentaires ouverts.
+- Même règle que l'addon principal : zip livré d'abord, puis feu vert de Doomkann pour la version exacte. Nouvelle version : changer `## Version` dans le .toc et le numéro dans `Demarrage.lua`, ajouter la section dans `addon-ui/CHANGELOG.md`, pousser, puis `gh api -X POST repos/doomkann/bis-wow-forever/actions/workflows/curseforge-ui.yml/dispatches -f ref=main`. Étiquettes `ui-v<version>`.
+- Tout texte affiché passe par `T("texte français")`, avec sa traduction anglaise dans `Langue.lua`.
+
 # Publication CurseForge (30 décembre)
 
 - Projet « Compagnon Forever » créé sur le compte CurseForge de Doomkann : n° 1921088 (adresse prévue : curseforge.com/wow/addons/compagnon-forever), classe Addons, catégorie Guild (plus Boss Encounters, Bags & Inventory), licence All Rights Reserved, diffusion par d'autres sites autorisée, commentaires ouverts. Résumé en anglais (exigé), description en français avec un paragraphe en anglais.
