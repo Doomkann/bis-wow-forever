@@ -2,11 +2,14 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
-## 0.37.5
+## 0.37.6
 
+- Fixed: the Talents tab could miss points you had already spent. Talents are now recognised by their game ID, in every language, no longer by their name.
 - Smart SR now follows the BiS list you chose: its items come first in the suggestions (marked "My list"), including the ones you picked by hand, then the other BiS and useful items. The "Based on" button goes back to wowtbc.gg and ConquestCapped only.
 - Smart SR lists can always hold 15 items, even if the officers set a lower limit. Only the first ones count, up to the limit; the rest is in reserve, in your order, and gives no priority on loot. The loot window shows who has an item in reserve, in brackets.
 - Other players' Smart SR lists are now hidden until the raid starts and the lists are locked. Then everyone can see them all, reserve included. Before that, only the number of items is shown, even to officers.
+- Corrigé : l'onglet Talents pouvait oublier des points déjà mis. Les talents sont maintenant reconnus par leur identifiant dans le jeu, quelle que soit la langue, et plus par leur nom.
+- Corrigé : 122 noms de talents en français, qui reprennent maintenant ceux du jeu (Cœur de fauve, Peau épaisse, Lacis...).
 - Le Smart SR suit maintenant la liste BiS que vous avez choisie : ses pièces passent en premier dans les propositions (marquées « Ma liste »), y compris celles choisies à la main, puis viennent les autres BiS et les pièces intéressantes. Le bouton « D'après » revient à wowtbc.gg et ConquestCapped seuls.
 - La liste Smart SR accepte toujours 15 pièces, même si les officiers fixent une limite plus basse. Seules les premières comptent, jusqu'à la limite ; la suite est en réserve, dans votre ordre, et ne donne aucune priorité au butin. La fenêtre du butin montre entre parenthèses qui a la pièce en réserve.
 - Les listes Smart SR des autres restent cachées jusqu'au début du raid, quand elles sont verrouillées. Ensuite, tout le monde les voit, réserve comprise. Avant, seul le nombre de pièces est affiché, même aux officiers.

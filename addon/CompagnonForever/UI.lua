@@ -995,6 +995,7 @@ local function refreshTal(p)
       .. (free and free > 0 and (Tr"  Il vous reste " .. free .. Tr" point" .. (free > 1 and "s" or "") .. ".") or "")
       .. (out > 0 and ("  |cffff8a57" .. out .. Tr" de vos points " .. (out > 1 and Tr"sont" or Tr"est") .. Tr" hors du build.|r") or ""))
   end
+  if mpts.lost then g.s:SetText((g.s:GetText() or "") .. "  |cffff8a57" .. mpts.lost .. Tr" point(s) non reconnus : tapez /cf talents et envoyez le texte.|r") end
 end
 
 -- Onglet Guilde

@@ -17,7 +17,7 @@ SPEC = {'enh': 'enhancement-shaman', 'resto': 'restoration-shaman', 'elem': 'ele
         'aff': 'affliction-warlock', 'demo': 'demonology-warlock', 'destro': 'destruction-warlock', 'arc': 'arcane-mage', 'fire': 'fire-mage', 'frost': 'frost-mage'}
 ONLY = {'ret': lambda n: n != 'Shockadin', 'shock': lambda n: n == 'Shockadin'}
 NAME_FR = {'Standard Build': 'Build de raid', 'Sinister Strike': 'Attaque pernicieuse', 'Backstab': 'Attaque sournoise', 'Smite DPS': 'Châtiment (DPS)',
-           'DW Melee': 'Mêlée à deux armes', '2H Weave': 'Arme à deux mains (mêlée et tir)', 'AoE': 'Zone (AoE)', 'Unsealed Wrath': 'Courroux sans sceau',
+           'DW Melee': 'Mêlée à deux armes', '2H Weave': 'Arme à deux mains (mêlée et tir)', 'AoE': 'Zone (AoE)', 'Unsealed Wrath': 'Courroux descellé',
            'Shockadin': 'Choc sacré', 'Fire Imp': 'Diablotin de feu', 'Shadow Succubus': 'Succube (Ombre)', 'Arcane Fire': 'Arcanes et Feu', 'Arcane': 'Arcanes pur',
            'Fireball': 'Boule de feu', 'Frostfire Bolt': 'Éclair de givrefeu'}
 # Conseils des guides, traduits (clé : texte anglais exact de wowtbc.gg ; un texte nouveau fait échouer le script)

@@ -65,7 +65,7 @@
     ],
     [
      "mage",
-     "Arcanes : dégâts de base de Projectiles des Arcanes +13 %, Déflagration des Arcanes +14 %, Courroux des Arcanes +19 %."
+     "Arcanes : dégâts de base de Projectiles des Arcanes +13 %, Déflagration des arcanes +14 %, Colère des arcanes +19 %."
     ],
     [
      "mage",
@@ -118,7 +118,7 @@
    "b": [
     [
      "mage",
-     "Arcanes : Courroux des Arcanes profite enfin du trait gnome Eureka! et de Subtilité des Arcanes ; Contresort profite aussi de Subtilité des Arcanes."
+     "Arcanes : Colère des arcanes profite enfin du trait gnome Eureka! et de Subtilité des arcanes ; Contresort profite aussi de Subtilité des arcanes."
     ],
     [
      "warlock",
@@ -179,7 +179,7 @@
      "https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-15-2026/2403040"
     ]
    ],
-   "site": "Descriptions de talents corrigées (Remous, Focalisation des flots, Purification, Illumination, Serment de lumière, Horion sacré, Infusion de lumière, Pénitence, Infusion de puissance, Protection de l'âme, Frappe mortelle, Enrager) ; texte des poids du paladin Sacré : Illumination rend 70 %. Stats relues sur Wowhead pour 105 objets (surtout les sets JcJ Premier et les Warden's Signets, plus Crown of Conviction, Justice Spaulders, Stagspeaker Sash). Volonté de fer (passée à 3 points) et Totem de Vague de mana restent à mettre à jour dans l'arbre de talents.",
+   "site": "Descriptions de talents corrigées (Remous, Focalisation des flots, Purification, Illumination, Serment de lumière, Horion sacré, Imprégnation de lumière, Pénitence, Infusion de puissance, Protection de l'âme, Frappe mortelle, Enrager) ; texte des poids du paladin Sacré : Illumination rend 70 %. Stats relues sur Wowhead pour 105 objets (surtout les sets JcJ Premier et les Warden's Signets, plus Crown of Conviction, Justice Spaulders, Stagspeaker Sash). Volonté de fer (passée à 3 points) et Totem de Vague de mana restent à mettre à jour dans l'arbre de talents.",
    "b": [
     [
      "shaman",
@@ -195,7 +195,7 @@
     ],
     [
      "paladin",
-     "Infusion de lumière n'a plus de charges : la Lumière sacrée est 1 s plus rapide pendant les 15 s entières. Illumination rend 70 % du coût (au lieu de 50 %) ; Veille de la Lumière coûte 20 % de mana en moins."
+     "Imprégnation de lumière n'a plus de charges : la Lumière sacrée est 1 s plus rapide pendant les 15 s entières. Illumination rend 70 % du coût (au lieu de 50 %) ; Vigile de Lumière coûte 20 % de mana en moins."
     ],
     [
      "priest",
@@ -310,7 +310,7 @@
    "b": [
     [
      "hunter",
-     "Piège explosif touche maintenant ses cibles de façon fiable, déclenche Piégeage et peut, comme Piège givrant, être posé sur une même cible par plusieurs chasseurs."
+     "Piège explosif touche maintenant ses cibles de façon fiable, déclenche le talent Piège et peut, comme Piège givrant, être posé sur une même cible par plusieurs chasseurs."
     ],
     [
      "all",
@@ -478,7 +478,7 @@
     ],
     [
      "druid",
-     "Cuir épais : 1/2/3 points d'armure par point de défense au-delà de cinq fois le niveau (au lieu de 0,67/1,33/2)."
+     "Peau épaisse : 1/2/3 points d'armure par point de défense au-delà de cinq fois le niveau (au lieu de 0,67/1,33/2)."
     ],
     [
      "druid",
@@ -510,7 +510,7 @@
     ],
     [
      "rogue",
-     "Assassinat : Mutilation fait 100 % des dégâts de l'arme (au lieu de 90 %) et 50 % de plus contre une cible empoisonnée (au lieu de 20 %)."
+     "Assassinat : Estropier fait 100 % des dégâts de l'arme (au lieu de 90 %) et 50 % de plus contre une cible empoisonnée (au lieu de 20 %)."
     ],
     [
      "rogue",
@@ -518,7 +518,7 @@
     ],
     [
      "rogue",
-     "Finesse : Hémorragie fait 145 % des dégâts de l'arme (210 % avec une dague, au lieu de 100 et 145 %) et +40 % aux dégâts de Rupture et Garrot (au lieu de 15 %). Lame de botte réduit aussi de 10 points d'énergie le coût du prochain coup de grâce. Marque de mort stocke 50 % de dégâts en plus."
+     "Finesse : Hémorragie fait 145 % des dégâts de l'arme (210 % avec une dague, au lieu de 100 et 145 %) et +40 % aux dégâts de Rupture et Garrot (au lieu de 15 %). Couteau de jet réduit aussi de 10 points d'énergie le coût du prochain coup de grâce. Marque de mort stocke 50 % de dégâts en plus."
     ],
     [
      "shaman",
@@ -808,7 +808,7 @@
    "b": [
     [
      "paladin",
-     "Vindicte : Spécialisation Arme à deux mains augmente tous vos dégâts du Sacré avec une arme à deux mains."
+     "Vindicte : Spécialisation Arme 2M augmente tous vos dégâts du Sacré avec une arme à deux mains."
     ],
     [
      "all",
@@ -868,7 +868,7 @@
    "b": [
     [
      "shaman",
-     "Totem Furie-des-vents : ses attaques tiennent compte de l'armure, ont un temps de recharge interne et génèrent de la rage ; Mutilation et Exécution n'ont plus de chances en plus ; Heurt de bouclier, Coup de bouclier et Frappes sacrées renforcées ne le déclenchent plus."
+     "Totem Furie-des-vents : ses attaques tiennent compte de l'armure, ont un temps de recharge interne et génèrent de la rage ; Estropier et Exécution n'ont plus de chances en plus ; Heurt de bouclier, Coup de bouclier et Frappes sacrées renforcées ne le déclenchent plus."
     ],
     [
      "shaman",
@@ -952,7 +952,7 @@
    "b": [
     [
      "druid",
-     "Farouche : Déchirer et lacérer s'applique au saignement de Traquenard."
+     "Farouche : Pourfendre et déchirer s'applique au saignement de Traquenard."
     ],
     [
      "hunter",

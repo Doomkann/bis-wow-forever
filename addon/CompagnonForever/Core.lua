@@ -257,14 +257,15 @@ local function traitsRead(push)
         if n and (n.isVisible ~= false) then
           local rank = n.currentRank or n.activeRank or n.ranksPurchased or 0
           local entry = (n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
-          local name, icon
+          local name, icon, spell
           if entry and C_Traits.GetEntryInfo then
             local e = C_Traits.GetEntryInfo(cfg, entry)
             local d = e and e.definitionID and C_Traits.GetDefinitionInfo and C_Traits.GetDefinitionInfo(e.definitionID)
+            spell = d and d.spellID
             name = d and (d.overrideName ~= "" and d.overrideName or nil) or (d and spellName(d.spellID))
             icon = d and ((d.overrideIcon and d.overrideIcon ~= 0 and d.overrideIcon) or (d.spellID and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(d.spellID)))
           end
-          if name then push(name, nil, nil, nil, rank, icon); found = found + 1 end
+          if name or spell or rank > 0 then push(name, nil, nil, nil, rank, icon, node, spell); found = found + 1 end
         end
       end
     end
@@ -299,22 +300,39 @@ local function tabPoints(tab)
   end
   return best
 end
+-- Reconnaître un talent : par l'identifiant du nœud ou du sort (valable dans toutes les langues), sinon par son nom,
+-- sans tenir compte des majuscules, des accents ni de la forme des apostrophes.
+local ACC = { ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["ç"] = "c", ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e", ["î"] = "i", ["ï"] = "i", ["ô"] = "o", ["ö"] = "o",
+  ["ù"] = "u", ["û"] = "u", ["ü"] = "u", ["œ"] = "oe", ["À"] = "a", ["Â"] = "a", ["Ç"] = "c", ["É"] = "e", ["È"] = "e", ["Ê"] = "e", ["Î"] = "i", ["Ô"] = "o", ["Û"] = "u", ["Œ"] = "oe",
+  ["’"] = "'", ["\194\160"] = " ", ["\226\128\175"] = " " }
+local function fold(s) return (tostring(s):gsub("[\194-\244][\128-\191]*", ACC):lower()) end
+local find   -- { cls, node, spell, name } : position de chaque talent de la classe
+local function finder(cls)
+  if find and find.cls == cls then return find end
+  local T, E = CompagnonForeverTalents and CompagnonForeverTalents[cls], EN and EN.tal[cls]
+  if not T then return { node = {}, spell = {}, name = {} } end
+  find = { cls = cls, node = {}, spell = {}, name = {} }
+  for i, x in ipairs(T.t) do
+    if x[9] then find.spell[x[9]] = x end
+    if x[10] then find.node[x[10]] = x end
+    for _, n in ipairs({ x[6], E and E[i] and E[i][1] or x[6], x[11] }) do find.name[fold(n)] = x end
+  end
+  for n, p in pairs(D.talNames and D.talNames[cls] or {}) do local k = fold(n); find.name[k] = find.name[k] or p end
+  return find
+end
 function CF.myTalents()
   local out, pts, byName = { {}, {}, {} }, { 0, 0, 0 }, { {}, {}, {} }
-  local names = D.talNames and D.talNames[CF.classToken()] or {}
-  -- client anglais : noms officiels anglais, dans le même ordre que les noms français
-  local T, E = CompagnonForeverTalents and CompagnonForeverTalents[CF.classToken()], EN and EN.tal[CF.classToken()]
-  if GetLocale() ~= "frFR" and T and E then
-    if not CF.enNames then CF.enNames = {}; for i, x in ipairs(T.t) do if E[i] then CF.enNames[E[i][1]] = { x[1], x[2], x[3], x[4] } end end end
-    names = CF.enNames
-  end
+  local F, lost = finder(CF.classToken()), {}
   local seen, icons = {}, { {}, {}, {} }
-  local function push(name, tab, tier, col, rank, icon)
+  local function push(name, tab, tier, col, rank, icon, node, spell)
     rank = tonumber(rank) or 0
-    local pos = names[name]
+    local pos = (node and F.node[node]) or (spell and F.spell[spell]) or (name and F.name[fold(name)])
     if pos then tab, tier, col = pos[1], pos[2], pos[3] end
     tier, col = tonumber(tier), tonumber(col)
-    if not tab or not out[tab] then return end
+    if not tab or not out[tab] then
+      if rank > 0 then pts.lost = (pts.lost or 0) + rank; lost[#lost + 1] = tostring(name) .. " (" .. tostring(node) .. ", " .. tostring(spell) .. ") = " .. rank end
+      return
+    end
     if icon and icon ~= 0 and icon ~= "" and tier and col then icons[tab][tier * 10 + col] = icon end
     local key = tab .. ":" .. (tier or name) .. ":" .. (col or "")
     local prev = seen[key] or 0
@@ -342,6 +360,7 @@ function CF.myTalents()
     local tp = tabPoints(tab)
     if tp and tp > pts[tab] then pts[tab] = tp; pts.fromTabs = true end
   end
+  CF.talentLost = lost   -- points que l'addon ne sait pas placer, montrés par /cf talents
   return out, pts, byName, icons
 end
 -- points de talent pas encore dépensés (nil si le jeu ne le dit pas)
@@ -390,6 +409,7 @@ function CF.talentDebug()
   P("APIs", #fns > 0 and table.concat(fns, " ; ") or Tr"aucune")
   local _, pts = CF.myTalents()
   P(Tr"lu par l'addon", (pts[1] or 0) .. " / " .. (pts[2] or 0) .. " / " .. (pts[3] or 0), Tr"méthodes en échec", dump(CF.talentBroken))
+  if #(CF.talentLost or {}) > 0 then P(Tr"talents non reconnus", table.concat(CF.talentLost, " ; ")) end
   local txt = table.concat(L, "\n")
   for _, l in ipairs(L) do print("|cffe8c26aCF|r " .. l) end
   if CF.showText then CF.showText(Tr"Diagnostic des talents", Tr"Ctrl+A puis Ctrl+C pour copier, et envoyez le texte à Doomkann.", txt) end

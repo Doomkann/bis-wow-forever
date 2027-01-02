@@ -1076,3 +1076,5 @@ La première compte, la suite est en réserve.|r⇒The first one counts, the res
 Listes cachées jusqu'au début du raid.⇒Lists are hidden until the raid starts.
 Sa liste est prête, mais cachée.\n\nTout le monde verra toutes les listes dès que les Smart SR seront verrouillées, au début du raid.⇒Their list is ready, but hidden.\n\nEveryone will see all lists as soon as the Smart SRs are locked, when the raid starts.
   Votre liste reste cachée aux autres jusqu'au début du raid.|r⇒  Your list stays hidden from others until the raid starts.|r
+ point(s) non reconnus : tapez /cf talents et envoyez le texte.|r⇒ point(s) not recognised: type /cf talents and send the text.|r
+talents non reconnus⇒talents not recognised
