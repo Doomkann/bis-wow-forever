@@ -2,6 +2,11 @@
 
 Chaque section « ## version » est reprise telle quelle comme note de version sur CurseForge.
 
+## 0.37.3
+
+- Smart SR now follows the BiS list you chose: its items come first in the suggestions (marked "My list"), including the ones you picked by hand, then the other BiS and useful items. The "Based on" button goes back to wowtbc.gg and ConquestCapped only.
+- Le Smart SR suit maintenant la liste BiS que vous avez choisie : ses pièces passent en premier dans les propositions (marquées « Ma liste »), y compris celles choisies à la main, puis viennent les autres BiS et les pièces intéressantes. Le bouton « D'après » revient à wowtbc.gg et ConquestCapped seuls.
+
 ## 0.37.2
 
 - Fixed: right after installing the addon, the window could open in the Classic look. It now always opens in the Modern look, unless you choose another one in Options.

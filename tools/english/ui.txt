@@ -1059,3 +1059,10 @@ Autres⇒Other
 Conseillés à votre spé⇒Recommended for your spec
 Tout replier⇒Collapse all
 Tout déplier⇒Expand all
+Les pièces de votre liste BiS, puis les autres BiS (wowtbc.gg et ConquestCapped) et les pièces intéressantes pour votre spé 1. « Toutes » montre le reste du raid.⇒Items from your BiS list, then the other BiS (wowtbc.gg and ConquestCapped) and the useful items for your spec 1. "All" shows the rest of the raid.
+Les propositions mettent d'abord les pièces de la liste phase 1 choisie dans « Ma liste BiS », puis les autres BiS de wowtbc.gg et ConquestCapped, puis les pièces intéressantes. Clic : passer de votre liste aux deux sites seuls, et inversement.⇒Suggestions start with the items of the phase 1 list chosen in "My BiS list", then the other BiS from wowtbc.gg and ConquestCapped, then useful items. Click: switch between your list and the two sites only.
+Dans votre liste BiS : ⇒In your BiS list: 
+Ajoute les pièces de votre liste BiS qui tombent dans ce raid, puis les autres BiS (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Celles qui vous apportent le plus passent en premier. Ce que vous avez déjà choisi reste en haut.⇒Adds the items of your BiS list that drop in this raid, then the other BiS (wowtbc.gg and ConquestCapped), then the other useful items for your spec, up to the limit. In each group, the biggest upgrades come first. What you already picked stays on top.
+D'après : ⇒Based on: 
+les deux sites⇒the two sites
+Ma liste|r  ·  ⇒My list|r  ·  

@@ -119,8 +119,9 @@ Vous classez à l'avance les pièces que vous voulez dans un raid : SR1 pour cel
 Exemple : Anna l'a en SR2, Paul et Léa en SR4. Anna gagne. Sans Anna, Paul et Léa font /rand.
 
 # Faire sa liste
-- `Ma spé` montre d'abord vos pièces `BiS` (listes de wowtbc.gg et ConquestCapped pour votre spé 1), puis les autres pièces intéressantes pour cette spé. `Toutes` montre tout le raid.
-- `Me proposer` les met dans votre liste, les BiS d'abord, de celle qui vous apporte le plus à celle qui vous apporte le moins.
+- `Ma spé` montre d'abord les pièces de la liste phase 1 choisie dans « Ma liste BiS », puis les autres `BiS` (wowtbc.gg et ConquestCapped) et les pièces intéressantes pour votre spé 1. `Toutes` montre tout le raid.
+- `D'après` rappelle la liste suivie. Un clic passe aux deux sites seuls, un autre revient à votre liste.
+- `Me proposer` les met dans votre liste, dans le même ordre. Dans chaque groupe, de celle qui vous apporte le plus à celle qui vous apporte le moins.
 - `Trier` remet une liste déjà faite dans cet ordre. Vos choix déjà faits restent en haut.
 - `+ Ajouter` met une pièce à la fin. Les flèches changent l'ordre, Maj+clic sur la flèche du haut la met en SR1.
 - Tout est enregistré et envoyé à la guilde tout seul.

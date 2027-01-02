@@ -437,26 +437,28 @@ local function buildSmart(page)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end); eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     eb:SetScript("OnTextChanged", function(self) if (self:GetText() or "") == "" then self.ph:Show() else self.ph:Hide() end; F.il.off = 0; UI.fillSmart(F) end)
     F.search = eb
-    F.mineB = skinButton(F.right, 52, 22, Tr"Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB.tip = Tr"Vos pièces BiS (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé 1. « Toutes » montre le reste du raid."; F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
+    F.mineB = skinButton(F.right, 52, 22, Tr"Ma spé", function() F.st.all = false; UI.fillSmart(F) end, 10); F.mineB.tip = Tr"Les pièces de votre liste BiS, puis les autres BiS (wowtbc.gg et ConquestCapped) et les pièces intéressantes pour votre spé 1. « Toutes » montre le reste du raid."; F.mineB:SetPoint("LEFT", sb, "RIGHT", 4, 0)
     F.allB = skinButton(F.right, 52, 22, Tr"Toutes", function() F.st.all = true; UI.fillSmart(F) end, 10); F.allB:SetPoint("LEFT", F.mineB, "RIGHT", 2, 0)
+    F.base = skinButton(F.right, 190, 20, "", function() CF.char.srSites = UI.srMine() or nil; UI.fillSmart(F) end, 10); F.base:SetPoint("TOPRIGHT", -8, -3)
+    F.base.tip = Tr"Les propositions mettent d'abord les pièces de la liste phase 1 choisie dans « Ma liste BiS », puis les autres BiS de wowtbc.gg et ConquestCapped, puis les pièces intéressantes. Clic : passer de votre liste aux deux sites seuls, et inversement."
     F.il = rows(F.right, K.il, 30, K.rw - 16, function(r)
       r.box = iconBox(r, 24); r.box:SetPoint("LEFT", 2, 0)
       r.t = text(r, 11, C.ink); r.t:SetPoint("TOPLEFT", 30, -2); r.t:SetWidth(K.dx)
       r.s = text(r, 9, C.muted); r.s:SetPoint("TOPLEFT", 30, -16); r.s:SetWidth(K.dx)
       r.d = text(r, 10, C.ink); r.d:SetPoint("RIGHT", -6, 0); r.d:SetJustifyH("RIGHT")
       r.add = skinButton(r, 66, 20, Tr"+ Ajouter", function() UI.addSmart(F, r.x.id) end, 10); r.add:SetPoint("RIGHT", -4, 0)
-      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); local sv = not F.st.pug and CF.opt.suits(CF.mainSpec())[self.x.id]; GameTooltip:AddLine(" "); if sv then GameTooltip:AddLine(CF.opt.SUIT_SRC[sv], sv == 4 and 0.8 or 0.5, sv == 4 and 0.85 or 0.9, sv == 4 and 0.9 or 0.6) end; GameTooltip:AddLine(MUTED .. Tr"« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
+      r.tip = function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.x.id); local su, _, wish, wl = UI.srSuits(); local sv = not F.st.pug and CF.opt.suits(CF.mainSpec())[self.x.id]; GameTooltip:AddLine(" "); if not F.st.pug and wish[self.x.id] and su then GameTooltip:AddLine(Tr"Dans votre liste BiS : " .. CF.listName(wl), 0.5, 1, 0.6) end; if sv then GameTooltip:AddLine(CF.opt.SUIT_SRC[sv], sv == 4 and 0.8 or 0.5, sv == 4 and 0.85 or 0.9, sv == 4 and 0.9 or 0.6) end; GameTooltip:AddLine(MUTED .. Tr"« + Ajouter » : la mettre dans votre liste|r", 1, 1, 1); GameTooltip:Show() end
       r:SetScript("OnClick", function(self) UI.addSmart(F, self.x.id) end)
     end)
     F.il.f:SetPoint("TOPLEFT", 8, -54)
     F.auto = skinButton(F, 230, 28, Tr"Me proposer une liste", function() UI.proposeSmart(F) end, 11, TITLE7); F.auto:SetPoint("BOTTOMLEFT", page and 10 or 14, page and 12 or 14)
-    F.auto.tip = Tr"Ajoute vos pièces BiS de ce raid (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Celles qui vous apportent le plus passent en premier. Ce que vous avez déjà choisi reste en haut."
+    F.auto.tip = Tr"Ajoute les pièces de votre liste BiS qui tombent dans ce raid, puis les autres BiS (wowtbc.gg et ConquestCapped), puis les autres pièces intéressantes pour votre spé, jusqu'à la limite. Celles qui vous apportent le plus passent en premier. Ce que vous avez déjà choisi reste en haut."
     -- listes remplies par une ancienne version : enlever d'un coup ce qui n'est dans aucune liste BiS (un second clic confirme)
     F.clean = skinButton(F, 220, 28, "", function(self)
       if frozen(F) then return end
       if not self.armed then self.armed = true; self:SetLabel(Tr"Cliquez encore pour confirmer"); self:Style("red"); return end
       self.armed = nil
-      local keep, su = {}, CF.opt.suits(CF.mainSpec()); for _, id in ipairs(F.st.ids) do if su[id] then keep[#keep + 1] = id end end
+      local keep, su = {}, (UI.srSuits()); for _, id in ipairs(F.st.ids) do if su[id] then keep[#keep + 1] = id end end
       F.st.ids = keep; F.st.note = nil; F.st.dirty = true; UI.fillSmart(F)
     end, 11); F.clean:SetPoint("BOTTOMRIGHT", -10, 12); F.clean:Hide()
     F.clean.tip = Tr"Enlève de votre liste les pièces qui ne sont ni BiS ni intéressantes pour votre spé 1. Vos autres choix gardent leur ordre."
@@ -555,7 +557,8 @@ function UI.fillSmart(F)
   st.full = rank >= max
   local lk = not st.pug and CF.smart.locked(st.raid) or nil
   F.left.title:SetText(up(st.pug and Tr"Sa liste" or Tr"Ma liste") .. "  " .. rank .. " / " .. max)
-  local mySuits = not st.pug and D.opt[CF.mainSpec()] and CF.opt.suits(CF.mainSpec())
+  local su, _, wish, wl = {}, nil, {}, nil; if not st.pug and D.opt[CF.mainSpec()] then su, _, wish, wl = UI.srSuits() end
+  local mySuits = not st.pug and D.opt[CF.mainSpec()] and su
   F.ml:set(rows_, function(r, x)
     for _, b in ipairs({ r.upB, r.dnB, r.del }) do if lk then b:Hide() else b:Show() end end
     r.k:SetText(x.rank and ("SR" .. x.rank) or "")
@@ -568,7 +571,7 @@ function UI.fillSmart(F)
   -- pièces du raid
   local inList = {}; for i, id in ipairs(st.ids) do inList[id] = i end
   local q = UI.norm(F.search:GetText() or "")
-  local suits = (not st.pug) and CF.opt.suits(CF.mainSpec()) or {}
+  local suits = su
   local items = {}
   for _, id in ipairs(R.ids) do
     local keep = st.all or st.pug or suits[id]
@@ -577,16 +580,17 @@ function UI.fillSmart(F)
       local enc = ""; for npc, n2 in pairs(UI.ENCOUNTER) do if string.find(src, Tr(npc), 1, true) then enc = n2 end end
       keep = string.find(UI.norm(CF.itemName(id)), q, 1, true) or string.find(UI.norm(it and it[2] or ""), q, 1, true) or string.find(UI.norm(src), q, 1, true) or string.find(UI.norm(enc), q, 1, true)
     end
-    if keep then items[#items + 1] = { id = id, src = CF.itemSource(id), inList = inList[id], bis = suits[id] and suits[id] < 4 or false } end
+    if keep then items[#items + 1] = { id = id, src = CF.itemSource(id), inList = inList[id], bis = suits[id] and suits[id] < 4 or false, mine = wish[id] ~= nil } end
   end
-  table.sort(items, function(a, b) if a.bis ~= b.bis then return a.bis end if a.src ~= b.src then return a.src < b.src end return CF.itemName(a.id) < CF.itemName(b.id) end)
+  table.sort(items, function(a, b) if a.mine ~= b.mine then return a.mine end if a.bis ~= b.bis then return a.bis end if a.src ~= b.src then return a.src < b.src end return CF.itemName(a.id) < CF.itemName(b.id) end)
   F.mineB:Style((st.all or st.pug) and "dark" or "ribbon"); F.allB:Style((st.all or st.pug) and "ribbon" or "dark")
   if st.pug then F.mineB:Hide() else F.mineB:Show() end
   F.right.title:SetText(up(Tr"Pièces du raid") .. "  " .. #items)
+  if st.pug then F.base:Hide() else F.base:Show(); F.base:SetLabel(Tr"D'après : " .. (UI.srMine() and wl and CF.listName(wl) or Tr"les deux sites")) end
   F.il:set(items, function(r, x)
     r.box:SetItem(x.id)
     r.t:SetText(qcol(x.id) .. CF.itemName(x.id) .. "|r")
-    r.s:SetText((x.bis and (GOLD .. "BiS|r  ·  ") or "") .. (x.src:gsub("^[^,]*, ", "")))
+    r.s:SetText((x.mine and (GREEN .. Tr"Ma liste|r  ·  ") or x.bis and (GOLD .. "BiS|r  ·  ") or "") .. (x.src:gsub("^[^,]*, ", "")))
     if x.inList then r.add:Hide(); r.d:SetText(GOLD .. rankOf[x.id] .. "|r") elseif st.full or lk then r.add:Hide(); r.d:SetText("") else r.add:Show(); r.d:SetText("") end
   end)
   F.done:Style("plate")
@@ -610,29 +614,37 @@ function UI.fillSmart(F)
     C_Timer.After(1, function() st.saving = false; if F.st == st then UI.saveSmart(F) end end)
   end
 end
--- Pièces de ce raid pour ma spé 1 (O.suits), sans celles que j'ai déjà : les BiS de wowtbc.gg et ConquestCapped, puis les intéressantes,
+-- Pièces de ce raid pour ma spé 1, sans celles que j'ai déjà : ma liste BiS, puis les BiS de wowtbc.gg et ConquestCapped, puis les intéressantes,
 -- de la meilleure à la moins bonne selon wowtbc.gg, sauf si elles n'améliorent pas ce que je porte.
 -- Ordre : de celle qui m'apporte le plus à celle qui m'apporte le moins ; la deuxième d'un même emplacement compte moins.
+-- Ce qui convient à ma spé 1 : O.suits, et les pièces de ma liste BiS (wish), sauf si le joueur préfère les deux sites seuls
+function UI.srMine() return CF.char and CF.char.srSites ~= true end
+function UI.srSuits()
+  local su, gap = CF.opt.suits(CF.mainSpec()); if not UI.srMine() then return su, gap, {} end
+  local wish, list = CF.raidWish(); local m = {}; for id, v in pairs(su) do m[id] = v end
+  for id in pairs(wish) do m[id] = m[id] or 5 end
+  return m, gap, wish, list
+end
 function UI.smartRanking(raid)
   local O, R, spec = CF.opt, G.RAIDS[raid], CF.mainSpec()
   if not D.opt[spec] then return {} end
-  local slots, worn, th = mySlotsOf(spec), O.worn(spec), (O.talentHit(spec)); local suits, gap = O.suits(spec)
+  local slots, worn, th = mySlotsOf(spec), O.worn(spec), (O.talentHit(spec)); local suits, gap, wish = UI.srSuits()
   local base = O.score(spec, worn, th)
   local by, list = {}, {}
   for _, id in ipairs(R.ids) do
     if suits[id] and not CF.ownState(id) and not CF.smart.gotAt(CF.me(), id) then
       local best, group
-      for _, slot in ipairs(slots[id] or {}) do
+      for _, slot in ipairs(slots[id] or { wish[id] }) do
         if not (slot == "offhand" and O.isTwo(worn.weapon)) then
           local keep = worn[slot]; worn[slot] = id
           local g = O.score(spec, worn, th) - base; worn[slot] = keep
           if not best or g > best then best, group = g, (slot:gsub("%d$", "")) end
         end
       end
-      local extra = suits[id] == 4
-      local x = { id = id, g = best or 0, both = suits[id] == 3 and 1 or 0, extra = extra, gap = gap[id] or 0, group = group or "autre" }
+      local mine = wish[id] ~= nil; local extra = suits[id] == 4 and not mine
+      local x = { id = id, g = best or 0, both = suits[id] == 3 and 1 or 0, mine = mine, extra = extra, gap = gap[id] or 0, group = group or "autre" }
       if not (extra and best and best <= 0) then
-        list[#list + 1] = x; local k = (extra and "+" or "") .. x.group; by[k] = by[k] or {}; table.insert(by[k], x)
+        list[#list + 1] = x; local k = (mine and "!" or extra and "+" or "") .. x.group; by[k] = by[k] or {}; table.insert(by[k], x)
       end
     end
   end
@@ -645,7 +657,7 @@ function UI.smartRanking(raid)
   local top = 0
   for grp, l in pairs(by) do
     table.sort(l, better)
-    local gn = grp:gsub("%+", ""); local per = (gn == "ring" or gn == "trinket" or gn == "weapon") and 2 or 1
+    local gn = grp:gsub("[%+!]", ""); local per = (gn == "ring" or gn == "trinket" or gn == "weapon") and 2 or 1
     for i, x in ipairs(l) do x.round = math.ceil(i / per); top = math.max(top, x.g) end
   end
   -- entre emplacements : le gain pour ce personnage d'abord (l'arme à distance d'un chasseur passe devant son arme de mêlée),
@@ -653,6 +665,7 @@ function UI.smartRanking(raid)
   -- eu la première : son gain compte pour 60 %, la troisième pour 36 %
   for _, x in ipairs(list) do x.key = (x.g > 0 and x.g * 0.6 ^ (x.round - 1) or x.g - 20 * (x.round - 1)) + (x.round == 1 and x.both * 0.12 * top or 0) end
   table.sort(list, function(a, b)
+    if a.mine ~= b.mine then return a.mine end   -- ma liste BiS d'abord
     if a.extra ~= b.extra then return b.extra end
     if a.key ~= b.key then return a.key > b.key end
     return better(a, b)

@@ -772,6 +772,20 @@ function CF.classColor(spec)
   return col and col.colorStr and ("|c" .. col.colorStr) or "|cffffffff"
 end
 function CF.specShort(spec) local s = D.specs[spec]; return s and s.n or spec end
+-- Liste phase 1 qui guide les Smart SR, pour ma spé 1 : celle affichée dans « Ma liste BiS », sinon la dernière choisie en phase 1, sinon
+-- l'équivalent phase 1 de ma liste pré-raid. Renvoie { pièce = emplacement } (changements faits à la main compris) et la lettre de la liste.
+local TO_RAID = { m = "m", c = "C", k = "K", x = "y", t = "y", b = "p", r = "p" }
+function CF.raidWish()
+  local spec = CF.mainSpec(); local ls, L = CF.listsFor(spec, "raid"), char and char.lists or {}
+  local here = char and char.spec == spec
+  local p = here and CF.tier() == "raid" and char.list or L[(spec or "") .. "|raid"] or TO_RAID[here and char.list or L[(spec or "") .. "|pre"] or "m"]
+  if not p or not tContains(ls, p) then p = ls[1] end
+  local out = {}; if not p then return out end
+  local sel = {}; for k, v in pairs(CF.selection(spec, p, CF.faction(), "raid")) do sel[k] = v end
+  for k, v in pairs(char.picks and char.picks[spec .. "|raid|" .. p] or {}) do sel[k] = v end
+  for slot, id in pairs(sel) do out[id] = slot end
+  return out, p
+end
 function CF.listName(p, withSub) local L = D.lists[p]; if not L then return p end; return withSub and (L.n .. " · " .. L.s) or L.n end
 
 -------------------------------------------------------------------------------

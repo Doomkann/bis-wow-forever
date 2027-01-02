@@ -109,8 +109,9 @@ You rank in advance the items you want in a raid: SR1 for the one you want most,
 Example: Anna has it as SR2, Paul and Lea as SR4. Anna wins. Without Anna, Paul and Lea /roll.
 
 # Make your list
-- `My spec` first shows your `BiS` items (wowtbc.gg and ConquestCapped lists for your spec 1), then the other useful items for that spec. `All` shows the whole raid.
-- `Suggest` puts them in your list, BiS first, from the biggest upgrade to the smallest.
+- `My spec` first shows the items of the phase 1 list chosen in "My BiS list", then the other `BiS` (wowtbc.gg and ConquestCapped) and the useful items for your spec 1. `All` shows the whole raid.
+- `Based on` reminds you which list is followed. A click switches to the two sites only, another one goes back to your list.
+- `Suggest` puts them in your list, in the same order. In each group, from the biggest upgrade to the smallest.
 - `Sort` puts an existing list back in that order. A second click confirms.
 - `+ Add` puts an item at the end. The arrows change the order, Shift+click on the up arrow makes it SR1.
 - Everything is saved and sent to the guild on its own.
